@@ -1,0 +1,27 @@
+__pycache__/
+*.pyc
+.pytest_cache/
+.coverage
+outputs/
+*.log
+*.project_config.json
+*.preview_bundle.json
+*.egg-info/
+
+# Unreal generated/runtime folders
+**/Binaries/
+**/DerivedDataCache/
+**/Intermediate/
+**/Saved/
+
+# Local editor/user state
+.vs/
+*.sln
+*.suo
+*.user
+*.opensdf
+*.sdf
+
+# Raw downloaded web research bundles; curated notes live in research/docs/
+research/我拆了 UE 5.8 的 AI 插件源码，Epic 在下一盘很大的棋.html
+research/我拆了 UE 5.8 的 AI 插件源码，Epic 在下一盘很大的棋_files/

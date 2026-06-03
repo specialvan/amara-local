@@ -1,0 +1,39 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "Action Plan",
+  "type": "object",
+  "additionalProperties": true,
+  "required": ["schema_version", "actions"],
+  "properties": {
+    "schema_version": { "type": "string" },
+    "actions": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "additionalProperties": true,
+        "required": [
+          "action_id",
+          "shot_id",
+          "startup",
+          "charge",
+          "burst",
+          "recovery",
+          "animation_state_key"
+        ],
+        "properties": {
+          "action_id": { "type": "string" },
+          "shot_id": { "type": "string" },
+          "startup": { "type": "number", "minimum": 0 },
+          "charge": { "type": "number", "minimum": 0 },
+          "burst": { "type": "number", "minimum": 0 },
+          "recovery": { "type": "number", "minimum": 0 },
+          "hit_react": { "type": "string" },
+          "displacement": { "type": "string" },
+          "facial_change": { "type": "string" },
+          "animation_state_key": { "type": "string" }
+        }
+      }
+    }
+  }
+}
+

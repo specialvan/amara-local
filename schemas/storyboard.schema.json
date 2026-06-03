@@ -1,0 +1,36 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "Storyboard",
+  "type": "object",
+  "additionalProperties": true,
+  "required": ["schema_version", "shots"],
+  "properties": {
+    "schema_version": { "type": "string" },
+    "shots": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "additionalProperties": true,
+        "required": [
+          "shot_id",
+          "beat_id",
+          "shot_size",
+          "duration_sec",
+          "camera_motion",
+          "focus",
+          "transition"
+        ],
+        "properties": {
+          "shot_id": { "type": "string" },
+          "beat_id": { "type": "string" },
+          "shot_size": { "type": "string" },
+          "duration_sec": { "type": "number", "minimum": 0.1 },
+          "camera_motion": { "type": "string" },
+          "focus": { "type": "string" },
+          "transition": { "type": "string" }
+        }
+      }
+    }
+  }
+}
+

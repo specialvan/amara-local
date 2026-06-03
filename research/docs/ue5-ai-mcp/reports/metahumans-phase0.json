@@ -1,0 +1,431 @@
+﻿{
+    "generatedAt":  "2026-06-03T22:06:34.6351961+08:00",
+    "uri":  "http://127.0.0.1:8586/mcp",
+    "protocolVersion":  "2025-11-25",
+    "sessionIdPresent":  true,
+    "loadedToolsets":  [
+                           {
+                               "ok":  true,
+                               "message":  "Toolset \u0027toolset_registry.toolsets.core.asset.AssetTools\u0027 is already loaded.",
+                               "toolset":  "toolset_registry.toolsets.core.asset.AssetTools"
+                           },
+                           {
+                               "ok":  true,
+                               "message":  "Toolset \u0027toolset_registry.toolsets.core.scene.SceneTools\u0027 is already loaded.",
+                               "toolset":  "toolset_registry.toolsets.core.scene.SceneTools"
+                           },
+                           {
+                               "ok":  true,
+                               "message":  "Toolset \u0027ToolsetRegistry.EditorAppToolset\u0027 is already loaded.",
+                               "toolset":  "ToolsetRegistry.EditorAppToolset"
+                           },
+                           {
+                               "ok":  true,
+                               "message":  "Toolset \u0027SlateInspectorToolset.SlateInspectorToolset\u0027 is already loaded.",
+                               "toolset":  "SlateInspectorToolset.SlateInspectorToolset"
+                           }
+                       ],
+    "readOnlyCalls":  {
+                          "currentLevel":  {
+                                               "returnValue":  "/Game/Levels/MetaHumanSample"
+                                           },
+                          "actors":  {
+                                         "count":  51,
+                                         "sample":  [
+                                                        {
+                                                            "refPath":  "/Game/Levels/LightingLevels/MH_Gen4Lighting.MH_Gen4Lighting:PersistentLevel.key_background"
+                                                        },
+                                                        {
+                                                            "refPath":  "/Game/Levels/MetaHumanSample.MetaHumanSample:PersistentLevel.PostProcessVolume_1"
+                                                        },
+                                                        {
+                                                            "refPath":  "/Game/Levels/LightingLevels/MH_Gen5-PcNoRT_Lighting.MH_Gen5-PcNoRT_Lighting:PersistentLevel.bnc"
+                                                        },
+                                                        {
+                                                            "refPath":  "/Game/Levels/MetaHumanSample.MetaHumanSample:PersistentLevel.Actor_metahuman_004_CR"
+                                                        },
+                                                        {
+                                                            "refPath":  "/Game/Levels/LightingLevels/MH_CinematicLighting.MH_CinematicLighting:PersistentLevel.bnc"
+                                                        },
+                                                        {
+                                                            "refPath":  "/Game/Levels/MetaHumanSample.MetaHumanSample:PersistentLevel.Debug_Visual_Camera"
+                                                        },
+                                                        {
+                                                            "refPath":  "/Game/Levels/LightingLevels/MH_MobileLighting.MH_MobileLighting:PersistentLevel.SpotLight_onHand"
+                                                        },
+                                                        {
+                                                            "refPath":  "/Game/Levels/LightingLevels/MH_Gen5-PcNoRT_Lighting.MH_Gen5-PcNoRT_Lighting:PersistentLevel.PostProcessVolume_cine"
+                                                        },
+                                                        {
+                                                            "refPath":  "/Game/Levels/LightingLevels/MH_Gen5-PcNoRT_Lighting.MH_Gen5-PcNoRT_Lighting:PersistentLevel.key_background"
+                                                        },
+                                                        {
+                                                            "refPath":  "/Game/Levels/MetaHumanSample.MetaHumanSample:PersistentLevel.ExponentialHeightFog_1"
+                                                        },
+                                                        {
+                                                            "refPath":  "/Game/Levels/LightingLevels/MH_Gen5-PcNoRT_Lighting.MH_Gen5-PcNoRT_Lighting:PersistentLevel.fil"
+                                                        },
+                                                        {
+                                                            "refPath":  "/Game/Levels/LightingLevels/MH_CinematicLighting.MH_CinematicLighting:PersistentLevel.PostProcessVolume_cine"
+                                                        },
+                                                        {
+                                                            "refPath":  "/Game/Levels/LightingLevels/MH_Gen4Lighting.MH_Gen4Lighting:PersistentLevel.Actor2"
+                                                        },
+                                                        {
+                                                            "refPath":  "/Game/Levels/LightingLevels/MH_Gen5-PcNoRT_Lighting.MH_Gen5-PcNoRT_Lighting:PersistentLevel.rim"
+                                                        },
+                                                        {
+                                                            "refPath":  "/Game/Levels/LightingLevels/MH_MobileLighting.MH_MobileLighting:PersistentLevel.Key"
+                                                        },
+                                                        {
+                                                            "refPath":  "/Game/Levels/MetaHumanSample.MetaHumanSample:PersistentLevel.Actor_metahuman_001_face_CR"
+                                                        },
+                                                        {
+                                                            "refPath":  "/Game/Levels/MetaHumanSample.MetaHumanSample:PersistentLevel.Cam_Mid"
+                                                        },
+                                                        {
+                                                            "refPath":  "/Game/Levels/MetaHumanSample.MetaHumanSample:PersistentLevel.InstancedFoliageActor_0"
+                                                        },
+                                                        {
+                                                            "refPath":  "/Game/Levels/LightingLevels/MH_Gen5-PcNoRT_Lighting.MH_Gen5-PcNoRT_Lighting:PersistentLevel.Key"
+                                                        },
+                                                        {
+                                                            "refPath":  "/Game/Levels/LightingLevels/MH_CinematicLighting.MH_CinematicLighting:PersistentLevel.rim"
+                                                        },
+                                                        {
+                                                            "refPath":  "/Game/Levels/MetaHumanSample.MetaHumanSample:PersistentLevel.LOD_Text_2"
+                                                        },
+                                                        {
+                                                            "refPath":  "/Game/Levels/LightingLevels/MH_Gen5-PcNoRT_Lighting.MH_Gen5-PcNoRT_Lighting:PersistentLevel.SpotLight_onHand"
+                                                        },
+                                                        {
+                                                            "refPath":  "/Game/Levels/LightingLevels/MH_CinematicLighting.MH_CinematicLighting:PersistentLevel.SpotLight_onHand"
+                                                        },
+                                                        {
+                                                            "refPath":  "/Game/Levels/MetaHumanSample.MetaHumanSample:PersistentLevel.MetaHumanSample_Sequence"
+                                                        },
+                                                        {
+                                                            "refPath":  "/Game/Levels/LightingLevels/MH_CinematicLighting.MH_CinematicLighting:PersistentLevel.fil"
+                                                        },
+                                                        {
+                                                            "refPath":  "/Game/Levels/LightingLevels/MH_Gen4Lighting.MH_Gen4Lighting:PersistentLevel.Key"
+                                                        },
+                                                        {
+                                                            "refPath":  "/Game/Levels/LightingLevels/MH_Gen4Lighting.MH_Gen4Lighting:PersistentLevel.SpotLight_onHand"
+                                                        },
+                                                        {
+                                                            "refPath":  "/Game/Levels/LightingLevels/MH_MobileLighting.MH_MobileLighting:PersistentLevel.Actor_1"
+                                                        },
+                                                        {
+                                                            "refPath":  "/Game/Levels/MetaHumanSample.MetaHumanSample:PersistentLevel.Cam_Moving"
+                                                        },
+                                                        {
+                                                            "refPath":  "/Game/Levels/LightingLevels/MH_MobileLighting.MH_MobileLighting:PersistentLevel.Actor2"
+                                                        },
+                                                        {
+                                                            "refPath":  "/Game/Levels/MetaHumanSample.MetaHumanSample:PersistentLevel.Cam_VFar"
+                                                        },
+                                                        {
+                                                            "refPath":  "/Game/Levels/MetaHumanSample.MetaHumanSample:PersistentLevel.BP_Taro_C_1"
+                                                        },
+                                                        {
+                                                            "refPath":  "/Game/Levels/LightingLevels/MH_CinematicLighting.MH_CinematicLighting:PersistentLevel.Actor2"
+                                                        },
+                                                        {
+                                                            "refPath":  "/Game/Levels/MetaHumanSample.MetaHumanSample:PersistentLevel.Plane_2"
+                                                        },
+                                                        {
+                                                            "refPath":  "/Game/Levels/MetaHumanSample.MetaHumanSample:PersistentLevel.Actor_metahuman_001_body_CR"
+                                                        },
+                                                        {
+                                                            "refPath":  "/Game/Levels/MetaHumanSample.MetaHumanSample:PersistentLevel.Cam_Near"
+                                                        },
+                                                        {
+                                                            "refPath":  "/Game/Levels/LightingLevels/MH_Gen5-PcNoRT_Lighting.MH_Gen5-PcNoRT_Lighting:PersistentLevel.Actor2"
+                                                        },
+                                                        {
+                                                            "refPath":  "/Game/Levels/MetaHumanSample.MetaHumanSample:PersistentLevel.BP_Ada_C_1"
+                                                        },
+                                                        {
+                                                            "refPath":  "/Game/Levels/LightingLevels/MH_Gen5-PcNoRT_Lighting.MH_Gen5-PcNoRT_Lighting:PersistentLevel.Actor3"
+                                                        },
+                                                        {
+                                                            "refPath":  "/Game/Levels/LightingLevels/MH_MobileLighting.MH_MobileLighting:PersistentLevel.key2_background"
+                                                        },
+                                                        {
+                                                            "refPath":  "/Game/Levels/LightingLevels/MH_CinematicLighting.MH_CinematicLighting:PersistentLevel.Actor5"
+                                                        },
+                                                        {
+                                                            "refPath":  "/Game/Levels/MetaHumanSample.MetaHumanSample:PersistentLevel.PlayerStart"
+                                                        },
+                                                        {
+                                                            "refPath":  "/Game/Levels/MetaHumanSample.MetaHumanSample:PersistentLevel.Cam_Far"
+                                                        },
+                                                        {
+                                                            "refPath":  "/Game/Levels/LightingLevels/MH_MobileLighting.MH_MobileLighting:PersistentLevel.fil"
+                                                        },
+                                                        {
+                                                            "refPath":  "/Game/Levels/LightingLevels/MH_CinematicLighting.MH_CinematicLighting:PersistentLevel.Gen5_Key"
+                                                        },
+                                                        {
+                                                            "refPath":  "/Game/Levels/LightingLevels/MH_Gen4Lighting.MH_Gen4Lighting:PersistentLevel.fil"
+                                                        },
+                                                        {
+                                                            "refPath":  "/Game/Levels/LightingLevels/MH_Gen5-PcNoRT_Lighting.MH_Gen5-PcNoRT_Lighting:PersistentLevel.Actor5"
+                                                        },
+                                                        {
+                                                            "refPath":  "/Game/Levels/LightingLevels/MH_CinematicLighting.MH_CinematicLighting:PersistentLevel.Actor3"
+                                                        },
+                                                        {
+                                                            "refPath":  "/Game/Levels/LightingLevels/MH_Gen4Lighting.MH_Gen4Lighting:PersistentLevel.Actor_1"
+                                                        },
+                                                        {
+                                                            "refPath":  "/Game/Levels/LightingLevels/MH_Gen5-PcNoRT_Lighting.MH_Gen5-PcNoRT_Lighting:PersistentLevel.Gen5_Key"
+                                                        },
+                                                        {
+                                                            "refPath":  "/Game/Levels/LightingLevels/MH_CinematicLighting.MH_CinematicLighting:PersistentLevel.Key"
+                                                        }
+                                                    ]
+                                     },
+                          "assets":  {
+                                         "count":  727,
+                                         "sample":  [
+                                                        "/Game/Blueprints/BP_LODText",
+                                                        "/Game/Levels/MetaHumanSample_BuiltData",
+                                                        "/Game/Materials/ControlRigMaterial",
+                                                        "/Game/Materials/M_MHEmissiveText",
+                                                        "/Game/MetaHumans/Common/Common/MetaHuman_ControlRig",
+                                                        "/Game/MetaHumans/Common/Male/Medium/NormalWeight/Tops/Hoodie/Meshes/m_med_nrw_top_hoodie_nrm_CtrlRig",
+                                                        "/Game/Cinematics/CameraShake/HandheldShake_NoRollSequence",
+                                                        "/Game/Audio/f_sample_audio",
+                                                        "/Game/Audio/m_sample_audio",
+                                                        "/Game/Levels/MetaHumanCreatorLighting/T_GrundgeBackdrop_005_D",
+                                                        "/Game/Levels/MetaHumanCreatorLighting/M_Background",
+                                                        "/Game/Levels/MetaHumanCreatorLighting/MI_Background_Sample",
+                                                        "/Game/Materials/Lookdev/T_Marcie_Grain_v1_1kTile_0001",
+                                                        "/Game/Materials/Lookdev/T_Marcie_Grain_v1_1kTile_0001_Uncompressed",
+                                                        "/Game/Materials/Lookdev/T_NoiseOffsets",
+                                                        "/Game/Materials/Lookdev/M_MarcieFilmGrain_01",
+                                                        "/Game/Materials/Lookdev/MI_MarcieFilmGrain_01",
+                                                        "/Game/MetaHumans/Ada/Face/FaceBakedGroomAttributeMap",
+                                                        "/Game/MetaHumans/Ada/Face/FaceBakedGroomRootTipGradientRegionMasks",
+                                                        "/Game/MetaHumans/Ada/Face/FaceCavity_MAIN",
+                                                        "/Game/MetaHumans/Ada/Face/FaceColor_CM1",
+                                                        "/Game/MetaHumans/Ada/Face/FaceColor_CM2",
+                                                        "/Game/MetaHumans/Ada/Face/FaceColor_CM3",
+                                                        "/Game/MetaHumans/Ada/Face/FaceColor_MAIN",
+                                                        "/Game/MetaHumans/Ada/Face/FaceEyeLipstickMask",
+                                                        "/Game/MetaHumans/Ada/Face/FaceFoundationBlusherMask",
+                                                        "/Game/MetaHumans/Ada/Face/FaceNormal_MAIN",
+                                                        "/Game/MetaHumans/Ada/Face/FaceNormal_WM1",
+                                                        "/Game/MetaHumans/Ada/Face/FaceNormal_WM2",
+                                                        "/Game/MetaHumans/Ada/Face/FaceNormal_WM3",
+                                                        "/Game/MetaHumans/Ada/Face/FaceRoughness_MAIN",
+                                                        "/Game/MetaHumans/Common/Face/Textures/Default_SecColors",
+                                                        "/Game/MetaHumans/Common/Materials/HighlightsTextures/HighlightMask_contrasty",
+                                                        "/Game/MetaHumans/Common/Materials/Textures/T_SkinMicroNormal",
+                                                        "/Game/MetaHumans/Common/Textures/T_FlatNormal",
+                                                        "/Game/MetaHumans/Ada/Face/FaceBakedGroomAttributeMap_LOD",
+                                                        "/Game/MetaHumans/Ada/Face/FaceBakedGroomRootTipGradientRegionMasks_LOD",
+                                                        "/Game/MetaHumans/Ada/Face/FaceColor_MAIN_LOD",
+                                                        "/Game/MetaHumans/Ada/Face/FaceNormal_MAIN_LOD",
+                                                        "/Game/MetaHumans/Ada/Face/FaceRoughness_MAIN_LOD",
+                                                        "/Game/MetaHumans/Ada/Face/T_BakedNormal_LOD3",
+                                                        "/Game/MetaHumans/Ada/Face/T_BakedNormal_LOD4",
+                                                        "/Game/MetaHumans/Ada/Face/FaceBakedGroomAttributeMap_LOD1",
+                                                        "/Game/MetaHumans/Ada/Face/FaceBakedGroomRootTipGradientRegionMasks_LOD1",
+                                                        "/Game/MetaHumans/Ada/Face/FaceColor_MAIN_LOD1",
+                                                        "/Game/MetaHumans/Ada/Face/FaceNormal_MAIN_LOD1",
+                                                        "/Game/MetaHumans/Ada/Face/FaceRoughness_MAIN_LOD1",
+                                                        "/Game/MetaHumans/Ada/Face/T_BakedNormal_LOD5",
+                                                        "/Game/MetaHumans/Common/FemaleHair/Textures/Eyelashes_L_SlightCurl_Cards/Eyelashes_L_SlightCurl_Coverage",
+                                                        "/Game/MetaHumans/Common/Materials/HighlightsTextures/HighlightMask_medium",
+                                                        "/Game/MetaHumans/Taro/Face/FaceBakedGroomAttributeMap",
+                                                        "/Game/MetaHumans/Taro/Face/FaceBakedGroomRootTipGradientRegionMasks",
+                                                        "/Game/MetaHumans/Taro/Face/FaceCavity_MAIN",
+                                                        "/Game/MetaHumans/Taro/Face/FaceColor_CM1",
+                                                        "/Game/MetaHumans/Taro/Face/FaceColor_CM2",
+                                                        "/Game/MetaHumans/Taro/Face/FaceColor_CM3",
+                                                        "/Game/MetaHumans/Taro/Face/FaceColor_MAIN",
+                                                        "/Game/MetaHumans/Taro/Face/FaceEyeLipstickMask",
+                                                        "/Game/MetaHumans/Taro/Face/FaceFoundationBlusherMask",
+                                                        "/Game/MetaHumans/Taro/Face/FaceNormal_MAIN",
+                                                        "/Game/MetaHumans/Taro/Face/FaceNormal_WM1",
+                                                        "/Game/MetaHumans/Taro/Face/FaceNormal_WM2",
+                                                        "/Game/MetaHumans/Taro/Face/FaceNormal_WM3",
+                                                        "/Game/MetaHumans/Taro/Face/FaceRoughness_MAIN",
+                                                        "/Game/MetaHumans/Taro/Face/T_BakedNormal_LOD3",
+                                                        "/Game/MetaHumans/Taro/Face/T_BakedNormal_LOD4",
+                                                        "/Game/MetaHumans/Taro/Face/FaceBakedGroomAttributeMap_LOD",
+                                                        "/Game/MetaHumans/Taro/Face/FaceBakedGroomRootTipGradientRegionMasks_LOD",
+                                                        "/Game/MetaHumans/Taro/Face/FaceColor_MAIN_LOD",
+                                                        "/Game/MetaHumans/Taro/Face/FaceNormal_MAIN_LOD",
+                                                        "/Game/MetaHumans/Taro/Face/FaceRoughness_MAIN_LOD",
+                                                        "/Game/MetaHumans/Taro/Face/T_BakedNormal_LOD5",
+                                                        "/Game/MetaHumans/Common/MaleHair/Textures/Eyelashes_S_Sparse_Cards/Eyelashes_S_Sparse_Coverage",
+                                                        "/Game/MetaHumans/Common/Female/Medium/NormalWeight/Tops/Shirt/f_med_nrw_top_shirt_nrm_CtrlRig",
+                                                        "/Game/MetaHumans/Common/Female/Medium/NormalWeight/Shoes/CasualSneakers/mh_ShoeTongue_CtrlRig",
+                                                        "/Game/MetaHumans/Common/Controls/MHGizmoLibrary",
+                                                        "/Game/MetaHumans/Common/Face/Face_ControlBoard_CtrlRig",
+                                                        "/Game/MetaHumans/Common/Face/Face_Archetype_Skeleton",
+                                                        "/Game/MetaHumans/Ada/FemaleHair/Hair/Eyebrows_M_Thin_CardsMesh_Group0_LOD0",
+                                                        "/Game/MetaHumans/Ada/FemaleHair/Hair/Eyebrows_M_Thin_CardsMesh_Group0_LOD1",
+                                                        "/Game/MetaHumans/Ada/FemaleHair/Hair/Eyebrows_M_Thin_CardsMesh_Group0_LOD2",
+                                                        "/Game/MetaHumans/Ada/FemaleHair/Hair/Eyebrows_M_Thin_CardsMesh_Group0_LOD3",
+                                                        "/Game/MetaHumans/Ada/FemaleHair/Hair/Eyebrows_M_Thin_CardsMesh_Group0_LOD4",
+                                                        "/Game/MetaHumans/Common/FemaleHair/Textures/Eyebrows_M_Thin_Cards/Compact/Eyebrows_M_Thin_CardsAtlas_Attribute",
+                                                        "/Game/MetaHumans/Common/FemaleHair/Textures/Eyebrows_M_Thin_Cards/Compact/Eyebrows_M_Thin_CardsAtlas_Tangent",
+                                                        "/Game/MetaHumans/Ada/FemaleHair/Hair/Hair_S_Coil_CardsMesh_Group0_LOD0",
+                                                        "/Game/MetaHumans/Ada/FemaleHair/Hair/Hair_S_Coil_CardsMesh_Group0_LOD1",
+                                                        "/Game/MetaHumans/Ada/FemaleHair/Hair/Hair_S_Coil_CardsMesh_Group0_LOD2",
+                                                        "/Game/MetaHumans/Ada/FemaleHair/Hair/Hair_S_Coil_CardsMesh_Group0_LOD3",
+                                                        "/Game/MetaHumans/Ada/FemaleHair/Hair/Hair_S_Coil_CardsMesh_Group0_LOD4",
+                                                        "/Game/MetaHumans/Ada/FemaleHair/Helmets/Hair_S_Coil_Helmet_LOD5",
+                                                        "/Game/MetaHumans/Ada/FemaleHair/Helmets/Hair_S_Coil_Helmet_LOD6",
+                                                        "/Game/MetaHumans/Ada/FemaleHair/Helmets/Hair_S_Coil_Helmet_LOD7",
+                                                        "/Game/MetaHumans/Common/FemaleHair/Textures/Hair_S_Coil/Compact/Hair_S_Coil_ColorXYDepthGroupID",
+                                                        "/Game/MetaHumans/Common/FemaleHair/Textures/Hair_S_Coil/Compact/Hair_S_Coil_RootUVSeedCoverage",
+                                                        "/Game/MetaHumans/Common/FemaleHair/Textures/Hair_S_Coil/Compact/Hair_S_Coil_TangentStrandU",
+                                                        "/Game/MetaHumans/Common/FemaleHair/Textures/Hair_S_Coil_Cards/Compact/Hair_S_Coil_CardsAtlas_Attribute",
+                                                        "/Game/MetaHumans/Common/FemaleHair/Textures/Hair_S_Coil_Cards/Compact/Hair_S_Coil_CardsAtlas_Tangent",
+                                                        "/Game/MetaHumans/Common/Materials/Flats/shs_flats_AO",
+                                                        "/Game/MetaHumans/Common/Materials/Flats/shs_flats_Mask",
+                                                        "/Game/MetaHumans/Common/Materials/Flats/shs_flats_N",
+                                                        "/Game/MetaHumans/Ada/Body/BodyBaseColor",
+                                                        "/Game/MetaHumans/Common/Female/Textures/female_002/8K/female_body_cavity_map",
+                                                        "/Game/MetaHumans/Common/Female/Textures/female_002/8K/female_body_normal_map",
+                                                        "/Game/MetaHumans/Common/Female/Textures/female_002/8K/female_body_roughness_map",
+                                                        "/Game/MetaHumans/Common/Female/Textures/Shared/8K/female_body_mask_map",
+                                                        "/Game/MetaHumans/Common/Female/Textures/Shared/8K/female_underwear_color_map",
+                                                        "/Game/MetaHumans/Common/Materials/Shirt/Female/f_top_shirt_AO",
+                                                        "/Game/MetaHumans/Common/Materials/Shirt/Female/f_top_shirt_Mask",
+                                                        "/Game/MetaHumans/Common/Materials/Shirt/Female/f_top_shirt_N",
+                                                        "/Game/MetaHumans/Common/Materials/Textures/Clothing/Micros/micro_pp_oxford_N",
+                                                        "/Game/MetaHumans/Common/Materials/Slacks/btm_slacks_AO",
+                                                        "/Game/MetaHumans/Common/Materials/Slacks/btm_slacks_Mask",
+                                                        "/Game/MetaHumans/Common/Materials/Slacks/btm_slacks_N",
+                                                        "/Game/MetaHumans/Common/Materials/Slacks/f_med_nrw_btm_slacks_nrm_custom_stitch",
+                                                        "/Game/MetaHumans/Common/Materials/Textures/Clothing/Macros/macro_heather_04_Vertical",
+                                                        "/Game/MetaHumans/Common/Materials/Textures/Clothing/Micros/micro_knit_front_H",
+                                                        "/Game/MetaHumans/Common/Materials/Textures/Clothing/Micros/micro_knit_front_N",
+                                                        "/Game/MetaHumans/Common/Materials/Textures/Clothing/Wrinkles/memory_wrinkles_normal",
+                                                        "/Game/MetaHumans/Common/Common/MetaHuman_LODSettings_Cinematic",
+                                                        "/Game/MetaHumans/Common/Female/Medium/NormalWeight/Body/metahuman_base_skel",
+                                                        "/Game/MetaHumans/Common/Face/Materials/M_Cartilage",
+                                                        "/Game/MetaHumans/Common/Common/Face_Archetype_LODSettings_Cinematic",
+                                                        "/Game/MetaHumans/Common/Face/Face_Archetype_Physics",
+                                                        "/Game/MetaHumans/Common/Common/MetaHuman_Clothing_LODSettings_Cinematic",
+                                                        "/Game/MetaHumans/Common/Female/Medium/NormalWeight/Tops/Shirt/f_med_nrw_top_shirt_nrm_PhysicsAsset",
+                                                        "/Game/MetaHumans/Common/Female/Medium/NormalWeight/Tops/Shirt/f_med_nrw_top_shirt_nrm_Skeleton",
+                                                        "/Game/MetaHumans/Common/MaleHair/Textures/Goatee_S_ChinStrap_Cards/Compact/Goatee_S_ChinStrap_CardsAtlas_Attribute",
+                                                        "/Game/MetaHumans/Common/MaleHair/Textures/Goatee_S_ChinStrap_Cards/Compact/Goatee_S_ChinStrap_CardsAtlas_Tangent",
+                                                        "/Game/MetaHumans/Taro/MaleHair/Hair/Goatee_S_ChinStrap_CardsMesh_Group0_LOD0",
+                                                        "/Game/MetaHumans/Taro/MaleHair/Hair/Goatee_S_ChinStrap_CardsMesh_Group0_LOD1",
+                                                        "/Game/MetaHumans/Taro/MaleHair/Hair/Goatee_S_ChinStrap_CardsMesh_Group0_LOD2",
+                                                        "/Game/MetaHumans/Taro/MaleHair/Hair/Goatee_S_ChinStrap_CardsMesh_Group0_LOD3",
+                                                        "/Game/MetaHumans/Taro/MaleHair/Hair/Goatee_S_ChinStrap_CardsMesh_Group0_LOD4",
+                                                        "/Game/MetaHumans/Common/MaleHair/Textures/Hair_M_SideSweptFringe/Compact/Hair_M_SideSweptFringe_ColorXYDepthGroupID",
+                                                        "/Game/MetaHumans/Common/MaleHair/Textures/Hair_M_SideSweptFringe/Compact/Hair_M_SideSweptFringe_RootUVSeedCoverage",
+                                                        "/Game/MetaHumans/Common/MaleHair/Textures/Hair_M_SideSweptFringe/Compact/Hair_M_SideSweptFringe_TangentStrandU",
+                                                        "/Game/MetaHumans/Common/MaleHair/Textures/Hair_M_SideSweptFringe_Cards/Compact/Hair_M_SideSweptFringe_CardsAtlas_Attribute",
+                                                        "/Game/MetaHumans/Common/MaleHair/Textures/Hair_M_SideSweptFringe_Cards/Compact/Hair_M_SideSweptFringe_CardsAtlas_Tangent",
+                                                        "/Game/MetaHumans/Taro/MaleHair/Hair/Hair_M_SideSweptFringe_CardsMesh_Group0_LOD0",
+                                                        "/Game/MetaHumans/Taro/MaleHair/Hair/Hair_M_SideSweptFringe_CardsMesh_Group0_LOD1",
+                                                        "/Game/MetaHumans/Taro/MaleHair/Hair/Hair_M_SideSweptFringe_CardsMesh_Group0_LOD2",
+                                                        "/Game/MetaHumans/Taro/MaleHair/Hair/Hair_M_SideSweptFringe_CardsMesh_Group0_LOD3",
+                                                        "/Game/MetaHumans/Taro/MaleHair/Hair/Hair_M_SideSweptFringe_CardsMesh_Group0_LOD4",
+                                                        "/Game/MetaHumans/Taro/MaleHair/Helmets/Hair_M_SideSweptFringe_Mesh_LOD5",
+                                                        "/Game/MetaHumans/Taro/MaleHair/Helmets/Hair_M_SideSweptFringe_Mesh_LOD6",
+                                                        "/Game/MetaHumans/Taro/MaleHair/Helmets/Hair_M_SideSweptFringe_Mesh_LOD7",
+                                                        "/Game/MetaHumans/Common/MaleHair/Textures/Mustache_L_Wavy_Cards/Compact/Mustache_L_Wavy_CardsAtlas_Attribute",
+                                                        "/Game/MetaHumans/Common/MaleHair/Textures/Mustache_L_Wavy_Cards/Compact/Mustache_L_Wavy_CardsAtlas_Tangent",
+                                                        "/Game/MetaHumans/Taro/MaleHair/Hair/Mustache_L_Wavy_CardsMesh_Group0_LOD0",
+                                                        "/Game/MetaHumans/Taro/MaleHair/Hair/Mustache_L_Wavy_CardsMesh_Group0_LOD1",
+                                                        "/Game/MetaHumans/Taro/MaleHair/Hair/Mustache_L_Wavy_CardsMesh_Group0_LOD2",
+                                                        "/Game/MetaHumans/Taro/MaleHair/Hair/Mustache_L_Wavy_CardsMesh_Group0_LOD3",
+                                                        "/Game/MetaHumans/Taro/MaleHair/Hair/Mustache_L_Wavy_CardsMesh_Group0_LOD4",
+                                                        "/Game/MetaHumans/Common/MaleHair_pfn/Textures/Eyebrows_L_Scraggly_Cards/Compact/Eyebrows_L_Scraggly_CardsAtlas_Attribute",
+                                                        "/Game/MetaHumans/Common/MaleHair_pfn/Textures/Eyebrows_L_Scraggly_Cards/Compact/Eyebrows_L_Scraggly_CardsAtlas_Tangent",
+                                                        "/Game/MetaHumans/Taro/MaleHair_pfn/Hair/Eyebrows_L_Scraggly_CardsMesh_Group0_LOD0",
+                                                        "/Game/MetaHumans/Taro/MaleHair_pfn/Hair/Eyebrows_L_Scraggly_CardsMesh_Group0_LOD1",
+                                                        "/Game/MetaHumans/Taro/MaleHair_pfn/Hair/Eyebrows_L_Scraggly_CardsMesh_Group0_LOD2",
+                                                        "/Game/MetaHumans/Taro/MaleHair_pfn/Hair/Eyebrows_L_Scraggly_CardsMesh_Group0_LOD3",
+                                                        "/Game/MetaHumans/Taro/MaleHair_pfn/Hair/Eyebrows_L_Scraggly_CardsMesh_Group0_LOD4",
+                                                        "/Game/MetaHumans/Common/Materials/ClothingPrints/Graphics/outdoorDoodle",
+                                                        "/Game/MetaHumans/Common/Materials/Hoodie/top_hoodie_AO",
+                                                        "/Game/MetaHumans/Common/Materials/Hoodie/top_hoodie_Mask",
+                                                        "/Game/MetaHumans/Common/Materials/Hoodie/top_hoodie_N",
+                                                        "/Game/MetaHumans/Common/Materials/Textures/Clothing/Macros/macro_heather_04",
+                                                        "/Game/MetaHumans/Common/Materials/Textures/Clothing/Macros/macro_linen_rbess3s_4K",
+                                                        "/Game/MetaHumans/Common/Materials/Textures/Clothing/Micros/micro_doubleKnit_front_AOHCA_M",
+                                                        "/Game/MetaHumans/Common/Materials/Textures/Clothing/Micros/micro_knit_front_AOHCA_M",
+                                                        "/Game/MetaHumans/Common/Materials/Jeans/btm_jeans_nrm_AO",
+                                                        "/Game/MetaHumans/Common/Materials/Jeans/btm_jeans_nrm_D",
+                                                        "/Game/MetaHumans/Common/Materials/Jeans/btm_jeans_nrm_Mask",
+                                                        "/Game/MetaHumans/Common/Materials/Jeans/btm_jeans_nrm_N",
+                                                        "/Game/MetaHumans/Common/Materials/Jeans/btm_jeans_nrm_tile_overlay_D",
+                                                        "/Game/MetaHumans/Common/Materials/Textures/Clothing/Macros/macro_pilling_N",
+                                                        "/Game/MetaHumans/Common/Materials/Textures/Clothing/Micros/micro_jeans_tile_N",
+                                                        "/Game/MetaHumans/Common/Male/Textures/male_001/8K/male_body_cavity_map",
+                                                        "/Game/MetaHumans/Common/Male/Textures/male_001/8K/male_body_normal_map",
+                                                        "/Game/MetaHumans/Common/Male/Textures/male_001/8K/male_body_roughness_map",
+                                                        "/Game/MetaHumans/Common/Male/Textures/Shared/8K/male_body_mask_map",
+                                                        "/Game/MetaHumans/Common/Male/Textures/Shared/8K/male_underwear_color_map",
+                                                        "/Game/MetaHumans/Taro/Body/BodyBaseColor",
+                                                        "/Game/MetaHumans/Common/Materials/RunningShoes/shs_runningshoes_AO",
+                                                        "/Game/MetaHumans/Common/Materials/RunningShoes/shs_runningshoes_Mask",
+                                                        "/Game/MetaHumans/Common/Materials/RunningShoes/shs_runningshoes_N",
+                                                        "/Game/MetaHumans/Common/Materials/RunningShoes/shs_runningshoes_nrm_detailTx_02",
+                                                        "/Game/MetaHumans/Common/Materials/RunningShoes/shs_runningshoes_nrm_detailTx_N",
+                                                        "/Game/MetaHumans/Common/Materials/RunningShoes/shs_runningshoes_sole_mask",
+                                                        "/Game/MetaHumans/Common/Materials/Textures/Clothing/Macros/macro_heather_04_normal",
+                                                        "/Game/MetaHumans/Common/Materials/Textures/Clothing/Macros/macro_linen_rbess3s_4K_02",
+                                                        "/Game/MetaHumans/Common/Male/Medium/NormalWeight/Bottoms/Jeans/m_med_nrw_btm_jeans_nrm_Physics",
+                                                        "/Game/MetaHumans/Common/Female/Medium/NormalWeight/Shoes/CasualSneakers/mh_casualsneakers_Skeleton",
+                                                        "/Game/MetaHumans/Common/Male/Medium/NormalWeight/Shoes/RunningShoes/m_med_nrw_shs_runningshoes_Physics",
+                                                        "/Game/MetaHumans/Common/Male/Medium/NormalWeight/Tops/Hoodie/Meshes/m_med_nrw_top_hoodie_nrm_Skeleton",
+                                                        "/Game/MetaHumans/Common/Materials/RigidBody_PhysicsMaterial",
+                                                        "/Game/MetaHumans/Common/Male/Medium/NormalWeight/Tops/Hoodie/Meshes/m_med_nrw_top_hoodie_strings_Physics",
+                                                        "/Game/Animation/f_sample_anim",
+                                                        "/Game/Animation/m_sample_anim",
+                                                        "/Game/Sequencer/MetaHumanSample_Sequence",
+                                                        "/Game/MetaHumans/Common/Male/Medium/NormalWeight/Tops/Hoodie/Meshes/m_med_nrw_top_hoodie_bake_pose"
+                                                    ]
+                                     },
+                          "openAssets":  {
+                                             "returnValue":  [
+
+                                                             ]
+                                         },
+                          "editorCamera":  {
+                                               "returnValue":  {
+                                                                   "location":  {
+                                                                                    "x":  84.699044000000001,
+                                                                                    "y":  -22.861982999999999,
+                                                                                    "z":  170.43570099999999
+                                                                                },
+                                                                   "rotation":  {
+                                                                                    "pitch":  14.126463000000001,
+                                                                                    "yaw":  -0.90634199999999709,
+                                                                                    "roll":  -2.5622936572388361E-17
+                                                                                },
+                                                                   "scale":  {
+                                                                                 "x":  1,
+                                                                                 "y":  1,
+                                                                                 "z":  1
+                                                                             }
+                                                               }
+                                           },
+                          "slateWindows":  {
+                                               "returnValue":  "[{\"index\": 0, \"title\": \"MetaHumans - 虚幻编辑器\"}, {\"index\": 1, \"title\": \"消息日志\"}]"
+                                           },
+                          "slateSnapshot":  {
+                                                "included":  false
+                                            }
+                      },
+    "notes":  [
+                  "This script only performs MCP initialize, load_toolset, and read-only inventory calls.",
+                  "It does not create, move, delete, save, or modify UE assets.",
+                  "SceneTools.find_actors uses an empty tag string to list all actors because the schema marks tag as required."
+              ]
+}

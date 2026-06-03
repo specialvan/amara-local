@@ -1,0 +1,319 @@
+﻿{
+    "generatedAt":  "2026-06-03T19:16:43.3583131+08:00",
+    "uri":  "http://127.0.0.1:8585/mcp",
+    "protocolVersion":  "2025-11-25",
+    "sessionIdPresent":  true,
+    "loadedToolsets":  [
+                           {
+                               "ok":  true,
+                               "message":  "Loaded 16 tools from \u0027toolset_registry.toolsets.core.asset.AssetTools\u0027:\n- toolset_registry.toolsets.core.asset.AssetTools.write_file -- Writes text content to a file on disk.\n\n        Only files within the current...\n- toolset_registry.toolsets.core.asset.AssetTools.read_file -- Reads a text file from disk and returns its contents.\n\n        Only files wit...\n- toolset_registry.toolsets.core.asset.AssetTools.get_plugin_content_paths -- Returns the root content paths for project-local plugins that have content.\n\n...\n- toolset_registry.toolsets.core.asset.AssetTools.get_dependencies -- Lists assets that the specified asset depends on.\n\n        Args:\n            ...\n- toolset_registry.toolsets.core.asset.AssetTools.get_referencers -- Lists assets that reference the specified asset.\n\n        Args:\n            a...\n- toolset_registry.toolsets.core.asset.AssetTools.can_edit_asset -- Checks whether an asset can be edited.\n\n        Args:\n            asset_path:...\n- toolset_registry.toolsets.core.asset.AssetTools.is_dirty -- Checks whether an asset has unsaved changes.\n\n        Args:\n            asset...\n- toolset_registry.toolsets.core.asset.AssetTools.save_assets -- Saves assets to disk.\n\n        Args:\n            asset_paths: The paths to th...\n- toolset_registry.toolsets.core.asset.AssetTools.load_asset -- Loads an asset from the project.\n\n        Args:\n            asset_path: The p...\n- toolset_registry.toolsets.core.asset.AssetTools.find_assets -- Searches the project for assets that match specific criteria.\n\n        Args:\n...\n- toolset_registry.toolsets.core.asset.AssetTools.delete -- Deletes an asset or folder.\n\n        Args:\n            path: The current loca...\n- toolset_registry.toolsets.core.asset.AssetTools.move -- Moves or renames an asset or folder.\n\n        Args:\n            path: The cur...\n- toolset_registry.toolsets.core.asset.AssetTools.duplicate -- Makes a copy of a folder or asset.\n\n        Args:\n            path: The curre...\n- toolset_registry.toolsets.core.asset.AssetTools.exists -- Determines if a folder or asset exists.\n\n        Args:\n            path: The ...\n- toolset_registry.toolsets.core.asset.AssetTools.list_folders -- Lists the folders contained within a folder.\n\n        Args:\n            root:...\n- toolset_registry.toolsets.core.asset.AssetTools.create_folder -- Creates a folder at the specified path.\n\n        Args:\n            path: The ...\n",
+                               "toolset":  "toolset_registry.toolsets.core.asset.AssetTools"
+                           },
+                           {
+                               "ok":  true,
+                               "message":  "Toolset \u0027toolset_registry.toolsets.core.scene.SceneTools\u0027 is already loaded.",
+                               "toolset":  "toolset_registry.toolsets.core.scene.SceneTools"
+                           },
+                           {
+                               "ok":  true,
+                               "message":  "Loaded 17 tools from \u0027ToolsetRegistry.EditorAppToolset\u0027:\n- ToolsetRegistry.EditorAppToolset.WorldPosToScreenCoords -- Converts a world-space position into normalized screen space based on the edi...\n- ToolsetRegistry.EditorAppToolset.SetContentBrowserPath -- Navigates the active content browser to the specified folder path.\n- ToolsetRegistry.EditorAppToolset.SetCameraTransform -- Sets the position and rotation of the level viewport camera.\n- ToolsetRegistry.EditorAppToolset.SelectAssets -- Selects the specified assets in the content browser.\nCompletes once the conte...\n- ToolsetRegistry.EditorAppToolset.SelectActors -- Selects the specified actors in the current scene.\n- ToolsetRegistry.EditorAppToolset.SearchCVars -- Finds all console variables that contain a given name.\n- ToolsetRegistry.EditorAppToolset.ScreenCoordsToWorld -- Finds the world position of the nearest solid object at a given set of normal...\n- ToolsetRegistry.EditorAppToolset.OpenEditorForAsset -- Opens an asset editor for the specified asset.\n- ToolsetRegistry.EditorAppToolset.GetVisibleActors -- Returns all actors in the current level whose bounds intersect the viewport f...\n- ToolsetRegistry.EditorAppToolset.GetSelectedAssets -- Gets the list of assets selected in the content browser.\n- ToolsetRegistry.EditorAppToolset.GetSelectedActors -- Gets the currently selected actors in the level editor.\n- ToolsetRegistry.EditorAppToolset.GetOpenAssets -- Gets the list of assets currently open in asset editors.\n- ToolsetRegistry.EditorAppToolset.GetContentBrowserPath -- Gets the current path of the active content browser.\n- ToolsetRegistry.EditorAppToolset.GetCameraTransform -- Returns the position and rotation of the level viewport camera.\n- ToolsetRegistry.EditorAppToolset.FocusOnActors -- Repositions the level editor camera to focus on the specified actors.\nCannot ...\n- ToolsetRegistry.EditorAppToolset.CaptureEditorImage -- Captures an image of the entire editor application as the user sees it.\n- ToolsetRegistry.EditorAppToolset.CaptureAssetImage -- Generates an image of an asset. For the current level, a viewport screenshot ...\n",
+                               "toolset":  "ToolsetRegistry.EditorAppToolset"
+                           },
+                           {
+                               "ok":  true,
+                               "message":  "Toolset \u0027SlateInspectorToolset.SlateInspectorToolset\u0027 is already loaded.",
+                               "toolset":  "SlateInspectorToolset.SlateInspectorToolset"
+                           }
+                       ],
+    "readOnlyCalls":  {
+                          "currentLevel":  {
+                                               "returnValue":  "/Temp/Untitled_1"
+                                           },
+                          "actors":  {
+                                         "count":  138,
+                                         "sample":  [
+                                                        {
+                                                            "refPath":  "/Temp/Untitled_1.Untitled_1:PersistentLevel.LandscapeStreamingProxy_D7T4VF4LBP34PHV9XOEVM5TIG_1_0_0_0"
+                                                        },
+                                                        {
+                                                            "refPath":  "/Temp/Untitled_1.Untitled_1:PersistentLevel.HLOD0_Instancing_00000000ce213f8d"
+                                                        },
+                                                        {
+                                                            "refPath":  "/Temp/Untitled_1.Untitled_1:PersistentLevel.LandscapeStreamingProxy_D7T4VF4LBP34PHV9XOEVM5TIG_1_2_7_0"
+                                                        },
+                                                        {
+                                                            "refPath":  "/Temp/Untitled_1.Untitled_1:PersistentLevel.HLOD0_Instancing_000000004df8876d"
+                                                        },
+                                                        {
+                                                            "refPath":  "/Temp/Untitled_1.Untitled_1:PersistentLevel.PlayerStart_UAID_F02F74551BF5599B01_1153002503"
+                                                        },
+                                                        {
+                                                            "refPath":  "/Temp/Untitled_1.Untitled_1:PersistentLevel.HLOD0_Instancing_00000000b6da7064"
+                                                        },
+                                                        {
+                                                            "refPath":  "/Temp/Untitled_1.Untitled_1:PersistentLevel.SkyLight_UAID_A85E45CFE40401D200_1470380759"
+                                                        },
+                                                        {
+                                                            "refPath":  "/Temp/Untitled_1.Untitled_1:PersistentLevel.LandscapeStreamingProxy_D7T4VF4LBP34PHV9XOEVM5TIG_1_7_5_0"
+                                                        },
+                                                        {
+                                                            "refPath":  "/Temp/Untitled_1.Untitled_1:PersistentLevel.HLOD0_Instancing_00000000409edf19"
+                                                        },
+                                                        {
+                                                            "refPath":  "/Temp/Untitled_1.Untitled_1:PersistentLevel.LandscapeStreamingProxy_D7T4VF4LBP34PHV9XOEVM5TIG_1_3_2_0"
+                                                        },
+                                                        {
+                                                            "refPath":  "/Temp/Untitled_1.Untitled_1:PersistentLevel.LandscapeStreamingProxy_D7T4VF4LBP34PHV9XOEVM5TIG_1_4_0_0"
+                                                        },
+                                                        {
+                                                            "refPath":  "/Temp/Untitled_1.Untitled_1:PersistentLevel.LandscapeStreamingProxy_D7T4VF4LBP34PHV9XOEVM5TIG_1_6_6_0"
+                                                        },
+                                                        {
+                                                            "refPath":  "/Temp/Untitled_1.Untitled_1:PersistentLevel.HLOD0_Instancing_00000000e2b069c3"
+                                                        },
+                                                        {
+                                                            "refPath":  "/Temp/Untitled_1.Untitled_1:PersistentLevel.HLOD0_Instancing_00000000c67dd055"
+                                                        },
+                                                        {
+                                                            "refPath":  "/Temp/Untitled_1.Untitled_1:PersistentLevel.LandscapeStreamingProxy_D7T4VF4LBP34PHV9XOEVM5TIG_1_5_7_0"
+                                                        },
+                                                        {
+                                                            "refPath":  "/Temp/Untitled_1.Untitled_1:PersistentLevel.HLOD0_Instancing_000000006f281387"
+                                                        },
+                                                        {
+                                                            "refPath":  "/Temp/Untitled_1.Untitled_1:PersistentLevel.LandscapeStreamingProxy_D7T4VF4LBP34PHV9XOEVM5TIG_1_1_3_0"
+                                                        },
+                                                        {
+                                                            "refPath":  "/Temp/Untitled_1.Untitled_1:PersistentLevel.HLOD0_Instancing_000000008d245922"
+                                                        },
+                                                        {
+                                                            "refPath":  "/Temp/Untitled_1.Untitled_1:PersistentLevel.LandscapeStreamingProxy_D7T4VF4LBP34PHV9XOEVM5TIG_1_0_1_0"
+                                                        },
+                                                        {
+                                                            "refPath":  "/Temp/Untitled_1.Untitled_1:PersistentLevel.LandscapeStreamingProxy_D7T4VF4LBP34PHV9XOEVM5TIG_1_3_0_0"
+                                                        },
+                                                        {
+                                                            "refPath":  "/Temp/Untitled_1.Untitled_1:PersistentLevel.HLOD0_Instancing_00000000caf01cac"
+                                                        },
+                                                        {
+                                                            "refPath":  "/Temp/Untitled_1.Untitled_1:PersistentLevel.LandscapeStreamingProxy_D7T4VF4LBP34PHV9XOEVM5TIG_1_7_0_0"
+                                                        },
+                                                        {
+                                                            "refPath":  "/Temp/Untitled_1.Untitled_1:PersistentLevel.HLOD0_Instancing_00000000cd24eff3"
+                                                        },
+                                                        {
+                                                            "refPath":  "/Temp/Untitled_1.Untitled_1:PersistentLevel.HLOD0_Instancing_00000000f37d3085"
+                                                        },
+                                                        {
+                                                            "refPath":  "/Temp/Untitled_1.Untitled_1:PersistentLevel.HLOD0_Instancing_000000008b2c1b91"
+                                                        },
+                                                        {
+                                                            "refPath":  "/Temp/Untitled_1.Untitled_1:PersistentLevel.HLOD0_Instancing_000000009757b31d"
+                                                        },
+                                                        {
+                                                            "refPath":  "/Temp/Untitled_1.Untitled_1:PersistentLevel.LandscapeStreamingProxy_D7T4VF4LBP34PHV9XOEVM5TIG_1_7_2_0"
+                                                        },
+                                                        {
+                                                            "refPath":  "/Temp/Untitled_1.Untitled_1:PersistentLevel.LandscapeStreamingProxy_D7T4VF4LBP34PHV9XOEVM5TIG_1_6_4_0"
+                                                        },
+                                                        {
+                                                            "refPath":  "/Temp/Untitled_1.Untitled_1:PersistentLevel.LandscapeStreamingProxy_D7T4VF4LBP34PHV9XOEVM5TIG_1_6_1_0"
+                                                        },
+                                                        {
+                                                            "refPath":  "/Temp/Untitled_1.Untitled_1:PersistentLevel.HLOD0_Instancing_000000003d42f5b8"
+                                                        },
+                                                        {
+                                                            "refPath":  "/Temp/Untitled_1.Untitled_1:PersistentLevel.HLOD0_Instancing_000000007882c2b0"
+                                                        },
+                                                        {
+                                                            "refPath":  "/Temp/Untitled_1.Untitled_1:PersistentLevel.LandscapeStreamingProxy_D7T4VF4LBP34PHV9XOEVM5TIG_1_1_1_0"
+                                                        },
+                                                        {
+                                                            "refPath":  "/Temp/Untitled_1.Untitled_1:PersistentLevel.LandscapeStreamingProxy_D7T4VF4LBP34PHV9XOEVM5TIG_1_0_7_0"
+                                                        },
+                                                        {
+                                                            "refPath":  "/Temp/Untitled_1.Untitled_1:PersistentLevel.DirectionalLight_UAID_A85E45CFE40401D200_1470382761"
+                                                        },
+                                                        {
+                                                            "refPath":  "/Temp/Untitled_1.Untitled_1:PersistentLevel.LandscapeStreamingProxy_D7T4VF4LBP34PHV9XOEVM5TIG_1_4_5_0"
+                                                        },
+                                                        {
+                                                            "refPath":  "/Temp/Untitled_1.Untitled_1:PersistentLevel.HLOD0_Instancing_0000000019da8926"
+                                                        },
+                                                        {
+                                                            "refPath":  "/Temp/Untitled_1.Untitled_1:PersistentLevel.LandscapeStreamingProxy_D7T4VF4LBP34PHV9XOEVM5TIG_1_7_7_0"
+                                                        },
+                                                        {
+                                                            "refPath":  "/Temp/Untitled_1.Untitled_1:PersistentLevel.HLOD0_Instancing_000000003122e25f"
+                                                        },
+                                                        {
+                                                            "refPath":  "/Temp/Untitled_1.Untitled_1:PersistentLevel.LandscapeStreamingProxy_D7T4VF4LBP34PHV9XOEVM5TIG_1_1_2_0"
+                                                        },
+                                                        {
+                                                            "refPath":  "/Temp/Untitled_1.Untitled_1:PersistentLevel.HLOD0_Instancing_00000000ebbfe662"
+                                                        },
+                                                        {
+                                                            "refPath":  "/Temp/Untitled_1.Untitled_1:PersistentLevel.LandscapeStreamingProxy_D7T4VF4LBP34PHV9XOEVM5TIG_1_7_1_0"
+                                                        },
+                                                        {
+                                                            "refPath":  "/Temp/Untitled_1.Untitled_1:PersistentLevel.LandscapeStreamingProxy_D7T4VF4LBP34PHV9XOEVM5TIG_1_6_2_0"
+                                                        },
+                                                        {
+                                                            "refPath":  "/Temp/Untitled_1.Untitled_1:PersistentLevel.HLOD0_Instancing_00000000b5e934d3"
+                                                        },
+                                                        {
+                                                            "refPath":  "/Temp/Untitled_1.Untitled_1:PersistentLevel.HLOD0_Instancing_000000004955f843"
+                                                        },
+                                                        {
+                                                            "refPath":  "/Temp/Untitled_1.Untitled_1:PersistentLevel.HLOD0_Instancing_000000003808e17f"
+                                                        },
+                                                        {
+                                                            "refPath":  "/Temp/Untitled_1.Untitled_1:PersistentLevel.LandscapeStreamingProxy_D7T4VF4LBP34PHV9XOEVM5TIG_1_0_4_0"
+                                                        },
+                                                        {
+                                                            "refPath":  "/Temp/Untitled_1.Untitled_1:PersistentLevel.LandscapeStreamingProxy_D7T4VF4LBP34PHV9XOEVM5TIG_1_2_4_0"
+                                                        },
+                                                        {
+                                                            "refPath":  "/Temp/Untitled_1.Untitled_1:PersistentLevel.LandscapeStreamingProxy_D7T4VF4LBP34PHV9XOEVM5TIG_1_1_5_0"
+                                                        },
+                                                        {
+                                                            "refPath":  "/Temp/Untitled_1.Untitled_1:PersistentLevel.HLOD0_Instancing_000000004840756b"
+                                                        },
+                                                        {
+                                                            "refPath":  "/Temp/Untitled_1.Untitled_1:PersistentLevel.WorldPartitionMiniMap_UAID_3497F631D5890DD300_1296925927"
+                                                        },
+                                                        {
+                                                            "refPath":  "/Temp/Untitled_1.Untitled_1:PersistentLevel.HLOD0_Instancing_0000000059a235de"
+                                                        },
+                                                        {
+                                                            "refPath":  "/Temp/Untitled_1.Untitled_1:PersistentLevel.LandscapeStreamingProxy_D7T4VF4LBP34PHV9XOEVM5TIG_1_4_1_0"
+                                                        },
+                                                        {
+                                                            "refPath":  "/Temp/Untitled_1.Untitled_1:PersistentLevel.LandscapeStreamingProxy_D7T4VF4LBP34PHV9XOEVM5TIG_1_5_5_0"
+                                                        },
+                                                        {
+                                                            "refPath":  "/Temp/Untitled_1.Untitled_1:PersistentLevel.VolumetricCloud_UAID_A85E45CFE40401D200_1470381760"
+                                                        },
+                                                        {
+                                                            "refPath":  "/Temp/Untitled_1.Untitled_1:PersistentLevel.HLOD0_Instancing_000000004bcbb79e"
+                                                        },
+                                                        {
+                                                            "refPath":  "/Temp/Untitled_1.Untitled_1:PersistentLevel.HLOD0_Instancing_00000000bbb6ad66"
+                                                        },
+                                                        {
+                                                            "refPath":  "/Temp/Untitled_1.Untitled_1:PersistentLevel.HLOD0_Instancing_000000004aac2cf3"
+                                                        },
+                                                        {
+                                                            "refPath":  "/Temp/Untitled_1.Untitled_1:PersistentLevel.LandscapeStreamingProxy_D7T4VF4LBP34PHV9XOEVM5TIG_1_3_1_0"
+                                                        },
+                                                        {
+                                                            "refPath":  "/Temp/Untitled_1.Untitled_1:PersistentLevel.HLOD0_Instancing_00000000dcb40cb2"
+                                                        },
+                                                        {
+                                                            "refPath":  "/Temp/Untitled_1.Untitled_1:PersistentLevel.LandscapeStreamingProxy_D7T4VF4LBP34PHV9XOEVM5TIG_1_2_0_0"
+                                                        },
+                                                        {
+                                                            "refPath":  "/Temp/Untitled_1.Untitled_1:PersistentLevel.LandscapeStreamingProxy_D7T4VF4LBP34PHV9XOEVM5TIG_1_6_5_0"
+                                                        },
+                                                        {
+                                                            "refPath":  "/Temp/Untitled_1.Untitled_1:PersistentLevel.LandscapeStreamingProxy_D7T4VF4LBP34PHV9XOEVM5TIG_1_4_2_0"
+                                                        },
+                                                        {
+                                                            "refPath":  "/Temp/Untitled_1.Untitled_1:PersistentLevel.LandscapeStreamingProxy_D7T4VF4LBP34PHV9XOEVM5TIG_1_2_3_0"
+                                                        },
+                                                        {
+                                                            "refPath":  "/Temp/Untitled_1.Untitled_1:PersistentLevel.HLOD0_Instancing_00000000e4e3cadb"
+                                                        },
+                                                        {
+                                                            "refPath":  "/Temp/Untitled_1.Untitled_1:PersistentLevel.LandscapeStreamingProxy_D7T4VF4LBP34PHV9XOEVM5TIG_1_4_4_0"
+                                                        },
+                                                        {
+                                                            "refPath":  "/Temp/Untitled_1.Untitled_1:PersistentLevel.LandscapeStreamingProxy_D7T4VF4LBP34PHV9XOEVM5TIG_1_1_4_0"
+                                                        },
+                                                        {
+                                                            "refPath":  "/Temp/Untitled_1.Untitled_1:PersistentLevel.HLOD0_Instancing_00000000a8797807"
+                                                        },
+                                                        {
+                                                            "refPath":  "/Temp/Untitled_1.Untitled_1:PersistentLevel.HLOD0_Instancing_00000000294c2cc4"
+                                                        },
+                                                        {
+                                                            "refPath":  "/Temp/Untitled_1.Untitled_1:PersistentLevel.HLOD0_Instancing_00000000d1e96690"
+                                                        },
+                                                        {
+                                                            "refPath":  "/Temp/Untitled_1.Untitled_1:PersistentLevel.LandscapeStreamingProxy_D7T4VF4LBP34PHV9XOEVM5TIG_1_2_6_0"
+                                                        },
+                                                        {
+                                                            "refPath":  "/Temp/Untitled_1.Untitled_1:PersistentLevel.HLOD0_Instancing_00000000de9397b6"
+                                                        },
+                                                        {
+                                                            "refPath":  "/Temp/Untitled_1.Untitled_1:PersistentLevel.LandscapeStreamingProxy_D7T4VF4LBP34PHV9XOEVM5TIG_1_3_5_0"
+                                                        },
+                                                        {
+                                                            "refPath":  "/Temp/Untitled_1.Untitled_1:PersistentLevel.HLOD0_Instancing_00000000daffb3b1"
+                                                        },
+                                                        {
+                                                            "refPath":  "/Temp/Untitled_1.Untitled_1:PersistentLevel.HLOD0_Instancing_0000000030ff9b8f"
+                                                        },
+                                                        {
+                                                            "refPath":  "/Temp/Untitled_1.Untitled_1:PersistentLevel.HLOD0_Instancing_00000000c7d54aab"
+                                                        },
+                                                        {
+                                                            "refPath":  "/Temp/Untitled_1.Untitled_1:PersistentLevel.LandscapeStreamingProxy_D7T4VF4LBP34PHV9XOEVM5TIG_1_2_5_0"
+                                                        },
+                                                        {
+                                                            "refPath":  "/Temp/Untitled_1.Untitled_1:PersistentLevel.HLOD0_Instancing_00000000f40719ee"
+                                                        },
+                                                        {
+                                                            "refPath":  "/Temp/Untitled_1.Untitled_1:PersistentLevel.WorldDataLayers"
+                                                        },
+                                                        {
+                                                            "refPath":  "/Temp/Untitled_1.Untitled_1:PersistentLevel.LandscapeStreamingProxy_D7T4VF4LBP34PHV9XOEVM5TIG_1_7_3_0"
+                                                        },
+                                                        {
+                                                            "refPath":  "/Temp/Untitled_1.Untitled_1:PersistentLevel.LandscapeStreamingProxy_D7T4VF4LBP34PHV9XOEVM5TIG_1_0_2_0"
+                                                        }
+                                                    ]
+                                     },
+                          "assets":  {
+                                         "count":  0,
+                                         "sample":  [
+
+                                                    ]
+                                     },
+                          "openAssets":  {
+                                             "returnValue":  [
+
+                                                             ]
+                                         },
+                          "editorCamera":  {
+                                               "returnValue":  {
+                                                                   "location":  {
+                                                                                    "x":  75201.914250831047,
+                                                                                    "y":  85553.025720847334,
+                                                                                    "z":  44620.977240455453
+                                                                                },
+                                                                   "rotation":  {
+                                                                                    "pitch":  -24.199899639391898,
+                                                                                    "yaw":  -134.39818966134735,
+                                                                                    "roll":  0
+                                                                                },
+                                                                   "scale":  {
+                                                                                 "x":  1,
+                                                                                 "y":  1,
+                                                                                 "z":  1
+                                                                             }
+                                                               }
+                                           },
+                          "slateWindows":  {
+                                               "returnValue":  "[{\"index\": 0, \"title\": \"UE58McpProbe - 虚幻编辑器\"}, {\"index\": 1, \"title\": \"消息日志\"}]"
+                                           },
+                          "slateSnapshot":  {
+                                                "included":  false
+                                            }
+                      },
+    "notes":  [
+                  "This script only performs MCP initialize, load_toolset, and read-only inventory calls.",
+                  "It does not create, move, delete, save, or modify UE assets.",
+                  "SceneTools.find_actors uses an empty tag string to list all actors because the schema marks tag as required."
+              ]
+}

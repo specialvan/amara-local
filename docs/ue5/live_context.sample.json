@@ -1,0 +1,13 @@
+{
+  "level_sequence_path": "/Game/Cinematics/LS_Comic_Main",
+  "niagara_asset_map": {
+    "sword_aura": "/Game/VFX/NS_SwordAura",
+    "trail": "/Game/VFX/NS_Trail",
+    "ink": "/Game/VFX/NS_Ink"
+  },
+  "render_preset_map": {
+    "preview": "/Game/MRQ/Preset_Preview",
+    "final": "/Game/MRQ/Preset_Final"
+  }
+}
+

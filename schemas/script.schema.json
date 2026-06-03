@@ -1,0 +1,45 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "Script",
+  "type": "object",
+  "additionalProperties": true,
+  "required": ["schema_version", "scenes"],
+  "properties": {
+    "schema_version": { "type": "string" },
+    "scenes": {
+      "type": "array",
+      "minItems": 1,
+      "items": {
+        "type": "object",
+        "additionalProperties": true,
+        "required": ["scene_id", "scene", "characters", "emotion", "conflict", "beats"],
+        "properties": {
+          "scene_id": { "type": "string" },
+          "scene": { "type": "string" },
+          "characters": {
+            "type": "array",
+            "items": { "type": "string" }
+          },
+          "emotion": { "type": "string" },
+          "conflict": { "type": "string" },
+          "beats": {
+            "type": "array",
+            "minItems": 1,
+            "items": {
+              "type": "object",
+              "additionalProperties": true,
+              "required": ["beat_id", "beat", "emotion", "conflict"],
+              "properties": {
+                "beat_id": { "type": "string" },
+                "beat": { "type": "string" },
+                "emotion": { "type": "string" },
+                "conflict": { "type": "string" }
+              }
+            }
+          }
+        }
+      }
+    }
+  }
+}
+

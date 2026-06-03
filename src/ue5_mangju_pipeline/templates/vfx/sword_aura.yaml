@@ -1,0 +1,13 @@
+template: sword_aura
+emission_rate: 140
+lifetime: 0.9
+color_curve:
+  - "#7CC6FF"
+  - "#E6F6FF"
+  - "#A3D8FF"
+alpha_curve:
+  - 0.0
+  - 0.8
+  - 0.2
+noise_strength: 0.35
+

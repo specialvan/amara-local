@@ -1,0 +1,36 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "VFX Parameters",
+  "type": "object",
+  "additionalProperties": true,
+  "required": ["schema_version", "effects"],
+  "properties": {
+    "schema_version": { "type": "string" },
+    "effects": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "additionalProperties": true,
+        "required": [
+          "effect_id",
+          "template",
+          "emission_rate",
+          "lifetime",
+          "color_curve",
+          "alpha_curve",
+          "noise_strength"
+        ],
+        "properties": {
+          "effect_id": { "type": "string" },
+          "template": { "type": "string" },
+          "emission_rate": { "type": "number", "minimum": 0 },
+          "lifetime": { "type": "number", "minimum": 0 },
+          "color_curve": { "type": "array", "items": { "type": "string" } },
+          "alpha_curve": { "type": "array", "items": { "type": "number" } },
+          "noise_strength": { "type": "number", "minimum": 0 }
+        }
+      }
+    }
+  }
+}
+

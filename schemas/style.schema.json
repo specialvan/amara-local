@@ -1,0 +1,29 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "Styleboard",
+  "type": "object",
+  "additionalProperties": true,
+  "required": ["schema_version", "style_profile"],
+  "properties": {
+    "schema_version": { "type": "string" },
+    "style_profile": {
+      "type": "object",
+      "additionalProperties": true,
+      "required": [
+        "palette",
+        "contrast",
+        "paper_texture",
+        "ink_bleed",
+        "edge_softness"
+      ],
+      "properties": {
+        "palette": { "type": "array", "items": { "type": "string" } },
+        "contrast": { "type": "number" },
+        "paper_texture": { "type": "number" },
+        "ink_bleed": { "type": "number" },
+        "edge_softness": { "type": "number" }
+      }
+    }
+  }
+}
+

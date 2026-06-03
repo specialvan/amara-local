@@ -1,0 +1,13 @@
+template: ink
+emission_rate: 65
+lifetime: 1.2
+color_curve:
+  - "#121212"
+  - "#2A2A2A"
+  - "#404040"
+alpha_curve:
+  - 0.0
+  - 0.55
+  - 0.15
+noise_strength: 0.65
+

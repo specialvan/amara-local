@@ -1,0 +1,13 @@
+template: trail
+emission_rate: 95
+lifetime: 1.4
+color_curve:
+  - "#D6D6D6"
+  - "#FFFFFF"
+  - "#B5B5B5"
+alpha_curve:
+  - 0.0
+  - 0.68
+  - 0.12
+noise_strength: 0.28
+
