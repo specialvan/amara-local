@@ -37,6 +37,7 @@ python -c "from amara_local.knowledge.retrieve import retrieve_techniques; print
 study ingest --incremental --source "E:\panbaidu\RedefineFX LiquiGen工程" --state study\outputs\lightweight\redefinefx_incremental_state.json --queue-output study\outputs\lightweight\redefinefx_incremental_queue.json --summary-output study\outputs\lightweight\redefinefx_incremental_summary.json --store-db study\store\study.sqlite --work-dir study\work --reports-dir study\outputs\lightweight\redefinefx_incremental_reports --blockers-dir study\outputs\blockers --asset-catalog study\outputs\lightweight\redefinefx_incremental_asset_catalog.json --json
 study extract-doc --path "E:\panbaidu\rebelway基础技术进阶\week02\B-010-噪声控制noise controls-中文.srt" --output study\outputs\lightweight\rebelway_srt_extract_sample.json --json
 study feedback record --store-db study\store\study.sqlite --card-id "project/58_Water_Attack/d8b00992a090" --template-id "niagara.water_attack" --used --review-passed --json
+study compare-dirs --left "E:\panbaidu\Houdini more特效第五期" --right "E:\panbaidu\houdini教程\Houdini more特效第五期" --output study\outputs\lightweight\houdini_duplicate_layout_report.json --json
 ```
 
 ## 红线

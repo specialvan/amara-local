@@ -13,6 +13,7 @@ from study.config import StudySettings
 from study.doctor import run_doctor
 from study.cards.lightweight import build_document_card, build_project_card
 from study.feedback.learning import record_feedback
+from study.ingest.duplicates import compare_directory_layouts
 from study.ingest.inventory import scan_inventory, summarize_inventory
 from study.ingest.inventory import sha256_file
 from study.ingest.lightweight_pipeline import learn_project_archives, load_queue_json
@@ -67,6 +68,15 @@ def main(argv: Sequence[str] | None = None) -> int:
         help="Include video/audio items in queue. Default skips them.",
     )
     inventory_parser.add_argument("--json", action="store_true", help="Print JSON summary")
+
+    compare_dirs_parser = subparsers.add_parser(
+        "compare-dirs",
+        help="Compare two source directories by relative path and size without hashing heavy media.",
+    )
+    compare_dirs_parser.add_argument("--left", required=True, help="Left source directory.")
+    compare_dirs_parser.add_argument("--right", required=True, help="Right source directory.")
+    compare_dirs_parser.add_argument("--output", default="", help="Optional JSON report output path.")
+    compare_dirs_parser.add_argument("--json", action="store_true", help="Print JSON payload.")
 
     extract_doc_parser = subparsers.add_parser(
         "extract-doc",
@@ -201,6 +211,15 @@ def main(argv: Sequence[str] | None = None) -> int:
         else:
             print(f"total_files: {summary['total_files']}")
             print(f"queue_count: {len(queue_payload)}")
+        return 0
+    if args.command == "compare-dirs":
+        report = compare_directory_layouts(args.left, args.right)
+        payload = report.to_dict()
+        _write_json_if_requested(args.output, payload)
+        if args.json:
+            print(json.dumps(payload, ensure_ascii=False, indent=2))
+        else:
+            print(f"{report.status}: {report.common_count}/{max(report.left_count, report.right_count)} common files")
         return 0
     if args.command == "extract-doc":
         extracted = extract_document_text(args.path)
