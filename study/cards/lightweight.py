@@ -32,13 +32,14 @@ def build_project_card(inspection: ProjectFileInspection, *, content_hash: str) 
 
 def build_document_card(extraction: DocumentExtraction, *, content_hash: str) -> TechniqueCard:
     card_id = _card_id("doc", extraction.path, content_hash)
+    is_subtitle = extraction.kind == "subtitle"
     return TechniqueCard(
         card_id=card_id,
         title=extraction.title,
         source={"path": str(extraction.path), "kind": extraction.kind},
         content_hash=content_hash,
-        technique_tags=["doc.lightweight"],
-        narration=[{"t": "doc", "text": extraction.text}],
+        technique_tags=["subtitle.reuse"] if is_subtitle else ["doc.lightweight"],
+        narration=extraction.segments if extraction.segments else [{"t": "doc", "text": extraction.text}],
         executable_confidence="low",
         review_status="auto",
     )

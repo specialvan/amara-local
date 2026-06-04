@@ -66,6 +66,7 @@
 
 - [ ] **S10 字幕复用**：`transcribe/subtitles.py` 检测并解析现成字幕（韩国方舟 原声字幕、配音轨），归一化为带时间戳文本。
   - 验收：方舟现成字幕入库，跳过重复转录。依赖：S05。
+  - 当前证据：已实现 `.srt/.vtt/.ass/.ssa` 复用解析，`extract-doc`/`learn-doc` 会产带起止时间的 `narration` 并打 `subtitle.reuse` 标签。默认六源扫描未发现独立字幕文件（韩国方舟“原声字幕”是视频目录，不能轻量复用），证据在 `study/outputs/lightweight/default_source_subtitle_discovery.json`；用 `E:\panbaidu\rebelway基础技术进阶` 真实 `.srt` 样本验证出 170 个片段并可被 KB 检索，证据在 `rebelway_srt_extract_sample.json` 与 `rebelway_srt_kb_query_noise.json`。完整方舟字幕入库仍待源里出现独立字幕文件，或后续允许 OCR/转录。
 - [ ] **S11 Whisper 转录**：`transcribe/audio.py` 对无字幕视频 `ffmpeg` 抽音轨→faster-whisper（GPU，中英）带时间戳；幂等可续。
   - 验收：**SG3**——≥1 门课转写完成；中断重跑不重算。依赖：S10、S02。
 

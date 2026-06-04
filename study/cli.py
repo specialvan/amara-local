@@ -196,6 +196,7 @@ def main(argv: Sequence[str] | None = None) -> int:
             "kind": extracted.kind,
             "title": extracted.title,
             "text": extracted.text,
+            "segments": extracted.segments,
         }
         _write_json_if_requested(args.output, payload)
         if args.json:

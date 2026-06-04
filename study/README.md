@@ -35,6 +35,7 @@ study inventory --project-root . --source "E:\panbaidu\韩国方舟第九期" --
 study catalog-assets --source "E:\panbaidu\小行星资产" --catalog study\outputs\lightweight\asteroids_asset_catalog.json --summary-output study\outputs\lightweight\asteroids_asset_summary.json --max-bytes 250000000 --json
 python -c "from amara_local.knowledge.retrieve import retrieve_techniques; print(retrieve_techniques('Water Attack', store_db='study/store/study.sqlite', limit=1)[0]['card_id'])"
 study ingest --incremental --source "E:\panbaidu\RedefineFX LiquiGen工程" --state study\outputs\lightweight\redefinefx_incremental_state.json --queue-output study\outputs\lightweight\redefinefx_incremental_queue.json --summary-output study\outputs\lightweight\redefinefx_incremental_summary.json --store-db study\store\study.sqlite --work-dir study\work --reports-dir study\outputs\lightweight\redefinefx_incremental_reports --blockers-dir study\outputs\blockers --asset-catalog study\outputs\lightweight\redefinefx_incremental_asset_catalog.json --json
+study extract-doc --path "E:\panbaidu\rebelway基础技术进阶\week02\B-010-噪声控制noise controls-中文.srt" --output study\outputs\lightweight\rebelway_srt_extract_sample.json --json
 ```
 
 ## 红线

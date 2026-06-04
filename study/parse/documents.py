@@ -2,10 +2,11 @@
 
 from __future__ import annotations
 
-from dataclasses import dataclass
+from dataclasses import dataclass, field
 from pathlib import Path
 
 from study.ingest.inventory import classify_path
+from study.transcribe.subtitles import parse_subtitle_file
 
 
 @dataclass(frozen=True)
@@ -14,6 +15,7 @@ class DocumentExtraction:
     kind: str
     title: str
     text: str
+    segments: list[dict[str, str]] = field(default_factory=list)
 
 
 def extract_document_text(path: str | Path) -> DocumentExtraction:
@@ -22,11 +24,13 @@ def extract_document_text(path: str | Path) -> DocumentExtraction:
     if kind not in {"doc", "subtitle"}:
         raise ValueError(f"unsupported lightweight document type: {document_path.suffix}")
     text = document_path.read_text(encoding="utf-8-sig", errors="replace")
+    segments = [cue.to_narration() for cue in parse_subtitle_file(document_path)] if kind == "subtitle" else []
     return DocumentExtraction(
         path=document_path,
         kind=kind,
-        title=_extract_title(text, document_path),
+        title=document_path.stem if kind == "subtitle" else _extract_title(text, document_path),
         text=text,
+        segments=segments,
     )
 
 
