@@ -1,0 +1,216 @@
+"""Local quality/IP audit for Study evidence and runtime safety."""
+
+from __future__ import annotations
+
+import json
+from dataclasses import asdict, dataclass, field
+from pathlib import Path
+
+from study.config import StudySettings
+
+
+@dataclass(frozen=True)
+class AuditCheck:
+    name: str
+    status: str
+    detail: str
+    evidence: list[str] = field(default_factory=list)
+
+    def to_dict(self) -> dict[str, object]:
+        return asdict(self)
+
+
+@dataclass(frozen=True)
+class QualityAuditReport:
+    status: str
+    checks: list[AuditCheck]
+    project_root: str
+
+    def to_dict(self) -> dict[str, object]:
+        return {
+            "status": self.status,
+            "project_root": self.project_root,
+            "checks": [check.to_dict() for check in self.checks],
+        }
+
+    def to_markdown(self) -> str:
+        lines = [
+            "# Study Quality/IP Audit",
+            "",
+            f"- status: `{self.status}`",
+            f"- project_root: `{self.project_root}`",
+            "",
+            "| Check | Status | Detail |",
+            "| --- | --- | --- |",
+        ]
+        for check in self.checks:
+            detail = check.detail.replace("|", "\\|").replace("\n", " ")
+            lines.append(f"| `{check.name}` | `{check.status}` | {detail} |")
+        return "\n".join(lines) + "\n"
+
+
+def run_quality_audit(
+    settings: StudySettings,
+    *,
+    expected_evidence: list[str | Path] | tuple[str | Path, ...] | None = None,
+) -> QualityAuditReport:
+    checks = [
+        _check_bool("local_first_enabled", settings.local_first, "Study is configured local-first."),
+        _check_bool("external_api_disabled", not settings.allow_external_api, "External API use is disabled."),
+        _check_bool("vlm_disabled", not settings.enable_vlm, "VLM is disabled by default."),
+        _check_runtime_paths(settings),
+        _check_gitignore(settings.project_root),
+        _check_sources(settings),
+        _check_expected_evidence(expected_evidence or _default_expected_evidence(settings.project_root)),
+    ]
+    return QualityAuditReport(
+        status=_overall_status(checks),
+        checks=checks,
+        project_root=str(settings.project_root),
+    )
+
+
+def _check_bool(name: str, passed: bool, pass_detail: str) -> AuditCheck:
+    return AuditCheck(
+        name=name,
+        status="pass" if passed else "fail",
+        detail=pass_detail if passed else f"{name} policy is not satisfied.",
+    )
+
+
+def _check_runtime_paths(settings: StudySettings) -> AuditCheck:
+    study_root = (settings.project_root / "study").resolve()
+    paths = [settings.work_dir, settings.outputs_dir, settings.store_dir]
+    escaped = [str(path) for path in paths if not _is_relative_to(path.resolve(), study_root)]
+    if escaped:
+        return AuditCheck(
+            name="runtime_paths_under_study",
+            status="fail",
+            detail="Runtime paths must stay under study/: " + ", ".join(escaped),
+            evidence=[str(path) for path in paths],
+        )
+    return AuditCheck(
+        name="runtime_paths_under_study",
+        status="pass",
+        detail="Runtime paths stay under study/.",
+        evidence=[str(path) for path in paths],
+    )
+
+
+def _check_gitignore(project_root: Path) -> AuditCheck:
+    gitignore = project_root / ".gitignore"
+    required_patterns = {
+        "outputs/",
+        "study/work/",
+        "study/store/*.sqlite",
+        "study/store/*.sqlite-*",
+        "study/cache/",
+        "study/frames/",
+    }
+    if not gitignore.exists():
+        return AuditCheck(
+            name="gitignore_runtime_ip_patterns",
+            status="fail",
+            detail=".gitignore is missing; runtime/IP-sensitive outputs are not protected.",
+        )
+    patterns = {
+        line.strip()
+        for line in gitignore.read_text(encoding="utf-8", errors="replace").splitlines()
+        if line.strip() and not line.strip().startswith("#")
+    }
+    missing = sorted(required_patterns - patterns)
+    if missing:
+        return AuditCheck(
+            name="gitignore_runtime_ip_patterns",
+            status="fail",
+            detail="Missing runtime/IP gitignore patterns: " + ", ".join(missing),
+            evidence=[str(gitignore)],
+        )
+    return AuditCheck(
+        name="gitignore_runtime_ip_patterns",
+        status="pass",
+        detail="Runtime/IP-sensitive output patterns are ignored by git.",
+        evidence=[str(gitignore)],
+    )
+
+
+def _check_sources(settings: StudySettings) -> AuditCheck:
+    missing = [str(path) for path in settings.source_dirs if not path.exists()]
+    unreadable = [str(path) for path in settings.source_dirs if path.exists() and not path.is_dir()]
+    if unreadable:
+        return AuditCheck(
+            name="source_dirs_readable",
+            status="fail",
+            detail="Configured source paths are not directories: " + ", ".join(unreadable),
+            evidence=[str(path) for path in settings.source_dirs],
+        )
+    if missing:
+        return AuditCheck(
+            name="source_dirs_readable",
+            status="warn",
+            detail="Some configured sources are missing in this environment: " + ", ".join(missing),
+            evidence=[str(path) for path in settings.source_dirs],
+        )
+    return AuditCheck(
+        name="source_dirs_readable",
+        status="pass",
+        detail="Configured source directories exist. Policy remains read-only/must_not_modify.",
+        evidence=[str(path) for path in settings.source_dirs],
+    )
+
+
+def _check_expected_evidence(paths: list[str | Path] | tuple[str | Path, ...]) -> AuditCheck:
+    expected = [Path(path) for path in paths]
+    missing = [str(path) for path in expected if not path.exists()]
+    if missing:
+        return AuditCheck(
+            name="expected_evidence_present",
+            status="warn",
+            detail="Some expected evidence artifacts are missing: " + ", ".join(missing),
+            evidence=[str(path) for path in expected],
+        )
+    return AuditCheck(
+        name="expected_evidence_present",
+        status="pass",
+        detail=f"{len(expected)} expected evidence artifact(s) are present.",
+        evidence=[str(path) for path in expected],
+    )
+
+
+def _default_expected_evidence(project_root: Path) -> list[Path]:
+    base = project_root / "study" / "outputs" / "lightweight"
+    return [
+        base / "all_sources_summary.json",
+        base / "amara_local_integration_evidence.json",
+        base / "ark_pdf_text_layer_learning_evidence.json",
+        base / "g_liquigen_azielarts_uproject_learning_evidence.json",
+        base / "houdini_duplicate_layout_report.json",
+    ]
+
+
+def _overall_status(checks: list[AuditCheck]) -> str:
+    if any(check.status == "fail" for check in checks):
+        return "fail"
+    if any(check.status == "warn" for check in checks):
+        return "warn"
+    return "pass"
+
+
+def _is_relative_to(path: Path, root: Path) -> bool:
+    try:
+        path.relative_to(root)
+    except ValueError:
+        return False
+    return True
+
+
+def write_audit_json(path: str | Path, report: QualityAuditReport) -> None:
+    output = Path(path)
+    output.parent.mkdir(parents=True, exist_ok=True)
+    output.write_text(json.dumps(report.to_dict(), ensure_ascii=False, indent=2), encoding="utf-8")
+
+
+def write_audit_markdown(path: str | Path, report: QualityAuditReport) -> None:
+    output = Path(path)
+    output.parent.mkdir(parents=True, exist_ok=True)
+    output.write_text(report.to_markdown(), encoding="utf-8")

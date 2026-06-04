@@ -21,6 +21,7 @@ from study.ingest.queue import build_ingest_queue
 from study.ingest.unpack import unpack_project_archive
 from study.parse.documents import extract_document_text
 from study.parse.project_files import inspect_project_file
+from study.quality.audit import run_quality_audit, write_audit_json, write_audit_markdown
 from study.store.retrieval import query_cards
 from study.store.sqlite_store import StudyStore
 from study.watch.incremental import run_incremental_ingest
@@ -42,6 +43,18 @@ def main(argv: Sequence[str] | None = None) -> int:
         action="store_true",
         help="Create local study work/output/store directories before reporting.",
     )
+    audit_parser = subparsers.add_parser("audit", help="Run local Study quality/IP safety audit.")
+    audit_parser.add_argument("--project-root", default="", help="Repository root containing study/.")
+    audit_parser.add_argument(
+        "--source",
+        action="append",
+        default=[],
+        help="Source directory to audit. Can be passed multiple times. Defaults to configured source whitelist.",
+    )
+    audit_parser.add_argument("--output", default="", help="Optional JSON output path.")
+    audit_parser.add_argument("--markdown-output", default="", help="Optional Markdown output path.")
+    audit_parser.add_argument("--json", action="store_true", help="Print JSON payload.")
+
     inventory_parser = subparsers.add_parser(
         "inventory",
         help="Scan lightweight source inventory and produce a deduped queue.",
@@ -188,6 +201,23 @@ def main(argv: Sequence[str] | None = None) -> int:
         else:
             _print_human_report(payload)
         return 0
+    if args.command == "audit":
+        project_root = Path(args.project_root) if args.project_root else find_project_root(Path.cwd())
+        source_dirs = [Path(source) for source in args.source] if args.source else None
+        settings = StudySettings.from_project_root(project_root, source_dirs=source_dirs)
+        report = run_quality_audit(settings)
+        payload = report.to_dict()
+        if args.output:
+            write_audit_json(args.output, report)
+        if args.markdown_output:
+            write_audit_markdown(args.markdown_output, report)
+        if args.json:
+            print(json.dumps(payload, ensure_ascii=False, indent=2))
+        else:
+            print(f"status: {report.status}")
+            for check in report.checks:
+                print(f"{check.status}\t{check.name}\t{check.detail}")
+        return 0 if report.status != "fail" else 2
     if args.command == "inventory":
         project_root = Path(args.project_root) if args.project_root else find_project_root(Path.cwd())
         settings = StudySettings.from_project_root(project_root)
