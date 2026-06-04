@@ -1,0 +1,262 @@
+"""Generate the local Study SG1-SG9 acceptance evidence pack."""
+
+from __future__ import annotations
+
+import json
+from dataclasses import asdict, dataclass, field
+from datetime import date
+from pathlib import Path
+from typing import Any
+
+
+@dataclass(frozen=True)
+class AcceptancePackResult:
+    output: str
+    sg_statuses: dict[str, str]
+    evidence_files: list[str] = field(default_factory=list)
+
+    def to_dict(self) -> dict[str, object]:
+        return asdict(self)
+
+
+def build_acceptance_pack(
+    project_root: str | Path,
+    output_path: str | Path,
+    *,
+    pytest_result: str = "not supplied",
+    coverage_result: str = "not supplied",
+) -> AcceptancePackResult:
+    root = _repo_root(Path(project_root))
+    output = Path(output_path)
+    evidence = _load_evidence(root)
+    sg_statuses = {
+        "SG1": "partial",
+        "SG2": "partial",
+        "SG3": "deferred",
+        "SG4": "deferred",
+        "SG5": "not_yet_satisfied",
+        "SG6": "lightweight_pass",
+        "SG7": "lightweight_pass",
+        "SG8": "lightweight_pass",
+        "SG9": "lightweight_pass" if evidence["audit"].get("status") == "pass" else "partial",
+    }
+    markdown = _render_markdown(
+        evidence,
+        sg_statuses,
+        pytest_result=pytest_result,
+        coverage_result=coverage_result,
+    )
+    output.parent.mkdir(parents=True, exist_ok=True)
+    output.write_text(markdown, encoding="utf-8")
+    return AcceptancePackResult(
+        output=str(output),
+        sg_statuses=sg_statuses,
+        evidence_files=[str(path) for path in evidence["paths"]],
+    )
+
+
+def _repo_root(path: Path) -> Path:
+    if path.name == "study" and (path / "TASK-BACKLOG.md").exists():
+        return path.parent
+    return path
+
+
+def _load_evidence(root: Path) -> dict[str, Any]:
+    lightweight = root / "study" / "outputs" / "lightweight"
+    paths = {
+        "all_sources_summary": lightweight / "all_sources_summary.json",
+        "amara_local_integration": lightweight / "amara_local_integration_evidence.json",
+        "ark_pdf_text": lightweight / "ark_pdf_text_layer_learning_evidence.json",
+        "ue_manifest": lightweight / "g_liquigen_azielarts_uproject_learning_evidence.json",
+        "redefinefx_archive": lightweight / "redefinefx_archive_reports" / "summary.json",
+        "g_incremental_first": lightweight / "g_liquigen_incremental_summary_first.json",
+        "g_incremental_second": lightweight / "g_liquigen_incremental_summary_second.json",
+        "audit": root / "study" / "outputs" / "STUDY-audit.json",
+    }
+    evidence: dict[str, Any] = {name: _read_json(path) for name, path in paths.items()}
+    evidence["paths"] = list(paths.values())
+    return evidence
+
+
+def _render_markdown(
+    evidence: dict[str, Any],
+    sg_statuses: dict[str, str],
+    *,
+    pytest_result: str,
+    coverage_result: str,
+) -> str:
+    summary = evidence["all_sources_summary"]
+    amara = evidence["amara_local_integration"]
+    pdf = evidence["ark_pdf_text"]
+    ue = evidence["ue_manifest"]
+    redefinefx = evidence["redefinefx_archive"]
+    inc_first = evidence["g_incremental_first"]
+    inc_second = evidence["g_incremental_second"]
+    audit = evidence["audit"]
+
+    total_files = _number(summary, "total_files")
+    duplicates = _number(summary, "duplicates")
+    by_kind = summary.get("by_kind", {}) if isinstance(summary, dict) else {}
+    project_zips = _number(by_kind, "project_zip")
+    videos = _number(by_kind, "video")
+    pdf_count = _number(by_kind, "pdf")
+    technique_card = _first_nested(amara, ["technique_query", "results", 0, "card_id"], "missing")
+    asset_path = _first_nested(amara, ["asset_query", "results", 0, "asset_path"], "missing")
+    pdf_cards = len(pdf.get("pdfs_learned", [])) if isinstance(pdf, dict) and isinstance(pdf.get("pdfs_learned"), list) else 0
+    ue_card = _string(ue.get("card_id", "missing")) if isinstance(ue, dict) else "missing"
+    ue_metadata = _first_nested(ue, ["inspection", "metadata"], {}, expected=dict)
+    ue_assets = _number(ue_metadata, "ue_assets_count")
+    if ue_assets == 0 and isinstance(ue_metadata.get("ue_assets"), list):
+        ue_assets = len(ue_metadata["ue_assets"])
+    plugins = ", ".join(str(item) for item in ue_metadata.get("plugins_enabled", [])) if isinstance(ue_metadata, dict) else ""
+    blockers_detail = _audit_detail(audit, "blocker_reports_complete")
+
+    lines = [
+        "# Study Acceptance Pack",
+        "",
+        f"- generated: {date.today().isoformat()}",
+        "- scope: lightweight engineering files, text-layer documents, existing subtitles, asset catalogs, local retrieval, incremental ingest, quality/IP audit",
+        "- explicit deferral: no Whisper/video transcription, no frame sampling, no OCR, no VLM",
+        "- overall status: partial evidence pack, not a final SG1-SG9 pass",
+        "",
+        "## Verification Snapshot",
+        "",
+        f"- `python -m pytest -q`: {pytest_result}",
+        f"- coverage command: {coverage_result}",
+        f"- `study audit`: {audit.get('status', 'missing') if isinstance(audit, dict) else 'missing'}",
+        f"- blocker audit: {blockers_detail}",
+        "",
+        "## SG1 Inventory",
+        "",
+        f"Status: {sg_statuses['SG1']}.",
+        "",
+        "Evidence:",
+        f"- `all_sources_summary.json`: {total_files} files; {duplicates} duplicates; {project_zips} project_zip; {pdf_count} pdf; {videos} video.",
+        "- `all_sources_queue.json`: lightweight queue excludes video/audio by default.",
+        "- `houdini_duplicate_layout_report.json`: duplicate layout evidence is relative path, extension, and size, not full heavy-media hashing.",
+        "",
+        "Remaining:",
+        "- Full SG1 still needs a separately approved heavy-media hashing strategy.",
+        "",
+        "## SG2 Project Parsing",
+        "",
+        f"Status: {sg_statuses['SG2']}.",
+        "",
+        "Evidence:",
+        f"- RedefineFX archives: {_number(redefinefx, 'archives_done')}/{_number(redefinefx, 'archives_total')} done; {_number(redefinefx, 'cards_written')} cards; {_number(redefinefx, 'assets_cataloged')} assets.",
+        f"- UE manifest card: `{ue_card}`; plugins: {plugins or 'missing'}; UE asset filenames sampled/count: {ue_assets}.",
+        "",
+        "Remaining:",
+        "- Houdini `.hip/.hiplc` node graph export remains blocked without hython.",
+        "- Full UE asset registry/Niagara/material detail still needs headless UE/MCP or approved live bridge.",
+        "",
+        "## SG3 Transcription",
+        "",
+        "Status: deferred by user instruction.",
+        "",
+        "Evidence:",
+        "- Existing subtitle reuse path has been validated on `.srt` evidence.",
+        "- No Whisper/video transcription evidence is claimed.",
+        "",
+        "## SG4 OCR",
+        "",
+        "Status: deferred by user instruction.",
+        "",
+        "Evidence:",
+        "- No OCR evidence is claimed.",
+        "- Text-layer PDF extraction is separate from OCR.",
+        "",
+        "## SG5 Multimodal Card",
+        "",
+        "Status: not yet satisfied.",
+        "",
+        "Evidence:",
+        f"- Existing lightweight PDF/document evidence includes {pdf_cards} learned PDF card(s).",
+        "- Existing cards are not full narration/OCR/VLM timeline-aligned multimodal cards.",
+        "",
+        "## SG6 Asset Feed",
+        "",
+        f"Status: {sg_statuses['SG6']}.",
+        "",
+        "Evidence:",
+        f"- amara_local asset query hit: `{asset_path}`.",
+        "",
+        "## SG7 Retrieval API",
+        "",
+        f"Status: {sg_statuses['SG7']}.",
+        "",
+        "Evidence:",
+        f"- amara_local technique query hit: `{technique_card}`.",
+        "- PDF retrieval evidence includes fragmented text matching such as `VAT Houdini`.",
+        "",
+        "## SG8 Incremental Learning",
+        "",
+        f"Status: {sg_statuses['SG8']}.",
+        "",
+        "Evidence:",
+        f"- G-drive first run: new_items={_number(inc_first, 'new_items')}, cards_written={_number(inc_first, 'cards_written')}, archives_done={_number(inc_first, 'archives_done')}.",
+        f"- G-drive second run: new_items={_number(inc_second, 'new_items')}, skipped_existing={_number(inc_second, 'skipped_existing')}.",
+        "",
+        "## SG9 Quality/IP",
+        "",
+        f"Status: {sg_statuses['SG9']}.",
+        "",
+        "Evidence:",
+        "- `study audit` checks local-first, external API disabled, VLM disabled, runtime paths, gitignore runtime/IP protection, source dirs, expected evidence, and blocker reports.",
+        f"- Blocker report completeness: {blockers_detail}",
+        "",
+        "## Current Deferrals",
+        "",
+        "- Video transcription remains deferred.",
+        "- Frame sampling, OCR, and VLM remain deferred.",
+        "- `.hip/.hiplc` parsing writes blockers when hython is unavailable.",
+        "- Heavy-media full hashing remains deferred.",
+        "",
+    ]
+    return "\n".join(lines)
+
+
+def _read_json(path: Path) -> dict[str, Any]:
+    if not path.exists():
+        return {}
+    payload = json.loads(path.read_text(encoding="utf-8"))
+    return payload if isinstance(payload, dict) else {}
+
+
+def _number(payload: Any, key: str) -> int:
+    if not isinstance(payload, dict):
+        return 0
+    value = payload.get(key, 0)
+    return int(value) if isinstance(value, int | float) else 0
+
+
+def _string(value: Any) -> str:
+    return value if isinstance(value, str) else str(value)
+
+
+def _first_nested(payload: Any, path: list[str | int], default: Any, *, expected: type | None = None) -> Any:
+    value = payload
+    for part in path:
+        if isinstance(part, int):
+            if not isinstance(value, list) or len(value) <= part:
+                return default
+            value = value[part]
+        else:
+            if not isinstance(value, dict) or part not in value:
+                return default
+            value = value[part]
+    if expected is not None and not isinstance(value, expected):
+        return default
+    return value
+
+
+def _audit_detail(audit: Any, name: str) -> str:
+    if not isinstance(audit, dict):
+        return "missing"
+    checks = audit.get("checks", [])
+    if not isinstance(checks, list):
+        return "missing"
+    for check in checks:
+        if isinstance(check, dict) and check.get("name") == name:
+            return str(check.get("detail", "missing"))
+    return "missing"

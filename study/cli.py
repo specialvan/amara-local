@@ -21,6 +21,7 @@ from study.ingest.queue import build_ingest_queue
 from study.ingest.unpack import unpack_project_archive
 from study.parse.documents import extract_document_text
 from study.parse.project_files import inspect_project_file
+from study.quality.acceptance_pack import build_acceptance_pack
 from study.quality.audit import run_quality_audit, write_audit_json, write_audit_markdown
 from study.store.retrieval import query_cards
 from study.store.sqlite_store import StudyStore
@@ -54,6 +55,28 @@ def main(argv: Sequence[str] | None = None) -> int:
     audit_parser.add_argument("--output", default="", help="Optional JSON output path.")
     audit_parser.add_argument("--markdown-output", default="", help="Optional Markdown output path.")
     audit_parser.add_argument("--json", action="store_true", help="Print JSON payload.")
+
+    acceptance_parser = subparsers.add_parser(
+        "acceptance-pack",
+        help="Generate the local SG1-SG9 Study acceptance evidence pack.",
+    )
+    acceptance_parser.add_argument("--project-root", default="", help="Repository root containing study/.")
+    acceptance_parser.add_argument(
+        "--output",
+        default="",
+        help="Markdown output path. Defaults to study/outputs/STUDY-acceptance-pack.md.",
+    )
+    acceptance_parser.add_argument(
+        "--pytest-result",
+        default="not supplied",
+        help="Fresh pytest result text to include in the pack, for example '59 passed'.",
+    )
+    acceptance_parser.add_argument(
+        "--coverage-result",
+        default="not supplied",
+        help="Fresh coverage result text to include in the pack, for example '59 passed, total coverage 90%%'.",
+    )
+    acceptance_parser.add_argument("--json", action="store_true", help="Print JSON payload.")
 
     inventory_parser = subparsers.add_parser(
         "inventory",
@@ -218,6 +241,22 @@ def main(argv: Sequence[str] | None = None) -> int:
             for check in report.checks:
                 print(f"{check.status}\t{check.name}\t{check.detail}")
         return 0 if report.status != "fail" else 2
+    if args.command == "acceptance-pack":
+        project_root = Path(args.project_root) if args.project_root else find_project_root(Path.cwd())
+        settings = StudySettings.from_project_root(project_root)
+        output = Path(args.output) if args.output else settings.outputs_dir / "STUDY-acceptance-pack.md"
+        result = build_acceptance_pack(
+            project_root,
+            output,
+            pytest_result=args.pytest_result,
+            coverage_result=args.coverage_result,
+        )
+        payload = result.to_dict()
+        if args.json:
+            print(json.dumps(payload, ensure_ascii=False, indent=2))
+        else:
+            print(result.output)
+        return 0
     if args.command == "inventory":
         project_root = Path(args.project_root) if args.project_root else find_project_root(Path.cwd())
         settings = StudySettings.from_project_root(project_root)

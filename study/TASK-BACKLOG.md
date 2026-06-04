@@ -107,10 +107,10 @@
 
 - [ ] **S20 覆盖率与 IP/安全检查**：`pytest --cov`≥80%（逻辑层）；核对无外发、源只读、密钥 env、blocker 报表完整。
   - 验收：**SG9**。依赖：全部。
-  - 当前证据：已实现 `study audit` 本地质量/IP 审计，检查 local-first、外部 API/VLM 关闭、runtime 路径留在 `study/`、`.gitignore` 保护 runtime/IP 输出、六源目录存在、关键 evidence 存在、blocker 报表含 source/kind/content_hash/reason；真实审计 `study/outputs/STUDY-audit.json` / `STUDY-audit.md` 为 `pass`，并确认 20 个 blocker 报表完整。本轮 `python -m pytest -q` 为 58 passed；`coverage run --source=study,amara_local --omit="study/tests/*" -m pytest study/tests/amara_local study/tests/study -q; coverage report -m` 为 58 passed、总覆盖率 90%。最终 SG9 仍需纳入 Opus 验收材料。
+  - 当前证据：已实现 `study audit` 本地质量/IP 审计，检查 local-first、外部 API/VLM 关闭、runtime 路径留在 `study/`、`.gitignore` 保护 runtime/IP 输出、六源目录存在、关键 evidence 存在、blocker 报表含 source/kind/content_hash/reason；真实审计 `study/outputs/STUDY-audit.json` / `STUDY-audit.md` 为 `pass`，并确认 20 个 blocker 报表完整。本轮 `python -m pytest -q` 为 59 passed；`coverage run --source=study,amara_local --omit="study/tests/*" -m pytest study/tests/amara_local study/tests/study -q; coverage report -m` 为 59 passed、总覆盖率 90%。最终 SG9 仍需纳入 Opus 验收材料。
 - [ ] **S21 Opus 验收材料**：`study/outputs/STUDY-acceptance-pack.md` 对照 SG1–SG9 逐条贴证据（盘点表、工程解析卡、转录样本、OCR 样本、多模态卡、资产馈送、跨工程检索、增量证明、blocker 报表）。
   - 验收：九闸门逐条有证据。依赖：S20。
-  - 当前证据：已生成 `study/outputs/STUDY-acceptance-pack.md` 草案，逐条映射 SG1–SG9；轻量工程/文档/资产/检索/增量/质量 IP 有证据，SG3 转录、SG4 OCR、SG5 多模态卡按用户当前指令标为 deferred/not yet satisfied，未伪装最终通过。
+  - 当前证据：已实现 `study acceptance-pack` 可重复生成 `study/outputs/STUDY-acceptance-pack.md`，逐条映射 SG1–SG9；轻量工程/文档/资产/检索/增量/质量 IP 有证据，SG3 转录、SG4 OCR、SG5 多模态卡按用户当前指令标为 deferred/not yet satisfied，未伪装最终通过。
 
 ---
 

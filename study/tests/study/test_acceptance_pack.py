@@ -1,0 +1,86 @@
+import json
+
+from study import cli
+
+
+def test_acceptance_pack_cli_generates_sg_evidence_markdown(tmp_path, capsys):
+    evidence_dir = tmp_path / "study" / "outputs" / "lightweight"
+    evidence_dir.mkdir(parents=True)
+    (evidence_dir / "all_sources_summary.json").write_text(
+        json.dumps(
+            {
+                "total_files": 3,
+                "duplicates": 1,
+                "by_kind": {"project_zip": 1, "pdf": 1, "video": 1},
+            }
+        ),
+        encoding="utf-8",
+    )
+    (evidence_dir / "amara_local_integration_evidence.json").write_text(
+        json.dumps(
+            {
+                "technique_query": {"results": [{"card_id": "project/Water/abc"}]},
+                "asset_query": {"results": [{"asset_path": "/Game/Asteroid"}]},
+            }
+        ),
+        encoding="utf-8",
+    )
+    (evidence_dir / "ark_pdf_text_layer_learning_evidence.json").write_text(
+        json.dumps({"pdfs_learned": [{"card_id": "doc/C02/pdf"}]}),
+        encoding="utf-8",
+    )
+    (evidence_dir / "g_liquigen_incremental_summary_first.json").write_text(
+        json.dumps({"new_items": 2, "cards_written": 1, "archives_done": 1}),
+        encoding="utf-8",
+    )
+    (evidence_dir / "g_liquigen_incremental_summary_second.json").write_text(
+        json.dumps({"new_items": 0, "skipped_existing": 2}),
+        encoding="utf-8",
+    )
+    audit = tmp_path / "study" / "outputs" / "STUDY-audit.json"
+    audit.write_text(
+        json.dumps(
+            {
+                "status": "pass",
+                "checks": [
+                    {
+                        "name": "blocker_reports_complete",
+                        "status": "pass",
+                        "detail": "2 blocker report(s) include source, kind, content_hash, and reason.",
+                    }
+                ],
+            }
+        ),
+        encoding="utf-8",
+    )
+    output = tmp_path / "study" / "outputs" / "STUDY-acceptance-pack.md"
+
+    exit_code = cli.main(
+        [
+            "acceptance-pack",
+            "--project-root",
+            str(tmp_path),
+            "--output",
+            str(output),
+            "--pytest-result",
+            "1 passed",
+            "--coverage-result",
+            "1 passed, total coverage 88%",
+            "--json",
+        ]
+    )
+
+    printed = json.loads(capsys.readouterr().out)
+    markdown = output.read_text(encoding="utf-8")
+
+    assert exit_code == 0
+    assert printed["output"] == str(output)
+    assert printed["sg_statuses"]["SG3"] == "deferred"
+    assert printed["sg_statuses"]["SG5"] == "not_yet_satisfied"
+    assert "3 files; 1 duplicates" in markdown
+    assert "`python -m pytest -q`: 1 passed" in markdown
+    assert "coverage command: 1 passed, total coverage 88%" in markdown
+    assert "project/Water/abc" in markdown
+    assert "SG3 Transcription" in markdown
+    assert "Status: deferred by user instruction." in markdown
+    assert "not a final SG1-SG9 pass" in markdown
