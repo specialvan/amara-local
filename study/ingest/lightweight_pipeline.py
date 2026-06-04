@@ -120,8 +120,12 @@ def _learn_unpacked_files(
                 blockers.append(_write_blocker(item, blockers_dir, inspection.blocker, file_path=path))
                 continue
             card = build_project_card(inspection, content_hash=sha256_file(path))
-        elif kind in {"doc", "subtitle"}:
-            extraction = extract_document_text(path)
+        elif kind in {"doc", "subtitle", "pdf"}:
+            try:
+                extraction = extract_document_text(path)
+            except ValueError as exc:
+                blockers.append(_write_blocker(item, blockers_dir, str(exc), file_path=path))
+                continue
             card = build_document_card(extraction, content_hash=sha256_file(path))
         else:
             blockers.append(_write_blocker(item, blockers_dir, f"unsupported lightweight file kind: {kind}", file_path=path))

@@ -122,8 +122,13 @@ def _process_non_archive_items(
 
     for item in items:
         path = Path(item.path)
-        if item.kind in {"doc", "subtitle"}:
-            extraction = extract_document_text(path)
+        if item.kind in {"doc", "subtitle", "pdf"}:
+            try:
+                extraction = extract_document_text(path)
+            except ValueError as exc:
+                blockers.append(_write_blocker(item, blockers_path, str(exc)))
+                blocked_item_ids.add(item.item_id)
+                continue
             card = build_document_card(extraction, content_hash=item.content_hash)
             store.upsert_card(card)
             cards.append(card)

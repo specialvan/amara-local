@@ -128,8 +128,33 @@ def test_incremental_ingest_writes_blocker_for_unsupported_lightweight_pdf(tmp_p
     assert summary.cards_written == 0
     assert len(summary.blocker_paths) == 1
     assert len(blocker_files) == 1
-    assert "unsupported lightweight item kind: pdf" in blocker_files[0].read_text(encoding="utf-8")
+    assert "pdf text extraction failed" in blocker_files[0].read_text(encoding="utf-8")
     assert state["items"][0]["status"] == "blocked"
+
+
+def test_incremental_ingest_learns_text_layer_pdf_without_ocr(tmp_path):
+    source = tmp_path / "source"
+    source.mkdir()
+    _write_minimal_pdf(source / "water_attack_guide.pdf", "Water Attack Guide", "Curl noise controls splash direction.")
+
+    store_db = tmp_path / "study.sqlite"
+    summary = run_incremental_ingest(
+        [source],
+        state_path=tmp_path / "state.json",
+        work_dir=tmp_path / "work",
+        store_db=store_db,
+        reports_dir=tmp_path / "reports",
+        blockers_dir=tmp_path / "blockers",
+        asset_catalog_path=tmp_path / "assets.json",
+    )
+
+    hits = query_cards(store_db, "curl noise", limit=1)
+
+    assert summary.new_items == 1
+    assert summary.cards_written == 1
+    assert summary.blocker_paths == []
+    assert hits[0].card.source["kind"] == "pdf"
+    assert hits[0].card.title == "water_attack_guide"
 
 
 def test_incremental_ingest_noop_run_keeps_existing_archive_summary(tmp_path):
@@ -159,3 +184,33 @@ def test_incremental_ingest_noop_run_keeps_existing_archive_summary(tmp_path):
     assert second.archives_done == 0
     assert first_report["archives_total"] == 1
     assert second_report == first_report
+
+
+def _write_minimal_pdf(path, *lines: str) -> None:
+    text_ops = "\n".join(f"({line}) Tj" for line in lines)
+    stream = f"BT /F1 12 Tf 72 720 Td {text_ops} ET".encode("ascii")
+    objects = [
+        b"<< /Type /Catalog /Pages 2 0 R >>",
+        b"<< /Type /Pages /Kids [3 0 R] /Count 1 >>",
+        b"<< /Type /Page /Parent 2 0 R /Resources << /Font << /F1 4 0 R >> >> /Contents 5 0 R >>",
+        b"<< /Type /Font /Subtype /Type1 /BaseFont /Helvetica >>",
+        b"<< /Length " + str(len(stream)).encode("ascii") + b" >>\nstream\n" + stream + b"\nendstream",
+    ]
+    payload = bytearray(b"%PDF-1.4\n")
+    offsets = [0]
+    for index, obj in enumerate(objects, start=1):
+        offsets.append(len(payload))
+        payload.extend(f"{index} 0 obj\n".encode("ascii"))
+        payload.extend(obj)
+        payload.extend(b"\nendobj\n")
+    xref_offset = len(payload)
+    payload.extend(f"xref\n0 {len(objects) + 1}\n".encode("ascii"))
+    payload.extend(b"0000000000 65535 f \n")
+    for offset in offsets[1:]:
+        payload.extend(f"{offset:010d} 00000 n \n".encode("ascii"))
+    payload.extend(
+        f"trailer << /Root 1 0 R /Size {len(objects) + 1} >>\nstartxref\n{xref_offset}\n%%EOF\n".encode(
+            "ascii"
+        )
+    )
+    path.write_bytes(bytes(payload))

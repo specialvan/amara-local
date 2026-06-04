@@ -121,3 +121,62 @@ def test_archive_pipeline_writes_distinct_blockers_for_multiple_files(tmp_path):
     assert len(summary.blocker_paths) == 2
     assert len(blocker_names) == 2
     assert blocker_names[0] != blocker_names[1]
+
+
+def test_archive_pipeline_learns_text_layer_pdf_documents(tmp_path):
+    source = tmp_path / "source"
+    source.mkdir()
+    archive_path = source / "course_docs.zip"
+    with zipfile.ZipFile(archive_path, "w") as archive:
+        archive.writestr("docs/water_attack_guide.pdf", _minimal_pdf_bytes("Water Attack Guide", "Foam masks shape impact."))
+    queue = build_ingest_queue(scan_inventory([source]))
+    store_db = tmp_path / "study.sqlite"
+
+    summary = learn_project_archives(
+        queue,
+        work_dir=tmp_path / "work",
+        store_db=store_db,
+        reports_dir=tmp_path / "reports",
+        blockers_dir=tmp_path / "blockers",
+        asset_catalog_path=tmp_path / "asset_catalog.json",
+    )
+
+    store = StudyStore(store_db)
+    loaded_cards = [store.get_card(card_id) for card_id in summary.card_ids]
+
+    assert summary.archives_done == 1
+    assert summary.archives_blocked == 0
+    assert summary.cards_written == 1
+    assert loaded_cards[0] is not None
+    assert loaded_cards[0].source["kind"] == "pdf"
+    assert "Foam masks shape impact." in loaded_cards[0].narration[0]["text"]
+
+
+def _minimal_pdf_bytes(*lines: str) -> bytes:
+    text_ops = "\n".join(f"({line}) Tj" for line in lines)
+    stream = f"BT /F1 12 Tf 72 720 Td {text_ops} ET".encode("ascii")
+    objects = [
+        b"<< /Type /Catalog /Pages 2 0 R >>",
+        b"<< /Type /Pages /Kids [3 0 R] /Count 1 >>",
+        b"<< /Type /Page /Parent 2 0 R /Resources << /Font << /F1 4 0 R >> >> /Contents 5 0 R >>",
+        b"<< /Type /Font /Subtype /Type1 /BaseFont /Helvetica >>",
+        b"<< /Length " + str(len(stream)).encode("ascii") + b" >>\nstream\n" + stream + b"\nendstream",
+    ]
+    payload = bytearray(b"%PDF-1.4\n")
+    offsets = [0]
+    for index, obj in enumerate(objects, start=1):
+        offsets.append(len(payload))
+        payload.extend(f"{index} 0 obj\n".encode("ascii"))
+        payload.extend(obj)
+        payload.extend(b"\nendobj\n")
+    xref_offset = len(payload)
+    payload.extend(f"xref\n0 {len(objects) + 1}\n".encode("ascii"))
+    payload.extend(b"0000000000 65535 f \n")
+    for offset in offsets[1:]:
+        payload.extend(f"{offset:010d} 00000 n \n".encode("ascii"))
+    payload.extend(
+        f"trailer << /Root 1 0 R /Size {len(objects) + 1} >>\nstartxref\n{xref_offset}\n%%EOF\n".encode(
+            "ascii"
+        )
+    )
+    return bytes(payload)

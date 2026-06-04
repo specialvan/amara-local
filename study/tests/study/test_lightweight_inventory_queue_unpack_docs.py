@@ -1,6 +1,8 @@
 import zipfile
 from pathlib import Path
 
+import pytest
+
 from study.ingest.inventory import classify_path, scan_inventory, summarize_inventory
 from study.ingest.queue import build_ingest_queue
 from study.ingest.unpack import unpack_project_archive
@@ -111,6 +113,69 @@ def test_lightweight_document_extraction_reads_text_without_media_transcription(
     assert "Curl noise controls splash direction" in extracted.text
 
 
+def test_lightweight_pdf_extraction_reads_text_layer_without_ocr(tmp_path):
+    document = tmp_path / "water_attack_guide.pdf"
+    _write_minimal_pdf(document, "Water Attack Guide", "Curl noise controls splash direction.")
+
+    extracted = extract_document_text(document)
+
+    assert extracted.kind == "pdf"
+    assert extracted.title == "water_attack_guide"
+    assert "Water Attack Guide" in extracted.text
+    assert "Curl noise controls splash direction." in extracted.text
+
+
+def test_lightweight_pdf_extraction_ignores_non_text_streams(tmp_path):
+    document = tmp_path / "image_only.pdf"
+    _write_minimal_pdf(document, "ignored placeholder")
+    payload = document.read_bytes().replace(b"BT /F1 12 Tf 72 720 Td ", b"")
+    payload = payload.replace(b" ET", b"")
+    document.write_bytes(payload)
+
+    with pytest.raises(ValueError, match="pdf text extraction failed"):
+        extract_document_text(document)
+
+
+def test_lightweight_pdf_extraction_filters_encoded_gibberish_chunks(tmp_path):
+    document = tmp_path / "mixed_text.pdf"
+    _write_minimal_pdf(document, "Useful VAT Heading", "Àÿþ ÝÞ Æ ê«|ÓÉ*µÉË Ã ¥kZ^¼è«")
+
+    extracted = extract_document_text(document)
+
+    assert "Useful VAT Heading" in extracted.text
+    assert "Àÿþ" not in extracted.text
+
+
 def test_classify_path_marks_audio_and_video_as_heavy_media():
     assert classify_path(Path("lesson.mp4")) == "video"
     assert classify_path(Path("voice.wav")) == "audio"
+
+
+def _write_minimal_pdf(path: Path, *lines: str) -> None:
+    text_ops = "\n".join(f"({line}) Tj" for line in lines)
+    stream = f"BT /F1 12 Tf 72 720 Td {text_ops} ET".encode("latin-1")
+    objects = [
+        b"<< /Type /Catalog /Pages 2 0 R >>",
+        b"<< /Type /Pages /Kids [3 0 R] /Count 1 >>",
+        b"<< /Type /Page /Parent 2 0 R /Resources << /Font << /F1 4 0 R >> >> /Contents 5 0 R >>",
+        b"<< /Type /Font /Subtype /Type1 /BaseFont /Helvetica >>",
+        b"<< /Length " + str(len(stream)).encode("ascii") + b" >>\nstream\n" + stream + b"\nendstream",
+    ]
+    payload = bytearray(b"%PDF-1.4\n")
+    offsets = [0]
+    for index, obj in enumerate(objects, start=1):
+        offsets.append(len(payload))
+        payload.extend(f"{index} 0 obj\n".encode("ascii"))
+        payload.extend(obj)
+        payload.extend(b"\nendobj\n")
+    xref_offset = len(payload)
+    payload.extend(f"xref\n0 {len(objects) + 1}\n".encode("ascii"))
+    payload.extend(b"0000000000 65535 f \n")
+    for offset in offsets[1:]:
+        payload.extend(f"{offset:010d} 00000 n \n".encode("ascii"))
+    payload.extend(
+        f"trailer << /Root 1 0 R /Size {len(objects) + 1} >>\nstartxref\n{xref_offset}\n%%EOF\n".encode(
+            "ascii"
+        )
+    )
+    path.write_bytes(bytes(payload))

@@ -66,7 +66,7 @@
 
 - [ ] **S10 字幕复用**：`transcribe/subtitles.py` 检测并解析现成字幕（韩国方舟 原声字幕、配音轨），归一化为带时间戳文本。
   - 验收：方舟现成字幕入库，跳过重复转录。依赖：S05。
-  - 当前证据：已实现 `.srt/.vtt/.ass/.ssa` 复用解析，`extract-doc`/`learn-doc` 会产带起止时间的 `narration` 并打 `subtitle.reuse` 标签。默认六源扫描未发现独立字幕文件（韩国方舟“原声字幕”是视频目录，不能轻量复用），证据在 `study/outputs/lightweight/default_source_subtitle_discovery.json`；用 `E:\panbaidu\rebelway基础技术进阶` 真实 `.srt` 样本验证出 170 个片段并可被 KB 检索，证据在 `rebelway_srt_extract_sample.json` 与 `rebelway_srt_kb_query_noise.json`。完整方舟字幕入库仍待源里出现独立字幕文件，或后续允许 OCR/转录。
+  - 当前证据：已实现 `.srt/.vtt/.ass/.ssa` 复用解析，`extract-doc`/`learn-doc` 会产带起止时间的 `narration` 并打 `subtitle.reuse` 标签；文本层 PDF 会走本地轻量抽取，扫描/不可读 PDF 仍写 blocker，不触发 OCR。默认六源扫描未发现独立字幕文件（韩国方舟“原声字幕”是视频目录，不能轻量复用），证据在 `study/outputs/lightweight/default_source_subtitle_discovery.json`；用 `E:\panbaidu\rebelway基础技术进阶` 真实 `.srt` 样本验证出 170 个片段并可被 KB 检索，证据在 `rebelway_srt_extract_sample.json` 与 `rebelway_srt_kb_query_noise.json`。韩国方舟 2 份 PDF 已抽取文本层并入库，`Introduction`/`Houdini` 查询可命中，证据在 `ark_pdf_text_layer_learning_evidence.json`。完整方舟字幕入库仍待源里出现独立字幕文件，或后续允许 OCR/转录。
 - [ ] **S11 Whisper 转录**：`transcribe/audio.py` 对无字幕视频 `ffmpeg` 抽音轨→faster-whisper（GPU，中英）带时间戳；幂等可续。
   - 验收：**SG3**——≥1 门课转写完成；中断重跑不重算。依赖：S10、S02。
 
@@ -96,7 +96,7 @@
 
 - [ ] **S18 增量/watch**：`watch/` 监听/扫描新文件→入队→只处理新内容（内容哈希）；提供 `study ingest --incremental`。
   - 验收：**SG8**——新增 1 文件被增量吸收，已处理项不重算。依赖：S05、S16。
-  - 当前证据：已实现 `study ingest --incremental` 与状态文件；fixture 测试覆盖新增 doc/asset 吸收、unsupported PDF blocker 和旧 hash 跳过。RedefineFX 实盘两次运行：第一次 `new_items=7/cards_written=5/assets_cataloged=3`，第二次 `new_items=0/skipped_existing=7/cards_written=0`；韩国方舟实盘两次运行：第一次 `new_items=17/cards_written=1/assets_cataloged=29` 且 PDF 写 blocker，第二次 `new_items=0/skipped_existing=17`。证据在 `study/outputs/lightweight/*_incremental_summary_*.json`。完整 SG8 仍待全链路 S16 完成后复验。
+  - 当前证据：已实现 `study ingest --incremental` 与状态文件；fixture 测试覆盖新增 doc/asset/PDF 吸收、不可读 PDF blocker 和旧 hash 跳过。RedefineFX 实盘两次运行：第一次 `new_items=7/cards_written=5/assets_cataloged=3`，第二次 `new_items=0/skipped_existing=7/cards_written=0`；韩国方舟旧实盘两次运行：第一次 `new_items=17/cards_written=1/assets_cataloged=29` 且当时 PDF 写 blocker，第二次 `new_items=0/skipped_existing=17`；本轮已补轻量 PDF 文本层抽取并单独入库韩国方舟 2 份 PDF。证据在 `study/outputs/lightweight/*_incremental_summary_*.json` 与 `ark_pdf_text_layer_learning_evidence.json`。完整 SG8 仍待全链路 S16 完成后复验。
   - 本轮补充：G 盘 `LiquiGen实时流体&UE5` 轻量增量首跑 `scanned_files=331/queue_count=14/new_items=14/cards_written=9/assets_cataloged=6/archives_done=7`，二跑 `new_items=0/skipped_existing=14`；并新增回归测试覆盖 no-op 增量不会把既有 `reports/summary.json` 归档学习摘要覆盖成 0。G 盘证据见 `study/outputs/lightweight/g_liquigen_incremental_summary_first.json`、`g_liquigen_incremental_summary_second.json` 与 `g_liquigen_incremental_reports/summary.json`。
 - [ ] **S19 反馈回写**：`feedback/` 接收 amara_local 使用反馈（卡/模板被用、是否通过 review）→ 调整技法卡排序/标记需 curation。
   - 验收：反馈写入后检索排序变化可见。依赖：S17。
@@ -106,6 +106,7 @@
 
 - [ ] **S20 覆盖率与 IP/安全检查**：`pytest --cov`≥80%（逻辑层）；核对无外发、源只读、密钥 env、blocker 报表完整。
   - 验收：**SG9**。依赖：全部。
+  - 当前证据：本轮 `coverage run --source=study,amara_local --omit="study/tests/*" -m pytest study/tests/amara_local study/tests/study -q; coverage report -m` 为 51 passed、总覆盖率 89%；`python -m pytest -q` 为 101 passed。仍需最终 IP/安全清单化验收。
 - [ ] **S21 Opus 验收材料**：`study/outputs/STUDY-acceptance-pack.md` 对照 SG1–SG9 逐条贴证据（盘点表、工程解析卡、转录样本、OCR 样本、多模态卡、资产馈送、跨工程检索、增量证明、blocker 报表）。
   - 验收：九闸门逐条有证据。依赖：S20。
 
