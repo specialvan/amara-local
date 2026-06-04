@@ -1,4 +1,5 @@
 import json
+import zipfile
 
 from study import cli
 from study.store.retrieval import query_cards
@@ -129,3 +130,32 @@ def test_incremental_ingest_writes_blocker_for_unsupported_lightweight_pdf(tmp_p
     assert len(blocker_files) == 1
     assert "unsupported lightweight item kind: pdf" in blocker_files[0].read_text(encoding="utf-8")
     assert state["items"][0]["status"] == "blocked"
+
+
+def test_incremental_ingest_noop_run_keeps_existing_archive_summary(tmp_path):
+    source = tmp_path / "source"
+    source.mkdir()
+    archive_path = source / "moon_attack.zip"
+    with zipfile.ZipFile(archive_path, "w") as archive:
+        archive.writestr("moon/MoonAttack.uproject", '{"FileVersion": 3, "Modules": [{"Name": "MoonAttack"}]}')
+
+    reports_dir = tmp_path / "reports"
+    common_args = {
+        "state_path": tmp_path / "state.json",
+        "work_dir": tmp_path / "work",
+        "store_db": tmp_path / "study.sqlite",
+        "reports_dir": reports_dir,
+        "blockers_dir": tmp_path / "blockers",
+        "asset_catalog_path": tmp_path / "assets.json",
+    }
+
+    first = run_incremental_ingest([source], **common_args)
+    first_report = json.loads((reports_dir / "summary.json").read_text(encoding="utf-8"))
+    second = run_incremental_ingest([source], **common_args)
+    second_report = json.loads((reports_dir / "summary.json").read_text(encoding="utf-8"))
+
+    assert first.archives_done == 1
+    assert second.new_items == 0
+    assert second.archives_done == 0
+    assert first_report["archives_total"] == 1
+    assert second_report == first_report

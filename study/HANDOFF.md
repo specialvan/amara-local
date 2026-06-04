@@ -38,6 +38,8 @@
 - `study/outputs/lightweight/amara_local_integration_evidence.json`：`amara_local.knowledge.retrieve` 命中 RedefineFX 水攻击卡，`amara_local.assets.catalog` 命中小行星 FBX。
 - `study/outputs/lightweight/redefinefx_incremental_summary_first.json` / `redefinefx_incremental_summary_second.json`：增量 ingest 首跑吸收 7 项，二跑跳过 7 项且不重算。
 - `study/outputs/lightweight/ark_incremental_summary_first.json` / `ark_incremental_summary_second.json`：韩国方舟轻量增量首跑吸收 17 项（1 张文档卡、29 个资产记录，PDF 写 blocker），二跑跳过 17 项且不重算。
+- `study/outputs/lightweight/g_liquigen_incremental_summary_first.json` / `g_liquigen_incremental_summary_second.json`：G 盘 `LiquiGen实时流体&UE5` 轻量增量首跑吸收 14 项（9 张卡、6 个资产记录、7 个 archive done），二跑跳过 14 项且不重算。
+- `study/outputs/lightweight/g_liquigen_incremental_reports/summary.json`：归档学习摘要保持首跑的 7 个 archive；已加回归测试保证 no-op 增量不再把既有 archive summary 覆盖成 0。
 - `study/outputs/lightweight/rebelway_srt_extract_sample.json`：现成 `.srt` 字幕复用样本，归一化出 170 个带起止时间 narration 片段。
 - `study/outputs/lightweight/rebelway_srt_kb_query_noise.json`：本地 KB 查询命中 `subtitle.reuse` 字幕卡 `doc/B-010-噪声控制noise controls-中文/3b7c5a887078`。
 - `study/outputs/lightweight/default_source_subtitle_discovery.json`：当前默认六源未发现独立 `.srt/.vtt/.ass/.ssa/.smi/.lrc` 字幕文件；韩国方舟“原声字幕”目前是视频目录，不能当作轻量字幕复用。
@@ -100,6 +102,7 @@
 - [x] 小行星资产 S09 Study 侧 catalog：74 条共享记录。
 - [x] amara_local 最小只读联调：知识卡和资产 catalog 均可查询。
 - [x] S18 轻量增量路径：RedefineFX/韩国方舟首跑吸收、二跑跳过已验证。
+- [x] S18 G 盘轻量增量路径：`LiquiGen实时流体&UE5` 首跑吸收 14 项、二跑跳过 14 项；no-op 二跑不覆盖既有 archive summary。
 - [x] S10 现成字幕复用基础路径：`.srt/.vtt/.ass/.ssa` 归一化为带时间戳 narration，并可入库检索；当前默认六源未发现独立字幕文件。
 - [x] S19 本地反馈回写基础路径：card/template 使用反馈可写入 SQLite，review 通过会标记 `curated`，检索会带 `feedback_score` 加权。
 - [x] 默认六源轻量 inventory/queue 证据：已输出 `all_sources_summary.json` / `all_sources_queue.json`；Houdini 重复目录已输出轻量 `relative_path_ext_size` 证据。

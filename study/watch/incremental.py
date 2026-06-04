@@ -9,7 +9,7 @@ from pathlib import Path
 from study.assets.catalog_feed import catalog_asset_file, upsert_asset_catalog
 from study.cards.lightweight import build_document_card, build_project_card
 from study.ingest.inventory import scan_inventory, sha256_file, summarize_inventory
-from study.ingest.lightweight_pipeline import learn_project_archives
+from study.ingest.lightweight_pipeline import ArchiveLearningSummary, learn_project_archives
 from study.ingest.queue import build_ingest_queue
 from study.parse.documents import extract_document_text
 from study.parse.project_files import inspect_project_file
@@ -59,13 +59,23 @@ def run_incremental_ingest(
     if queue_output is not None:
         _write_json(Path(queue_output), [item.model_dump(mode="json") for item in new_queue])
 
-    archive_summary = learn_project_archives(
-        new_queue,
-        work_dir=work_dir,
-        store_db=store_db,
-        reports_dir=reports_dir,
-        blockers_dir=blockers_dir,
-        asset_catalog_path=asset_catalog_path,
+    new_archive_items = [item for item in new_queue if item.kind == "project_zip"]
+    archive_summary = (
+        learn_project_archives(
+            new_archive_items,
+            work_dir=work_dir,
+            store_db=store_db,
+            reports_dir=reports_dir,
+            blockers_dir=blockers_dir,
+            asset_catalog_path=asset_catalog_path,
+        )
+        if new_archive_items
+        else ArchiveLearningSummary(
+            archives_total=0,
+            archives_done=0,
+            archives_blocked=0,
+            cards_written=0,
+        )
     )
     non_archive_cards, non_archive_assets, non_archive_blockers, non_archive_blocked_item_ids = _process_non_archive_items(
         [item for item in new_queue if item.kind != "project_zip"],
