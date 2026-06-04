@@ -101,3 +101,31 @@ def test_incremental_ingest_cli_writes_summary_and_queue(tmp_path, capsys):
     assert summary["assets_cataloged"] == 1
     assert queue[0]["kind"] == "asset"
     assert catalog[0]["source"]["path"].endswith("asteroid.fbx")
+
+
+def test_incremental_ingest_writes_blocker_for_unsupported_lightweight_pdf(tmp_path):
+    source = tmp_path / "source"
+    source.mkdir()
+    (source / "lesson.pdf").write_bytes(b"%PDF-1.4")
+    state_path = tmp_path / "state.json"
+    blockers_dir = tmp_path / "blockers"
+
+    summary = run_incremental_ingest(
+        [source],
+        state_path=state_path,
+        work_dir=tmp_path / "work",
+        store_db=tmp_path / "study.sqlite",
+        reports_dir=tmp_path / "reports",
+        blockers_dir=blockers_dir,
+        asset_catalog_path=tmp_path / "assets.json",
+    )
+
+    state = json.loads(state_path.read_text(encoding="utf-8"))
+    blocker_files = list(blockers_dir.glob("*.md"))
+
+    assert summary.new_items == 1
+    assert summary.cards_written == 0
+    assert len(summary.blocker_paths) == 1
+    assert len(blocker_files) == 1
+    assert "unsupported lightweight item kind: pdf" in blocker_files[0].read_text(encoding="utf-8")
+    assert state["items"][0]["status"] == "blocked"

@@ -67,14 +67,14 @@ def run_incremental_ingest(
         blockers_dir=blockers_dir,
         asset_catalog_path=asset_catalog_path,
     )
-    non_archive_cards, non_archive_assets, non_archive_blockers = _process_non_archive_items(
+    non_archive_cards, non_archive_assets, non_archive_blockers, non_archive_blocked_item_ids = _process_non_archive_items(
         [item for item in new_queue if item.kind != "project_zip"],
         store_db=store_db,
         asset_catalog_path=asset_catalog_path,
         blockers_dir=blockers_dir,
     )
 
-    processed = _processed_state_items(new_queue)
+    processed = _processed_state_items(new_queue, blocked_item_ids=non_archive_blocked_item_ids)
     if processed:
         state["items"].extend(processed)
         _write_json(state_file, state)
@@ -100,10 +100,11 @@ def _process_non_archive_items(
     store_db: str | Path,
     asset_catalog_path: str | Path,
     blockers_dir: str | Path,
-) -> tuple[list[TechniqueCard], list[object], list[Path]]:
+) -> tuple[list[TechniqueCard], list[object], list[Path], set[str]]:
     cards: list[TechniqueCard] = []
     assets: list[object] = []
     blockers: list[Path] = []
+    blocked_item_ids: set[str] = set()
     store = StudyStore(store_db)
     store.initialize()
     blockers_path = Path(blockers_dir)
@@ -120,6 +121,7 @@ def _process_non_archive_items(
             inspection = inspect_project_file(path)
             if inspection.status != "done":
                 blockers.append(_write_blocker(item, blockers_path, inspection.blocker))
+                blocked_item_ids.add(item.item_id)
                 continue
             card = build_project_card(inspection, content_hash=item.content_hash)
             store.upsert_card(card)
@@ -128,7 +130,10 @@ def _process_non_archive_items(
             asset = catalog_asset_file(path, source_archive="", content_hash=item.content_hash)
             upsert_asset_catalog([asset], asset_catalog_path)
             assets.append(asset)
-    return cards, assets, blockers
+        else:
+            blockers.append(_write_blocker(item, blockers_path, f"unsupported lightweight item kind: {item.kind}"))
+            blocked_item_ids.add(item.item_id)
+    return cards, assets, blockers, blocked_item_ids
 
 
 def _load_state(path: Path) -> dict[str, object]:
@@ -140,14 +145,14 @@ def _load_state(path: Path) -> dict[str, object]:
     return payload
 
 
-def _processed_state_items(queue: list[IngestItem]) -> list[dict[str, object]]:
+def _processed_state_items(queue: list[IngestItem], *, blocked_item_ids: set[str]) -> list[dict[str, object]]:
     return [
         {
             "item_id": item.item_id,
             "path": item.path,
             "kind": item.kind,
             "content_hash": item.content_hash,
-            "status": "processed",
+            "status": "blocked" if item.item_id in blocked_item_ids else "processed",
         }
         for item in queue
     ]

@@ -35,6 +35,7 @@
 - `study/outputs/lightweight/asteroids_asset_catalog.json`：小行星资产 74 条共享记录，mesh 记录引用现有 PVW 图。
 - `study/outputs/lightweight/amara_local_integration_evidence.json`：`amara_local.knowledge.retrieve` 命中 RedefineFX 水攻击卡，`amara_local.assets.catalog` 命中小行星 FBX。
 - `study/outputs/lightweight/redefinefx_incremental_summary_first.json` / `redefinefx_incremental_summary_second.json`：增量 ingest 首跑吸收 7 项，二跑跳过 7 项且不重算。
+- `study/outputs/lightweight/ark_incremental_summary_first.json` / `ark_incremental_summary_second.json`：韩国方舟轻量增量首跑吸收 17 项（1 张文档卡、29 个资产记录，PDF 写 blocker），二跑跳过 17 项且不重算。
 - `study/store/study.sqlite`：已写入 RedefineFX 工程卡。
 
 ## 3. 关键判断（接手必须先懂这条）
@@ -91,8 +92,8 @@
 - [x] 月神/方舟小型工程 zip 轻量试跑：已输出 archive summary、资产候选与 hython blockers。
 - [x] 小行星资产 S09 Study 侧 catalog：74 条共享记录。
 - [x] amara_local 最小只读联调：知识卡和资产 catalog 均可查询。
-- [x] S18 轻量增量路径：RedefineFX 首跑吸收、二跑跳过已验证。
-- [ ] 文档内容：优先抽取 `.txt/.md/.srt/.vtt`；PDF 先只盘点，后续再加轻量 PDF text extractor。
+- [x] S18 轻量增量路径：RedefineFX/韩国方舟首跑吸收、二跑跳过已验证。
+- [ ] 文档内容：优先抽取 `.txt/.md/.srt/.vtt`；PDF 暂写 blocker，不伪造抽取，后续再加轻量 PDF text extractor。
 - [x] 最快复利闭环：RedefineFX 水攻击工程已入本地 kb query，并可被 amara_local `knowledge.retrieve` 查到。
 - [ ] 首轮跑完 Opus 按 SG1–SG9 验收。
 
