@@ -1,0 +1,126 @@
+# 持续学习知识引擎（Study）· Codex 开发任务清单
+
+版本：V1.0-draft ｜ 日期：2026-06-05 ｜ 配套：[PRD.md](PRD.md)
+执行：Codex（与 `src/amara_local/` 并行通宵）｜ 验收：Opus（PRD §9 闸门 SG1–SG9）
+
+---
+
+## 0. Codex 自驱动运行手册（先读）
+
+**工作方式**：按 Epic/Task 顺序逐个突破，每个 Task 自包含可验收（目标/产物/验收/依赖/DoD）。
+
+**铁律（违反即回滚该 Task）**：
+1. **源只读**：绝不改/删 `E:\` `G:\` 源文件；一律解压/处理到 `study/work/`。
+2. **TDD + ≥80% 覆盖**（纯逻辑部分）：先测试后实现。
+3. **本地优先**：转录/embedding/VLM/OCR 默认本地；密钥走 env；结果只落 `study/`。
+4. **幂等**：内容哈希去重（务必识别 Houdini 两份重复目录为同一内容）；断点续跑，不重算。
+5. **分层处理**：先做高价值/低成本（Tier A 工程解析、盘点、字幕复用），再做 Tier C OCR、最后 Tier D VLM。**不要一上来无脑转录几百 G。**
+6. **反黑箱**：解析/转录失败写 `study/outputs/blockers/<item>.md`（含路径/工具/错误），跳过继续，不伪造卡片、不无脑重试。
+7. **IP**：不外发、不重打包分发任何课程内容。
+
+**并行说明**：本工程与 `src/amara_local/` 是两套 backlog，可同时通宵跑。本工程产出 `study/store/`，amara_local 只读消费（契约见 PRD §5）；store 未就绪时 amara_local 用 fixture，不互相阻塞。
+
+**环境自检（S0 必做）**：探测 `ffmpeg` / `faster-whisper`(GPU) / `PaddleOCR` 或 `tesseract` / `hython`(Houdini) / headless UE / 7z-unzip 是否可用；缺哪个就把依赖它的 Tier 标 blocked，先做能做的。
+
+**每 Task 完成**：跑验收命令 → 绿 → `git commit`（中文）→ 勾选 → 下一个。
+
+---
+
+## Epic S0 · 脚手架与契约
+
+- [ ] **S01 工程骨架**：建 `study/`（`ingest/ parse/ transcribe/ vision/ align/ cards/ assets/ store/ watch/ feedback/ cli.py`）、`tests/`、`work/`、`outputs/`、依赖锁定（ffmpeg-python、faster-whisper、paddleocr/pytesseract、chromadb/sqlite-vec、sentence-transformers、py7zr/zipfile）。
+  - 验收：`pytest` 空测试绿；`pip install -e .[dev]` 成功。DoD：骨架可跑。
+- [ ] **S02 config + 环境自检**：`config.py`（本地优先开关、路径白名单=六个源目录、work/outputs/store 路径、VLM/外部 API 默认关）；`doctor` 命令探测工具链并报告。
+  - 验收：`study doctor` 输出各依赖可用性；源路径只读校验。依赖：S01。
+- [ ] **S03 存储与契约**：`store/`（sqlite 卡表 + 向量库），定义 `TechniqueCard`/`IngestItem` schema（PRD §7）与 amara_local 共享的资产目录写入格式。
+  - 验收：写/读一张 dummy 卡；schema fixture 回归。依赖：S02。
+
+## Epic S1 · 盘点·分类·去重（Tier 0，先做）
+
+- [ ] **S04 inventory 扫描**：`ingest/inventory.py` 遍历六个源目录，记录 path/size/ext/content_hash，分类 kind（video/project_zip/asset/subtitle/pdf/audio）。
+  - 验收：**SG1**——产出全量盘点表 + 分类统计；识别 `Houdini more特效第五期` 两份为重复（hash 相同）。依赖：S03。
+- [ ] **S05 队列与去重**：`ingest/queue.py` 生成 IngestItem 队列，内容哈希去重，按 PRD §2 优先级排序（工程>有字幕>攻击动效>其它视频）。
+  - 验收：队列去重正确；优先级排序符合预期。依赖：S04。
+
+## Epic S2 · 工程文件解析（Tier A，最高价值）
+
+- [ ] **S06 解压与识别**：`ingest/unpack.py` 把 project_zip 解压到 `work/`，识别内含 .hip/.uproject/.usd/.hda。
+  - 验收：RedefineFX 7 zip、月神/方舟工程 zip 解压并列出工程文件类型。依赖：S05。
+- [ ] **S07 Houdini .hip 解析**：`parse/houdini_hip.py` 用 hython/hou 导出节点图/参数/依赖；无 Houdini 时最佳努力提取并标 blocker。
+  - 验收：**SG2**——≥1 个 .hip（如 `58_Water_Attack`）导出节点+参数，产 `executable_confidence=high` 技法卡。依赖：S06。
+- [ ] **S08 UE .uproject 解析**：`parse/ue_project.py` 经 headless UE/asset registry 导出 Niagara/材质/资产清单；无 UE 标 blocker（可复用 amara_local MCP）。
+  - 验收：≥1 个 UE 工程导出结构或产 blocker report。依赖：S06。
+
+## Epic S3 · 资产编目馈送（连通 amara_local）
+
+- [ ] **S09 资产包编目**：`assets/catalog_feed.py` 处理小行星（tif/obj/fbx）→ 元数据+缩略图→写入 amara_local 共享资产目录格式（PRD §5）。
+  - 验收：**SG6**——小行星资产编目并可被 amara_local 目录读取。依赖：S03。
+
+## Epic S4 · 音频转录（Tier B）
+
+- [ ] **S10 字幕复用**：`transcribe/subtitles.py` 检测并解析现成字幕（韩国方舟 原声字幕、配音轨），归一化为带时间戳文本。
+  - 验收：方舟现成字幕入库，跳过重复转录。依赖：S05。
+- [ ] **S11 Whisper 转录**：`transcribe/audio.py` 对无字幕视频 `ffmpeg` 抽音轨→faster-whisper（GPU，中英）带时间戳；幂等可续。
+  - 验收：**SG3**——≥1 门课转写完成；中断重跑不重算。依赖：S10、S02。
+
+## Epic S5 · 视觉补操作（Tier C）
+
+- [ ] **S12 场景帧采样**：`vision/sampler.py` `ffmpeg` 场景变化检测采关键帧到 `work/frames/`，控制数量。
+  - 验收：对 1 段视频采出合理数量关键帧（非每秒全采）。依赖：S05。
+- [ ] **S13 OCR 抽屏幕文本**：`vision/ocr.py` PaddleOCR/Tesseract（中英）抽节点名/参数标签/数值。
+  - 验收：**SG4**——≥1 段视频帧 OCR 出节点名+参数值。依赖：S12。
+
+## Epic S6 · VLM 与多模态对齐（Tier D）
+
+- [ ] **S14 选择性 VLM**：`vision/vlm.py` 仅对 narration/OCR 标记的高价值段做节点图描述；默认本地 VLM，外部需显式开启。
+  - 验收：高价值段产 vlm_notes；未开启外部时不外发。依赖：S13。
+- [ ] **S15 时间线对齐**：`align/timeline.py` 把 narration+OCR(+VLM) 按时间戳对齐成技法步骤时间线。
+  - 验收：产出一条对齐的「t→旁白/节点/参数」步骤序列。依赖：S11、S13、S14。
+
+## Epic S7 · 技法卡与检索 API
+
+- [ ] **S16 技法卡组装**：`cards/build.py` 汇总各通道→`TechniqueCard`（PRD §7），打 technique_tags/tools、置信度、maps_to_templates 候选、本地 embed 入向量库。
+  - 验收：**SG5**——≥1 张多模态对齐技法卡入库，含置信度与 embedding。依赖：S15、S07、S03。
+- [ ] **S17 检索 API（跨工程联调）**：`cli.py kb query` + Python API，供 amara_local 只读检索 store。
+  - 验收：**SG7**——amara_local 的 `knowledge/retrieve.py` 能查到本 store 技法卡（端到端联调）。依赖：S16。
+
+## Epic S8 · 持续学习
+
+- [ ] **S18 增量/watch**：`watch/` 监听/扫描新文件→入队→只处理新内容（内容哈希）；提供 `study ingest --incremental`。
+  - 验收：**SG8**——新增 1 文件被增量吸收，已处理项不重算。依赖：S05、S16。
+- [ ] **S19 反馈回写**：`feedback/` 接收 amara_local 使用反馈（卡/模板被用、是否通过 review）→ 调整技法卡排序/标记需 curation。
+  - 验收：反馈写入后检索排序变化可见。依赖：S17。
+
+## Epic S9 · 验收打包
+
+- [ ] **S20 覆盖率与 IP/安全检查**：`pytest --cov`≥80%（逻辑层）；核对无外发、源只读、密钥 env、blocker 报表完整。
+  - 验收：**SG9**。依赖：全部。
+- [ ] **S21 Opus 验收材料**：`study/outputs/STUDY-acceptance-pack.md` 对照 SG1–SG9 逐条贴证据（盘点表、工程解析卡、转录样本、OCR 样本、多模态卡、资产馈送、跨工程检索、增量证明、blocker 报表）。
+  - 验收：九闸门逐条有证据。依赖：S20。
+
+---
+
+## 依赖速览（关键路径）
+
+```
+S0(01-03) → S1(04-05) → S2(06-08, 最高价值优先)
+                      ↘ S3(09 资产→amara_local)
+                      ↘ S4(10-11 转录) → S5(12-13 OCR) → S6(14-15 VLM/对齐)
+S2/S6 → S7(16-17 卡+API) → S8(18-19 持续学习/反馈) → S9(20-21)
+```
+
+**通宵建议处理顺序（按复利最快）**：S0→S1→S2（RedefineFX 水攻击 + 月神攻击动效工程，产 high 置信度卡）→S3（小行星进 amara_local）→S10 复用方舟字幕→S11 选 1 门课转录→S12/13 OCR 一段→S16 出第一张多模态卡→S17 与 amara_local 联调。先打通「一门攻击动效课 → 技法卡 → amara_local 能查到」最小复利闭环，再批量铺开几百 G。
+
+## 验收对照（给 Opus）
+
+| 闸门 | Task |
+| --- | --- |
+| SG1 盘点 | S04 |
+| SG2 工程解析 | S07 |
+| SG3 转录 | S11 |
+| SG4 OCR | S13 |
+| SG5 多模态卡 | S16 |
+| SG6 资产馈送 | S09 |
+| SG7 检索API | S17 |
+| SG8 持续学习 | S18 |
+| SG9 质量/IP | S20 |

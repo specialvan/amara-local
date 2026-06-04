@@ -23,6 +23,12 @@ outputs/
 *.opensdf
 *.sdf
 
+# Study knowledge engine: extracted/processed IP-sensitive content stays local, never committed
+study/work/
+study/store/
+study/cache/
+study/frames/
+
 # Raw downloaded web research bundles; curated notes live in research/docs/
 research/我拆了 UE 5.8 的 AI 插件源码，Epic 在下一盘很大的棋.html
 research/我拆了 UE 5.8 的 AI 插件源码，Epic 在下一盘很大的棋_files/

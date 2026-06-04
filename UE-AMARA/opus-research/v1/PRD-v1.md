@@ -79,6 +79,7 @@
 - **AC-2**：含形容词的几何/风格查询（如「破旧的椅子」「中世纪木质火把」）能命中视觉相近资产，证明视觉 embedding 起作用而非仅靠资产名。
 
 ### FR-3 技法知识库 RAG（C3）
+> 生产者已独立为 `study/` 工程（见 [study/PRD.md](../../../study/PRD.md)）。amara_local 的 `knowledge/` 退化为对 `study/store/` 的**只读检索客户端**；store 未就绪时用小 fixture 开发。下列 FR-3.x 描述消费侧最小能力。
 - FR-3.1 摄取管线：视频→`faster-whisper` 本地转写（带时间戳）→切块→打标签（technique_tag/tool/source/timestamp/difficulty）。
 - FR-3.2 本地 embed（多语种 bge-m3），存向量库独立 collection。
 - FR-3.3 编排时检索相关技法 chunk 作为 LLM 上下文；输出计划标注引用来源（哪条教程/时间戳）。

@@ -1,0 +1,26 @@
+# Study · 持续学习知识引擎
+
+把用户几百 GB 的教学/工程/资产资料，转化为 amara_local 插件可检索、可执行、可复利的知识。本工程是 [UE-AMARA 本地平替](../UE-AMARA/opus-research/README.md) 的**知识供给侧**。
+
+## 文档
+
+- [PRD.md](PRD.md) — 开发需求 PRD（单一事实源）：分层多模态抽取、复利机制、跨工程契约、Opus 验收 SG1–SG9
+- [TASK-BACKLOG.md](TASK-BACKLOG.md) — Codex 自驱动执行清单（S0–S9 / S01–S21）
+
+## 核心判断（一句话）
+
+你担心「转录拿不到 UE 操作」——但资料里有大量**工程文件（.hip/.uproject）**，那才是结构化的操作知识，**优先解析工程文件**而非逆向视频；视频里拿不到的操作用 **OCR（界面文字）+ 选择性 VLM** 近似补。
+
+## 与 amara_local 的关系
+
+- 本工程（生产者）产出 `study/store/`；amara_local（消费者）只读检索。
+- 两套 backlog 可**并行通宵跑**，互不阻塞（amara_local 在 store 未就绪时用 fixture）。
+- 资产包（小行星等）经本工程编目后直接进 amara_local 资产目录。
+
+## 给 Codex 的最短复利闭环
+
+S0→S1→S2（RedefineFX 水攻击 + 月神攻击动效工程 → high 置信度技法卡）→ S10/S11（复用方舟字幕/转一门课）→ S13 OCR 一段 → S16 出第一张多模态卡 → S17 与 amara_local 联调「能查到」。先跑通一门攻击动效课的闭环，再铺开几百 G。
+
+## 红线
+
+源资料只读（不改 `E:\`/`G:\`）、本地优先、IP 私用不外发、内容哈希幂等、反黑箱（失败写 blocker 不伪造）。
