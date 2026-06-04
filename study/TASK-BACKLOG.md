@@ -41,16 +41,16 @@
 
 - [ ] **S04 inventory 扫描**：`ingest/inventory.py` 遍历六个源目录，记录 path/size/ext/content_hash，分类 kind（video/project_zip/asset/subtitle/pdf/audio）。
   - 验收：**SG1**——产出全量盘点表 + 分类统计；识别 `Houdini more特效第五期` 两份为重复（hash 相同）。依赖：S03。
-  - 当前证据：已完成轻量分类器；RedefineFX 目录实盘输出 `study/outputs/lightweight/redefinefx_inventory.json` 与 summary。全六目录 SG1 尚未完成，视频/音频只做 deferred 指纹。
+  - 当前证据：已完成轻量分类器；RedefineFX、月神、方舟实盘输出 inventory/summary/queue 到 `study/outputs/lightweight/`。全六目录 SG1 尚未完成，视频/音频和超限大包只做 deferred 指纹。
 - [ ] **S05 队列与去重**：`ingest/queue.py` 生成 IngestItem 队列，内容哈希去重，按 PRD §2 优先级排序（工程>有字幕>攻击动效>其它视频）。
   - 验收：队列去重正确；优先级排序符合预期。依赖：S04。
-  - 当前证据：轻量队列默认跳过 video/audio；RedefineFX 7 个 project_zip 已入 `study/outputs/lightweight/redefinefx_queue.json`。
+  - 当前证据：轻量队列默认跳过 video/audio；支持 `--max-bytes` 避免巨型 zip 入队。RedefineFX 7、月神 11、方舟 17 个轻量项已入队。
 
 ## Epic S2 · 工程文件解析（Tier A，最高价值）
 
 - [ ] **S06 解压与识别**：`ingest/unpack.py` 把 project_zip 解压到 `work/`，识别内含 .hip/.uproject/.usd/.hda。
   - 验收：RedefineFX 7 zip、月神/方舟工程 zip 解压并列出工程文件类型。依赖：S05。
-  - 当前证据：RedefineFX 7/7 zip 已解包/处理；5 个 `.liquigen` 写 high 工程卡，3 个 `.fbx` 写资产候选；summary 在 `study/outputs/lightweight/redefinefx_archive_reports/summary.json`。月神/方舟尚未跑。
+  - 当前证据：RedefineFX 7/7 zip 已解包/处理；月神轻量队列 11 个 archive 已处理 8 个、方舟轻量队列 13 个 archive 已处理 4 个；`.hip/.hiplc` 在无 hython 时写 blocker。summary 见 `study/outputs/lightweight/*_archive_reports/summary.json`。
 - [ ] **S07 Houdini .hip 解析**：`parse/houdini_hip.py` 用 hython/hou 导出节点图/参数/依赖；无 Houdini 时最佳努力提取并标 blocker。
   - 验收：**SG2**——≥1 个 .hip（如 `58_Water_Attack`）导出节点+参数，产 `executable_confidence=high` 技法卡。依赖：S06。
 - [ ] **S08 UE .uproject 解析**：`parse/ue_project.py` 经 headless UE/asset registry 导出 Niagara/材质/资产清单；无 UE 标 blocker（可复用 amara_local MCP）。
@@ -60,7 +60,7 @@
 
 - [ ] **S09 资产包编目**：`assets/catalog_feed.py` 处理小行星（tif/obj/fbx）→ 元数据+缩略图→写入 amara_local 共享资产目录格式（PRD §5）。
   - 验收：**SG6**——小行星资产编目并可被 amara_local 目录读取。依赖：S03。
-  - 当前证据：RedefineFX 内 3 个 FBX 已按 amara_local 共享格式写入 `study/outputs/lightweight/redefinefx_asset_catalog.json`；小行星资产 SG6 尚未跑。
+  - 当前证据：小行星资产已按 amara_local 共享格式写入 `study/outputs/lightweight/asteroids_asset_catalog.json`（74 条，mesh 记录引用现有 PVW 图）；RedefineFX/月神/方舟内资产候选也有 catalog。仓库暂无 `amara_local` 消费端代码，SG6 端到端读取尚未完成。
 
 ## Epic S4 · 音频转录（Tier B）
 
@@ -89,7 +89,7 @@
   - 验收：**SG5**——≥1 张多模态对齐技法卡入库，含置信度与 embedding。依赖：S15、S07、S03。
 - [ ] **S17 检索 API（跨工程联调）**：`cli.py kb query` + Python API，供 amara_local 只读检索 store。
   - 验收：**SG7**——amara_local 的 `knowledge/retrieve.py` 能查到本 store 技法卡（端到端联调）。依赖：S16。
-  - 当前证据：已实现本地只读 `study kb query` 和 Python `query_cards()`；真实查询 `"Water Attack"` 命中 `project/58_Water_Attack/d8b00992a090`，证据在 `study/outputs/lightweight/redefinefx_kb_query_water_attack.json`。amara_local 端到端联调尚未完成。
+  - 当前证据：已实现本地只读 `study kb query` 和 Python `query_cards()`；真实查询 `"Water Attack"` 命中 `project/58_Water_Attack/d8b00992a090`，证据在 `study/outputs/lightweight/redefinefx_kb_query_water_attack.json`。仓库暂无 `src/amara_local/knowledge/retrieve.py`，端到端联调尚未完成。
 
 ## Epic S8 · 持续学习
 

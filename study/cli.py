@@ -8,6 +8,7 @@ from dataclasses import asdict
 from pathlib import Path
 from typing import Sequence
 
+from study.assets.catalog_feed import catalog_asset_directory
 from study.config import StudySettings
 from study.doctor import run_doctor
 from study.cards.lightweight import build_document_card, build_project_card
@@ -52,6 +53,12 @@ def main(argv: Sequence[str] | None = None) -> int:
     inventory_parser.add_argument("--output", default="", help="Optional inventory JSON output path.")
     inventory_parser.add_argument("--summary-output", default="", help="Optional summary JSON output path.")
     inventory_parser.add_argument("--queue-output", default="", help="Optional lightweight queue JSON output path.")
+    inventory_parser.add_argument(
+        "--max-bytes",
+        type=int,
+        default=0,
+        help="When >0, defer hashing and skip queueing files larger than this many bytes.",
+    )
     inventory_parser.add_argument(
         "--include-heavy-media",
         action="store_true",
@@ -120,6 +127,16 @@ def main(argv: Sequence[str] | None = None) -> int:
     kb_query_parser.add_argument("--limit", type=int, default=5, help="Maximum result count.")
     kb_query_parser.add_argument("--json", action="store_true", help="Print JSON payload.")
 
+    catalog_assets_parser = subparsers.add_parser(
+        "catalog-assets",
+        help="Catalog a local asset directory into amara_local shared asset records.",
+    )
+    catalog_assets_parser.add_argument("--source", required=True, help="Asset source directory.")
+    catalog_assets_parser.add_argument("--catalog", required=True, help="Output/shared asset catalog JSON path.")
+    catalog_assets_parser.add_argument("--summary-output", default="", help="Optional summary JSON output path.")
+    catalog_assets_parser.add_argument("--max-bytes", type=int, default=0, help="Skip individual files larger than this many bytes when >0.")
+    catalog_assets_parser.add_argument("--json", action="store_true", help="Print JSON payload.")
+
     args = parser.parse_args(argv)
     if args.command == "doctor":
         project_root = Path(args.project_root) if args.project_root else find_project_root(Path.cwd())
@@ -137,9 +154,14 @@ def main(argv: Sequence[str] | None = None) -> int:
         project_root = Path(args.project_root) if args.project_root else find_project_root(Path.cwd())
         settings = StudySettings.from_project_root(project_root)
         source_dirs = [Path(source) for source in args.source] if args.source else list(settings.source_dirs)
-        records = scan_inventory(source_dirs)
+        max_bytes = int(args.max_bytes) if int(args.max_bytes) > 0 else None
+        records = scan_inventory(source_dirs, defer_large_bytes=max_bytes)
         summary = summarize_inventory(records)
-        queue = build_ingest_queue(records, include_heavy_media=bool(args.include_heavy_media))
+        queue = build_ingest_queue(
+            records,
+            include_heavy_media=bool(args.include_heavy_media),
+            max_bytes=max_bytes,
+        )
         inventory_payload = [asdict(record) for record in records]
         queue_payload = [item.model_dump(mode="json") for item in queue]
         _write_json_if_requested(args.output, inventory_payload)
@@ -257,6 +279,18 @@ def main(argv: Sequence[str] | None = None) -> int:
         else:
             for result in results:
                 print(f"{result.card.card_id}\t{result.score:.2f}\t{result.card.title}")
+        return 0
+    if args.command == "catalog-assets":
+        summary = catalog_asset_directory(
+            args.source,
+            args.catalog,
+            max_bytes=(int(args.max_bytes) if int(args.max_bytes) > 0 else None),
+        )
+        _write_json_if_requested(args.summary_output, summary)
+        if args.json:
+            print(json.dumps(summary, ensure_ascii=False, indent=2))
+        else:
+            print(f"assets_cataloged: {summary['assets_cataloged']}")
         return 0
     return 1
 

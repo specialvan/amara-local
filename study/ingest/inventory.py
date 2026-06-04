@@ -52,6 +52,7 @@ def scan_inventory(
     source_dirs: list[str | Path] | tuple[str | Path, ...],
     *,
     hash_heavy_media: bool = False,
+    defer_large_bytes: int | None = None,
 ) -> list[InventoryRecord]:
     records: list[InventoryRecord] = []
     for source_dir in source_dirs:
@@ -65,7 +66,12 @@ def scan_inventory(
                     path=str(path),
                     size=path.stat().st_size,
                     ext=path.suffix.lower(),
-                    content_hash=_content_fingerprint(path, kind, hash_heavy_media=hash_heavy_media),
+                    content_hash=_content_fingerprint(
+                        path,
+                        kind,
+                        hash_heavy_media=hash_heavy_media,
+                        defer_large_bytes=defer_large_bytes,
+                    ),
                     kind=kind,
                 )
             )
@@ -112,8 +118,16 @@ def sha256_file(path: str | Path, *, chunk_size: int = 1024 * 1024) -> str:
     return "sha256:" + digest.hexdigest()
 
 
-def _content_fingerprint(path: Path, kind: InventoryKind, *, hash_heavy_media: bool) -> str:
+def _content_fingerprint(
+    path: Path,
+    kind: InventoryKind,
+    *,
+    hash_heavy_media: bool,
+    defer_large_bytes: int | None,
+) -> str:
+    stat = path.stat()
+    if defer_large_bytes is not None and stat.st_size > defer_large_bytes:
+        return f"deferred:large:{stat.st_size}:{int(stat.st_mtime_ns)}:{path.name}"
     if kind in {"video", "audio"} and not hash_heavy_media:
-        stat = path.stat()
         return f"deferred:{kind}:{stat.st_size}:{int(stat.st_mtime_ns)}:{path.name}"
     return sha256_file(path)

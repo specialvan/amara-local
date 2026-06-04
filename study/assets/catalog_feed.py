@@ -11,6 +11,7 @@ from study.ingest.inventory import sha256_file
 
 STATIC_MESH_EXTS = {".fbx", ".obj"}
 TEXTURE_EXTS = {".tif", ".tiff", ".png", ".jpg", ".jpeg", ".exr", ".hdr"}
+CATALOG_ASSET_EXTS = STATIC_MESH_EXTS | TEXTURE_EXTS | {".json"}
 
 
 def catalog_asset_file(path: str | Path, *, source_archive: str, content_hash: str | None = None) -> AssetCatalogItem:
@@ -33,6 +34,40 @@ def catalog_asset_file(path: str | Path, *, source_archive: str, content_hash: s
             "content_hash": asset_hash,
         },
     )
+
+
+def catalog_asset_directory(
+    source_dir: str | Path,
+    catalog_path: str | Path,
+    *,
+    max_bytes: int | None = None,
+) -> dict[str, object]:
+    root = Path(source_dir)
+    if not root.exists():
+        raise FileNotFoundError(f"asset source directory does not exist: {root}")
+    preview_refs = _preview_refs(root)
+    items: list[AssetCatalogItem] = []
+    skipped_large = 0
+    for path in sorted(item for item in root.rglob("*") if item.is_file()):
+        suffix = path.suffix.lower()
+        if suffix not in CATALOG_ASSET_EXTS:
+            continue
+        if max_bytes is not None and path.stat().st_size > max_bytes:
+            skipped_large += 1
+            continue
+        item = catalog_asset_file(path, source_archive="")
+        if suffix in STATIC_MESH_EXTS:
+            item.visual_refs.extend(preview_refs)
+        elif suffix in {".jpg", ".jpeg", ".png", ".tif", ".tiff"}:
+            item.visual_refs.append(str(path))
+        items.append(item)
+    upsert_asset_catalog(items, catalog_path)
+    return {
+        "source": str(root),
+        "catalog_path": str(catalog_path),
+        "assets_cataloged": len(items),
+        "skipped_large": skipped_large,
+    }
 
 
 def upsert_asset_catalog(items: list[AssetCatalogItem], catalog_path: str | Path) -> None:
@@ -73,3 +108,12 @@ def _asset_type(suffix: str) -> str:
 def _safe_asset_name(stem: str) -> str:
     safe = re.sub(r"[^0-9A-Za-z_]+", "_", stem).strip("_")
     return safe or "Asset"
+
+
+def _preview_refs(root: Path) -> list[str]:
+    previews = [
+        path
+        for path in sorted(root.rglob("*"))
+        if path.is_file() and path.suffix.lower() in {".jpg", ".jpeg", ".png"} and "swatch" not in str(path).lower()
+    ]
+    return [str(previews[0])] if previews else []

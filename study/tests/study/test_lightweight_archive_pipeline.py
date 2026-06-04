@@ -95,3 +95,29 @@ def test_learn_archives_cli_processes_queue_json(tmp_path, capsys):
     assert exit_code == 0
     assert payload["archives_total"] == 1
     assert payload["cards_written"] == 1
+
+
+def test_archive_pipeline_writes_distinct_blockers_for_multiple_files(tmp_path):
+    source = tmp_path / "source"
+    source.mkdir()
+    archive_path = source / "houdini.zip"
+    with zipfile.ZipFile(archive_path, "w") as archive:
+        archive.writestr("fx/a.hiplc", b"a")
+        archive.writestr("fx/b.hiplc", b"b")
+    queue = build_ingest_queue(scan_inventory([source]))
+
+    summary = learn_project_archives(
+        queue,
+        work_dir=tmp_path / "work",
+        store_db=tmp_path / "study.sqlite",
+        reports_dir=tmp_path / "reports",
+        blockers_dir=tmp_path / "blockers",
+        asset_catalog_path=tmp_path / "asset_catalog.json",
+    )
+
+    blocker_names = sorted(path.name for path in (tmp_path / "blockers").glob("*.md"))
+
+    assert summary.archives_blocked == 1
+    assert len(summary.blocker_paths) == 2
+    assert len(blocker_names) == 2
+    assert blocker_names[0] != blocker_names[1]

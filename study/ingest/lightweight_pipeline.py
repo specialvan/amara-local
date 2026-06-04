@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 import json
+import hashlib
 from dataclasses import asdict, dataclass, field
 from pathlib import Path
 
@@ -167,7 +168,7 @@ def _write_archive_report(
 
 
 def _write_blocker(item: IngestItem, blockers_dir: Path, reason: str, *, file_path: Path | None = None) -> Path:
-    target = blockers_dir / f"{item.item_id}.md"
+    target = blockers_dir / f"{_blocker_name(item, file_path)}.md"
     lines = [
         f"# Blocker: {item.item_id}",
         "",
@@ -180,3 +181,10 @@ def _write_blocker(item: IngestItem, blockers_dir: Path, reason: str, *, file_pa
     lines.extend(["", "## Reason", "", reason.strip() or "unspecified blocker"])
     target.write_text("\n".join(lines) + "\n", encoding="utf-8")
     return target
+
+
+def _blocker_name(item: IngestItem, file_path: Path | None) -> str:
+    if file_path is None:
+        return item.item_id
+    suffix = hashlib.sha1(str(file_path).encode("utf-8")).hexdigest()[:8]
+    return f"{item.item_id}-{suffix}"

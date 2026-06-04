@@ -22,7 +22,12 @@ PRIORITY = {
 }
 
 
-def build_ingest_queue(records: list[InventoryRecord], *, include_heavy_media: bool = False) -> list[IngestItem]:
+def build_ingest_queue(
+    records: list[InventoryRecord],
+    *,
+    include_heavy_media: bool = False,
+    max_bytes: int | None = None,
+) -> list[IngestItem]:
     seen_hashes: set[str] = set()
     items: list[IngestItem] = []
     sorted_records = sorted(records, key=lambda record: (PRIORITY.get(record.kind, 99), record.path))
@@ -30,6 +35,8 @@ def build_ingest_queue(records: list[InventoryRecord], *, include_heavy_media: b
         if record.content_hash in seen_hashes:
             continue
         seen_hashes.add(record.content_hash)
+        if max_bytes is not None and record.size > max_bytes:
+            continue
         if not include_heavy_media and record.kind not in LIGHTWEIGHT_KINDS:
             continue
         if record.kind == "unknown":

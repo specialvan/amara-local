@@ -59,6 +59,23 @@ def test_s05_lightweight_queue_dedupes_and_skips_heavy_media_by_default(tmp_path
     assert all(Path(item.path).suffix != ".mp4" for item in queue)
 
 
+def test_lightweight_queue_can_defer_and_skip_large_archives(tmp_path):
+    source = tmp_path / "source"
+    source.mkdir()
+    small_zip = source / "small.zip"
+    large_zip = source / "large.zip"
+    small_zip.write_bytes(b"small")
+    large_zip.write_bytes(b"large-archive")
+
+    records = scan_inventory([source], defer_large_bytes=5)
+    by_name = {Path(record.path).name: record for record in records}
+    queue = build_ingest_queue(records, max_bytes=5)
+
+    assert by_name["large.zip"].kind == "project_zip"
+    assert by_name["large.zip"].content_hash.startswith("deferred:large:")
+    assert [Path(item.path).name for item in queue] == ["small.zip"]
+
+
 def test_s06_project_zip_unpacks_to_work_and_lists_project_files(tmp_path):
     source_zip = tmp_path / "source" / "58_Water_Attack.zip"
     source_zip.parent.mkdir()
