@@ -16,6 +16,7 @@ Gemini 拆解抓对了三大支柱方向，但**整套实现路径在重复造�
 | [02-opus-review.md](02-opus-review.md) | **核心评审**：Gemini 拆解的肯定项、四大缺陷、漏项，逐条映射现有基建 | 决策者 / Codex |
 | [03-codex-dev-spec.md](03-codex-dev-spec.md) | **工程包**：给 Codex 的修正版可落地开发规格，Phase A–E | Codex |
 | [04-amara-deep-dive-and-ue-ai-mechanism.md](04-amara-deep-dive-and-ue-ai-mechanism.md) | **功能深挖 + 机制澄清**：Amara 完整功能集、UE5.7/5.8 AI 集成机制（一手招聘帖证据）、GitHub 插件清单、扩展愿望可行性 | 决策者 / Codex |
+| [05-vision-knowledge-base-and-roadmap.md](05-vision-knowledge-base-and-roadmap.md) | **战略升级**：玩具→生产力定位、技法知识库（RAG）层设计、国漫成本/质量诚实判断、升级路线图 M1–M5 | 决策者 / Codex |
 
 ## 与现有知识库的关系
 
