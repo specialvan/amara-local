@@ -21,6 +21,7 @@ from study.parse.documents import extract_document_text
 from study.parse.project_files import inspect_project_file
 from study.store.retrieval import query_cards
 from study.store.sqlite_store import StudyStore
+from study.watch.incremental import run_incremental_ingest
 
 
 def main(argv: Sequence[str] | None = None) -> int:
@@ -136,6 +137,20 @@ def main(argv: Sequence[str] | None = None) -> int:
     catalog_assets_parser.add_argument("--summary-output", default="", help="Optional summary JSON output path.")
     catalog_assets_parser.add_argument("--max-bytes", type=int, default=0, help="Skip individual files larger than this many bytes when >0.")
     catalog_assets_parser.add_argument("--json", action="store_true", help="Print JSON payload.")
+
+    ingest_parser = subparsers.add_parser("ingest", help="Incremental lightweight ingestion.")
+    ingest_parser.add_argument("--incremental", action="store_true", help="Run incremental lightweight ingestion.")
+    ingest_parser.add_argument("--source", action="append", default=[], help="Source directory to scan. Can be repeated.")
+    ingest_parser.add_argument("--state", default="", help="Incremental state JSON path. Defaults to study/outputs/incremental_state.json.")
+    ingest_parser.add_argument("--queue-output", default="", help="Optional JSON path for newly queued items.")
+    ingest_parser.add_argument("--summary-output", default="", help="Optional summary JSON output path.")
+    ingest_parser.add_argument("--store-db", default="", help="SQLite DB path. Defaults to study/store/study.sqlite.")
+    ingest_parser.add_argument("--work-dir", default="", help="Work directory. Defaults to study/work.")
+    ingest_parser.add_argument("--reports-dir", default="", help="Reports directory. Defaults to study/outputs/incremental_reports.")
+    ingest_parser.add_argument("--blockers-dir", default="", help="Blockers directory. Defaults to study/outputs/blockers.")
+    ingest_parser.add_argument("--asset-catalog", default="", help="Asset catalog JSON path. Defaults to study/outputs/lightweight/incremental_asset_catalog.json.")
+    ingest_parser.add_argument("--max-bytes", type=int, default=0, help="Skip files larger than this many bytes when >0.")
+    ingest_parser.add_argument("--json", action="store_true", help="Print JSON payload.")
 
     args = parser.parse_args(argv)
     if args.command == "doctor":
@@ -291,6 +306,31 @@ def main(argv: Sequence[str] | None = None) -> int:
             print(json.dumps(summary, ensure_ascii=False, indent=2))
         else:
             print(f"assets_cataloged: {summary['assets_cataloged']}")
+        return 0
+    if args.command == "ingest":
+        if not args.incremental:
+            raise ValueError("only --incremental ingest is currently supported")
+        project_root = find_project_root(Path.cwd())
+        settings = StudySettings.from_project_root(project_root)
+        source_dirs = [Path(source) for source in args.source] if args.source else list(settings.source_dirs)
+        summary = run_incremental_ingest(
+            source_dirs,
+            state_path=Path(args.state) if args.state else settings.outputs_dir / "incremental_state.json",
+            work_dir=Path(args.work_dir) if args.work_dir else settings.work_dir,
+            store_db=_store_db_path(args.store_db),
+            reports_dir=Path(args.reports_dir) if args.reports_dir else settings.outputs_dir / "incremental_reports",
+            blockers_dir=Path(args.blockers_dir) if args.blockers_dir else settings.outputs_dir / "blockers",
+            asset_catalog_path=Path(args.asset_catalog) if args.asset_catalog else settings.outputs_dir / "lightweight" / "incremental_asset_catalog.json",
+            queue_output=(Path(args.queue_output) if args.queue_output else None),
+            max_bytes=(int(args.max_bytes) if int(args.max_bytes) > 0 else None),
+        )
+        payload = summary.to_dict()
+        _write_json_if_requested(args.summary_output, payload)
+        if args.json:
+            print(json.dumps(payload, ensure_ascii=False, indent=2))
+        else:
+            print(f"new_items: {summary.new_items}")
+            print(f"skipped_existing: {summary.skipped_existing}")
         return 0
     return 1
 
