@@ -61,6 +61,7 @@ def run_quality_audit(
         _check_runtime_paths(settings),
         _check_gitignore(settings.project_root),
         _check_sources(settings),
+        _check_blocker_reports(settings.project_root),
         _check_expected_evidence(expected_evidence or _default_expected_evidence(settings.project_root)),
     ]
     return QualityAuditReport(
@@ -157,6 +158,67 @@ def _check_sources(settings: StudySettings) -> AuditCheck:
         detail="Configured source directories exist. Policy remains read-only/must_not_modify.",
         evidence=[str(path) for path in settings.source_dirs],
     )
+
+
+def _check_blocker_reports(project_root: Path) -> AuditCheck:
+    blockers_dir = project_root / "study" / "outputs" / "blockers"
+    if not blockers_dir.exists():
+        return AuditCheck(
+            name="blocker_reports_complete",
+            status="pass",
+            detail="No blocker directory exists yet.",
+            evidence=[str(blockers_dir)],
+        )
+    blocker_files = sorted(path for path in blockers_dir.glob("*.md") if path.name != ".gitkeep")
+    if not blocker_files:
+        return AuditCheck(
+            name="blocker_reports_complete",
+            status="pass",
+            detail="No blocker reports found.",
+            evidence=[str(blockers_dir)],
+        )
+
+    incomplete: list[str] = []
+    for blocker in blocker_files:
+        missing = _missing_blocker_fields(blocker)
+        if missing:
+            incomplete.append(f"{blocker}: missing {', '.join(missing)}")
+
+    if incomplete:
+        return AuditCheck(
+            name="blocker_reports_complete",
+            status="fail",
+            detail="Incomplete blocker report(s): " + "; ".join(incomplete),
+            evidence=[str(path) for path in blocker_files],
+        )
+    return AuditCheck(
+        name="blocker_reports_complete",
+        status="pass",
+        detail=f"{len(blocker_files)} blocker report(s) include source, kind, content_hash, and reason.",
+        evidence=[str(path) for path in blocker_files],
+    )
+
+
+def _missing_blocker_fields(path: Path) -> list[str]:
+    text = path.read_text(encoding="utf-8", errors="replace")
+    missing: list[str] = []
+    required_markers = {
+        "title": "# Blocker:",
+        "source": "- source:",
+        "kind": "- kind:",
+        "content_hash": "- content_hash:",
+        "reason_heading": "## Reason",
+    }
+    for field, marker in required_markers.items():
+        if marker not in text:
+            missing.append(field)
+    if "## Reason" in text:
+        reason = text.split("## Reason", 1)[1].strip()
+        if not reason:
+            missing.append("reason")
+    else:
+        missing.append("reason")
+    return missing
 
 
 def _check_expected_evidence(paths: list[str | Path] | tuple[str | Path, ...]) -> AuditCheck:

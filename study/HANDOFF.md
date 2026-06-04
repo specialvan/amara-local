@@ -45,7 +45,7 @@
 - `study/outputs/lightweight/rebelway_srt_kb_query_noise.json`：本地 KB 查询命中 `subtitle.reuse` 字幕卡 `doc/B-010-噪声控制noise controls-中文/3b7c5a887078`。
 - `study/outputs/lightweight/ark_pdf_text_layer_learning_evidence.json`：韩国方舟 2 份 PDF 通过本地文本层抽取入库；检索会归一化 `V\nA\nT` 这类 PDF 断行 token，`VAT Houdini` 可命中 C02 PDF 卡；没有启用 OCR。
 - `study/outputs/lightweight/default_source_subtitle_discovery.json`：当前默认六源未发现独立 `.srt/.vtt/.ass/.ssa/.smi/.lrc` 字幕文件；韩国方舟“原声字幕”目前是视频目录，不能当作轻量字幕复用。
-- `study/outputs/STUDY-audit.json` / `study/outputs/STUDY-audit.md`：`study audit` 质量/IP 审计为 `pass`，覆盖 local-first、外部 API/VLM 关闭、runtime 路径在 `study/`、gitignore runtime/IP 保护、六源存在、关键 evidence 存在；本轮 `python -m pytest -q` 为 57 passed，覆盖率命令为 57 passed / total 90%。
+- `study/outputs/STUDY-audit.json` / `study/outputs/STUDY-audit.md`：`study audit` 质量/IP 审计为 `pass`，覆盖 local-first、外部 API/VLM 关闭、runtime 路径在 `study/`、gitignore runtime/IP 保护、六源存在、关键 evidence 存在，并确认 20 个 blocker 报表含 source/kind/content_hash/reason；本轮 `python -m pytest -q` 为 58 passed，覆盖率命令为 58 passed / total 90%。
 - `study/outputs/lightweight/water_attack_feedback_record.json`：本地记录 RedefineFX 水攻击卡被 `niagara.water_attack` 模板使用并通过 review。
 - `study/outputs/lightweight/water_attack_feedback_query.json`：反馈后查询 `Water Attack` 命中同一卡，`feedback_score=3.5`，卡片已标为 `curated`。
 - `study/store/study.sqlite`：已写入 RedefineFX 工程卡。
@@ -111,7 +111,7 @@
 - [x] 文档内容：文本层 PDF 可本地轻量抽取；韩国方舟 2 份 PDF 已入库并可通过 `VAT Houdini` 查询命中；扫描/不可读 PDF 仍 blocker，不启用 OCR。
 - [x] S19 本地反馈回写基础路径：card/template 使用反馈可写入 SQLite，review 通过会标记 `curated`，检索会带 `feedback_score` 加权。
 - [x] 默认六源轻量 inventory/queue 证据：已输出 `all_sources_summary.json` / `all_sources_queue.json`；Houdini 重复目录已输出轻量 `relative_path_ext_size` 证据。
-- [x] S20 基础质量/IP 审计：`study audit` 可生成 JSON/Markdown 报告，真实项目审计当前为 `pass`；最终 SG9 仍需纳入 Opus 验收包。
+- [x] S20 基础质量/IP 审计：`study audit` 可生成 JSON/Markdown 报告，真实项目审计当前为 `pass`，并覆盖 blocker 报表完整性；最终 SG9 仍需纳入 Opus 验收包。
 - [x] 最快复利闭环：RedefineFX 水攻击工程已入本地 kb query，并可被 amara_local `knowledge.retrieve` 查到。
 - [ ] 首轮跑完 Opus 按 SG1–SG9 验收。
 

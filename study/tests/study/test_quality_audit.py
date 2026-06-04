@@ -53,6 +53,69 @@ def test_quality_audit_fails_when_gitignore_does_not_protect_runtime_ip_paths(tm
     assert "study/store/*.sqlite" in check.detail
 
 
+def test_quality_audit_checks_blocker_reports_have_required_metadata(tmp_path):
+    source = tmp_path / "source"
+    source.mkdir()
+    (tmp_path / ".gitignore").write_text(
+        "\n".join(
+            [
+                "outputs/",
+                "study/work/",
+                "study/store/*.sqlite",
+                "study/store/*.sqlite-*",
+                "study/cache/",
+                "study/frames/",
+            ]
+        ),
+        encoding="utf-8",
+    )
+    evidence = tmp_path / "study" / "outputs" / "lightweight" / "evidence.json"
+    evidence.parent.mkdir(parents=True)
+    evidence.write_text("{}", encoding="utf-8")
+    blockers = tmp_path / "study" / "outputs" / "blockers"
+    blockers.mkdir(parents=True)
+    (blockers / "good.md").write_text(
+        "\n".join(
+            [
+                "# Blocker: good",
+                "",
+                "- source: `E:/source/file.hip`",
+                "- kind: `project_zip`",
+                "- content_hash: `sha256:abc`",
+                "",
+                "## Reason",
+                "",
+                "hython is unavailable",
+            ]
+        ),
+        encoding="utf-8",
+    )
+    (blockers / "bad.md").write_text(
+        "\n".join(
+            [
+                "# Blocker: bad",
+                "",
+                "- source: `E:/source/file.pdf`",
+                "- kind: `pdf`",
+                "",
+                "## Reason",
+                "",
+            ]
+        ),
+        encoding="utf-8",
+    )
+    settings = StudySettings.from_project_root(tmp_path, source_dirs=[source])
+
+    report = run_quality_audit(settings, expected_evidence=[evidence])
+    check = next(item for item in report.checks if item.name == "blocker_reports_complete")
+
+    assert report.status == "fail"
+    assert check.status == "fail"
+    assert "bad.md" in check.detail
+    assert "content_hash" in check.detail
+    assert "reason" in check.detail
+
+
 def test_quality_audit_cli_writes_json_and_markdown(tmp_path, capsys):
     source = tmp_path / "source"
     source.mkdir()
