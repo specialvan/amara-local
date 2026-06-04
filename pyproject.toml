@@ -38,5 +38,5 @@ testpaths = ["tests", "study/tests"]
 
 [tool.setuptools.packages.find]
 where = ["src", "."]
-include = ["ue5_mangju_pipeline*", "study*"]
+include = ["ue5_mangju_pipeline*", "study*", "amara_local*"]
 exclude = ["tests*", "study.tests*"]

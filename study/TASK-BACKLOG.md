@@ -60,7 +60,7 @@
 
 - [ ] **S09 资产包编目**：`assets/catalog_feed.py` 处理小行星（tif/obj/fbx）→ 元数据+缩略图→写入 amara_local 共享资产目录格式（PRD §5）。
   - 验收：**SG6**——小行星资产编目并可被 amara_local 目录读取。依赖：S03。
-  - 当前证据：小行星资产已按 amara_local 共享格式写入 `study/outputs/lightweight/asteroids_asset_catalog.json`（74 条，mesh 记录引用现有 PVW 图）；RedefineFX/月神/方舟内资产候选也有 catalog。仓库暂无 `amara_local` 消费端代码，SG6 端到端读取尚未完成。
+  - 当前证据：小行星资产已按 amara_local 共享格式写入 `study/outputs/lightweight/asteroids_asset_catalog.json`（74 条，mesh 记录引用现有 PVW 图）；`src/amara_local/assets/catalog.py` 可只读查询该 catalog。真实联调证据在 `study/outputs/lightweight/amara_local_integration_evidence.json`。
 
 ## Epic S4 · 音频转录（Tier B）
 
@@ -89,7 +89,7 @@
   - 验收：**SG5**——≥1 张多模态对齐技法卡入库，含置信度与 embedding。依赖：S15、S07、S03。
 - [ ] **S17 检索 API（跨工程联调）**：`cli.py kb query` + Python API，供 amara_local 只读检索 store。
   - 验收：**SG7**——amara_local 的 `knowledge/retrieve.py` 能查到本 store 技法卡（端到端联调）。依赖：S16。
-  - 当前证据：已实现本地只读 `study kb query` 和 Python `query_cards()`；真实查询 `"Water Attack"` 命中 `project/58_Water_Attack/d8b00992a090`，证据在 `study/outputs/lightweight/redefinefx_kb_query_water_attack.json`。仓库暂无 `src/amara_local/knowledge/retrieve.py`，端到端联调尚未完成。
+  - 当前证据：已实现本地只读 `study kb query`、Python `query_cards()`、`src/amara_local/knowledge/retrieve.py`。真实 amara_local 查询 `"Water Attack"` 命中 `project/58_Water_Attack/d8b00992a090`，证据在 `study/outputs/lightweight/amara_local_integration_evidence.json`。
 
 ## Epic S8 · 持续学习
 

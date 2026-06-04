@@ -33,6 +33,7 @@ study kb query --store-db study\store\study.sqlite --query "Water Attack" --limi
 study inventory --project-root . --source "E:\panbaidu\月神三彩世界" --max-bytes 250000000 --output study\outputs\lightweight\moon_inventory.json --summary-output study\outputs\lightweight\moon_summary.json --queue-output study\outputs\lightweight\moon_queue.json --json
 study inventory --project-root . --source "E:\panbaidu\韩国方舟第九期" --max-bytes 250000000 --output study\outputs\lightweight\ark_inventory.json --summary-output study\outputs\lightweight\ark_summary.json --queue-output study\outputs\lightweight\ark_queue.json --json
 study catalog-assets --source "E:\panbaidu\小行星资产" --catalog study\outputs\lightweight\asteroids_asset_catalog.json --summary-output study\outputs\lightweight\asteroids_asset_summary.json --max-bytes 250000000 --json
+python -c "from amara_local.knowledge.retrieve import retrieve_techniques; print(retrieve_techniques('Water Attack', store_db='study/store/study.sqlite', limit=1)[0]['card_id'])"
 ```
 
 ## 红线

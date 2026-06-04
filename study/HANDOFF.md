@@ -15,11 +15,11 @@
 | --- | --- |
 | PRD + 任务清单 | ✅ 完成（`study/PRD.md`、`study/TASK-BACKLOG.md`） |
 | 源资料盘点 | ✅ 完成（实测六目录，见 PRD §2） |
-| **代码（study/ingest/parse/...）** | 🟡 已启动：S01/S02/S03 完成；RedefineFX 轻量 S04/S05/S06 跑通；月神/方舟小包已试跑；小行星 S09 Study 侧 catalog 已产出；本地 kb query 可用 |
+| **代码（study/ingest/parse/...）** | 🟡 已启动：S01/S02/S03 完成；RedefineFX 轻量 S04/S05/S06 跑通；月神/方舟小包已试跑；小行星 S09 catalog 已产出且 amara_local 可读；S17 最小只读联调可用 |
 | Codex 处理几百 G | 🟡 仅轻量工程/文档路径启动；视频转录/OCR/VLM 暂缓 |
 | Opus 验收 | ⏳ 未开始 |
 
-**一句话**：基础包、doctor、SQLite schema、轻量 inventory/queue/unpack/doc/project inspector、archive 批处理、资产候选编目、本地 kb query 已建立；RedefineFX 7 个 zip 已全部轻量处理（5 张 LiquiGen 工程卡 + 3 个 FBX 资产候选，0 blocker），月神/方舟小型工程包已跑出资产/文档卡与 hython blockers，小行星资产目录已产 74 条共享记录。下一步继续补 amara_local 消费端联调或扩大工程包覆盖，不启动视频转录。
+**一句话**：基础包、doctor、SQLite schema、轻量 inventory/queue/unpack/doc/project inspector、archive 批处理、资产候选编目、本地 kb query 和 amara_local 只读消费端已建立；RedefineFX 7 个 zip 已全部轻量处理（5 张 LiquiGen 工程卡 + 3 个 FBX 资产候选，0 blocker），月神/方舟小型工程包已跑出资产/文档卡与 hython blockers，小行星资产目录已产 74 条共享记录并被 amara_local 查询命中。下一步扩大工程包覆盖或做 S18 增量，不启动视频转录。
 
 ### 本轮新增证据
 
@@ -33,6 +33,7 @@
 - `study/outputs/lightweight/moon_archive_reports/summary.json`：月神轻量 archive 批处理证据；`.hip/.hiplc` 无 hython 写 blocker。
 - `study/outputs/lightweight/ark_archive_reports/summary.json`：方舟轻量 archive 批处理证据；`.hip/.hiplc` 无 hython 写 blocker。
 - `study/outputs/lightweight/asteroids_asset_catalog.json`：小行星资产 74 条共享记录，mesh 记录引用现有 PVW 图。
+- `study/outputs/lightweight/amara_local_integration_evidence.json`：`amara_local.knowledge.retrieve` 命中 RedefineFX 水攻击卡，`amara_local.assets.catalog` 命中小行星 FBX。
 - `study/store/study.sqlite`：已写入 RedefineFX 工程卡。
 
 ## 3. 关键判断（接手必须先懂这条）
@@ -69,7 +70,7 @@
 ## 7. Opus 进来该做什么
 
 - **当前优先级**：用户已明确“视频转录成文本的繁重任务先不做，先学习轻量的工程文件、文档内容”。后续会话不要直接启动 S11/S12/S13/S14；先继续 S04/S05/S06/S07/S08 的轻量工程/文档路径。
-- **若继续执行**：仓库暂无 `src/amara_local/knowledge/retrieve.py`，不能宣称 SG7 端到端完成。下一步可先创建/接入 amara_local 只读检索客户端，或继续扩大月神/方舟工程包覆盖；`.hip/.hda/.hiplc` 无 hython 时继续写 blocker，不伪造节点图。
+- **若继续执行**：`src/amara_local/knowledge/retrieve.py` 与 `src/amara_local/assets/catalog.py` 已有最小只读消费端。下一步可做 S18 增量学习，或继续扩大月神/方舟工程包覆盖；`.hip/.hda/.hiplc` 无 hython 时继续写 blocker，不伪造节点图。
 - **若 Codex 跑过**：读 `study/outputs/STUDY-acceptance-pack.md`（S21 产物），按 **PRD §9 SG1–SG9** 逐条验收：
   - SG1 盘点去重 · SG2 工程解析出 high 卡 · SG3 转录 · SG4 OCR · SG5 多模态卡 · SG6 资产馈送 amara_local · SG7 跨工程检索联调 · SG8 增量学习 · SG9 质量/IP。
   - 验收报告落 `claude-review/`。**不得为凑数接受低质卡片**。
@@ -88,8 +89,9 @@
 - [x] RedefineFX 7 个 zip 轻量批处理完成：5 张工程卡、3 个资产候选、0 blocker。
 - [x] 月神/方舟小型工程 zip 轻量试跑：已输出 archive summary、资产候选与 hython blockers。
 - [x] 小行星资产 S09 Study 侧 catalog：74 条共享记录。
+- [x] amara_local 最小只读联调：知识卡和资产 catalog 均可查询。
 - [ ] 文档内容：优先抽取 `.txt/.md/.srt/.vtt`；PDF 先只盘点，后续再加轻量 PDF text extractor。
-- [ ] 最快复利闭环：RedefineFX 水攻击工程已入本地 kb query；下一步与 amara_local `knowledge/retrieve.py` 联调「能查到」。
+- [x] 最快复利闭环：RedefineFX 水攻击工程已入本地 kb query，并可被 amara_local `knowledge.retrieve` 查到。
 - [ ] 首轮跑完 Opus 按 SG1–SG9 验收。
 
 ## 10. 记忆与背景
