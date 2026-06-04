@@ -24,6 +24,7 @@
 ### 本轮新增证据
 
 - `study doctor --json` 可报告六个源目录与工具链；外部 API/VLM 默认关闭。
+- `study/outputs/lightweight/all_sources_summary.json` / `all_sources_queue.json`：默认六源轻量盘点 1109 个文件，轻量队列 117 项（34 project_zip、1 project_file、3 doc、2 pdf、77 asset），视频/音频未入队。
 - `study/outputs/lightweight/redefinefx_inventory.json`
 - `study/outputs/lightweight/redefinefx_summary.json`
 - `study/outputs/lightweight/redefinefx_queue.json`
@@ -100,6 +101,7 @@
 - [x] S18 轻量增量路径：RedefineFX/韩国方舟首跑吸收、二跑跳过已验证。
 - [x] S10 现成字幕复用基础路径：`.srt/.vtt/.ass/.ssa` 归一化为带时间戳 narration，并可入库检索；当前默认六源未发现独立字幕文件。
 - [x] S19 本地反馈回写基础路径：card/template 使用反馈可写入 SQLite，review 通过会标记 `curated`，检索会带 `feedback_score` 加权。
+- [x] 默认六源轻量 inventory/queue 证据：已输出 `all_sources_summary.json` / `all_sources_queue.json`，但 SG1 全量去重验收仍需补 Houdini 重复目录证据。
 - [ ] 文档内容：优先抽取 `.txt/.md/.srt/.vtt`；PDF 暂写 blocker，不伪造抽取，后续再加轻量 PDF text extractor。
 - [x] 最快复利闭环：RedefineFX 水攻击工程已入本地 kb query，并可被 amara_local `knowledge.retrieve` 查到。
 - [ ] 首轮跑完 Opus 按 SG1–SG9 验收。

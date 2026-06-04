@@ -41,10 +41,10 @@
 
 - [ ] **S04 inventory 扫描**：`ingest/inventory.py` 遍历六个源目录，记录 path/size/ext/content_hash，分类 kind（video/project_zip/asset/subtitle/pdf/audio）。
   - 验收：**SG1**——产出全量盘点表 + 分类统计；识别 `Houdini more特效第五期` 两份为重复（hash 相同）。依赖：S03。
-  - 当前证据：已完成轻量分类器；RedefineFX、月神、方舟实盘输出 inventory/summary/queue 到 `study/outputs/lightweight/`。全六目录 SG1 尚未完成，视频/音频和超限大包只做 deferred 指纹。
+  - 当前证据：已完成轻量分类器；RedefineFX、月神、方舟实盘输出 inventory/summary/queue 到 `study/outputs/lightweight/`。默认六源轻量盘点已输出 `all_sources_summary.json` / `all_sources_queue.json`：1109 个文件，重复 17，视频 719 只分类不入队。完整 SG1 尚未完成，仍需补 `Houdini more特效第五期` 与重复目录的明确去重证据。
 - [ ] **S05 队列与去重**：`ingest/queue.py` 生成 IngestItem 队列，内容哈希去重，按 PRD §2 优先级排序（工程>有字幕>攻击动效>其它视频）。
   - 验收：队列去重正确；优先级排序符合预期。依赖：S04。
-  - 当前证据：轻量队列默认跳过 video/audio；支持 `--max-bytes` 避免巨型 zip 入队。RedefineFX 7、月神 11、方舟 17 个轻量项已入队。
+  - 当前证据：轻量队列默认跳过 video/audio；支持 `--max-bytes` 避免巨型 zip 入队。RedefineFX 7、月神 11、方舟 17 个轻量项已入队；默认六源轻量队列 117 项（34 project_zip、1 project_file、3 doc、2 pdf、77 asset），无 video/audio。
 
 ## Epic S2 · 工程文件解析（Tier A，最高价值）
 
