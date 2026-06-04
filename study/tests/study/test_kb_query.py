@@ -64,6 +64,48 @@ def test_kb_query_cli_returns_json_results(tmp_path, capsys):
     assert exit_code == 0
     assert payload["query"] == "gravity"
     assert payload["results"][0]["card_id"] == "project/gravity"
+    assert "project_graph" not in payload["results"][0]
+
+
+def test_kb_query_cli_can_include_payload_fields_for_consumers(tmp_path, capsys):
+    store = StudyStore(tmp_path / "study.sqlite")
+    store.initialize()
+    store.upsert_card(
+        TechniqueCard(
+            card_id="project/ue",
+            title="AzielArts_Material",
+            source={"path": "G:/Project/AzielArts_Material.uproject", "kind": "project_file"},
+            content_hash="sha256:" + "e" * 64,
+            tools=["UE5"],
+            technique_tags=["project.ue_project"],
+            project_graph={"metadata": {"config_summary": {"entries_count": 4}}},
+            assets=["Content/Maps/Demo.umap"],
+            maps_to_templates=["ue.landscape_material"],
+            executable_confidence="high",
+        )
+    )
+
+    exit_code = cli.main(
+        [
+            "kb",
+            "query",
+            "--store-db",
+            str(tmp_path / "study.sqlite"),
+            "--query",
+            "config entries",
+            "--include-payload",
+            "--json",
+        ]
+    )
+
+    payload = json.loads(capsys.readouterr().out)
+    result = payload["results"][0]
+
+    assert exit_code == 0
+    assert result["card_id"] == "project/ue"
+    assert result["project_graph"]["metadata"]["config_summary"]["entries_count"] == 4
+    assert result["assets"] == ["Content/Maps/Demo.umap"]
+    assert result["maps_to_templates"] == ["ue.landscape_material"]
 
 
 def test_query_cards_matches_fragmented_pdf_text_tokens(tmp_path):

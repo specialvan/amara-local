@@ -43,7 +43,7 @@ study kb query --store-db study\store\study.sqlite --query "Houdini" --limit 5 -
 study feedback record --store-db study\store\study.sqlite --card-id "project/58_Water_Attack/d8b00992a090" --template-id "niagara.water_attack" --used --review-passed --json
 study compare-dirs --left "E:\panbaidu\Houdini more特效第五期" --right "E:\panbaidu\houdini教程\Houdini more特效第五期" --output study\outputs\lightweight\houdini_duplicate_layout_report.json --json
 study audit --project-root . --output study\outputs\STUDY-audit.json --markdown-output study\outputs\STUDY-audit.md --json
-study acceptance-pack --project-root . --output study\outputs\STUDY-acceptance-pack.md --pytest-result "59 passed" --coverage-result "59 passed, total coverage 90%" --json
+study acceptance-pack --project-root . --output study\outputs\STUDY-acceptance-pack.md --pytest-result "61 passed" --coverage-result "61 passed, total coverage 90%" --json
 ```
 
 PDF 只抽取已有文本层；扫描件或不可读编码继续写 blocker，不启动 OCR。

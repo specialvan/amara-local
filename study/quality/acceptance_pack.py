@@ -66,6 +66,7 @@ def _load_evidence(root: Path) -> dict[str, Any]:
     paths = {
         "all_sources_summary": lightweight / "all_sources_summary.json",
         "amara_local_integration": lightweight / "amara_local_integration_evidence.json",
+        "ue_payload_query": lightweight / "g_liquigen_azielarts_payload_query.json",
         "ark_pdf_text": lightweight / "ark_pdf_text_layer_learning_evidence.json",
         "ue_learning": lightweight / "g_liquigen_azielarts_uproject_learning_evidence.json",
         "ue_manifest": lightweight / "g_liquigen_azielarts_uproject_manifest.json",
@@ -88,6 +89,7 @@ def _render_markdown(
 ) -> str:
     summary = evidence["all_sources_summary"]
     amara = evidence["amara_local_integration"]
+    ue_payload_query = evidence["ue_payload_query"]
     pdf = evidence["ark_pdf_text"]
     ue_learning = evidence["ue_learning"]
     ue_manifest = evidence["ue_manifest"]
@@ -103,6 +105,18 @@ def _render_markdown(
     videos = _number(by_kind, "video")
     pdf_count = _number(by_kind, "pdf")
     technique_card = _first_nested(amara, ["technique_query", "results", 0, "card_id"], "missing")
+    payload_card = _first_nested(ue_payload_query, ["results", 0, "card_id"], "missing")
+    payload_config_entries = _first_nested(
+        ue_payload_query,
+        ["results", 0, "project_graph", "metadata", "config_summary", "entries_count"],
+        0,
+    )
+    payload_map_references = _first_nested(
+        ue_payload_query,
+        ["results", 0, "project_graph", "metadata", "map_references"],
+        [],
+        expected=list,
+    )
     asset_path = _first_nested(amara, ["asset_query", "results", 0, "asset_path"], "missing")
     pdf_cards = len(pdf.get("pdfs_learned", [])) if isinstance(pdf, dict) and isinstance(pdf.get("pdfs_learned"), list) else 0
     ue_card = _string(ue_learning.get("card_id", "missing")) if isinstance(ue_learning, dict) else "missing"
@@ -198,6 +212,7 @@ def _render_markdown(
         "",
         "Evidence:",
         f"- amara_local technique query hit: `{technique_card}`.",
+        f"- amara_local payload query hit: `{payload_card}`; payload config entries: {payload_config_entries}; payload map references: {len(payload_map_references)}.",
         "- PDF retrieval evidence includes fragmented text matching such as `VAT Houdini`.",
         "",
         "## SG8 Incremental Learning",
@@ -231,7 +246,7 @@ def _render_markdown(
 def _read_json(path: Path) -> dict[str, Any]:
     if not path.exists():
         return {}
-    payload = json.loads(path.read_text(encoding="utf-8"))
+    payload = json.loads(path.read_text(encoding="utf-8-sig"))
     return payload if isinstance(payload, dict) else {}
 
 

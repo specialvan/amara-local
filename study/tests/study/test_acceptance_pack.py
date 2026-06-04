@@ -25,6 +25,26 @@ def test_acceptance_pack_cli_generates_sg_evidence_markdown(tmp_path, capsys):
         ),
         encoding="utf-8",
     )
+    (evidence_dir / "g_liquigen_azielarts_payload_query.json").write_text(
+        json.dumps(
+            {
+                "results": [
+                    {
+                        "card_id": "project/AzielArts_Material/be4b24c519e3",
+                        "project_graph": {
+                            "metadata": {
+                                "config_summary": {"entries_count": 191},
+                                "map_references": [
+                                    {"key": "EditorStartupMap", "value": "/Game/AzielArts_Material/Maps/Showcase.Showcase"}
+                                ],
+                            }
+                        },
+                    }
+                ]
+            }
+        ),
+        encoding="utf-8-sig",
+    )
     (evidence_dir / "ark_pdf_text_layer_learning_evidence.json").write_text(
         json.dumps({"pdfs_learned": [{"card_id": "doc/C02/pdf"}]}),
         encoding="utf-8",
@@ -99,6 +119,8 @@ def test_acceptance_pack_cli_generates_sg_evidence_markdown(tmp_path, capsys):
     assert "`python -m pytest -q`: 1 passed" in markdown
     assert "coverage command: 1 passed, total coverage 88%" in markdown
     assert "project/Water/abc" in markdown
+    assert "payload query hit: `project/AzielArts_Material/be4b24c519e3`" in markdown
+    assert "payload config entries: 191" in markdown
     assert "UE config entries: 4" in markdown
     assert "map references: 1" in markdown
     assert "SG3 Transcription" in markdown

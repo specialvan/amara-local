@@ -91,7 +91,7 @@
   - 验收：**SG5**——≥1 张多模态对齐技法卡入库，含置信度与 embedding。依赖：S15、S07、S03。
 - [ ] **S17 检索 API（跨工程联调）**：`cli.py kb query` + Python API，供 amara_local 只读检索 store。
   - 验收：**SG7**——amara_local 的 `knowledge/retrieve.py` 能查到本 store 技法卡（端到端联调）。依赖：S16。
-  - 当前证据：已实现本地只读 `study kb query`、Python `query_cards()`、`src/amara_local/knowledge/retrieve.py`。真实 amara_local 查询 `"Water Attack"` 命中 `project/58_Water_Attack/d8b00992a090`，证据在 `study/outputs/lightweight/amara_local_integration_evidence.json`；PDF 断行文本检索已覆盖 `VAT Houdini` 命中韩国方舟 C02 PDF 卡，证据在 `study/outputs/lightweight/ark_pdf_text_layer_learning_evidence.json`。
+  - 当前证据：已实现本地只读 `study kb query`、Python `query_cards()`、`src/amara_local/knowledge/retrieve.py`。CLI 默认返回轻量结果，可用 `--include-payload` 输出 `project_graph`/`narration`/`assets`/`maps_to_templates` 等消费端字段；amara_local `retrieve_techniques(..., include_payload=True)` 默认返回 payload，也可显式关闭。真实 amara_local 查询 `"Water Attack"` 命中 `project/58_Water_Attack/d8b00992a090`，证据在 `study/outputs/lightweight/amara_local_integration_evidence.json`；PDF 断行文本检索已覆盖 `VAT Houdini` 命中韩国方舟 C02 PDF 卡，证据在 `study/outputs/lightweight/ark_pdf_text_layer_learning_evidence.json`；真实 payload 查询 `"RayTracing EditorStartupMap"` 命中 `project/AzielArts_Material/be4b24c519e3`，返回 UE Config `entries_count=191`、`map_references=3`，且 `SecurityToken=<redacted>`，证据在 `study/outputs/lightweight/g_liquigen_azielarts_payload_query.json`。
 
 ## Epic S8 · 持续学习
 
@@ -107,10 +107,10 @@
 
 - [ ] **S20 覆盖率与 IP/安全检查**：`pytest --cov`≥80%（逻辑层）；核对无外发、源只读、密钥 env、blocker 报表完整。
   - 验收：**SG9**。依赖：全部。
-  - 当前证据：已实现 `study audit` 本地质量/IP 审计，检查 local-first、外部 API/VLM 关闭、runtime 路径留在 `study/`、`.gitignore` 保护 runtime/IP 输出、六源目录存在、关键 evidence 存在、blocker 报表含 source/kind/content_hash/reason，并扫描 JSON evidence 中的敏感键值是否 redacted；真实审计 `study/outputs/STUDY-audit.json` / `STUDY-audit.md` 为 `pass`，确认 20 个 blocker 报表完整、118 个 JSON evidence 文件无未脱敏敏感值。本轮 `python -m pytest -q` 为 60 passed；`coverage run --source=study,amara_local --omit="study/tests/*" -m pytest study/tests/amara_local study/tests/study -q; coverage report -m` 为 60 passed、总覆盖率 90%。最终 SG9 仍需纳入 Opus 验收材料。
+  - 当前证据：已实现 `study audit` 本地质量/IP 审计，检查 local-first、外部 API/VLM 关闭、runtime 路径留在 `study/`、`.gitignore` 保护 runtime/IP 输出、六源目录存在、关键 evidence 存在、blocker 报表含 source/kind/content_hash/reason，并扫描 JSON evidence 中的敏感键值是否 redacted；真实审计 `study/outputs/STUDY-audit.json` / `STUDY-audit.md` 为 `pass`，确认 20 个 blocker 报表完整、119 个 JSON evidence 文件无未脱敏敏感值。本轮 `python -m pytest -q` 为 61 passed；`coverage run --source=study,amara_local --omit="study/tests/*" -m pytest tests/amara_local tests/study -q; coverage report -m` 为 61 passed、总覆盖率 90%。最终 SG9 仍需纳入 Opus 验收材料。
 - [ ] **S21 Opus 验收材料**：`study/outputs/STUDY-acceptance-pack.md` 对照 SG1–SG9 逐条贴证据（盘点表、工程解析卡、转录样本、OCR 样本、多模态卡、资产馈送、跨工程检索、增量证明、blocker 报表）。
   - 验收：九闸门逐条有证据。依赖：S20。
-  - 当前证据：已实现 `study acceptance-pack` 可重复生成 `study/outputs/STUDY-acceptance-pack.md`，逐条映射 SG1–SG9；轻量工程/文档/资产/检索/增量/质量 IP 有证据，SG9 会列出 blocker 完整性与 sensitive evidence redaction，SG3 转录、SG4 OCR、SG5 多模态卡按用户当前指令标为 deferred/not yet satisfied，未伪装最终通过。
+  - 当前证据：已实现 `study acceptance-pack` 可重复生成 `study/outputs/STUDY-acceptance-pack.md`，逐条映射 SG1–SG9；轻量工程/文档/资产/检索/增量/质量 IP 有证据，SG7 会列出 amara_local 技法卡命中与 UE payload 查询命中，SG9 会列出 blocker 完整性与 sensitive evidence redaction，SG3 转录、SG4 OCR、SG5 多模态卡按用户当前指令标为 deferred/not yet satisfied，未伪装最终通过。
 
 ---
 

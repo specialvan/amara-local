@@ -18,8 +18,8 @@ class QueryResult:
     matched_fields: list[str]
     feedback_score: float = 0.0
 
-    def to_dict(self) -> dict[str, object]:
-        return {
+    def to_dict(self, *, include_payload: bool = False) -> dict[str, object]:
+        payload: dict[str, object] = {
             "card_id": self.card.card_id,
             "title": self.card.title,
             "score": self.score,
@@ -30,6 +30,20 @@ class QueryResult:
             "technique_tags": self.card.technique_tags,
             "executable_confidence": self.card.executable_confidence,
         }
+        if include_payload:
+            payload.update(
+                {
+                    "narration": self.card.narration,
+                    "screen_ocr": self.card.screen_ocr,
+                    "vlm_notes": self.card.vlm_notes,
+                    "project_graph": self.card.project_graph,
+                    "assets": self.card.assets,
+                    "maps_to_templates": self.card.maps_to_templates,
+                    "review_status": self.card.review_status,
+                    "embedding_ref": self.card.embedding_ref,
+                }
+            )
+        return payload
 
 
 def query_cards(store_db: str | Path, query: str, *, limit: int = 5) -> list[QueryResult]:

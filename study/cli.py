@@ -173,6 +173,7 @@ def main(argv: Sequence[str] | None = None) -> int:
     kb_query_parser.add_argument("--query", required=True, help="Search text.")
     kb_query_parser.add_argument("--store-db", default="", help="SQLite DB path. Defaults to study/store/study.sqlite.")
     kb_query_parser.add_argument("--limit", type=int, default=5, help="Maximum result count.")
+    kb_query_parser.add_argument("--include-payload", action="store_true", help="Include card project/narration payload fields.")
     kb_query_parser.add_argument("--json", action="store_true", help="Print JSON payload.")
 
     feedback_parser = subparsers.add_parser("feedback", help="Feedback learning loop commands.")
@@ -390,7 +391,7 @@ def main(argv: Sequence[str] | None = None) -> int:
         return 0
     if args.command == "kb" and args.kb_command == "query":
         results = query_cards(_store_db_path(args.store_db), args.query, limit=int(args.limit))
-        payload = {"query": args.query, "results": [result.to_dict() for result in results]}
+        payload = {"query": args.query, "results": [result.to_dict(include_payload=bool(args.include_payload)) for result in results]}
         if args.json:
             print(json.dumps(payload, ensure_ascii=False, indent=2))
         else:

@@ -28,6 +28,11 @@ def test_amara_local_retrieves_technique_cards_from_study_store(tmp_path):
     assert len(results) == 1
     assert results[0]["card_id"] == "project/water"
     assert results[0]["executable_confidence"] == "high"
+    assert results[0]["project_graph"] == {"metadata": {"app_id": "liquigen"}}
+
+    light_results = retrieve_techniques("water attack", store_db=store_db, limit=3, include_payload=False)
+
+    assert "project_graph" not in light_results[0]
 
 
 def test_amara_local_reads_study_asset_catalog(tmp_path):
