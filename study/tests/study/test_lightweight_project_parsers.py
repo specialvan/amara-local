@@ -27,6 +27,60 @@ def test_lightweight_uproject_parser_extracts_modules_and_plugins(tmp_path):
     assert result.metadata["plugins_enabled"] == ["Niagara"]
 
 
+def test_lightweight_uproject_parser_scans_adjacent_project_manifest(tmp_path):
+    project_file = tmp_path / "AzielArts_Material.uproject"
+    project_file.write_text(
+        json.dumps(
+            {
+                "FileVersion": 3,
+                "EngineAssociation": "5.6",
+                "Modules": [{"Name": "AzielArts_Material", "Type": "Runtime"}],
+                "Plugins": [{"Name": "Niagara", "Enabled": True}, {"Name": "GeometryScript", "Enabled": True}],
+            }
+        ),
+        encoding="utf-8",
+    )
+    (tmp_path / "Config").mkdir()
+    (tmp_path / "Config" / "DefaultEngine.ini").write_text("[/Script/Engine.RendererSettings]\n", encoding="utf-8")
+    (tmp_path / "Plugins" / "LocalTools").mkdir(parents=True)
+    (tmp_path / "Plugins" / "LocalTools" / "LocalTools.uplugin").write_text(
+        json.dumps({"FriendlyName": "Local Tools"}),
+        encoding="utf-8",
+    )
+    (tmp_path / "Content" / "Maps").mkdir(parents=True)
+    (tmp_path / "Content" / "Materials").mkdir(parents=True)
+    (tmp_path / "Content" / "Maps" / "Demo.umap").write_bytes(b"umap")
+    (tmp_path / "Content" / "Materials" / "M_Water.uasset").write_bytes(b"uasset")
+
+    result = inspect_project_file(project_file)
+
+    assert result.status == "done"
+    assert result.metadata["config_files"] == ["Config/DefaultEngine.ini"]
+    assert result.metadata["plugin_descriptors"] == ["Plugins/LocalTools/LocalTools.uplugin"]
+    assert result.metadata["ue_assets"] == [
+        {"relative_path": "Content/Maps/Demo.umap", "type": "map"},
+        {"relative_path": "Content/Materials/M_Water.uasset", "type": "asset"},
+    ]
+    assert result.metadata["asset_summary"] == {"asset": 1, "map": 1}
+
+
+def test_lightweight_uproject_manifest_reports_truncated_asset_sample_with_total_counts(tmp_path):
+    project_file = tmp_path / "LargeProject.uproject"
+    project_file.write_text('{"FileVersion": 3}', encoding="utf-8")
+    content_dir = tmp_path / "Content"
+    content_dir.mkdir()
+    for index in range(201):
+        (content_dir / f"Asset_{index:03d}.uasset").write_bytes(b"uasset")
+    (content_dir / "Example.umap").write_bytes(b"umap")
+
+    result = inspect_project_file(project_file)
+
+    assert len(result.metadata["ue_assets"]) == 200
+    assert result.metadata["ue_assets_count"] == 202
+    assert result.metadata["ue_assets_truncated"] is True
+    assert result.metadata["asset_summary"] == {"asset": 201, "map": 1}
+
+
 def test_lightweight_usd_parser_reads_header_without_external_tools(tmp_path):
     usd_file = tmp_path / "material.usd"
     usd_file.write_text("#usda 1.0\n\ndef Material \"Water\" {}\n", encoding="utf-8")

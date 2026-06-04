@@ -55,6 +55,7 @@
   - 验收：**SG2**——≥1 个 .hip（如 `58_Water_Attack`）导出节点+参数，产 `executable_confidence=high` 技法卡。依赖：S06。
 - [ ] **S08 UE .uproject 解析**：`parse/ue_project.py` 经 headless UE/asset registry 导出 Niagara/材质/资产清单；无 UE 标 blocker（可复用 amara_local MCP）。
   - 验收：≥1 个 UE 工程导出结构或产 blocker report。依赖：S06。
+  - 当前证据：已实现 `.uproject` 本地轻量解析：读取 EngineAssociation、Modules、启用 Plugins，并扫描同目录 `Config/*.ini`、`Plugins/*.uplugin`、`Content/**/*.uasset|*.umap` 文件名清单；不会读取 UE 资产二进制，也不需要 headless UE。G 盘 `AzielArts_Material 5.6` 已产 `g_liquigen_azielarts_uproject_manifest.json` / `g_liquigen_azielarts_uproject_learning_evidence.json`：UE 5.6、启用 `ModelingToolsEditorMode`/`PCG`、4 个 config、227 个 UE 资产文件名（223 asset、4 map，样本 200 条并标记 truncated），`PCG` 查询命中 `project/AzielArts_Material/be4b24c519e3`。完整 Niagara/材质 asset registry 仍待 headless UE/MCP。
 
 ## Epic S3 · 资产编目馈送（连通 amara_local）
 
@@ -106,7 +107,7 @@
 
 - [ ] **S20 覆盖率与 IP/安全检查**：`pytest --cov`≥80%（逻辑层）；核对无外发、源只读、密钥 env、blocker 报表完整。
   - 验收：**SG9**。依赖：全部。
-  - 当前证据：本轮 `coverage run --source=study,amara_local --omit="study/tests/*" -m pytest study/tests/amara_local study/tests/study -q; coverage report -m` 为 51 passed、总覆盖率 89%；`python -m pytest -q` 为 101 passed。仍需最终 IP/安全清单化验收。
+  - 当前证据：本轮 `coverage run --source=study,amara_local --omit="study/tests/*" -m pytest study/tests/amara_local study/tests/study -q; coverage report -m` 为 54 passed、总覆盖率 90%；`python -m pytest -q` 为 104 passed。仍需最终 IP/安全清单化验收。
 - [ ] **S21 Opus 验收材料**：`study/outputs/STUDY-acceptance-pack.md` 对照 SG1–SG9 逐条贴证据（盘点表、工程解析卡、转录样本、OCR 样本、多模态卡、资产馈送、跨工程检索、增量证明、blocker 报表）。
   - 验收：九闸门逐条有证据。依赖：S20。
 

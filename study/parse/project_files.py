@@ -47,6 +47,7 @@ def _inspect_uproject(path: Path) -> ProjectFileInspection:
         for item in payload.get("Plugins", [])
         if isinstance(item, dict) and bool(item.get("Enabled"))
     ]
+    local_manifest = _scan_ue_project_manifest(path.parent)
     return ProjectFileInspection(
         path=path,
         project_type="ue_project",
@@ -57,8 +58,46 @@ def _inspect_uproject(path: Path) -> ProjectFileInspection:
             "file_version": payload.get("FileVersion"),
             "modules": [name for name in modules if name],
             "plugins_enabled": [name for name in plugins_enabled if name],
+            **local_manifest,
         },
     )
+
+
+def _scan_ue_project_manifest(project_dir: Path, *, limit: int = 200) -> dict[str, object]:
+    config_files = _relative_files(project_dir / "Config", project_dir, {".ini"}, limit=limit)
+    plugin_descriptors = _relative_files(project_dir / "Plugins", project_dir, {".uplugin"}, limit=limit)
+    ue_asset_paths = _relative_files(project_dir / "Content", project_dir, {".uasset", ".umap"}, limit=None)
+    ue_assets = [
+        {
+            "relative_path": relative_path,
+            "type": "map" if Path(relative_path).suffix.lower() == ".umap" else "asset",
+        }
+        for relative_path in ue_asset_paths[:limit]
+    ]
+    asset_summary = {
+        "asset": sum(1 for path in ue_asset_paths if Path(path).suffix.lower() == ".uasset"),
+        "map": sum(1 for path in ue_asset_paths if Path(path).suffix.lower() == ".umap"),
+    }
+    return {
+        "config_files": config_files,
+        "plugin_descriptors": plugin_descriptors,
+        "ue_assets": ue_assets,
+        "ue_assets_count": len(ue_asset_paths),
+        "ue_assets_limit": limit,
+        "ue_assets_truncated": len(ue_asset_paths) > limit,
+        "asset_summary": asset_summary,
+    }
+
+
+def _relative_files(root: Path, project_dir: Path, suffixes: set[str], *, limit: int | None) -> list[str]:
+    if not root.exists():
+        return []
+    files = [
+        path.relative_to(project_dir).as_posix()
+        for path in sorted(item for item in root.rglob("*") if item.is_file())
+        if path.suffix.lower() in suffixes
+    ]
+    return files[:limit] if limit is not None else files
 
 
 def _inspect_usd(path: Path) -> ProjectFileInspection:
