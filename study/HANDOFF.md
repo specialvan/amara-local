@@ -1,0 +1,93 @@
+# HANDOFF · 持续学习知识引擎（study）
+
+> 这是给**后续 Opus 会话**的自动交接。读完本文即可接手，无需人工交接。
+> 最后更新：2026-06-05 ｜ 维护：每轮结束时更新「当前状态」与「下一步」两节。
+
+---
+
+## 1. TL;DR（你接手的是什么）
+
+本工程把用户**几百 GB 的教学/工程/资产资料**，转成 amara_local 插件可检索、可执行、可复利的知识。它是 [amara_local 平替](../UE-AMARA/opus-research/HANDOFF.md) 的**知识供给侧**。核心要解决用户的担忧：**字幕转录只能拿旁白、拿不到视频里的 UE 操作**。
+
+## 2. 当前状态（事实，勿夸大）
+
+| 项 | 状态 |
+| --- | --- |
+| PRD + 任务清单 | ✅ 完成（`study/PRD.md`、`study/TASK-BACKLOG.md`） |
+| 源资料盘点 | ✅ 完成（实测六目录，见 PRD §2） |
+| **代码（study/ingest/parse/...）** | 🟡 已启动：S01/S02/S03 完成；RedefineFX 轻量 S04/S05/S06 跑通；本地 kb query 可用 |
+| Codex 处理几百 G | 🟡 仅轻量工程/文档路径启动；视频转录/OCR/VLM 暂缓 |
+| Opus 验收 | ⏳ 未开始 |
+
+**一句话**：基础包、doctor、SQLite schema、轻量 inventory/queue/unpack/doc/project inspector、archive 批处理、资产候选编目、本地 kb query 已建立；RedefineFX 7 个 zip 已全部轻量处理（5 张 LiquiGen 工程卡 + 3 个 FBX 资产候选，0 blocker）。下一步继续月神/方舟工程 zip 与文档内容，不启动视频转录。
+
+### 本轮新增证据
+
+- `study doctor --json` 可报告六个源目录与工具链；外部 API/VLM 默认关闭。
+- `study/outputs/lightweight/redefinefx_inventory.json`
+- `study/outputs/lightweight/redefinefx_summary.json`
+- `study/outputs/lightweight/redefinefx_queue.json`
+- `study/outputs/lightweight/redefinefx_archive_reports/summary.json`：RedefineFX 7/7 archives done，5 cards，3 assets，0 blockers。
+- `study/outputs/lightweight/redefinefx_asset_catalog.json`：RedefineFX FBX 候选资产共享记录。
+- `study/outputs/lightweight/redefinefx_kb_query_water_attack.json`：本地检索命中 `project/58_Water_Attack/d8b00992a090`。
+- `study/store/study.sqlite`：已写入 RedefineFX 工程卡。
+
+## 3. 关键判断（接手必须先懂这条）
+
+资料**不全是视频**。实测发现大量**工程文件（.hip/.uproject 在 zip 内）**——RedefineFX 7 个水攻击工程、月神 18 个攻击动效工程、方舟 14 个工程。**工程文件本身就是结构化操作知识，优先解析，无需逆向视频。** 视频里拿不到的操作用 OCR（界面文字）+ 选择性 VLM 近似补。`TechniqueCard.executable_confidence` 字段编码此事：工程=high、旁白+OCR=mid、仅视频=low。
+
+## 4. 源资料地图（只读，绝不修改）
+
+| 路径 | 内容 | 优先级 |
+| --- | --- | --- |
+| `E:\panbaidu\RedefineFX LiquiGen工程` | 7 工程 zip（水攻击/水门/喷泉…） | **最高** |
+| `E:\panbaidu\月神三彩世界` | 152 视频 + 18 工程 zip（攻击动效） | **高**（对齐 V1 种子） |
+| `E:\panbaidu\韩国方舟第九期` | 54 mp4 + 工程 + **现成字幕** + pdf | 高（省转录） |
+| `G:\LiquiGen实时流体&UE5` | 69 mp4 + UE 工程 + 配音 | 高 |
+| `E:\panbaidu\Houdini more特效第五期`（**有重复一份** `houdini教程\` 下） | 444 mp4 | 中（去重） |
+| `E:\panbaidu\小行星资产` | 70 tif + obj + fbx | 直接进 amara_local 目录 |
+
+## 5. 处理策略：分层多模态抽取（PRD §3）
+
+- **Tier A 工程文件解析**（.hip 用 hython、.uproject 用 headless UE/MCP）→ high 置信技法卡。**先做。**
+- **Tier B 转录**：复用现成字幕，没有的才 faster-whisper（GPU）。
+- **Tier C 帧采样 + OCR**：ffmpeg 场景检测 + PaddleOCR 抽节点名/参数值。
+- **Tier D 选择性 VLM**：仅高价值段，默认本地。
+- 多模态时间对齐 → 技法步骤时间线。
+
+## 6. 不可逾越的红线
+
+- **源只读**：不改/删 `E:\` `G:\`；处理到 `study/work/`。
+- 本地优先；密钥 env；结果仅落本地（`study/{work,store,cache,frames}/` 已 gitignore，**勿提交 IP 内容**）。
+- IP 私用，不外发、不重打包分发课程内容。
+- 内容哈希幂等（识别 Houdini 重复目录）；断点续跑。
+- 反黑箱：失败写 `study/outputs/blockers/<item>.md`，不伪造卡片。
+
+## 7. Opus 进来该做什么
+
+- **当前优先级**：用户已明确“视频转录成文本的繁重任务先不做，先学习轻量的工程文件、文档内容”。后续会话不要直接启动 S11/S12/S13/S14；先继续 S04/S05/S06/S07/S08 的轻量工程/文档路径。
+- **若继续执行**：从月神/方舟工程 zip 的轻量解包与 `.uproject/.usd/.liquigen/.hip` 识别开始；`.hip/.hda` 无 hython 时写 blocker，不伪造节点图。随后做小行星资产目录 S09。
+- **若 Codex 跑过**：读 `study/outputs/STUDY-acceptance-pack.md`（S21 产物），按 **PRD §9 SG1–SG9** 逐条验收：
+  - SG1 盘点去重 · SG2 工程解析出 high 卡 · SG3 转录 · SG4 OCR · SG5 多模态卡 · SG6 资产馈送 amara_local · SG7 跨工程检索联调 · SG8 增量学习 · SG9 质量/IP。
+  - 验收报告落 `claude-review/`。**不得为凑数接受低质卡片**。
+
+## 8. 跨工程关系（与 amara_local 的契约）
+
+- 本工程产 `study/store/`（sqlite + 向量库）；amara_local `knowledge/retrieve.py` 只读消费。
+- 技法卡 schema = PRD §7 `TechniqueCard`（扩展 V1 PRD §7.2）。
+- 资产编目写入 amara_local 共享目录格式（V1 FR-1）。
+- 两工程 backlog 可**并行通宵跑**，互不阻塞。
+- 本工程**取代并扩展** V1 的 C3/FR-3。
+
+## 9. 未决 / 下一步
+
+- [x] Codex 启动 S01/S02/S03，完成工程骨架、doctor、schema/store。
+- [x] RedefineFX 7 个 zip 轻量批处理完成：5 张工程卡、3 个资产候选、0 blocker。
+- [ ] 继续轻量 S04/S05/S06：批量解包月神/方舟工程 zip；输出工程文件清单与 blocker。
+- [ ] 文档内容：优先抽取 `.txt/.md/.srt/.vtt`；PDF 先只盘点，后续再加轻量 PDF text extractor。
+- [ ] 最快复利闭环：RedefineFX 水攻击工程已入本地 kb query；下一步与 amara_local `knowledge/retrieve.py` 联调「能查到」。
+- [ ] 首轮跑完 Opus 按 SG1–SG9 验收。
+
+## 10. 记忆与背景
+
+项目记忆：`study-knowledge-engine`、`amara-local-replacement`、`user-profile`、`ue58-mcp-governance`。设计依据见本工程 `PRD.md` 与 `../UE-AMARA/opus-research/05`、`06`。

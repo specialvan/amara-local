@@ -1,0 +1,309 @@
+"""Command line interface for the Study knowledge engine."""
+
+from __future__ import annotations
+
+import argparse
+import json
+from dataclasses import asdict
+from pathlib import Path
+from typing import Sequence
+
+from study.config import StudySettings
+from study.doctor import run_doctor
+from study.cards.lightweight import build_document_card, build_project_card
+from study.ingest.inventory import scan_inventory, summarize_inventory
+from study.ingest.inventory import sha256_file
+from study.ingest.lightweight_pipeline import learn_project_archives, load_queue_json
+from study.ingest.queue import build_ingest_queue
+from study.ingest.unpack import unpack_project_archive
+from study.parse.documents import extract_document_text
+from study.parse.project_files import inspect_project_file
+from study.store.retrieval import query_cards
+from study.store.sqlite_store import StudyStore
+
+
+def main(argv: Sequence[str] | None = None) -> int:
+    parser = argparse.ArgumentParser(description="Study local knowledge engine CLI")
+    subparsers = parser.add_subparsers(dest="command", required=True)
+
+    doctor_parser = subparsers.add_parser("doctor", help="Probe local toolchain and source path status")
+    doctor_parser.add_argument(
+        "--project-root",
+        default="",
+        help="Repository root containing the study/ directory. Defaults to auto-detection.",
+    )
+    doctor_parser.add_argument("--json", action="store_true", help="Print full JSON report")
+    doctor_parser.add_argument(
+        "--init-dirs",
+        action="store_true",
+        help="Create local study work/output/store directories before reporting.",
+    )
+    inventory_parser = subparsers.add_parser(
+        "inventory",
+        help="Scan lightweight source inventory and produce a deduped queue.",
+    )
+    inventory_parser.add_argument("--project-root", default="", help="Repository root containing study/.")
+    inventory_parser.add_argument(
+        "--source",
+        action="append",
+        default=[],
+        help="Source directory to scan. Can be passed multiple times. Defaults to configured source whitelist.",
+    )
+    inventory_parser.add_argument("--output", default="", help="Optional inventory JSON output path.")
+    inventory_parser.add_argument("--summary-output", default="", help="Optional summary JSON output path.")
+    inventory_parser.add_argument("--queue-output", default="", help="Optional lightweight queue JSON output path.")
+    inventory_parser.add_argument(
+        "--include-heavy-media",
+        action="store_true",
+        help="Include video/audio items in queue. Default skips them.",
+    )
+    inventory_parser.add_argument("--json", action="store_true", help="Print JSON summary")
+
+    extract_doc_parser = subparsers.add_parser(
+        "extract-doc",
+        help="Extract lightweight text from a local document/subtitle file.",
+    )
+    extract_doc_parser.add_argument("--path", required=True, help="Document path to extract.")
+    extract_doc_parser.add_argument("--output", default="", help="Optional JSON output path.")
+    extract_doc_parser.add_argument("--json", action="store_true", help="Print JSON payload.")
+
+    inspect_project_parser = subparsers.add_parser(
+        "inspect-project",
+        help="Lightweight inspect a .uproject/.usd/.hip engineering file.",
+    )
+    inspect_project_parser.add_argument("--path", required=True, help="Project file path to inspect.")
+    inspect_project_parser.add_argument("--output", default="", help="Optional JSON output path.")
+    inspect_project_parser.add_argument("--json", action="store_true", help="Print JSON payload.")
+
+    unpack_project_parser = subparsers.add_parser(
+        "unpack-project",
+        help="Unpack a project zip into local work/ and list lightweight project/doc files.",
+    )
+    unpack_project_parser.add_argument("--archive", required=True, help="Project archive path.")
+    unpack_project_parser.add_argument("--work-dir", default="", help="Work directory. Defaults to study/work.")
+    unpack_project_parser.add_argument("--output", default="", help="Optional JSON output path.")
+    unpack_project_parser.add_argument("--json", action="store_true", help="Print JSON payload.")
+
+    learn_project_parser = subparsers.add_parser(
+        "learn-project",
+        help="Inspect a lightweight project file and upsert a TechniqueCard into the local store.",
+    )
+    learn_project_parser.add_argument("--path", required=True, help="Project file path.")
+    learn_project_parser.add_argument("--store-db", default="", help="SQLite DB path. Defaults to study/store/study.sqlite.")
+    learn_project_parser.add_argument("--json", action="store_true", help="Print JSON payload.")
+
+    learn_doc_parser = subparsers.add_parser(
+        "learn-doc",
+        help="Extract a lightweight document and upsert a TechniqueCard into the local store.",
+    )
+    learn_doc_parser.add_argument("--path", required=True, help="Document path.")
+    learn_doc_parser.add_argument("--store-db", default="", help="SQLite DB path. Defaults to study/store/study.sqlite.")
+    learn_doc_parser.add_argument("--json", action="store_true", help="Print JSON payload.")
+
+    learn_archives_parser = subparsers.add_parser(
+        "learn-archives",
+        help="Batch learn project archives from a lightweight queue JSON.",
+    )
+    learn_archives_parser.add_argument("--queue-json", required=True, help="Queue JSON produced by study inventory.")
+    learn_archives_parser.add_argument("--work-dir", default="", help="Work directory. Defaults to study/work.")
+    learn_archives_parser.add_argument("--store-db", default="", help="SQLite DB path. Defaults to study/store/study.sqlite.")
+    learn_archives_parser.add_argument("--reports-dir", default="", help="Reports directory. Defaults to study/outputs/lightweight/archive_reports.")
+    learn_archives_parser.add_argument("--blockers-dir", default="", help="Blockers directory. Defaults to study/outputs/blockers.")
+    learn_archives_parser.add_argument("--asset-catalog", default="", help="Asset catalog JSON path. Defaults inside reports dir.")
+    learn_archives_parser.add_argument("--json", action="store_true", help="Print JSON payload.")
+
+    kb_parser = subparsers.add_parser("kb", help="Read-only Study knowledge base commands.")
+    kb_subparsers = kb_parser.add_subparsers(dest="kb_command", required=True)
+    kb_query_parser = kb_subparsers.add_parser("query", help="Query local TechniqueCard store.")
+    kb_query_parser.add_argument("--query", required=True, help="Search text.")
+    kb_query_parser.add_argument("--store-db", default="", help="SQLite DB path. Defaults to study/store/study.sqlite.")
+    kb_query_parser.add_argument("--limit", type=int, default=5, help="Maximum result count.")
+    kb_query_parser.add_argument("--json", action="store_true", help="Print JSON payload.")
+
+    args = parser.parse_args(argv)
+    if args.command == "doctor":
+        project_root = Path(args.project_root) if args.project_root else find_project_root(Path.cwd())
+        settings = StudySettings.from_project_root(project_root)
+        if args.init_dirs:
+            settings.ensure_runtime_dirs()
+        report = run_doctor(settings)
+        payload = report.to_dict()
+        if args.json:
+            print(json.dumps(payload, ensure_ascii=False, indent=2))
+        else:
+            _print_human_report(payload)
+        return 0
+    if args.command == "inventory":
+        project_root = Path(args.project_root) if args.project_root else find_project_root(Path.cwd())
+        settings = StudySettings.from_project_root(project_root)
+        source_dirs = [Path(source) for source in args.source] if args.source else list(settings.source_dirs)
+        records = scan_inventory(source_dirs)
+        summary = summarize_inventory(records)
+        queue = build_ingest_queue(records, include_heavy_media=bool(args.include_heavy_media))
+        inventory_payload = [asdict(record) for record in records]
+        queue_payload = [item.model_dump(mode="json") for item in queue]
+        _write_json_if_requested(args.output, inventory_payload)
+        _write_json_if_requested(args.summary_output, summary)
+        _write_json_if_requested(args.queue_output, queue_payload)
+        payload = {"summary": summary, "queue_count": len(queue_payload)}
+        if args.json:
+            print(json.dumps(payload, ensure_ascii=False, indent=2))
+        else:
+            print(f"total_files: {summary['total_files']}")
+            print(f"queue_count: {len(queue_payload)}")
+        return 0
+    if args.command == "extract-doc":
+        extracted = extract_document_text(args.path)
+        payload = {
+            "path": str(extracted.path),
+            "kind": extracted.kind,
+            "title": extracted.title,
+            "text": extracted.text,
+        }
+        _write_json_if_requested(args.output, payload)
+        if args.json:
+            print(json.dumps(payload, ensure_ascii=False, indent=2))
+        else:
+            print(extracted.title)
+        return 0
+    if args.command == "inspect-project":
+        inspection = inspect_project_file(args.path)
+        payload = {
+            "path": str(inspection.path),
+            "project_type": inspection.project_type,
+            "tools": inspection.tools,
+            "status": inspection.status,
+            "metadata": inspection.metadata,
+            "blocker": inspection.blocker,
+        }
+        _write_json_if_requested(args.output, payload)
+        if args.json:
+            print(json.dumps(payload, ensure_ascii=False, indent=2))
+        else:
+            print(f"{inspection.project_type}: {inspection.status}")
+        return 0
+    if args.command == "unpack-project":
+        work_dir = Path(args.work_dir) if args.work_dir else StudySettings.from_project_root(find_project_root(Path.cwd())).work_dir
+        result = unpack_project_archive(args.archive, work_dir)
+        payload = {
+            "source_path": str(result.source_path),
+            "extract_dir": str(result.extract_dir),
+            "status": result.status,
+            "blocker": result.blocker,
+            "project_files": [
+                {
+                    "relative_path": item.relative_path,
+                    "path": str(item.path),
+                    "kind": item.kind,
+                }
+                for item in result.project_files
+            ],
+        }
+        _write_json_if_requested(args.output, payload)
+        if args.json:
+            print(json.dumps(payload, ensure_ascii=False, indent=2))
+        else:
+            print(f"{result.status}: {len(result.project_files)} files")
+        return 0 if result.status == "done" else 2
+    if args.command == "learn-project":
+        project_path = Path(args.path)
+        inspection = inspect_project_file(project_path)
+        card = build_project_card(inspection, content_hash=sha256_file(project_path))
+        store = StudyStore(_store_db_path(args.store_db))
+        store.initialize()
+        store.upsert_card(card)
+        payload = {"card_id": card.card_id, "title": card.title, "status": inspection.status}
+        if args.json:
+            print(json.dumps(payload, ensure_ascii=False, indent=2))
+        else:
+            print(card.card_id)
+        return 0
+    if args.command == "learn-doc":
+        doc_path = Path(args.path)
+        extraction = extract_document_text(doc_path)
+        card = build_document_card(extraction, content_hash=sha256_file(doc_path))
+        store = StudyStore(_store_db_path(args.store_db))
+        store.initialize()
+        store.upsert_card(card)
+        payload = {"card_id": card.card_id, "title": card.title, "status": "done"}
+        if args.json:
+            print(json.dumps(payload, ensure_ascii=False, indent=2))
+        else:
+            print(card.card_id)
+        return 0
+    if args.command == "learn-archives":
+        project_root = find_project_root(Path.cwd())
+        settings = StudySettings.from_project_root(project_root)
+        summary = learn_project_archives(
+            load_queue_json(args.queue_json),
+            work_dir=Path(args.work_dir) if args.work_dir else settings.work_dir,
+            store_db=_store_db_path(args.store_db),
+            reports_dir=Path(args.reports_dir) if args.reports_dir else settings.outputs_dir / "lightweight" / "archive_reports",
+            blockers_dir=Path(args.blockers_dir) if args.blockers_dir else settings.outputs_dir / "blockers",
+            asset_catalog_path=(Path(args.asset_catalog) if args.asset_catalog else None),
+        )
+        payload = summary.to_dict()
+        if args.json:
+            print(json.dumps(payload, ensure_ascii=False, indent=2))
+        else:
+            print(f"archives_done: {summary.archives_done}/{summary.archives_total}")
+            print(f"cards_written: {summary.cards_written}")
+        return 0
+    if args.command == "kb" and args.kb_command == "query":
+        results = query_cards(_store_db_path(args.store_db), args.query, limit=int(args.limit))
+        payload = {"query": args.query, "results": [result.to_dict() for result in results]}
+        if args.json:
+            print(json.dumps(payload, ensure_ascii=False, indent=2))
+        else:
+            for result in results:
+                print(f"{result.card.card_id}\t{result.score:.2f}\t{result.card.title}")
+        return 0
+    return 1
+
+
+def find_project_root(start: Path) -> Path:
+    """Find the repository root that contains study/TASK-BACKLOG.md."""
+    start = start.resolve()
+    for candidate in (start, *start.parents):
+        if (candidate / "study" / "TASK-BACKLOG.md").exists():
+            return candidate
+    if (start / "TASK-BACKLOG.md").exists() and start.name == "study":
+        return start.parent
+    return start
+
+
+def _print_human_report(payload: dict[str, object]) -> None:
+    print(f"project_root: {payload['project_root']}")
+    print(f"local_first: {payload['local_first']}")
+    print(f"external_api_enabled: {payload['external_api_enabled']}")
+    print("tools:")
+    tools = payload["tools"]
+    assert isinstance(tools, dict)
+    for name, info in tools.items():
+        assert isinstance(info, dict)
+        status = "ok" if info["available"] else "missing"
+        print(f"  - {name}: {status}")
+    blockers = payload["blocked_capabilities"]
+    assert isinstance(blockers, list)
+    if blockers:
+        print("blocked_capabilities:")
+        for blocker in blockers:
+            print(f"  - {blocker}")
+
+
+def _write_json_if_requested(path: str, payload: object) -> None:
+    if not path:
+        return
+    output_path = Path(path)
+    output_path.parent.mkdir(parents=True, exist_ok=True)
+    output_path.write_text(json.dumps(payload, ensure_ascii=False, indent=2), encoding="utf-8")
+
+
+def _store_db_path(path: str) -> Path:
+    if path:
+        return Path(path)
+    return StudySettings.from_project_root(find_project_root(Path.cwd())).store_dir / "study.sqlite"
+
+
+if __name__ == "__main__":
+    raise SystemExit(main())

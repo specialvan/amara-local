@@ -21,6 +21,17 @@
 
 S0→S1→S2（RedefineFX 水攻击 + 月神攻击动效工程 → high 置信度技法卡）→ S10/S11（复用方舟字幕/转一门课）→ S13 OCR 一段 → S16 出第一张多模态卡 → S17 与 amara_local 联调「能查到」。先跑通一门攻击动效课的闭环，再铺开几百 G。
 
+## 当前轻量优先命令
+
+用户已要求先不做视频转录重任务；当前先跑工程文件/文档内容：
+
+```bash
+study doctor --project-root . --json
+study inventory --project-root . --source "E:\panbaidu\RedefineFX LiquiGen工程" --output study\outputs\lightweight\redefinefx_inventory.json --summary-output study\outputs\lightweight\redefinefx_summary.json --queue-output study\outputs\lightweight\redefinefx_queue.json --json
+study learn-archives --queue-json study\outputs\lightweight\redefinefx_queue.json --work-dir study\work --store-db study\store\study.sqlite --reports-dir study\outputs\lightweight\redefinefx_archive_reports --blockers-dir study\outputs\blockers --asset-catalog study\outputs\lightweight\redefinefx_asset_catalog.json --json
+study kb query --store-db study\store\study.sqlite --query "Water Attack" --limit 5 --json
+```
+
 ## 红线
 
 源资料只读（不改 `E:\`/`G:\`）、本地优先、IP 私用不外发、内容哈希幂等、反黑箱（失败写 blocker 不伪造）。

@@ -1,0 +1,67 @@
+import json
+
+from study import cli
+from study.cards.lightweight import build_document_card, build_project_card
+from study.ingest.inventory import sha256_file
+from study.parse.documents import extract_document_text
+from study.parse.project_files import inspect_project_file
+from study.store.sqlite_store import StudyStore
+
+
+def test_build_project_card_from_liquigen_inspection(tmp_path):
+    project_file = tmp_path / "58_Water_Attack.liquigen"
+    project_file.write_bytes(b"\x00app_id\x00liquigen\x00app_version\x001.0.0-pre-release")
+    inspection = inspect_project_file(project_file)
+
+    card = build_project_card(inspection, content_hash=sha256_file(project_file))
+
+    assert card.title == "58_Water_Attack"
+    assert card.tools == ["LiquiGen"]
+    assert card.executable_confidence == "high"
+    assert card.project_graph["project_type"] == "liquigen"
+    assert card.project_graph["metadata"]["app_id"] == "liquigen"
+
+
+def test_build_document_card_from_extracted_text(tmp_path):
+    document = tmp_path / "water_notes.md"
+    document.write_text("# Water Notes\nCurl noise shapes the splash.", encoding="utf-8")
+    extracted = extract_document_text(document)
+
+    card = build_document_card(extracted, content_hash=sha256_file(document))
+
+    assert card.title == "Water Notes"
+    assert card.tools == []
+    assert card.executable_confidence == "low"
+    assert card.narration[0]["text"].startswith("# Water Notes")
+
+
+def test_learn_project_cli_writes_card_to_store(tmp_path, capsys):
+    project_file = tmp_path / "MoonAttack.uproject"
+    project_file.write_text('{"FileVersion": 3, "Modules": [{"Name": "MoonAttack"}]}', encoding="utf-8")
+    db_path = tmp_path / "study.sqlite"
+
+    exit_code = cli.main(["learn-project", "--path", str(project_file), "--store-db", str(db_path), "--json"])
+
+    payload = json.loads(capsys.readouterr().out)
+    stored = StudyStore(db_path).get_card(payload["card_id"])
+
+    assert exit_code == 0
+    assert stored is not None
+    assert stored.executable_confidence == "high"
+    assert stored.project_graph["metadata"]["modules"] == ["MoonAttack"]
+
+
+def test_learn_doc_cli_writes_card_to_store(tmp_path, capsys):
+    document = tmp_path / "notes.md"
+    document.write_text("# Notes\nA readable technique note.", encoding="utf-8")
+    db_path = tmp_path / "study.sqlite"
+
+    exit_code = cli.main(["learn-doc", "--path", str(document), "--store-db", str(db_path), "--json"])
+
+    payload = json.loads(capsys.readouterr().out)
+    stored = StudyStore(db_path).get_card(payload["card_id"])
+
+    assert exit_code == 0
+    assert stored is not None
+    assert stored.title == "Notes"
+    assert stored.executable_confidence == "low"

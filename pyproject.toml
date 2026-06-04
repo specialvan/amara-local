@@ -16,12 +16,27 @@ dependencies = [
 [project.optional-dependencies]
 dev = [
   "pytest>=8.3,<9.0",
+  "pytest-cov>=5.0,<8.0",
+]
+study = [
+  "ffmpeg-python>=0.2,<1.0",
+  "faster-whisper>=1.0,<2.0",
+  "paddleocr>=2.8,<4.0",
+  "py7zr>=0.21,<1.0",
+  "pytesseract>=0.3,<1.0",
+  "chromadb>=0.5,<1.0",
+  "sqlite-vec>=0.1,<1.0",
+  "sentence-transformers>=3.0,<6.0",
 ]
 
+[project.scripts]
+study = "study.cli:main"
+
 [tool.pytest.ini_options]
-pythonpath = ["src"]
-testpaths = ["tests"]
+pythonpath = ["src", "."]
+testpaths = ["tests", "study/tests"]
 
 [tool.setuptools.packages.find]
-where = ["src"]
-
+where = ["src", "."]
+include = ["ue5_mangju_pipeline*", "study*"]
+exclude = ["tests*", "study.tests*"]

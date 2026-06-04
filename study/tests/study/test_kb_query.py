@@ -1,0 +1,66 @@
+import json
+
+from study import cli
+from study.store.models import TechniqueCard
+from study.store.retrieval import query_cards
+from study.store.sqlite_store import StudyStore
+
+
+def test_query_cards_searches_title_tags_and_project_graph(tmp_path):
+    store = StudyStore(tmp_path / "study.sqlite")
+    store.initialize()
+    store.upsert_card(
+        TechniqueCard(
+            card_id="project/water",
+            title="58_Water_Attack",
+            source={"path": "study/work/58_Water_Attack.liquigen", "kind": "project_file"},
+            content_hash="sha256:" + "a" * 64,
+            tools=["LiquiGen"],
+            technique_tags=["project.liquigen", "fx.water_attack"],
+            project_graph={"metadata": {"app_id": "liquigen", "app_version": "1.0.0-pre-release"}},
+            executable_confidence="high",
+        )
+    )
+    store.upsert_card(
+        TechniqueCard(
+            card_id="project/portal",
+            title="29_Water_Portal",
+            source={"path": "study/work/29_Water_Portal.liquigen", "kind": "project_file"},
+            content_hash="sha256:" + "b" * 64,
+            tools=["LiquiGen"],
+            technique_tags=["project.liquigen", "fx.portal"],
+            project_graph={"metadata": {"app_id": "liquigen"}},
+            executable_confidence="high",
+        )
+    )
+
+    results = query_cards(tmp_path / "study.sqlite", "water attack", limit=3)
+
+    assert [result.card.card_id for result in results] == ["project/water"]
+    assert results[0].score > 0
+    assert "title" in results[0].matched_fields
+
+
+def test_kb_query_cli_returns_json_results(tmp_path, capsys):
+    store = StudyStore(tmp_path / "study.sqlite")
+    store.initialize()
+    store.upsert_card(
+        TechniqueCard(
+            card_id="project/gravity",
+            title="57_gravity",
+            source={"path": "study/work/57_gravity.liquigen", "kind": "project_file"},
+            content_hash="sha256:" + "c" * 64,
+            tools=["LiquiGen"],
+            technique_tags=["project.liquigen", "fx.gravity"],
+            project_graph={"metadata": {"app_id": "liquigen"}},
+            executable_confidence="high",
+        )
+    )
+
+    exit_code = cli.main(["kb", "query", "--store-db", str(tmp_path / "study.sqlite"), "--query", "gravity", "--json"])
+
+    payload = json.loads(capsys.readouterr().out)
+
+    assert exit_code == 0
+    assert payload["query"] == "gravity"
+    assert payload["results"][0]["card_id"] == "project/gravity"
