@@ -12,6 +12,7 @@ from study.assets.catalog_feed import catalog_asset_directory
 from study.config import StudySettings
 from study.doctor import run_doctor
 from study.cards.lightweight import build_document_card, build_project_card
+from study.feedback.learning import record_feedback
 from study.ingest.inventory import scan_inventory, summarize_inventory
 from study.ingest.inventory import sha256_file
 from study.ingest.lightweight_pipeline import learn_project_archives, load_queue_json
@@ -127,6 +128,18 @@ def main(argv: Sequence[str] | None = None) -> int:
     kb_query_parser.add_argument("--store-db", default="", help="SQLite DB path. Defaults to study/store/study.sqlite.")
     kb_query_parser.add_argument("--limit", type=int, default=5, help="Maximum result count.")
     kb_query_parser.add_argument("--json", action="store_true", help="Print JSON payload.")
+
+    feedback_parser = subparsers.add_parser("feedback", help="Feedback learning loop commands.")
+    feedback_subparsers = feedback_parser.add_subparsers(dest="feedback_command", required=True)
+    feedback_record_parser = feedback_subparsers.add_parser("record", help="Record card/template usage feedback.")
+    feedback_record_parser.add_argument("--store-db", default="", help="SQLite DB path. Defaults to study/store/study.sqlite.")
+    feedback_record_parser.add_argument("--card-id", required=True, help="TechniqueCard id that was used.")
+    feedback_record_parser.add_argument("--template-id", default="", help="Template id used with the card.")
+    feedback_record_parser.add_argument("--used", action="store_true", help="Count this card as used.")
+    feedback_record_parser.add_argument("--review-passed", action="store_true", help="Mark the feedback as review-passed.")
+    feedback_record_parser.add_argument("--review-failed", action="store_true", help="Mark the feedback as review-failed.")
+    feedback_record_parser.add_argument("--note", default="", help="Optional local feedback note.")
+    feedback_record_parser.add_argument("--json", action="store_true", help="Print JSON payload.")
 
     catalog_assets_parser = subparsers.add_parser(
         "catalog-assets",
@@ -295,6 +308,24 @@ def main(argv: Sequence[str] | None = None) -> int:
         else:
             for result in results:
                 print(f"{result.card.card_id}\t{result.score:.2f}\t{result.card.title}")
+        return 0
+    if args.command == "feedback" and args.feedback_command == "record":
+        if args.review_passed and args.review_failed:
+            raise ValueError("--review-passed and --review-failed are mutually exclusive")
+        review_passed = True if args.review_passed else False if args.review_failed else None
+        summary = record_feedback(
+            _store_db_path(args.store_db),
+            card_id=args.card_id,
+            template_id=args.template_id,
+            used=bool(args.used),
+            review_passed=review_passed,
+            note=args.note,
+        )
+        payload = summary.to_dict()
+        if args.json:
+            print(json.dumps(payload, ensure_ascii=False, indent=2))
+        else:
+            print(f"{summary.card_id}: uses={summary.uses} passes={summary.review_passes} failures={summary.review_failures}")
         return 0
     if args.command == "catalog-assets":
         summary = catalog_asset_directory(

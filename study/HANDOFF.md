@@ -15,11 +15,11 @@
 | --- | --- |
 | PRD + 任务清单 | ✅ 完成（`study/PRD.md`、`study/TASK-BACKLOG.md`） |
 | 源资料盘点 | ✅ 完成（实测六目录，见 PRD §2） |
-| **代码（study/ingest/parse/...）** | 🟡 已启动：S01/S02/S03 完成；RedefineFX 轻量 S04/S05/S06 跑通；月神/方舟小包已试跑；小行星 S09 catalog 已产出且 amara_local 可读；S17 最小只读联调可用；S18 增量轻量路径可用 |
+| **代码（study/ingest/parse/...）** | 🟡 已启动：S01/S02/S03 完成；RedefineFX 轻量 S04/S05/S06 跑通；月神/方舟小包已试跑；小行星 S09 catalog 已产出且 amara_local 可读；S17 最小只读联调可用；S18 增量轻量路径可用；S19 本地反馈回写可用 |
 | Codex 处理几百 G | 🟡 仅轻量工程/文档路径启动；视频转录/OCR/VLM 暂缓 |
 | Opus 验收 | ⏳ 未开始 |
 
-**一句话**：基础包、doctor、SQLite schema、轻量 inventory/queue/unpack/doc/project inspector、archive 批处理、资产候选编目、本地 kb query、amara_local 只读消费端、轻量增量 ingest 和 S10 现成字幕复用解析已建立；RedefineFX 7 个 zip 已全部轻量处理（5 张 LiquiGen 工程卡 + 3 个 FBX 资产候选，0 blocker），月神/方舟小型工程包已跑出资产/文档卡与 hython blockers，小行星资产目录已产 74 条共享记录并被 amara_local 查询命中。下一步扩大工程包覆盖或做反馈回写，不启动视频转录。
+**一句话**：基础包、doctor、SQLite schema、轻量 inventory/queue/unpack/doc/project inspector、archive 批处理、资产候选编目、本地 kb query、amara_local 只读消费端、轻量增量 ingest、S10 现成字幕复用解析和 S19 本地反馈回写已建立；RedefineFX 7 个 zip 已全部轻量处理（5 张 LiquiGen 工程卡 + 3 个 FBX 资产候选，0 blocker），月神/方舟小型工程包已跑出资产/文档卡与 hython blockers，小行星资产目录已产 74 条共享记录并被 amara_local 查询命中。下一步扩大工程包覆盖或做验收材料，不启动视频转录。
 
 ### 本轮新增证据
 
@@ -39,6 +39,8 @@
 - `study/outputs/lightweight/rebelway_srt_extract_sample.json`：现成 `.srt` 字幕复用样本，归一化出 170 个带起止时间 narration 片段。
 - `study/outputs/lightweight/rebelway_srt_kb_query_noise.json`：本地 KB 查询命中 `subtitle.reuse` 字幕卡 `doc/B-010-噪声控制noise controls-中文/3b7c5a887078`。
 - `study/outputs/lightweight/default_source_subtitle_discovery.json`：当前默认六源未发现独立 `.srt/.vtt/.ass/.ssa/.smi/.lrc` 字幕文件；韩国方舟“原声字幕”目前是视频目录，不能当作轻量字幕复用。
+- `study/outputs/lightweight/water_attack_feedback_record.json`：本地记录 RedefineFX 水攻击卡被 `niagara.water_attack` 模板使用并通过 review。
+- `study/outputs/lightweight/water_attack_feedback_query.json`：反馈后查询 `Water Attack` 命中同一卡，`feedback_score=3.5`，卡片已标为 `curated`。
 - `study/store/study.sqlite`：已写入 RedefineFX 工程卡。
 
 ## 3. 关键判断（接手必须先懂这条）
@@ -75,7 +77,7 @@
 ## 7. Opus 进来该做什么
 
 - **当前优先级**：用户已明确“视频转录成文本的繁重任务先不做，先学习轻量的工程文件、文档内容”。后续会话不要直接启动 S11/S12/S13/S14；先继续 S04/S05/S06/S07/S08 的轻量工程/文档路径。
-- **若继续执行**：`src/amara_local/knowledge/retrieve.py` 与 `src/amara_local/assets/catalog.py` 已有最小只读消费端，`study ingest --incremental` 已有轻量状态文件，`.srt/.vtt/.ass/.ssa` 可复用成带时间戳 narration。下一步可继续扩大月神/方舟/G 盘工程包覆盖，或做 S19 反馈回写；`.hip/.hda/.hiplc` 无 hython 时继续写 blocker，不伪造节点图。
+- **若继续执行**：`src/amara_local/knowledge/retrieve.py` 与 `src/amara_local/assets/catalog.py` 已有最小只读消费端，`study ingest --incremental` 已有轻量状态文件，`.srt/.vtt/.ass/.ssa` 可复用成带时间戳 narration，`study feedback record` 可把 card/template 使用反馈写入本地 SQLite 并影响检索排序。下一步可继续扩大月神/方舟/G 盘工程包覆盖，或准备 S20/S21 验收材料；`.hip/.hda/.hiplc` 无 hython 时继续写 blocker，不伪造节点图。
 - **若 Codex 跑过**：读 `study/outputs/STUDY-acceptance-pack.md`（S21 产物），按 **PRD §9 SG1–SG9** 逐条验收：
   - SG1 盘点去重 · SG2 工程解析出 high 卡 · SG3 转录 · SG4 OCR · SG5 多模态卡 · SG6 资产馈送 amara_local · SG7 跨工程检索联调 · SG8 增量学习 · SG9 质量/IP。
   - 验收报告落 `claude-review/`。**不得为凑数接受低质卡片**。
@@ -97,6 +99,7 @@
 - [x] amara_local 最小只读联调：知识卡和资产 catalog 均可查询。
 - [x] S18 轻量增量路径：RedefineFX/韩国方舟首跑吸收、二跑跳过已验证。
 - [x] S10 现成字幕复用基础路径：`.srt/.vtt/.ass/.ssa` 归一化为带时间戳 narration，并可入库检索；当前默认六源未发现独立字幕文件。
+- [x] S19 本地反馈回写基础路径：card/template 使用反馈可写入 SQLite，review 通过会标记 `curated`，检索会带 `feedback_score` 加权。
 - [ ] 文档内容：优先抽取 `.txt/.md/.srt/.vtt`；PDF 暂写 blocker，不伪造抽取，后续再加轻量 PDF text extractor。
 - [x] 最快复利闭环：RedefineFX 水攻击工程已入本地 kb query，并可被 amara_local `knowledge.retrieve` 查到。
 - [ ] 首轮跑完 Opus 按 SG1–SG9 验收。

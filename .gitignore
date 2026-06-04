@@ -25,7 +25,8 @@ outputs/
 
 # Study knowledge engine: extracted/processed IP-sensitive content stays local, never committed
 study/work/
-study/store/
+study/store/*.sqlite
+study/store/*.sqlite-*
 study/cache/
 study/frames/
 

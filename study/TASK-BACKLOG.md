@@ -99,6 +99,7 @@
   - 当前证据：已实现 `study ingest --incremental` 与状态文件；fixture 测试覆盖新增 doc/asset 吸收、unsupported PDF blocker 和旧 hash 跳过。RedefineFX 实盘两次运行：第一次 `new_items=7/cards_written=5/assets_cataloged=3`，第二次 `new_items=0/skipped_existing=7/cards_written=0`；韩国方舟实盘两次运行：第一次 `new_items=17/cards_written=1/assets_cataloged=29` 且 PDF 写 blocker，第二次 `new_items=0/skipped_existing=17`。证据在 `study/outputs/lightweight/*_incremental_summary_*.json`。完整 SG8 仍待全链路 S16 完成后复验。
 - [ ] **S19 反馈回写**：`feedback/` 接收 amara_local 使用反馈（卡/模板被用、是否通过 review）→ 调整技法卡排序/标记需 curation。
   - 验收：反馈写入后检索排序变化可见。依赖：S17。
+  - 当前证据：已实现 `study.feedback.learning.record_feedback` 与 `study feedback record`；SQLite 聚合 `uses/review_passes/review_failures/template_ids`，review 通过时卡片标为 `curated`，检索结果包含 `feedback_score` 并只对原本匹配 query 的卡加权。真实 RedefineFX 水攻击卡记录 `niagara.water_attack` 使用反馈后，`Water Attack` 查询显示 `feedback_score=3.5`，证据在 `study/outputs/lightweight/water_attack_feedback_record.json` 与 `water_attack_feedback_query.json`。
 
 ## Epic S9 · 验收打包
 
