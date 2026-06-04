@@ -18,6 +18,8 @@ Gemini 拆解抓对了三大支柱方向，但**整套实现路径在重复造�
 | [04-amara-deep-dive-and-ue-ai-mechanism.md](04-amara-deep-dive-and-ue-ai-mechanism.md) | **功能深挖 + 机制澄清**：Amara 完整功能集、UE5.7/5.8 AI 集成机制（一手招聘帖证据）、GitHub 插件清单、扩展愿望可行性 | 决策者 / Codex |
 | [05-vision-knowledge-base-and-roadmap.md](05-vision-knowledge-base-and-roadmap.md) | **战略升级**：玩具→生产力定位、技法知识库（RAG）层设计、国漫成本/质量诚实判断、升级路线图 M1–M5 | 决策者 / Codex |
 | [06-film-vs-world-and-skill-mountain.md](06-film-vs-world-and-skill-mountain.md) | **关键范围判断**：影视镜头≠可交互世界（范围收窄一个量级）、技能山的执行半(AI塌缩)/判断半(留人)、shot-scoped assembly | 决策者 / Codex |
+| [v1/PRD-v1.md](v1/PRD-v1.md) | **V1 PRD（单一事实源）**：范围 IN/OUT、FR+验收、NFR、架构、数据 schema、Opus 八闸门 | 决策者 / Codex |
+| [v1/TASK-BACKLOG-v1.md](v1/TASK-BACKLOG-v1.md) | **V1 开发任务清单**：Codex 自驱动 runbook + Epic E0–E8 / T01–T27，每任务含验收/依赖/DoD | Codex |
 
 ## 与现有知识库的关系
 
@@ -28,8 +30,11 @@ Gemini 拆解抓对了三大支柱方向，但**整套实现路径在重复造�
 - 五层生产治理架构 + 资产智能层：`research/docs/ue5-ai-mcp/opus-production-feasibility-review.md`
 - Niagara/AI-UE 控制层外部参考：`research/docs/ue5-ai-mcp/github-niagara-particle-flow-research.md`
 
-## 给 Codex 的最短路径
+## 给 Codex 的最短路径（V1 开发）
 
-1. 先读 [02-opus-review.md](02-opus-review.md) 的「必须修正的四个硬伤」一节，避免按原拆解直接动手。
-2. 再读 [03-codex-dev-spec.md](03-codex-dev-spec.md) 的 Phase A，从「资产智能目录」起步，复用 MCP `AssetTools`/`EditorAppToolset`。
-3. 所有 UE 写操作遵守现有治理：`/Game/AI_Drafts/` 作用域、dry-run→execute、每轮 manifest、截图证据、保护资产清单。
+1. 读 [v1/PRD-v1.md](v1/PRD-v1.md)：V1 单一事实源，范围 IN/OUT 与红线、八闸门验收。
+2. 按 [v1/TASK-BACKLOG-v1.md](v1/TASK-BACKLOG-v1.md) 的「自驱动运行手册 + Epic E0→E8」逐个 Task 突破（TDD、治理内建、遇阻写 blocker report 不黑箱）。
+3. 背景与判断依据：四大硬伤见 [02](02-opus-review.md)，机制见 [04](04-amara-deep-dive-and-ue-ai-mechanism.md)，范围收窄（造镜头≠造世界）见 [06](06-film-vs-world-and-skill-mountain.md)。
+4. 所有 UE 写操作遵守治理：`/Game/AI_Drafts/` 作用域、dry-run→execute、每轮 manifest、截图证据、保护资产清单。
+
+> [03-codex-dev-spec.md](03-codex-dev-spec.md) 的 Phase A–E 是早期规格，已被 v1/ PRD+Backlog 收口取代；如有冲突以 v1/ 为准。
