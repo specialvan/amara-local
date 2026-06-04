@@ -59,12 +59,12 @@ def _score_card(card: TechniqueCard, tokens: list[str]) -> tuple[float, list[str
     }
     matched: list[str] = []
     score = 0.0
-    combined = " ".join(field_values.values()).lower()
+    searchable_values = {field: _searchable_text(value) for field, value in field_values.items()}
+    combined = " ".join(searchable_values.values())
     if not all(token in combined for token in tokens):
         return 0.0, []
-    for field, value in field_values.items():
-        lowered = value.lower()
-        count = sum(1 for token in tokens if token in lowered)
+    for field, value in searchable_values.items():
+        count = sum(1 for token in tokens if token in value)
         if count:
             matched.append(field)
             score += count * _field_weight(field)
@@ -73,6 +73,12 @@ def _score_card(card: TechniqueCard, tokens: list[str]) -> tuple[float, list[str
 
 def _tokens(query: str) -> list[str]:
     return [token.lower() for token in re.findall(r"[\w\u4e00-\u9fff]+", query) if token.strip()]
+
+
+def _searchable_text(value: str) -> str:
+    lowered = value.replace("\\n", "\n").replace("\\r", "\r").replace("\\t", "\t").lower()
+    compact = re.sub(r"(?<=\w)\s+(?=\w)", "", lowered)
+    return f"{lowered} {compact}"
 
 
 def _field_weight(field: str) -> float:

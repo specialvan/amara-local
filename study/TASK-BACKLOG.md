@@ -66,7 +66,7 @@
 
 - [ ] **S10 字幕复用**：`transcribe/subtitles.py` 检测并解析现成字幕（韩国方舟 原声字幕、配音轨），归一化为带时间戳文本。
   - 验收：方舟现成字幕入库，跳过重复转录。依赖：S05。
-  - 当前证据：已实现 `.srt/.vtt/.ass/.ssa` 复用解析，`extract-doc`/`learn-doc` 会产带起止时间的 `narration` 并打 `subtitle.reuse` 标签；文本层 PDF 会走本地轻量抽取，扫描/不可读 PDF 仍写 blocker，不触发 OCR。默认六源扫描未发现独立字幕文件（韩国方舟“原声字幕”是视频目录，不能轻量复用），证据在 `study/outputs/lightweight/default_source_subtitle_discovery.json`；用 `E:\panbaidu\rebelway基础技术进阶` 真实 `.srt` 样本验证出 170 个片段并可被 KB 检索，证据在 `rebelway_srt_extract_sample.json` 与 `rebelway_srt_kb_query_noise.json`。韩国方舟 2 份 PDF 已抽取文本层并入库，`Introduction`/`Houdini` 查询可命中，证据在 `ark_pdf_text_layer_learning_evidence.json`。完整方舟字幕入库仍待源里出现独立字幕文件，或后续允许 OCR/转录。
+  - 当前证据：已实现 `.srt/.vtt/.ass/.ssa` 复用解析，`extract-doc`/`learn-doc` 会产带起止时间的 `narration` 并打 `subtitle.reuse` 标签；文本层 PDF 会走本地轻量抽取，扫描/不可读 PDF 仍写 blocker，不触发 OCR。默认六源扫描未发现独立字幕文件（韩国方舟“原声字幕”是视频目录，不能轻量复用），证据在 `study/outputs/lightweight/default_source_subtitle_discovery.json`；用 `E:\panbaidu\rebelway基础技术进阶` 真实 `.srt` 样本验证出 170 个片段并可被 KB 检索，证据在 `rebelway_srt_extract_sample.json` 与 `rebelway_srt_kb_query_noise.json`。韩国方舟 2 份 PDF 已抽取文本层并入库，检索会归一化 `V\nA\nT` 等 PDF 断行 token，`VAT Houdini` 查询可命中 C02 PDF 卡，证据在 `ark_pdf_text_layer_learning_evidence.json`。完整方舟字幕入库仍待源里出现独立字幕文件，或后续允许 OCR/转录。
 - [ ] **S11 Whisper 转录**：`transcribe/audio.py` 对无字幕视频 `ffmpeg` 抽音轨→faster-whisper（GPU，中英）带时间戳；幂等可续。
   - 验收：**SG3**——≥1 门课转写完成；中断重跑不重算。依赖：S10、S02。
 
@@ -90,7 +90,7 @@
   - 验收：**SG5**——≥1 张多模态对齐技法卡入库，含置信度与 embedding。依赖：S15、S07、S03。
 - [ ] **S17 检索 API（跨工程联调）**：`cli.py kb query` + Python API，供 amara_local 只读检索 store。
   - 验收：**SG7**——amara_local 的 `knowledge/retrieve.py` 能查到本 store 技法卡（端到端联调）。依赖：S16。
-  - 当前证据：已实现本地只读 `study kb query`、Python `query_cards()`、`src/amara_local/knowledge/retrieve.py`。真实 amara_local 查询 `"Water Attack"` 命中 `project/58_Water_Attack/d8b00992a090`，证据在 `study/outputs/lightweight/amara_local_integration_evidence.json`。
+  - 当前证据：已实现本地只读 `study kb query`、Python `query_cards()`、`src/amara_local/knowledge/retrieve.py`。真实 amara_local 查询 `"Water Attack"` 命中 `project/58_Water_Attack/d8b00992a090`，证据在 `study/outputs/lightweight/amara_local_integration_evidence.json`；PDF 断行文本检索已覆盖 `VAT Houdini` 命中韩国方舟 C02 PDF 卡，证据在 `study/outputs/lightweight/ark_pdf_text_layer_learning_evidence.json`。
 
 ## Epic S8 · 持续学习
 

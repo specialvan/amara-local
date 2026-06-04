@@ -42,7 +42,7 @@
 - `study/outputs/lightweight/g_liquigen_incremental_reports/summary.json`：归档学习摘要保持首跑的 7 个 archive；已加回归测试保证 no-op 增量不再把既有 archive summary 覆盖成 0。
 - `study/outputs/lightweight/rebelway_srt_extract_sample.json`：现成 `.srt` 字幕复用样本，归一化出 170 个带起止时间 narration 片段。
 - `study/outputs/lightweight/rebelway_srt_kb_query_noise.json`：本地 KB 查询命中 `subtitle.reuse` 字幕卡 `doc/B-010-噪声控制noise controls-中文/3b7c5a887078`。
-- `study/outputs/lightweight/ark_pdf_text_layer_learning_evidence.json`：韩国方舟 2 份 PDF 通过本地文本层抽取入库，`Introduction` / `Houdini` 查询可命中；没有启用 OCR。
+- `study/outputs/lightweight/ark_pdf_text_layer_learning_evidence.json`：韩国方舟 2 份 PDF 通过本地文本层抽取入库；检索会归一化 `V\nA\nT` 这类 PDF 断行 token，`VAT Houdini` 可命中 C02 PDF 卡；没有启用 OCR。
 - `study/outputs/lightweight/default_source_subtitle_discovery.json`：当前默认六源未发现独立 `.srt/.vtt/.ass/.ssa/.smi/.lrc` 字幕文件；韩国方舟“原声字幕”目前是视频目录，不能当作轻量字幕复用。
 - `study/outputs/lightweight/water_attack_feedback_record.json`：本地记录 RedefineFX 水攻击卡被 `niagara.water_attack` 模板使用并通过 review。
 - `study/outputs/lightweight/water_attack_feedback_query.json`：反馈后查询 `Water Attack` 命中同一卡，`feedback_score=3.5`，卡片已标为 `curated`。
@@ -105,7 +105,7 @@
 - [x] S18 轻量增量路径：RedefineFX/韩国方舟首跑吸收、二跑跳过已验证。
 - [x] S18 G 盘轻量增量路径：`LiquiGen实时流体&UE5` 首跑吸收 14 项、二跑跳过 14 项；no-op 二跑不覆盖既有 archive summary。
 - [x] S10 现成字幕复用基础路径：`.srt/.vtt/.ass/.ssa` 归一化为带时间戳 narration，并可入库检索；当前默认六源未发现独立字幕文件。
-- [x] 文档内容：文本层 PDF 可本地轻量抽取；韩国方舟 2 份 PDF 已入库并可通过 `Introduction` / `Houdini` 查询命中；扫描/不可读 PDF 仍 blocker，不启用 OCR。
+- [x] 文档内容：文本层 PDF 可本地轻量抽取；韩国方舟 2 份 PDF 已入库并可通过 `VAT Houdini` 查询命中；扫描/不可读 PDF 仍 blocker，不启用 OCR。
 - [x] S19 本地反馈回写基础路径：card/template 使用反馈可写入 SQLite，review 通过会标记 `curated`，检索会带 `feedback_score` 加权。
 - [x] 默认六源轻量 inventory/queue 证据：已输出 `all_sources_summary.json` / `all_sources_queue.json`；Houdini 重复目录已输出轻量 `relative_path_ext_size` 证据。
 - [x] 最快复利闭环：RedefineFX 水攻击工程已入本地 kb query，并可被 amara_local `knowledge.retrieve` 查到。

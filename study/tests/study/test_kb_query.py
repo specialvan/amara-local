@@ -64,3 +64,29 @@ def test_kb_query_cli_returns_json_results(tmp_path, capsys):
     assert exit_code == 0
     assert payload["query"] == "gravity"
     assert payload["results"][0]["card_id"] == "project/gravity"
+
+
+def test_query_cards_matches_fragmented_pdf_text_tokens(tmp_path):
+    store = StudyStore(tmp_path / "study.sqlite")
+    store.initialize()
+    store.upsert_card(
+        TechniqueCard(
+            card_id="doc/vat",
+            title="Lesson PDF",
+            source={"path": "study/work/lesson.pdf", "kind": "pdf"},
+            content_hash="sha256:" + "d" * 64,
+            technique_tags=["doc.lightweight"],
+            narration=[
+                {
+                    "t": "doc",
+                    "text": "V\nA\nT\nV\nerte\nx\nAnim\nation\nT\nexture\nHoudini\nSideFX",
+                }
+            ],
+            executable_confidence="low",
+        )
+    )
+
+    results = query_cards(tmp_path / "study.sqlite", "VAT Houdini", limit=3)
+
+    assert [result.card.card_id for result in results] == ["doc/vat"]
+    assert "narration" in results[0].matched_fields
