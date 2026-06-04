@@ -62,6 +62,7 @@ def run_quality_audit(
         _check_gitignore(settings.project_root),
         _check_sources(settings),
         _check_blocker_reports(settings.project_root),
+        _check_sensitive_evidence_redacted(settings.project_root),
         _check_expected_evidence(expected_evidence or _default_expected_evidence(settings.project_root)),
     ]
     return QualityAuditReport(
@@ -219,6 +220,70 @@ def _missing_blocker_fields(path: Path) -> list[str]:
     else:
         missing.append("reason")
     return missing
+
+
+def _check_sensitive_evidence_redacted(project_root: Path) -> AuditCheck:
+    outputs_dir = project_root / "study" / "outputs"
+    if not outputs_dir.exists():
+        return AuditCheck(
+            name="sensitive_evidence_redacted",
+            status="pass",
+            detail="No outputs directory exists yet.",
+            evidence=[str(outputs_dir)],
+        )
+    json_files = sorted(outputs_dir.rglob("*.json"))
+    leaks: list[str] = []
+    for path in json_files:
+        try:
+            payload = json.loads(path.read_text(encoding="utf-8", errors="replace"))
+        except json.JSONDecodeError:
+            continue
+        for key_path in _unredacted_sensitive_paths(payload):
+            leaks.append(f"{path}: {key_path}")
+    if leaks:
+        return AuditCheck(
+            name="sensitive_evidence_redacted",
+            status="fail",
+            detail="Unredacted sensitive value(s) in evidence: " + "; ".join(leaks),
+            evidence=[str(path) for path in json_files],
+        )
+    return AuditCheck(
+        name="sensitive_evidence_redacted",
+        status="pass",
+        detail=f"{len(json_files)} JSON evidence file(s) checked for sensitive value redaction.",
+        evidence=[str(path) for path in json_files],
+    )
+
+
+def _unredacted_sensitive_paths(payload: object, *, path: str = "$") -> list[str]:
+    leaks: list[str] = []
+    if isinstance(payload, dict):
+        if _is_sensitive_key_marker(payload.get("key")) and _is_unredacted_value(payload.get("value")):
+            leaks.append(f"{path}.{payload.get('key')}")
+        for key, value in payload.items():
+            child_path = f"{path}.{key}"
+            if _is_sensitive_key_marker(key) and _is_unredacted_value(value):
+                leaks.append(child_path)
+            leaks.extend(_unredacted_sensitive_paths(value, path=child_path))
+    elif isinstance(payload, list):
+        for index, item in enumerate(payload):
+            leaks.extend(_unredacted_sensitive_paths(item, path=f"{path}[{index}]"))
+    return leaks
+
+
+def _is_sensitive_key_marker(value: object) -> bool:
+    if not isinstance(value, str):
+        return False
+    normalized = value.lower().lstrip("+-")
+    return any(term in normalized for term in ("token", "secret", "password", "credential", "api_key", "apikey"))
+
+
+def _is_unredacted_value(value: object) -> bool:
+    if value in (None, "", "<redacted>"):
+        return False
+    if isinstance(value, str) and value.strip() == "<redacted>":
+        return False
+    return True
 
 
 def _check_expected_evidence(paths: list[str | Path] | tuple[str | Path, ...]) -> AuditCheck:

@@ -119,6 +119,7 @@ def _render_markdown(
     map_references = ue_metadata.get("map_references", []) if isinstance(ue_metadata, dict) else []
     map_reference_count = len(map_references) if isinstance(map_references, list) else 0
     blockers_detail = _audit_detail(audit, "blocker_reports_complete")
+    sensitive_detail = _audit_detail(audit, "sensitive_evidence_redacted")
 
     lines = [
         "# Study Acceptance Pack",
@@ -214,6 +215,7 @@ def _render_markdown(
         "Evidence:",
         "- `study audit` checks local-first, external API disabled, VLM disabled, runtime paths, gitignore runtime/IP protection, source dirs, expected evidence, and blocker reports.",
         f"- Blocker report completeness: {blockers_detail}",
+        f"- Sensitive evidence redaction: {sensitive_detail}",
         "",
         "## Current Deferrals",
         "",

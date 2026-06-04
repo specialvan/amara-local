@@ -60,6 +60,11 @@ def test_acceptance_pack_cli_generates_sg_evidence_markdown(tmp_path, capsys):
                         "name": "blocker_reports_complete",
                         "status": "pass",
                         "detail": "2 blocker report(s) include source, kind, content_hash, and reason.",
+                    },
+                    {
+                        "name": "sensitive_evidence_redacted",
+                        "status": "pass",
+                        "detail": "7 JSON evidence file(s) checked for sensitive value redaction.",
                     }
                 ],
             }
@@ -98,4 +103,5 @@ def test_acceptance_pack_cli_generates_sg_evidence_markdown(tmp_path, capsys):
     assert "map references: 1" in markdown
     assert "SG3 Transcription" in markdown
     assert "Status: deferred by user instruction." in markdown
+    assert "Sensitive evidence redaction: 7 JSON evidence file(s) checked" in markdown
     assert "not a final SG1-SG9 pass" in markdown
