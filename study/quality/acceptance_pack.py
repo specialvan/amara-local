@@ -67,7 +67,8 @@ def _load_evidence(root: Path) -> dict[str, Any]:
         "all_sources_summary": lightweight / "all_sources_summary.json",
         "amara_local_integration": lightweight / "amara_local_integration_evidence.json",
         "ark_pdf_text": lightweight / "ark_pdf_text_layer_learning_evidence.json",
-        "ue_manifest": lightweight / "g_liquigen_azielarts_uproject_learning_evidence.json",
+        "ue_learning": lightweight / "g_liquigen_azielarts_uproject_learning_evidence.json",
+        "ue_manifest": lightweight / "g_liquigen_azielarts_uproject_manifest.json",
         "redefinefx_archive": lightweight / "redefinefx_archive_reports" / "summary.json",
         "g_incremental_first": lightweight / "g_liquigen_incremental_summary_first.json",
         "g_incremental_second": lightweight / "g_liquigen_incremental_summary_second.json",
@@ -88,7 +89,8 @@ def _render_markdown(
     summary = evidence["all_sources_summary"]
     amara = evidence["amara_local_integration"]
     pdf = evidence["ark_pdf_text"]
-    ue = evidence["ue_manifest"]
+    ue_learning = evidence["ue_learning"]
+    ue_manifest = evidence["ue_manifest"]
     redefinefx = evidence["redefinefx_archive"]
     inc_first = evidence["g_incremental_first"]
     inc_second = evidence["g_incremental_second"]
@@ -103,12 +105,19 @@ def _render_markdown(
     technique_card = _first_nested(amara, ["technique_query", "results", 0, "card_id"], "missing")
     asset_path = _first_nested(amara, ["asset_query", "results", 0, "asset_path"], "missing")
     pdf_cards = len(pdf.get("pdfs_learned", [])) if isinstance(pdf, dict) and isinstance(pdf.get("pdfs_learned"), list) else 0
-    ue_card = _string(ue.get("card_id", "missing")) if isinstance(ue, dict) else "missing"
-    ue_metadata = _first_nested(ue, ["inspection", "metadata"], {}, expected=dict)
+    ue_card = _string(ue_learning.get("card_id", "missing")) if isinstance(ue_learning, dict) else "missing"
+    ue_metadata = _first_nested(ue_manifest, ["metadata"], {}, expected=dict)
+    if not ue_metadata:
+        ue_metadata = _first_nested(ue_learning, ["inspection", "metadata"], {}, expected=dict)
     ue_assets = _number(ue_metadata, "ue_assets_count")
     if ue_assets == 0 and isinstance(ue_metadata.get("ue_assets"), list):
         ue_assets = len(ue_metadata["ue_assets"])
     plugins = ", ".join(str(item) for item in ue_metadata.get("plugins_enabled", [])) if isinstance(ue_metadata, dict) else ""
+    config_summary = ue_metadata.get("config_summary", {}) if isinstance(ue_metadata, dict) else {}
+    config_entries = _number(config_summary, "entries_count")
+    config_truncated = bool(config_summary.get("entries_truncated")) if isinstance(config_summary, dict) else False
+    map_references = ue_metadata.get("map_references", []) if isinstance(ue_metadata, dict) else []
+    map_reference_count = len(map_references) if isinstance(map_references, list) else 0
     blockers_detail = _audit_detail(audit, "blocker_reports_complete")
 
     lines = [
@@ -145,6 +154,7 @@ def _render_markdown(
         "Evidence:",
         f"- RedefineFX archives: {_number(redefinefx, 'archives_done')}/{_number(redefinefx, 'archives_total')} done; {_number(redefinefx, 'cards_written')} cards; {_number(redefinefx, 'assets_cataloged')} assets.",
         f"- UE manifest card: `{ue_card}`; plugins: {plugins or 'missing'}; UE asset filenames sampled/count: {ue_assets}.",
+        f"- UE config entries: {config_entries}; truncated: {str(config_truncated).lower()}; map references: {map_reference_count}.",
         "",
         "Remaining:",
         "- Houdini `.hip/.hiplc` node graph export remains blocked without hython.",

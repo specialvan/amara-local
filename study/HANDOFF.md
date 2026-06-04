@@ -40,7 +40,7 @@
 - `study/outputs/lightweight/ark_incremental_summary_first.json` / `ark_incremental_summary_second.json`：韩国方舟轻量增量首跑吸收 17 项（1 张文档卡、29 个资产记录，PDF 写 blocker），二跑跳过 17 项且不重算。
 - `study/outputs/lightweight/g_liquigen_incremental_summary_first.json` / `g_liquigen_incremental_summary_second.json`：G 盘 `LiquiGen实时流体&UE5` 轻量增量首跑吸收 14 项（9 张卡、6 个资产记录、7 个 archive done），二跑跳过 14 项且不重算。
 - `study/outputs/lightweight/g_liquigen_incremental_reports/summary.json`：归档学习摘要保持首跑的 7 个 archive；已加回归测试保证 no-op 增量不再把既有 archive summary 覆盖成 0。
-- `study/outputs/lightweight/g_liquigen_azielarts_uproject_manifest.json` / `g_liquigen_azielarts_uproject_learning_evidence.json`：G 盘 `AzielArts_Material 5.6` `.uproject` 本地轻量清单，UE 5.6、启用 `ModelingToolsEditorMode`/`PCG`、4 个 config、227 个 UE 资产文件名（223 asset、4 map，样本 200 条并标记 truncated），`PCG` 查询命中 `project/AzielArts_Material/be4b24c519e3`；未运行 headless UE。
+- `study/outputs/lightweight/g_liquigen_azielarts_uproject_manifest.json` / `g_liquigen_azielarts_uproject_learning_evidence.json`：G 盘 `AzielArts_Material 5.6` `.uproject` 本地轻量清单，UE 5.6、启用 `ModelingToolsEditorMode`/`PCG`、4 个 config、227 个 UE 资产文件名（223 asset、4 map，样本 200 条并标记 truncated）；Config `.ini` 摘要抽取 13 个 section、191 个 key/value 条目、3 个地图引用，敏感键值如 `SecurityToken` 写 `<redacted>`；`PCG` 与 `RayTracing EditorStartupMap` 查询命中 `project/AzielArts_Material/be4b24c519e3`；未运行 headless UE。
 - `study/outputs/lightweight/rebelway_srt_extract_sample.json`：现成 `.srt` 字幕复用样本，归一化出 170 个带起止时间 narration 片段。
 - `study/outputs/lightweight/rebelway_srt_kb_query_noise.json`：本地 KB 查询命中 `subtitle.reuse` 字幕卡 `doc/B-010-噪声控制noise controls-中文/3b7c5a887078`。
 - `study/outputs/lightweight/ark_pdf_text_layer_learning_evidence.json`：韩国方舟 2 份 PDF 通过本地文本层抽取入库；检索会归一化 `V\nA\nT` 这类 PDF 断行 token，`VAT Houdini` 可命中 C02 PDF 卡；没有启用 OCR。
@@ -85,7 +85,7 @@
 ## 7. Opus 进来该做什么
 
 - **当前优先级**：用户已明确“视频转录成文本的繁重任务先不做，先学习轻量的工程文件、文档内容”。后续会话不要直接启动 S11/S12/S13/S14；先继续 S04/S05/S06/S07/S08 的轻量工程/文档路径。
-- **若继续执行**：`src/amara_local/knowledge/retrieve.py` 与 `src/amara_local/assets/catalog.py` 已有最小只读消费端，`study ingest --incremental` 已有轻量状态文件，`.srt/.vtt/.ass/.ssa` 可复用成带时间戳 narration，文本层 PDF 可本地抽取入库，`.uproject` 可生成 filename-level UE 清单，`study feedback record` 可把 card/template 使用反馈写入本地 SQLite 并影响检索排序。下一步可继续扩大月神/方舟/G 盘工程包覆盖，或准备 S20/S21 验收材料；`.hip/.hda/.hiplc` 无 hython 时继续写 blocker，不伪造节点图。
+- **若继续执行**：`src/amara_local/knowledge/retrieve.py` 与 `src/amara_local/assets/catalog.py` 已有最小只读消费端，`study ingest --incremental` 已有轻量状态文件，`.srt/.vtt/.ass/.ssa` 可复用成带时间戳 narration，文本层 PDF 可本地抽取入库，`.uproject` 可生成 filename-level UE 清单与 Config `.ini` 摘要（敏感键值 redacted），`study feedback record` 可把 card/template 使用反馈写入本地 SQLite 并影响检索排序。下一步可继续扩大月神/方舟/G 盘工程包覆盖，或准备 S20/S21 验收材料；`.hip/.hda/.hiplc` 无 hython 时继续写 blocker，不伪造节点图。
 - **若 Codex 跑过**：读 `study/outputs/STUDY-acceptance-pack.md`（S21 产物），按 **PRD §9 SG1–SG9** 逐条验收：
   - SG1 盘点去重 · SG2 工程解析出 high 卡 · SG3 转录 · SG4 OCR · SG5 多模态卡 · SG6 资产馈送 amara_local · SG7 跨工程检索联调 · SG8 增量学习 · SG9 质量/IP。
   - 验收报告落 `claude-review/`。**不得为凑数接受低质卡片**。
@@ -107,7 +107,7 @@
 - [x] amara_local 最小只读联调：知识卡和资产 catalog 均可查询。
 - [x] S18 轻量增量路径：RedefineFX/韩国方舟首跑吸收、二跑跳过已验证。
 - [x] S18 G 盘轻量增量路径：`LiquiGen实时流体&UE5` 首跑吸收 14 项、二跑跳过 14 项；no-op 二跑不覆盖既有 archive summary。
-- [x] S08 UE `.uproject` 轻量解析：G 盘 `AzielArts_Material 5.6` 已产 Config/Content 文件名级清单并可通过 `PCG` 查询命中；完整 asset registry 仍待 headless UE/MCP。
+- [x] S08 UE `.uproject` 轻量解析：G 盘 `AzielArts_Material 5.6` 已产 Config/Content 文件名级清单与 Config `.ini` 摘要，并可通过 `PCG`、`RayTracing EditorStartupMap` 查询命中；完整 asset registry 仍待 headless UE/MCP。
 - [x] S10 现成字幕复用基础路径：`.srt/.vtt/.ass/.ssa` 归一化为带时间戳 narration，并可入库检索；当前默认六源未发现独立字幕文件。
 - [x] 文档内容：文本层 PDF 可本地轻量抽取；韩国方舟 2 份 PDF 已入库并可通过 `VAT Houdini` 查询命中；扫描/不可读 PDF 仍 blocker，不启用 OCR。
 - [x] S19 本地反馈回写基础路径：card/template 使用反馈可写入 SQLite，review 通过会标记 `curated`，检索会带 `feedback_score` 加权。

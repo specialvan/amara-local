@@ -41,7 +41,22 @@ def test_lightweight_uproject_parser_scans_adjacent_project_manifest(tmp_path):
         encoding="utf-8",
     )
     (tmp_path / "Config").mkdir()
-    (tmp_path / "Config" / "DefaultEngine.ini").write_text("[/Script/Engine.RendererSettings]\n", encoding="utf-8")
+    (tmp_path / "Config" / "DefaultEngine.ini").write_text(
+        "\n".join(
+            [
+                "[/Script/EngineSettings.GameMapsSettings]",
+                "GameDefaultMap=/Game/Maps/Demo.Demo",
+                "EditorStartupMap=/Game/Maps/Startup.Startup",
+                "",
+                "[/Script/Engine.RendererSettings]",
+                "r.RayTracing=True",
+                "",
+                "[/Script/AndroidFileServerEditor.AndroidFileServerRuntimeSettings]",
+                "SecurityToken=secret-value",
+            ]
+        ),
+        encoding="utf-8",
+    )
     (tmp_path / "Plugins" / "LocalTools").mkdir(parents=True)
     (tmp_path / "Plugins" / "LocalTools" / "LocalTools.uplugin").write_text(
         json.dumps({"FriendlyName": "Local Tools"}),
@@ -62,6 +77,34 @@ def test_lightweight_uproject_parser_scans_adjacent_project_manifest(tmp_path):
         {"relative_path": "Content/Materials/M_Water.uasset", "type": "asset"},
     ]
     assert result.metadata["asset_summary"] == {"asset": 1, "map": 1}
+    assert result.metadata["config_summary"]["files_count"] == 1
+    assert result.metadata["config_summary"]["entries_count"] == 4
+    assert {
+        "file": "Config/DefaultEngine.ini",
+        "section": "/Script/EngineSettings.GameMapsSettings",
+        "key": "GameDefaultMap",
+        "value": "/Game/Maps/Demo.Demo",
+    } in result.metadata["config_summary"]["entries"]
+    assert result.metadata["map_references"] == [
+        {
+            "file": "Config/DefaultEngine.ini",
+            "section": "/Script/EngineSettings.GameMapsSettings",
+            "key": "GameDefaultMap",
+            "value": "/Game/Maps/Demo.Demo",
+        },
+        {
+            "file": "Config/DefaultEngine.ini",
+            "section": "/Script/EngineSettings.GameMapsSettings",
+            "key": "EditorStartupMap",
+            "value": "/Game/Maps/Startup.Startup",
+        },
+    ]
+    assert {
+        "file": "Config/DefaultEngine.ini",
+        "section": "/Script/AndroidFileServerEditor.AndroidFileServerRuntimeSettings",
+        "key": "SecurityToken",
+        "value": "<redacted>",
+    } in result.metadata["config_summary"]["entries"]
 
 
 def test_lightweight_uproject_manifest_reports_truncated_asset_sample_with_total_counts(tmp_path):

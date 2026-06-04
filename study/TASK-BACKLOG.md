@@ -55,7 +55,7 @@
   - 验收：**SG2**——≥1 个 .hip（如 `58_Water_Attack`）导出节点+参数，产 `executable_confidence=high` 技法卡。依赖：S06。
 - [ ] **S08 UE .uproject 解析**：`parse/ue_project.py` 经 headless UE/asset registry 导出 Niagara/材质/资产清单；无 UE 标 blocker（可复用 amara_local MCP）。
   - 验收：≥1 个 UE 工程导出结构或产 blocker report。依赖：S06。
-  - 当前证据：已实现 `.uproject` 本地轻量解析：读取 EngineAssociation、Modules、启用 Plugins，并扫描同目录 `Config/*.ini`、`Plugins/*.uplugin`、`Content/**/*.uasset|*.umap` 文件名清单；不会读取 UE 资产二进制，也不需要 headless UE。G 盘 `AzielArts_Material 5.6` 已产 `g_liquigen_azielarts_uproject_manifest.json` / `g_liquigen_azielarts_uproject_learning_evidence.json`：UE 5.6、启用 `ModelingToolsEditorMode`/`PCG`、4 个 config、227 个 UE 资产文件名（223 asset、4 map，样本 200 条并标记 truncated），`PCG` 查询命中 `project/AzielArts_Material/be4b24c519e3`。完整 Niagara/材质 asset registry 仍待 headless UE/MCP。
+  - 当前证据：已实现 `.uproject` 本地轻量解析：读取 EngineAssociation、Modules、启用 Plugins，并扫描同目录 `Config/*.ini`、`Plugins/*.uplugin`、`Content/**/*.uasset|*.umap` 文件名清单；不会读取 UE 资产二进制，也不需要 headless UE。G 盘 `AzielArts_Material 5.6` 已产 `g_liquigen_azielarts_uproject_manifest.json` / `g_liquigen_azielarts_uproject_learning_evidence.json`：UE 5.6、启用 `ModelingToolsEditorMode`/`PCG`、4 个 config、227 个 UE 资产文件名（223 asset、4 map，样本 200 条并标记 truncated）；新增 Config `.ini` 轻量摘要，抽取 13 个 section、191 个 key/value 条目（样本 120 条，truncated），地图引用 3 条，敏感键值如 `SecurityToken` 会写 `<redacted>`；`PCG` 与 `RayTracing EditorStartupMap` 查询均命中 `project/AzielArts_Material/be4b24c519e3`。完整 Niagara/材质 asset registry 仍待 headless UE/MCP。
 
 ## Epic S3 · 资产编目馈送（连通 amara_local）
 

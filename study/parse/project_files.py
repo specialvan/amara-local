@@ -67,6 +67,7 @@ def _scan_ue_project_manifest(project_dir: Path, *, limit: int = 200) -> dict[st
     config_files = _relative_files(project_dir / "Config", project_dir, {".ini"}, limit=limit)
     plugin_descriptors = _relative_files(project_dir / "Plugins", project_dir, {".uplugin"}, limit=limit)
     ue_asset_paths = _relative_files(project_dir / "Content", project_dir, {".uasset", ".umap"}, limit=None)
+    config_summary = _summarize_ini_configs(project_dir, config_files)
     ue_assets = [
         {
             "relative_path": relative_path,
@@ -81,6 +82,8 @@ def _scan_ue_project_manifest(project_dir: Path, *, limit: int = 200) -> dict[st
     return {
         "config_files": config_files,
         "plugin_descriptors": plugin_descriptors,
+        "config_summary": config_summary,
+        "map_references": _map_references(config_summary["entries"]),
         "ue_assets": ue_assets,
         "ue_assets_count": len(ue_asset_paths),
         "ue_assets_limit": limit,
@@ -98,6 +101,69 @@ def _relative_files(root: Path, project_dir: Path, suffixes: set[str], *, limit:
         if path.suffix.lower() in suffixes
     ]
     return files[:limit] if limit is not None else files
+
+
+def _summarize_ini_configs(
+    project_dir: Path,
+    config_files: list[str],
+    *,
+    entry_limit: int = 120,
+    value_limit: int = 240,
+) -> dict[str, object]:
+    entries: list[dict[str, str]] = []
+    sections: list[dict[str, str]] = []
+    entries_count = 0
+    current_section = ""
+    for relative_file in config_files:
+        path = project_dir / relative_file
+        current_section = ""
+        for raw_line in path.read_text(encoding="utf-8", errors="replace").splitlines():
+            line = raw_line.strip()
+            if not line or line.startswith(("#", ";")):
+                continue
+            if line.startswith("[") and line.endswith("]"):
+                current_section = line[1:-1].strip()
+                sections.append({"file": relative_file, "section": current_section})
+                continue
+            if "=" not in line:
+                continue
+            key, value = line.split("=", 1)
+            entry = {
+                "file": relative_file,
+                "section": current_section,
+                "key": key.strip(),
+                "value": _redact_config_value(key.strip(), value.strip()[:value_limit]),
+            }
+            entries_count += 1
+            if len(entries) < entry_limit:
+                entries.append(entry)
+    return {
+        "files_count": len(config_files),
+        "sections_count": len(sections),
+        "sections": sections[:entry_limit],
+        "entries_count": entries_count,
+        "entries_limit": entry_limit,
+        "entries_truncated": entries_count > entry_limit,
+        "entries": entries,
+    }
+
+
+def _map_references(entries: list[dict[str, str]]) -> list[dict[str, str]]:
+    references: list[dict[str, str]] = []
+    for entry in entries:
+        key = entry["key"].lower().lstrip("+-")
+        value = entry["value"]
+        if "map" in key or value.startswith("/Game/"):
+            references.append(entry)
+    return references
+
+
+def _redact_config_value(key: str, value: str) -> str:
+    sensitive_terms = ("token", "secret", "password", "credential", "api_key", "apikey")
+    normalized_key = key.lower().lstrip("+-")
+    if any(term in normalized_key for term in sensitive_terms):
+        return "<redacted>"
+    return value
 
 
 def _inspect_usd(path: Path) -> ProjectFileInspection:

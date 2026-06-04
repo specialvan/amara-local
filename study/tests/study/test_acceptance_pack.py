@@ -29,6 +29,19 @@ def test_acceptance_pack_cli_generates_sg_evidence_markdown(tmp_path, capsys):
         json.dumps({"pdfs_learned": [{"card_id": "doc/C02/pdf"}]}),
         encoding="utf-8",
     )
+    (evidence_dir / "g_liquigen_azielarts_uproject_manifest.json").write_text(
+        json.dumps(
+            {
+                "metadata": {
+                    "plugins_enabled": ["PCG"],
+                    "ue_assets_count": 12,
+                    "config_summary": {"entries_count": 4, "entries_truncated": False},
+                    "map_references": [{"key": "EditorStartupMap", "value": "/Game/Maps/Startup.Startup"}],
+                }
+            }
+        ),
+        encoding="utf-8",
+    )
     (evidence_dir / "g_liquigen_incremental_summary_first.json").write_text(
         json.dumps({"new_items": 2, "cards_written": 1, "archives_done": 1}),
         encoding="utf-8",
@@ -81,6 +94,8 @@ def test_acceptance_pack_cli_generates_sg_evidence_markdown(tmp_path, capsys):
     assert "`python -m pytest -q`: 1 passed" in markdown
     assert "coverage command: 1 passed, total coverage 88%" in markdown
     assert "project/Water/abc" in markdown
+    assert "UE config entries: 4" in markdown
+    assert "map references: 1" in markdown
     assert "SG3 Transcription" in markdown
     assert "Status: deferred by user instruction." in markdown
     assert "not a final SG1-SG9 pass" in markdown
