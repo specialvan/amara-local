@@ -220,13 +220,14 @@ def _inspect_usd(path: Path) -> ProjectFileInspection:
 
 def _inspect_houdini(path: Path, *, hython_available: bool | None) -> ProjectFileInspection:
     has_hython = shutil.which("hython") is not None if hython_available is None else hython_available
+    metadata = _houdini_best_effort_metadata(path, hython_available=has_hython)
     if not has_hython:
         return ProjectFileInspection(
             path=path,
             project_type="houdini",
             tools=["Houdini"],
             status="blocked",
-            metadata={"file_size": path.stat().st_size},
+            metadata=metadata,
             blocker="hython is required for trustworthy Houdini .hip/.hda node graph extraction",
         )
     return ProjectFileInspection(
@@ -234,9 +235,25 @@ def _inspect_houdini(path: Path, *, hython_available: bool | None) -> ProjectFil
         project_type="houdini",
         tools=["Houdini"],
         status="blocked",
-        metadata={"file_size": path.stat().st_size},
+        metadata=metadata,
         blocker="hython integration is not implemented in the lightweight inspector",
     )
+
+
+def _houdini_best_effort_metadata(path: Path, *, hython_available: bool, max_scan_bytes: int = 2_000_000) -> dict[str, object]:
+    file_size = path.stat().st_size
+    with path.open("rb") as handle:
+        data = handle.read(max_scan_bytes)
+    strings = _printable_strings(data)
+    return {
+        "file_size": file_size,
+        "hython_available": hython_available,
+        "inspection_confidence": "low",
+        "best_effort_bytes_scanned": len(data),
+        "best_effort_truncated": file_size > len(data),
+        "best_effort_strings_count": len(strings),
+        "best_effort_strings": strings[:80],
+    }
 
 
 def _inspect_liquigen(path: Path) -> ProjectFileInspection:

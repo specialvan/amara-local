@@ -123,6 +123,33 @@ def test_archive_pipeline_writes_distinct_blockers_for_multiple_files(tmp_path):
     assert blocker_names[0] != blocker_names[1]
 
 
+def test_archive_pipeline_houdini_blocker_includes_best_effort_inspection(tmp_path):
+    source = tmp_path / "source"
+    source.mkdir()
+    archive_path = source / "houdini.zip"
+    with zipfile.ZipFile(archive_path, "w") as archive:
+        archive.writestr("fx/water_attack.hip", b"\x00/obj/water_attack\x00popnet\x00curlnoise\x00")
+    queue = build_ingest_queue(scan_inventory([source]))
+
+    summary = learn_project_archives(
+        queue,
+        work_dir=tmp_path / "work",
+        store_db=tmp_path / "study.sqlite",
+        reports_dir=tmp_path / "reports",
+        blockers_dir=tmp_path / "blockers",
+        asset_catalog_path=tmp_path / "asset_catalog.json",
+    )
+
+    blocker_text = next((tmp_path / "blockers").glob("*.md")).read_text(encoding="utf-8")
+
+    assert summary.archives_blocked == 1
+    assert summary.cards_written == 0
+    assert "hython is required" in blocker_text
+    assert "best_effort_strings" in blocker_text
+    assert "/obj/water_attack" in blocker_text
+    assert "popnet" in blocker_text
+
+
 def test_archive_pipeline_learns_text_layer_pdf_documents(tmp_path):
     source = tmp_path / "source"
     source.mkdir()

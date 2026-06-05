@@ -74,6 +74,7 @@ def _load_evidence(root: Path) -> dict[str, Any]:
         "ue_template_query": lightweight / "g_liquigen_template_query_material_lookdev.json",
         "ue_learning": lightweight / "g_liquigen_azielarts_uproject_learning_evidence.json",
         "ue_manifest": lightweight / "g_liquigen_azielarts_uproject_manifest.json",
+        "houdini_best_effort": lightweight / "houdini_best_effort_inspection_evidence.json",
         "redefinefx_archive": lightweight / "redefinefx_archive_reports" / "summary.json",
         "g_incremental_first": lightweight / "g_liquigen_incremental_summary_first.json",
         "g_incremental_second": lightweight / "g_liquigen_incremental_summary_second.json",
@@ -102,6 +103,7 @@ def _render_markdown(
     ue_template_query = evidence["ue_template_query"]
     ue_learning = evidence["ue_learning"]
     ue_manifest = evidence["ue_manifest"]
+    houdini_best_effort = evidence["houdini_best_effort"]
     redefinefx = evidence["redefinefx_archive"]
     inc_first = evidence["g_incremental_first"]
     inc_second = evidence["g_incremental_second"]
@@ -182,6 +184,7 @@ def _render_markdown(
     config_truncated = bool(config_summary.get("entries_truncated")) if isinstance(config_summary, dict) else False
     map_references = ue_metadata.get("map_references", []) if isinstance(ue_metadata, dict) else []
     map_reference_count = len(map_references) if isinstance(map_references, list) else 0
+    houdini_summary = _houdini_best_effort_summary(houdini_best_effort)
     blockers_detail = _audit_detail(audit, "blocker_reports_complete")
     sensitive_detail = _audit_detail(audit, "sensitive_evidence_redacted")
 
@@ -221,9 +224,10 @@ def _render_markdown(
         f"- UE manifest card: `{ue_card}`; plugins: {plugins or 'missing'}; UE asset filenames sampled/count: {ue_assets}.",
         f"- UE asset type summary: {ue_asset_type_summary}.",
         f"- UE config entries: {config_entries}; truncated: {str(config_truncated).lower()}; map references: {map_reference_count}.",
+        f"- Houdini best-effort inspection: {houdini_summary}.",
         "",
         "Remaining:",
-        "- Houdini `.hip/.hiplc` node graph export remains blocked without hython.",
+        "- Houdini `.hip/.hiplc` node graph export remains blocked without hython; best-effort strings are low-confidence hints only.",
         "- Full UE asset registry/Niagara/material detail still needs headless UE/MCP or approved live bridge.",
         "",
         "## SG3 Transcription",
@@ -329,6 +333,20 @@ def _format_count_map(value: Any) -> str:
         if isinstance(key, str) and isinstance(count, int | float):
             pairs.append(f"{key}={int(count)}")
     return ", ".join(pairs) if pairs else "missing"
+
+
+def _houdini_best_effort_summary(payload: Any) -> str:
+    if not isinstance(payload, dict):
+        return "missing"
+    inspections = payload.get("inspections", [])
+    first = inspections[0] if isinstance(inspections, list) and inspections and isinstance(inspections[0], dict) else {}
+    return (
+        f"discovered={_number(payload, 'files_discovered')}, "
+        f"sampled={_number(payload, 'files_sampled')}, "
+        f"first_status={_string(first.get('status', 'missing'))}, "
+        f"confidence={_string(first.get('inspection_confidence', 'missing'))}, "
+        f"strings={_number(first, 'best_effort_strings_count')}"
+    )
 
 
 def _string(value: Any) -> str:

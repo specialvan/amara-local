@@ -118,7 +118,15 @@ def _learn_unpacked_files(
         if kind == "project_file":
             inspection = inspect_project_file(path)
             if inspection.status != "done":
-                blockers.append(_write_blocker(item, blockers_dir, inspection.blocker, file_path=path))
+                blockers.append(
+                    _write_blocker(
+                        item,
+                        blockers_dir,
+                        inspection.blocker,
+                        file_path=path,
+                        inspection_metadata=inspection.metadata,
+                    )
+                )
                 continue
             card = build_project_card(inspection, content_hash=sha256_file(path))
         elif kind in {"doc", "subtitle", "pdf"}:
@@ -172,7 +180,14 @@ def _write_archive_report(
     report_path.write_text(json.dumps(payload, ensure_ascii=False, indent=2), encoding="utf-8")
 
 
-def _write_blocker(item: IngestItem, blockers_dir: Path, reason: str, *, file_path: Path | None = None) -> Path:
+def _write_blocker(
+    item: IngestItem,
+    blockers_dir: Path,
+    reason: str,
+    *,
+    file_path: Path | None = None,
+    inspection_metadata: dict[str, object] | None = None,
+) -> Path:
     target = blockers_dir / f"{_blocker_name(item, file_path)}.md"
     lines = [
         f"# Blocker: {item.item_id}",
@@ -184,6 +199,17 @@ def _write_blocker(item: IngestItem, blockers_dir: Path, reason: str, *, file_pa
     if file_path is not None:
         lines.append(f"- file: `{file_path}`")
     lines.extend(["", "## Reason", "", reason.strip() or "unspecified blocker"])
+    if inspection_metadata:
+        lines.extend(
+            [
+                "",
+                "## Lightweight Inspection",
+                "",
+                "```json",
+                json.dumps(inspection_metadata, ensure_ascii=False, indent=2),
+                "```",
+            ]
+        )
     target.write_text("\n".join(lines) + "\n", encoding="utf-8")
     return target
 

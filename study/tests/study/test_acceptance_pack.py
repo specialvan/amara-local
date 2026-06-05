@@ -122,6 +122,22 @@ def test_acceptance_pack_cli_generates_sg_evidence_markdown(tmp_path, capsys):
         ),
         encoding="utf-8",
     )
+    (evidence_dir / "houdini_best_effort_inspection_evidence.json").write_text(
+        json.dumps(
+            {
+                "files_discovered": 5,
+                "files_sampled": 2,
+                "inspections": [
+                    {
+                        "status": "blocked",
+                        "inspection_confidence": "low",
+                        "best_effort_strings_count": 42,
+                    }
+                ],
+            }
+        ),
+        encoding="utf-8",
+    )
     (evidence_dir / "g_liquigen_incremental_summary_first.json").write_text(
         json.dumps({"new_items": 2, "cards_written": 1, "archives_done": 1}),
         encoding="utf-8",
@@ -189,6 +205,7 @@ def test_acceptance_pack_cli_generates_sg_evidence_markdown(tmp_path, capsys):
     assert "Derived card refresh: refreshed=2/3, skipped=1" in markdown
     assert "UE config entries: 4" in markdown
     assert "UE asset type summary: audio=3, blueprint=1, texture=2" in markdown
+    assert "Houdini best-effort inspection: discovered=5, sampled=2, first_status=blocked, confidence=low, strings=42" in markdown
     assert "map references: 1" in markdown
     assert "SG3 Transcription" in markdown
     assert "Status: deferred by user instruction." in markdown

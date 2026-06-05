@@ -194,7 +194,7 @@ def test_lightweight_usd_parser_reads_header_without_external_tools(tmp_path):
 
 def test_houdini_hip_parser_reports_blocker_without_hython(tmp_path):
     hip_file = tmp_path / "scene.hip"
-    hip_file.write_bytes(b"hip binary payload")
+    hip_file.write_bytes(b"\x00/obj/water_attack\x00popnet\x00curlnoise\x00hip binary payload")
 
     result = inspect_project_file(hip_file, hython_available=False)
 
@@ -202,6 +202,11 @@ def test_houdini_hip_parser_reports_blocker_without_hython(tmp_path):
     assert result.project_type == "houdini"
     assert result.tools == ["Houdini"]
     assert "hython" in result.blocker.lower()
+    assert result.metadata["inspection_confidence"] == "low"
+    assert result.metadata["best_effort_bytes_scanned"] == hip_file.stat().st_size
+    assert result.metadata["best_effort_truncated"] is False
+    assert "/obj/water_attack" in result.metadata["best_effort_strings"]
+    assert "popnet" in result.metadata["best_effort_strings"]
 
 
 def test_lightweight_liquigen_parser_extracts_binary_metadata_strings(tmp_path):
