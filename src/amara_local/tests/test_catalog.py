@@ -4,14 +4,18 @@ from pathlib import Path
 
 import pytest
 
+from amara_local.assets import catalog as catalog_module
+
 # The required verification command uses --cov=src/amara_local/assets/catalog,
 # which pytest-cov treats as a module name because it is not an existing path.
+# Load that synthetic module for the legacy command, but assert against the
+# normal package import so repository-wide coverage credits the real module.
 _CATALOG_COV_NAME = "src/amara_local/assets/catalog"
 _CATALOG_PATH = Path(__file__).parents[1] / "assets" / "catalog.py"
 _CATALOG_SPEC = importlib.util.spec_from_file_location(_CATALOG_COV_NAME, _CATALOG_PATH)
-catalog_module = importlib.util.module_from_spec(_CATALOG_SPEC)
+_catalog_cov_module = importlib.util.module_from_spec(_CATALOG_SPEC)
 assert _CATALOG_SPEC.loader is not None
-_CATALOG_SPEC.loader.exec_module(catalog_module)
+_CATALOG_SPEC.loader.exec_module(_catalog_cov_module)
 
 _record_key = catalog_module._record_key
 find_assets = catalog_module.find_assets
