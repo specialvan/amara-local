@@ -1,4 +1,5 @@
 import json
+import base64
 
 import pytest
 
@@ -181,6 +182,78 @@ def test_run_operation_plan_execute_records_mcp_failure_as_blocker(tmp_path):
     assert "connection reset" in (tmp_path / "blockers" / "trace-failure.md").read_text(
         encoding="utf-8"
     )
+
+
+def test_run_operation_plan_execute_persists_capture_editor_image(tmp_path):
+    image_bytes = b"\x89PNG\r\n\x1a\namara"
+    plan = make_plan(
+        operations=[
+            {
+                "kind": "capture_editor_screenshot",
+                "tool": "ToolsetRegistry.EditorAppToolset.CaptureEditorImage",
+                "arguments": {},
+                "screenshot": True,
+            }
+        ]
+    )
+
+    class ImageMCPClient:
+        def call_tool(self, name, arguments):
+            return {
+                "returnValue": {
+                    "mimeType": "image/png",
+                    "data": base64.b64encode(image_bytes).decode("ascii"),
+                }
+            }
+
+    report = run_operation_plan(
+        plan,
+        output_root=tmp_path,
+        trace_id="trace-image",
+        execute=True,
+        mcp_client=ImageMCPClient(),
+    )
+
+    screenshot_path = tmp_path / "trace-image" / "screenshots" / "shot-001.png"
+    assert screenshot_path.read_bytes() == image_bytes
+    assert report["manifest"]["screenshots"] == [str(screenshot_path)]
+    manifest = RunManifest.from_json(tmp_path / "trace-image" / "manifest.json")
+    assert manifest.screenshots == [str(screenshot_path)]
+
+
+def test_run_operation_plan_execute_blocks_invalid_screenshot_payload(tmp_path):
+    plan = make_plan(
+        operations=[
+            {
+                "kind": "capture_editor_screenshot",
+                "tool": "ToolsetRegistry.EditorAppToolset.CaptureEditorImage",
+                "arguments": {},
+                "screenshot": True,
+            }
+        ]
+    )
+
+    class InvalidImageMCPClient:
+        def call_tool(self, name, arguments):
+            return {"returnValue": {"mimeType": "image/png", "data": "not-base64"}}
+
+    report = run_operation_plan(
+        plan,
+        output_root=tmp_path,
+        trace_id="trace-bad-image",
+        execute=True,
+        mcp_client=InvalidImageMCPClient(),
+    )
+
+    assert report["status"] == "blocked"
+    assert report["screenshots"] == []
+    assert report["blockers"] == [
+        "ToolsetRegistry.EditorAppToolset.CaptureEditorImage screenshot capture failed: "
+        "tool result included invalid base64 image data"
+    ]
+    assert "invalid base64 image data" in (
+        tmp_path / "blockers" / "trace-bad-image.md"
+    ).read_text(encoding="utf-8")
 
 
 def test_run_operation_plan_rejects_unsafe_plan(tmp_path):

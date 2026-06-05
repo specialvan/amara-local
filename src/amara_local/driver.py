@@ -2,6 +2,8 @@
 
 from __future__ import annotations
 
+import base64
+import binascii
 import json
 from dataclasses import asdict
 from pathlib import Path
@@ -34,11 +36,16 @@ def run_operation_plan(
     tool_calls: list[dict[str, Any]] = []
     blockers: list[str] = []
     blocker_path: Path | None = None
+    captured_screenshots: list[str] = []
 
     if execute:
         blockers.extend(_preflight_execute_blockers(plan, mcp_client))
         if not blockers:
-            tool_calls, blockers = _execute_operations(plan, mcp_client)
+            tool_calls, blockers, captured_screenshots = _execute_operations(
+                plan,
+                mcp_client,
+                trace_dir,
+            )
         if blockers:
             blocker_path = _write_blocker_report(
                 root=root,
@@ -54,7 +61,7 @@ def run_operation_plan(
         plan_path=str(plan_path),
         tool_calls=tool_calls,
         writes=list(plan.get("writes") or []),
-        screenshots=screenshots or [],
+        screenshots=[*(screenshots or []), *captured_screenshots],
         rollback=dict(plan.get("rollback") or {}),
         blockers=blockers,
         human_review=list(plan.get("requires_human_review") or []),
@@ -69,6 +76,7 @@ def run_operation_plan(
         "manifest_path": str(manifest_path),
         "blocker_path": str(blocker_path) if blocker_path is not None else None,
         "planned_writes": list(plan.get("writes") or []),
+        "screenshots": list(manifest.screenshots),
         "operations": list(plan.get("operations") or []),
         "tool_calls": tool_calls,
         "blockers": blockers,
@@ -99,9 +107,11 @@ def _preflight_execute_blockers(
 def _execute_operations(
     plan: dict[str, Any],
     mcp_client: Any,
-) -> tuple[list[dict[str, Any]], list[str]]:
+    trace_dir: Path,
+) -> tuple[list[dict[str, Any]], list[str], list[str]]:
     tool_calls: list[dict[str, Any]] = []
     blockers: list[str] = []
+    screenshots: list[str] = []
 
     for operation in plan.get("operations") or []:
         tool = operation["tool"]
@@ -121,6 +131,17 @@ def _execute_operations(
             blockers.append(f"{tool} failed: {error}")
             break
 
+        screenshot_path: Path | None = None
+        if operation.get("screenshot") is True:
+            try:
+                screenshot_path = _persist_screenshot_result(
+                    result,
+                    trace_dir=trace_dir,
+                    index=len(screenshots) + 1,
+                )
+            except ValueError as exc:
+                blockers.append(f"{tool} screenshot capture failed: {exc}")
+
         tool_calls.append(
             {
                 "tool": tool,
@@ -130,7 +151,79 @@ def _execute_operations(
             }
         )
 
-    return tool_calls, blockers
+        if screenshot_path is not None:
+            screenshots.append(str(screenshot_path))
+        if blockers:
+            break
+
+    return tool_calls, blockers, screenshots
+
+
+def _persist_screenshot_result(
+    result: dict[str, Any],
+    *,
+    trace_dir: Path,
+    index: int,
+) -> Path:
+    image = _extract_image_payload(result)
+    if image is None:
+        raise ValueError("tool result did not include an editor image")
+
+    try:
+        image_bytes = base64.b64decode(image["data"], validate=True)
+    except (binascii.Error, ValueError) as exc:
+        raise ValueError("tool result included invalid base64 image data") from exc
+
+    screenshot_dir = trace_dir / "screenshots"
+    screenshot_dir.mkdir(parents=True, exist_ok=True)
+    screenshot_path = (
+        screenshot_dir / f"shot-{index:03d}.{_mime_extension(image['mimeType'])}"
+    )
+    screenshot_path.write_bytes(image_bytes)
+    return screenshot_path
+
+
+def _extract_image_payload(result: dict[str, Any]) -> dict[str, str] | None:
+    if not isinstance(result, dict):
+        return None
+
+    if _is_image_payload(result):
+        return result
+
+    return_value = result.get("returnValue")
+    if isinstance(return_value, dict) and _is_image_payload(return_value):
+        return return_value
+
+    content = result.get("content")
+    if isinstance(content, list):
+        for item in content:
+            if not isinstance(item, dict) or not isinstance(item.get("text"), str):
+                continue
+            try:
+                parsed = json.loads(item["text"])
+            except json.JSONDecodeError:
+                continue
+            image = _extract_image_payload(parsed)
+            if image is not None:
+                return image
+
+    return None
+
+
+def _is_image_payload(value: dict[str, Any]) -> bool:
+    return isinstance(value.get("mimeType"), str) and isinstance(
+        value.get("data"), str
+    )
+
+
+def _mime_extension(mime_type: str) -> str:
+    if mime_type == "image/png":
+        return "png"
+    if mime_type == "image/jpeg":
+        return "jpg"
+    if mime_type == "image/webp":
+        return "webp"
+    return "bin"
 
 
 def _write_blocker_report(

@@ -103,6 +103,7 @@ def test_build_operation_plan_returns_safe_dry_run_plan():
         "set_push_in_display_rate",
         "set_push_in_playback_range",
         "set_push_in_work_range",
+        "capture_editor_screenshot",
     ]
     assert plan["operations"][4]["arguments"] == {
         "assetName": "NS_SHOT_AI_INK_IMPACT_001",
@@ -114,6 +115,12 @@ def test_build_operation_plan_returns_safe_dry_run_plan():
     assert plan["operations"][8]["arguments"] == {
         "package_path": "/Game/AI_Drafts/Sequences",
         "asset_name": "LS_SHOT_AI_INK_IMPACT_001",
+    }
+    assert plan["operations"][-1] == {
+        "kind": "capture_editor_screenshot",
+        "tool": "ToolsetRegistry.EditorAppToolset.CaptureEditorImage",
+        "arguments": {},
+        "screenshot": True,
     }
     assert plan["rollback"] == {
         "new_actors": [],

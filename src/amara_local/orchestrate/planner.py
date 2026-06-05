@@ -11,6 +11,7 @@ from amara_local.templates import bind_template_operations
 
 
 CREATE_FOLDER_TOOL = "toolset_registry.toolsets.core.asset.AssetTools.create_folder"
+CAPTURE_EDITOR_IMAGE_TOOL = "ToolsetRegistry.EditorAppToolset.CaptureEditorImage"
 
 
 def build_operation_plan(
@@ -57,6 +58,7 @@ def build_operation_plan(
                 sequence_path=sequence_path,
                 duration_seconds=shot_spec.get("duration_seconds"),
             ),
+            _capture_editor_screenshot_operation(),
         ],
         "rollback": {
             "new_actors": [],
@@ -154,6 +156,15 @@ def _ensure_folder_operation(path: str) -> dict[str, Any]:
         "tool": CREATE_FOLDER_TOOL,
         "arguments": {"path": path},
         "write_path": path,
+    }
+
+
+def _capture_editor_screenshot_operation() -> dict[str, Any]:
+    return {
+        "kind": "capture_editor_screenshot",
+        "tool": CAPTURE_EDITOR_IMAGE_TOOL,
+        "arguments": {},
+        "screenshot": True,
     }
 
 
