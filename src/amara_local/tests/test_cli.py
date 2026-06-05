@@ -67,6 +67,132 @@ def make_plan_file(tmp_path):
     return plan_path
 
 
+def make_catalog_file(tmp_path):
+    catalog = [
+        {
+            "asset_path": "/Game/Study/HeroSpark",
+            "type": "NiagaraSystem",
+            "tags": ["hero", "impact", "spark"],
+            "source": {
+                "path": "study/vfx/hero_spark.uasset",
+                "content_hash": "hash-hero",
+            },
+        },
+        {
+            "asset_path": "/Game/Study/BackgroundMist",
+            "type": "Material",
+            "tags": ["mist"],
+            "source": {
+                "path": "study/materials/mist.uasset",
+                "content_hash": "hash-mist",
+            },
+        },
+    ]
+    catalog_path = tmp_path / "catalog.json"
+    catalog_path.write_text(json.dumps(catalog), encoding="utf-8")
+    return catalog_path
+
+
+def test_retrieve_command_outputs_matching_asset_records(tmp_path, capsys):
+    catalog_path = make_catalog_file(tmp_path)
+
+    exit_code = cli_module.main(
+        [
+            "retrieve",
+            "--query",
+            "hero spark",
+            "--catalog",
+            str(catalog_path),
+            "--limit",
+            "1",
+        ]
+    )
+
+    records = json.loads(capsys.readouterr().out)
+    assert exit_code == 0
+    assert records == [
+        {
+            "asset_path": "/Game/Study/HeroSpark",
+            "type": "NiagaraSystem",
+            "tags": ["hero", "impact", "spark"],
+            "source": {
+                "path": "study/vfx/hero_spark.uasset",
+                "content_hash": "hash-hero",
+            },
+        }
+    ]
+
+
+def test_kb_query_command_outputs_technique_cards(
+    tmp_path,
+    monkeypatch,
+    capsys,
+):
+    calls = []
+
+    def fake_retrieve_techniques(
+        query,
+        *,
+        store_db,
+        limit,
+        include_payload,
+    ):
+        calls.append(
+            {
+                "query": query,
+                "store_db": store_db,
+                "limit": limit,
+                "include_payload": include_payload,
+            }
+        )
+        return [
+            {
+                "id": "card-1",
+                "title": "Ink burst timing",
+                "source": "tutorial_03",
+            }
+        ]
+
+    monkeypatch.setattr(
+        cli_module,
+        "retrieve_techniques",
+        fake_retrieve_techniques,
+    )
+    store_db = tmp_path / "study.sqlite"
+
+    exit_code = cli_module.main(
+        [
+            "kb",
+            "query",
+            "--store-db",
+            str(store_db),
+            "--query",
+            "ink burst",
+            "--limit",
+            "3",
+            "--no-payload",
+        ]
+    )
+
+    cards = json.loads(capsys.readouterr().out)
+    assert exit_code == 0
+    assert cards == [
+        {
+            "id": "card-1",
+            "title": "Ink burst timing",
+            "source": "tutorial_03",
+        }
+    ]
+    assert calls == [
+        {
+            "query": "ink burst",
+            "store_db": store_db,
+            "limit": 3,
+            "include_payload": False,
+        }
+    ]
+
+
 def test_shot_plan_writes_operation_plan_from_shot_spec(tmp_path, capsys):
     shot_spec_path = make_shot_spec_file(tmp_path)
     plan_path = tmp_path / "plan.json"

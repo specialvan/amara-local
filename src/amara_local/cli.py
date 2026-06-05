@@ -7,8 +7,10 @@ import json
 from pathlib import Path
 from typing import Any
 
+from amara_local.assets.catalog import find_assets
 from amara_local.config import MCP_URL
 from amara_local.driver import run_operation_plan
+from amara_local.knowledge.retrieve import retrieve_techniques
 from amara_local.mcp_client import MCPClient
 from amara_local.orchestrate.planner import build_operation_plan
 from amara_local.orchestrate.solver import compute_placement
@@ -17,6 +19,16 @@ from amara_local.orchestrate.solver import compute_placement
 def main(argv: list[str] | None = None) -> int:
     parser = _build_parser()
     args = parser.parse_args(argv)
+
+    if args.command == "retrieve":
+        records = _retrieve_assets(args)
+        print(json.dumps(records, ensure_ascii=False, indent=2))
+        return 0
+
+    if args.command == "kb" and args.kb_command == "query":
+        cards = _kb_query(args)
+        print(json.dumps(cards, ensure_ascii=False, indent=2))
+        return 0
 
     if args.command == "shot" and args.shot_command == "plan":
         plan = _shot_plan(args)
@@ -36,6 +48,25 @@ def _build_parser() -> argparse.ArgumentParser:
     parser = argparse.ArgumentParser(prog="amara-local")
     subparsers = parser.add_subparsers(dest="command")
 
+    retrieve_parser = subparsers.add_parser("retrieve")
+    retrieve_parser.add_argument("--query", required=True)
+    retrieve_parser.add_argument(
+        "--catalog",
+        action="append",
+        dest="catalog_paths",
+        required=True,
+    )
+    retrieve_parser.add_argument("--limit", type=int, default=10)
+
+    kb_parser = subparsers.add_parser("kb")
+    kb_subparsers = kb_parser.add_subparsers(dest="kb_command")
+
+    kb_query_parser = kb_subparsers.add_parser("query")
+    kb_query_parser.add_argument("--store-db", required=True)
+    kb_query_parser.add_argument("--query", required=True)
+    kb_query_parser.add_argument("--limit", type=int, default=5)
+    kb_query_parser.add_argument("--no-payload", action="store_true")
+
     shot_parser = subparsers.add_parser("shot")
     shot_subparsers = shot_parser.add_subparsers(dest="shot_command")
 
@@ -52,6 +83,23 @@ def _build_parser() -> argparse.ArgumentParser:
     apply_parser.add_argument("--execute", action="store_true")
     apply_parser.add_argument("--mcp-url", default=MCP_URL)
     return parser
+
+
+def _retrieve_assets(args: argparse.Namespace) -> list[dict[str, Any]]:
+    return find_assets(
+        args.query,
+        catalog_paths=[Path(path) for path in args.catalog_paths],
+        limit=args.limit,
+    )
+
+
+def _kb_query(args: argparse.Namespace) -> list[dict[str, Any]]:
+    return retrieve_techniques(
+        args.query,
+        store_db=Path(args.store_db),
+        limit=args.limit,
+        include_payload=not args.no_payload,
+    )
 
 
 def _shot_plan(args: argparse.Namespace) -> dict[str, Any]:
