@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 import json
+import re
 from dataclasses import asdict, dataclass, field
 from datetime import date
 from pathlib import Path
@@ -65,7 +66,8 @@ def _repo_root(path: Path) -> Path:
 
 def _load_evidence(root: Path) -> dict[str, Any]:
     lightweight = root / "study" / "outputs" / "lightweight"
-    paths = {
+    video_outputs = root / "study" / "outputs" / "video"
+    json_paths = {
         "all_sources_summary": lightweight / "all_sources_summary.json",
         "amara_local_integration": lightweight / "amara_local_integration_evidence.json",
         "amara_local_all_sources_asset_query": lightweight / "amara_local_all_sources_asset_query.json",
@@ -79,20 +81,31 @@ def _load_evidence(root: Path) -> dict[str, Any]:
         "ue_manifest": lightweight / "g_liquigen_azielarts_uproject_manifest.json",
         "houdini_best_effort": lightweight / "houdini_best_effort_inspection_evidence.json",
         "redefinefx_archive": lightweight / "redefinefx_archive_reports" / "summary.json",
+        "moon_archive": lightweight / "moon_archive_reports" / "summary.json",
+        "ark_archive": lightweight / "ark_archive_reports" / "summary.json",
         "all_sources_archive": lightweight / "all_sources_archive_reports" / "summary.json",
         "g_incremental_first": lightweight / "g_liquigen_incremental_summary_first.json",
         "g_incremental_second": lightweight / "g_liquigen_incremental_summary_second.json",
         "store_refresh": lightweight / "store_refresh_cards_summary.json",
+        "video_v2_batch_summary": video_outputs / "phase_v2_batch_process_mixed_summary.json",
         "audit": root / "study" / "outputs" / "STUDY-audit.json",
+    }
+    text_paths = {
+        "video_v2_batch_pack": video_outputs / "VIDEO-V2-batch-acceptance-pack.md",
     }
     evidence: dict[str, Any] = {}
     issues: list[str] = []
-    for name, path in paths.items():
+    for name, path in json_paths.items():
         payload, issue = _read_json_evidence(path, label=_evidence_label(root, path))
         evidence[name] = payload
         if issue:
             issues.append(issue)
-    evidence["paths"] = list(paths.values())
+    for name, path in text_paths.items():
+        text, issue = _read_text_evidence(path, label=_evidence_label(root, path))
+        evidence[name] = text
+        if issue:
+            issues.append(issue)
+    evidence["paths"] = [*json_paths.values(), *text_paths.values()]
     evidence["issues"] = issues
     return evidence
 
@@ -117,10 +130,14 @@ def _render_markdown(
     ue_manifest = evidence["ue_manifest"]
     houdini_best_effort = evidence["houdini_best_effort"]
     redefinefx = evidence["redefinefx_archive"]
+    moon_archive = evidence["moon_archive"]
+    ark_archive = evidence["ark_archive"]
     all_sources_archive = evidence["all_sources_archive"]
     inc_first = evidence["g_incremental_first"]
     inc_second = evidence["g_incremental_second"]
     store_refresh = evidence["store_refresh"]
+    video_v2_batch_summary = evidence["video_v2_batch_summary"]
+    video_v2_batch_pack = evidence["video_v2_batch_pack"]
     audit = evidence["audit"]
 
     total_files = _number(summary, "total_files")
@@ -207,6 +224,12 @@ def _render_markdown(
     houdini_summary = _houdini_best_effort_summary(houdini_best_effort)
     blockers_detail = _audit_detail(audit, "blocker_reports_complete")
     sensitive_detail = _audit_detail(audit, "sensitive_evidence_redacted")
+    video_v2_status = _string(video_v2_batch_summary.get("status", "missing")) if isinstance(video_v2_batch_summary, dict) else "missing"
+    video_v2_jobs_total = _number(video_v2_batch_summary, "jobs_total")
+    video_v2_jobs_selected = _number(video_v2_batch_summary, "jobs_selected")
+    video_v2_status_counts = _format_count_map(video_v2_batch_summary.get("status_counts", {}) if isinstance(video_v2_batch_summary, dict) else {})
+    video_v2_cost = video_v2_batch_summary.get("cost", {}) if isinstance(video_v2_batch_summary, dict) else {}
+    video_v2_bvsg = _extract_bvsg_statuses(video_v2_batch_pack)
 
     lines = [
         "# Study Acceptance Pack",
@@ -245,6 +268,8 @@ def _render_markdown(
         "",
         "Evidence:",
         f"- RedefineFX archives: {_number(redefinefx, 'archives_done')}/{_number(redefinefx, 'archives_total')} done; {_number(redefinefx, 'cards_written')} cards; {_number(redefinefx, 'assets_cataloged')} assets.",
+        f"- Moon lightweight archives: {_number(moon_archive, 'archives_done')}/{_number(moon_archive, 'archives_total')} done; {_number(moon_archive, 'archives_blocked')} blocked; {_number(moon_archive, 'cards_written')} cards; {_number(moon_archive, 'assets_cataloged')} assets.",
+        f"- Ark lightweight archives: {_number(ark_archive, 'archives_done')}/{_number(ark_archive, 'archives_total')} done; {_number(ark_archive, 'archives_blocked')} blocked; {_number(ark_archive, 'cards_written')} cards; {_number(ark_archive, 'assets_cataloged')} assets.",
         f"- All-source lightweight archives: {_number(all_sources_archive, 'archives_done')}/{_number(all_sources_archive, 'archives_total')} done; {_number(all_sources_archive, 'archives_blocked')} blocked; {_number(all_sources_archive, 'cards_written')} cards; {_number(all_sources_archive, 'assets_cataloged')} assets.",
         f"- UE manifest card: `{ue_card}`; plugins: {plugins or 'missing'}; UE asset filenames sampled/count: {ue_assets}.",
         f"- UE asset type summary: {ue_asset_type_summary}.",
@@ -319,6 +344,13 @@ def _render_markdown(
         f"- Blocker report completeness: {blockers_detail}",
         f"- Sensitive evidence redaction: {sensitive_detail}",
         "",
+        "## Video Phase V2 Batch Evidence",
+        "",
+        f"- Batch status: {video_v2_status}; jobs selected: {video_v2_jobs_selected}/{video_v2_jobs_total}; counts: {video_v2_status_counts}.",
+        f"- Batch cost: video_minutes={_cost_value(video_v2_cost, 'video_minutes')}, ocr_entries={_cost_value(video_v2_cost, 'ocr_entries')}, vlm_calls={_cost_value(video_v2_cost, 'vlm_calls')}.",
+        f"- BVSG pack: {_format_bvsg_statuses(video_v2_bvsg)}.",
+        "- This remains fixture/authorized-evidence scope unless the user explicitly authorizes real-course clips.",
+        "",
         "## Current Deferrals",
         "",
         "- Video transcription remains deferred.",
@@ -343,6 +375,15 @@ def _read_json_evidence(path: Path, *, label: str) -> tuple[dict[str, Any], str 
     if not isinstance(payload, dict):
         return {}, f"non_object: {label}"
     return payload, None
+
+
+def _read_text_evidence(path: Path, *, label: str) -> tuple[str, str | None]:
+    if not path.exists():
+        return "", f"missing: {label}"
+    text = path.read_text(encoding="utf-8-sig", errors="replace")
+    if not text.strip():
+        return "", f"empty: {label}"
+    return text, None
 
 
 def _evidence_label(root: Path, path: Path) -> str:
@@ -393,6 +434,27 @@ def _format_count_map(value: Any) -> str:
         if isinstance(key, str) and isinstance(count, int | float):
             pairs.append(f"{key}={int(count)}")
     return ", ".join(pairs) if pairs else "missing"
+
+
+def _extract_bvsg_statuses(markdown: Any) -> dict[str, str]:
+    if not isinstance(markdown, str):
+        return {}
+    statuses: dict[str, str] = {}
+    for match in re.finditer(r"\|\s*`(BVSG\d+)`\s*\|\s*`([^`]+)`\s*\|", markdown):
+        statuses[match.group(1)] = match.group(2)
+    return statuses
+
+
+def _format_bvsg_statuses(statuses: dict[str, str]) -> str:
+    if not statuses:
+        return "missing"
+    return "; ".join(f"{key}={statuses[key]}" for key in sorted(statuses))
+
+
+def _cost_value(cost: Any, key: str) -> str:
+    if not isinstance(cost, dict):
+        return "0"
+    return str(cost.get(key, 0))
 
 
 def _houdini_best_effort_summary(payload: Any) -> str:

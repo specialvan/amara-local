@@ -238,6 +238,37 @@ def test_quality_audit_warns_when_expected_evidence_is_empty_invalid_or_non_obje
     assert "array.json" in check.detail
 
 
+def test_quality_audit_allows_non_empty_markdown_expected_evidence(tmp_path):
+    source = tmp_path / "source"
+    source.mkdir()
+    (tmp_path / ".gitignore").write_text(
+        "\n".join(
+            [
+                "outputs/",
+                "study/work/",
+                "study/store/*.sqlite",
+                "study/store/*.sqlite-*",
+                "study/cache/",
+                "study/frames/",
+            ]
+        ),
+        encoding="utf-8",
+    )
+    evidence_dir = tmp_path / "study" / "outputs" / "video"
+    evidence_dir.mkdir(parents=True)
+    markdown = evidence_dir / "VIDEO-V2-batch-acceptance-pack.md"
+    markdown.write_text("# Video Phase V2 Batch Acceptance Pack\n", encoding="utf-8")
+    settings = StudySettings.from_project_root(tmp_path, source_dirs=[source])
+
+    report = run_quality_audit(settings, expected_evidence=[markdown])
+    check = next(item for item in report.checks if item.name == "expected_evidence_present")
+
+    assert report.status == "pass"
+    assert check.status == "pass"
+    assert "1 expected evidence artifact(s) are present" in check.detail
+    assert "valid JSON objects" not in check.detail
+
+
 def test_quality_audit_default_expected_evidence_covers_acceptance_pack_inputs(tmp_path):
     expected = {path.resolve() for path in _default_expected_evidence(tmp_path)}
     acceptance_inputs = {

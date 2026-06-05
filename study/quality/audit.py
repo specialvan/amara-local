@@ -303,7 +303,7 @@ def _check_expected_evidence(paths: list[str | Path] | tuple[str | Path, ...]) -
     return AuditCheck(
         name="expected_evidence_present",
         status="pass",
-        detail=f"{len(expected)} expected evidence artifact(s) are present and valid JSON objects.",
+        detail=f"{len(expected)} expected evidence artifact(s) are present and valid for their file types.",
         evidence=[str(path) for path in expected],
     )
 
@@ -314,6 +314,8 @@ def _expected_evidence_issue(path: Path) -> str | None:
     text = path.read_text(encoding="utf-8-sig", errors="replace")
     if not text.strip():
         return f"empty: {path}"
+    if path.suffix.lower() in {".md", ".txt"}:
+        return None
     try:
         payload = json.loads(text)
     except json.JSONDecodeError as exc:
@@ -325,6 +327,7 @@ def _expected_evidence_issue(path: Path) -> str | None:
 
 def _default_expected_evidence(project_root: Path) -> list[Path]:
     base = project_root / "study" / "outputs" / "lightweight"
+    video_base = project_root / "study" / "outputs" / "video"
     return [
         base / "all_sources_summary.json",
         base / "amara_local_integration_evidence.json",
@@ -340,10 +343,14 @@ def _default_expected_evidence(project_root: Path) -> list[Path]:
         base / "houdini_best_effort_inspection_evidence.json",
         base / "houdini_duplicate_layout_report.json",
         base / "redefinefx_archive_reports" / "summary.json",
+        base / "moon_archive_reports" / "summary.json",
+        base / "ark_archive_reports" / "summary.json",
         base / "all_sources_archive_reports" / "summary.json",
         base / "g_liquigen_incremental_summary_first.json",
         base / "g_liquigen_incremental_summary_second.json",
         base / "store_refresh_cards_summary.json",
+        video_base / "phase_v2_batch_process_mixed_summary.json",
+        video_base / "VIDEO-V2-batch-acceptance-pack.md",
     ]
 
 
