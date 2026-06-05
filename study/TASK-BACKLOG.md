@@ -51,6 +51,7 @@
 - [ ] **S06 解压与识别**：`ingest/unpack.py` 把 project_zip 解压到 `work/`，识别内含 .hip/.uproject/.usd/.hda。
   - 验收：RedefineFX 7 zip、月神/方舟工程 zip 解压并列出工程文件类型。依赖：S05。
   - 当前证据：RedefineFX 7/7 zip 已解包/处理；月神轻量队列 11 个 archive 已处理 8 个、方舟轻量队列 13 个 archive 已处理 4 个；`.hip/.hiplc` 在无 hython 时写 blocker。summary 见 `study/outputs/lightweight/*_archive_reports/summary.json`。
+  - 本轮补充：已跑默认全源轻量 archive 批处理，`study/outputs/lightweight/all_sources_archive_reports/summary.json` 记录 34 个 archive 中 22 个 done、12 个 blocked、7 张卡、198 个资产记录；未触发视频转录/OCR/VLM。
 - [ ] **S07 Houdini .hip 解析**：`parse/houdini_hip.py` 用 hython/hou 导出节点图/参数/依赖；无 Houdini 时最佳努力提取并标 blocker。
   - 验收：**SG2**——≥1 个 .hip（如 `58_Water_Attack`）导出节点+参数，产 `executable_confidence=high` 技法卡。依赖：S06。
   - 当前证据：无 hython 时仍保持 `blocked`，不伪造节点图；已增加低置信度 best-effort 摘要，只扫描每个 Houdini 文件前 2MB，提取可打印字符串样本、扫描字节数、截断标记和 `inspection_confidence=low`，并把 inspection metadata 写入 archive blocker 的 `Lightweight Inspection` 段。真实本地 `study/work` evidence 在 `houdini_best_effort_inspection_evidence.json`：发现 15 个 `.hip/.hiplc/.hda`，抽样 8 个，首个样本 `status=blocked/confidence=low/best_effort_strings_count=15201`。完整 SG2 仍待 hython/hou 导出可信节点图/参数。
@@ -109,9 +110,10 @@
 
 - [ ] **S20 覆盖率与 IP/安全检查**：`pytest --cov`≥80%（逻辑层）；核对无外发、源只读、密钥 env、blocker 报表完整。
   - 验收：**SG9**。依赖：全部。
-  - 当前证据：已实现 `study audit` 本地质量/IP 审计，检查 local-first、外部 API/VLM 关闭、runtime 路径留在 `study/`、`.gitignore` 保护 runtime/IP 输出、六源目录存在、关键 evidence 存在、blocker 报表含 source/kind/content_hash/reason，并扫描 JSON evidence 中的敏感键值是否 redacted；真实审计 `study/outputs/STUDY-audit.json` / `STUDY-audit.md` 为 `pass`，确认 20 个 blocker 报表完整、128 个 JSON evidence 文件无未脱敏敏感值。本轮 `python -m pytest -q` 为 131 passed；`coverage run --source=study,amara_local --omit="study/tests/*" -m pytest study/tests/amara_local study/tests/study -q; coverage report -m` 为 81 passed、总覆盖率 91%。最终 SG9 仍需纳入 Opus 验收材料。
+  - 当前证据：已实现 `study audit` 本地质量/IP 审计，检查 local-first、外部 API/VLM 关闭、runtime 路径留在 `study/`、`.gitignore` 保护 runtime/IP 输出、六源目录存在、关键 evidence 存在、blocker 报表含 source/kind/content_hash/reason，并扫描 JSON evidence 中的敏感键值是否 redacted；真实审计 `study/outputs/STUDY-audit.json` / `STUDY-audit.md` 为 `pass`，确认 20 个 blocker 报表完整、164 个 JSON evidence 文件无未脱敏敏感值。本轮 `python -m pytest -q` 为 131 passed；`coverage run --source=study,amara_local --omit="study/tests/*" -m pytest study/tests/amara_local study/tests/study -q; coverage report -m` 为 81 passed、总覆盖率 91%。最终 SG9 仍需纳入 Opus 验收材料。
 - [ ] **S21 Opus 验收材料**：`study/outputs/STUDY-acceptance-pack.md` 对照 SG1–SG9 逐条贴证据（盘点表、工程解析卡、转录样本、OCR 样本、多模态卡、资产馈送、跨工程检索、增量证明、blocker 报表）。
   - 验收：九闸门逐条有证据。依赖：S20。
+  - 本轮补充：`study acceptance-pack` 已接入 `all_sources_archive_reports/summary.json`，SG2 会列出全源轻量工程包证据：22/34 done、12 blocked、7 cards、198 assets。
   - 当前证据：已实现 `study acceptance-pack` 可重复生成 `study/outputs/STUDY-acceptance-pack.md`，逐条映射 SG1–SG9；轻量工程/文档/资产/检索/增量/质量 IP 有证据，SG5 会列出轻量模板候选但继续标记 not yet satisfied，SG7 会列出 amara_local 技法卡命中与 UE payload 查询命中，SG9 会列出 blocker 完整性与 sensitive evidence redaction，SG3 转录、SG4 OCR、SG5 多模态卡按用户当前指令标为 deferred/not yet satisfied，未伪装最终通过。
 
 ---

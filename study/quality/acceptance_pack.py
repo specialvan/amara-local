@@ -76,6 +76,7 @@ def _load_evidence(root: Path) -> dict[str, Any]:
         "ue_manifest": lightweight / "g_liquigen_azielarts_uproject_manifest.json",
         "houdini_best_effort": lightweight / "houdini_best_effort_inspection_evidence.json",
         "redefinefx_archive": lightweight / "redefinefx_archive_reports" / "summary.json",
+        "all_sources_archive": lightweight / "all_sources_archive_reports" / "summary.json",
         "g_incremental_first": lightweight / "g_liquigen_incremental_summary_first.json",
         "g_incremental_second": lightweight / "g_liquigen_incremental_summary_second.json",
         "store_refresh": lightweight / "store_refresh_cards_summary.json",
@@ -105,6 +106,7 @@ def _render_markdown(
     ue_manifest = evidence["ue_manifest"]
     houdini_best_effort = evidence["houdini_best_effort"]
     redefinefx = evidence["redefinefx_archive"]
+    all_sources_archive = evidence["all_sources_archive"]
     inc_first = evidence["g_incremental_first"]
     inc_second = evidence["g_incremental_second"]
     store_refresh = evidence["store_refresh"]
@@ -221,6 +223,7 @@ def _render_markdown(
         "",
         "Evidence:",
         f"- RedefineFX archives: {_number(redefinefx, 'archives_done')}/{_number(redefinefx, 'archives_total')} done; {_number(redefinefx, 'cards_written')} cards; {_number(redefinefx, 'assets_cataloged')} assets.",
+        f"- All-source lightweight archives: {_number(all_sources_archive, 'archives_done')}/{_number(all_sources_archive, 'archives_total')} done; {_number(all_sources_archive, 'archives_blocked')} blocked; {_number(all_sources_archive, 'cards_written')} cards; {_number(all_sources_archive, 'assets_cataloged')} assets.",
         f"- UE manifest card: `{ue_card}`; plugins: {plugins or 'missing'}; UE asset filenames sampled/count: {ue_assets}.",
         f"- UE asset type summary: {ue_asset_type_summary}.",
         f"- UE config entries: {config_entries}; truncated: {str(config_truncated).lower()}; map references: {map_reference_count}.",

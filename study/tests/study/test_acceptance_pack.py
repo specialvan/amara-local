@@ -138,6 +138,20 @@ def test_acceptance_pack_cli_generates_sg_evidence_markdown(tmp_path, capsys):
         ),
         encoding="utf-8",
     )
+    all_sources_archive_reports = evidence_dir / "all_sources_archive_reports"
+    all_sources_archive_reports.mkdir()
+    (all_sources_archive_reports / "summary.json").write_text(
+        json.dumps(
+            {
+                "archives_total": 34,
+                "archives_done": 22,
+                "archives_blocked": 12,
+                "cards_written": 7,
+                "assets_cataloged": 198,
+            }
+        ),
+        encoding="utf-8",
+    )
     (evidence_dir / "g_liquigen_incremental_summary_first.json").write_text(
         json.dumps({"new_items": 2, "cards_written": 1, "archives_done": 1}),
         encoding="utf-8",
@@ -202,6 +216,7 @@ def test_acceptance_pack_cli_generates_sg_evidence_markdown(tmp_path, capsys):
     assert "payload query hit: `project/AzielArts_Material/be4b24c519e3`" in markdown
     assert "payload config entries: 191" in markdown
     assert "Local embedding fallback query hit: `project/Water/abc`; matched fields: `title`, `embedding`" in markdown
+    assert "All-source lightweight archives: 22/34 done; 12 blocked; 7 cards; 198 assets." in markdown
     assert "Derived card refresh: refreshed=2/3, skipped=1" in markdown
     assert "UE config entries: 4" in markdown
     assert "UE asset type summary: audio=3, blueprint=1, texture=2" in markdown
