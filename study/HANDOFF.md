@@ -27,10 +27,6 @@
    入口：`TASK-BACKLOG.md`、`../opus-review/study/SG1-SG9-REVIEW.md`、本文。
    重点：SG3/SG4 deferred、SG5 not yet satisfied 是真实边界，不是遗漏；真实课程 Phase V2 复跑仍待用户授权。
 
-5. **amara_local V1 acceptance pack**
-   入口：`src/amara_local/acceptance.py`、`src/amara_local/cli.py`、`src/amara_local/tests/test_amara_acceptance_pack.py`。
-   重点：按 G1-G8 生成保守验收包；live UE evidence 缺失时保持 not_ready，不伪装通过。
-
 本轮已按内容拆分提交：
 
 | Commit | 内容 |
