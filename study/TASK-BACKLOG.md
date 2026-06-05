@@ -111,10 +111,10 @@
 
 - [ ] **S20 覆盖率与 IP/安全检查**：`pytest --cov`≥80%（逻辑层）；核对无外发、源只读、密钥 env、blocker 报表完整。
   - 验收：**SG9**。依赖：全部。
-  - 当前证据：已实现 `study audit` 本地质量/IP 审计，检查 local-first、外部 API/VLM 关闭、runtime 路径留在 `study/`、`.gitignore` 保护 runtime/IP 输出、六源目录存在、关键 evidence 存在、blocker 报表含 source/kind/content_hash/reason，并扫描 JSON evidence 中的敏感键值是否 redacted；真实审计 `study/outputs/STUDY-audit.json` / `STUDY-audit.md` 为 `pass`，确认 20 个 blocker 报表完整、165 个 JSON evidence 文件无未脱敏敏感值，且默认锁住 18 个关键 evidence artifact（覆盖 acceptance pack 非 audit 输入与 SG1 duplicate-layout 证据）。本轮 `python -m pytest -q` 为 134 passed；`coverage run --source=study,amara_local --omit="study/tests/*" -m pytest study/tests/amara_local study/tests/study -q; coverage report -m` 为 84 passed、总覆盖率 91%。最终 SG9 仍需纳入 Opus 验收材料。
+  - 当前证据：已实现 `study audit` 本地质量/IP 审计，检查 local-first、外部 API/VLM 关闭、runtime 路径留在 `study/`、`.gitignore` 保护 runtime/IP 输出、六源目录存在、关键 evidence 存在、blocker 报表含 source/kind/content_hash/reason，并扫描 JSON evidence 中的敏感键值是否 redacted；真实审计 `study/outputs/STUDY-audit.json` / `STUDY-audit.md` 为 `pass`，确认 20 个 blocker 报表完整、165 个 JSON evidence 文件无未脱敏敏感值，且默认锁住 18 个关键 evidence artifact（覆盖 acceptance pack 非 audit 输入与 SG1 duplicate-layout 证据）。本轮 `python -m pytest -q` 为 135 passed；`coverage run --source=study,amara_local --omit="study/tests/*" -m pytest study/tests/amara_local study/tests/study -q; coverage report -m` 为 85 passed、总覆盖率 91%。最终 SG9 仍需纳入 Opus 验收材料。
 - [ ] **S21 Opus 验收材料**：`study/outputs/STUDY-acceptance-pack.md` 对照 SG1–SG9 逐条贴证据（盘点表、工程解析卡、转录样本、OCR 样本、多模态卡、资产馈送、跨工程检索、增量证明、blocker 报表）。
   - 验收：九闸门逐条有证据。依赖：S20。
-  - 本轮补充：`study acceptance-pack` 已接入 `all_sources_archive_reports/summary.json`，SG2 会列出全源轻量工程包证据：22/34 done、12 blocked、7 cards、198 assets。
+  - 本轮补充：`study acceptance-pack` 已接入 `all_sources_archive_reports/summary.json`，SG2 会列出全源轻量工程包证据：22/34 done、12 blocked、7 cards、198 assets；验收包新增 `Evidence Health` 段与 JSON `evidence_issues` 字段，显式报告 required evidence 的 missing/empty/invalid/non-object 问题，当前真实生成结果为 0 个问题。
   - 当前证据：已实现 `study acceptance-pack` 可重复生成 `study/outputs/STUDY-acceptance-pack.md`，逐条映射 SG1–SG9；轻量工程/文档/资产/检索/增量/质量 IP 有证据，SG5 会列出轻量模板候选但继续标记 not yet satisfied，SG7 会列出 amara_local 技法卡命中与 UE payload 查询命中，SG9 会列出 blocker 完整性与 sensitive evidence redaction，SG3 转录、SG4 OCR、SG5 多模态卡按用户当前指令标为 deferred/not yet satisfied，未伪装最终通过。
 
 ---

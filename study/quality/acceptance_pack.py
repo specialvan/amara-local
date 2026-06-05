@@ -14,6 +14,7 @@ class AcceptancePackResult:
     output: str
     sg_statuses: dict[str, str]
     evidence_files: list[str] = field(default_factory=list)
+    evidence_issues: list[str] = field(default_factory=list)
 
     def to_dict(self) -> dict[str, object]:
         return asdict(self)
@@ -52,6 +53,7 @@ def build_acceptance_pack(
         output=str(output),
         sg_statuses=sg_statuses,
         evidence_files=[str(path) for path in evidence["paths"]],
+        evidence_issues=list(evidence["issues"]),
     )
 
 
@@ -83,8 +85,15 @@ def _load_evidence(root: Path) -> dict[str, Any]:
         "store_refresh": lightweight / "store_refresh_cards_summary.json",
         "audit": root / "study" / "outputs" / "STUDY-audit.json",
     }
-    evidence: dict[str, Any] = {name: _read_json(path) for name, path in paths.items()}
+    evidence: dict[str, Any] = {}
+    issues: list[str] = []
+    for name, path in paths.items():
+        payload, issue = _read_json_evidence(path, label=_evidence_label(root, path))
+        evidence[name] = payload
+        if issue:
+            issues.append(issue)
     evidence["paths"] = list(paths.values())
+    evidence["issues"] = issues
     return evidence
 
 
@@ -214,6 +223,10 @@ def _render_markdown(
         f"- `study audit`: {audit.get('status', 'missing') if isinstance(audit, dict) else 'missing'}",
         f"- blocker audit: {blockers_detail}",
         "",
+        "## Evidence Health",
+        "",
+        *_render_evidence_issues(evidence.get("issues", [])),
+        "",
         "## SG1 Inventory",
         "",
         f"Status: {sg_statuses['SG1']}.",
@@ -317,11 +330,45 @@ def _render_markdown(
     return "\n".join(lines)
 
 
-def _read_json(path: Path) -> dict[str, Any]:
+def _read_json_evidence(path: Path, *, label: str) -> tuple[dict[str, Any], str | None]:
     if not path.exists():
-        return {}
-    payload = json.loads(path.read_text(encoding="utf-8-sig"))
-    return payload if isinstance(payload, dict) else {}
+        return {}, f"missing: {label}"
+    text = path.read_text(encoding="utf-8-sig")
+    if not text.strip():
+        return {}, f"empty: {label}"
+    try:
+        payload = json.loads(text)
+    except json.JSONDecodeError as exc:
+        return {}, f"invalid_json: {label}: {exc.msg}"
+    if not isinstance(payload, dict):
+        return {}, f"non_object: {label}"
+    return payload, None
+
+
+def _evidence_label(root: Path, path: Path) -> str:
+    for base in [root / "study" / "outputs" / "lightweight", root / "study" / "outputs"]:
+        try:
+            return path.relative_to(base).as_posix()
+        except ValueError:
+            continue
+    return path.name
+
+
+def _render_evidence_issues(issues: Any) -> list[str]:
+    if not isinstance(issues, list) or not issues:
+        return ["- No missing, empty, invalid, or non-object required evidence files detected."]
+    lines: list[str] = []
+    for issue in issues:
+        status, label = _split_evidence_issue(str(issue))
+        lines.append(f"- `{status}`: `{label}`")
+    return lines
+
+
+def _split_evidence_issue(issue: str) -> tuple[str, str]:
+    parts = issue.split(":", 2)
+    if len(parts) < 2:
+        return "issue", issue
+    return parts[0].strip(), parts[1].strip()
 
 
 def _number(payload: Any, key: str) -> int:

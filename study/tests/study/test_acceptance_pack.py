@@ -241,3 +241,34 @@ def test_acceptance_pack_cli_generates_sg_evidence_markdown(tmp_path, capsys):
     assert "Sensitive evidence redaction: 7 JSON evidence file(s) checked" in markdown
     assert "Combined asset catalog query: 198 records; `fountain fbx` -> `/Game/AI_Assets/fountain`." in markdown
     assert "not a final SG1-SG9 pass" in markdown
+
+
+def test_acceptance_pack_reports_missing_and_empty_evidence_without_crashing(tmp_path, capsys):
+    evidence_dir = tmp_path / "study" / "outputs" / "lightweight"
+    evidence_dir.mkdir(parents=True)
+    (evidence_dir / "all_sources_summary.json").write_text("", encoding="utf-8")
+    audit = tmp_path / "study" / "outputs" / "STUDY-audit.json"
+    audit.parent.mkdir(parents=True, exist_ok=True)
+    audit.write_text(json.dumps({"status": "pass", "checks": []}), encoding="utf-8")
+    output = tmp_path / "study" / "outputs" / "STUDY-acceptance-pack.md"
+
+    exit_code = cli.main(
+        [
+            "acceptance-pack",
+            "--project-root",
+            str(tmp_path),
+            "--output",
+            str(output),
+            "--json",
+        ]
+    )
+
+    printed = json.loads(capsys.readouterr().out)
+    markdown = output.read_text(encoding="utf-8")
+
+    assert exit_code == 0
+    assert any("empty: all_sources_summary.json" in issue for issue in printed["evidence_issues"])
+    assert any("missing: amara_local_integration_evidence.json" in issue for issue in printed["evidence_issues"])
+    assert "## Evidence Health" in markdown
+    assert "- `empty`: `all_sources_summary.json`" in markdown
+    assert "- `missing`: `amara_local_integration_evidence.json`" in markdown
