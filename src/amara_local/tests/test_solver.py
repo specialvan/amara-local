@@ -100,6 +100,27 @@ def test_relative_relations_can_use_position_as_origin():
     ]
 
 
+def test_compute_placement_expands_count_and_accepts_spacing_range():
+    intent = {
+        "placements": [
+            {
+                "relation": "line",
+                "count": 3,
+                "spacing_cm": [120.0, 220.0],
+                "snap": "floor",
+            }
+        ]
+    }
+
+    positions = compute_placement((10.0, 20.0, 30.0), intent)
+
+    assert positions == [
+        (10.0, 20.0, 0.0),
+        (130.0, 20.0, 0.0),
+        (250.0, 20.0, 0.0),
+    ]
+
+
 def test_snap_truthy_placement_sets_z_to_floor():
     positions = compute_placement(
         (0.0, 0.0, 35.0),

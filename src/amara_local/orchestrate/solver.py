@@ -26,7 +26,11 @@ def compute_placement(anchor_pos: Any, intent: dict[str, Any] | None, seed: Any 
     intent_seed = (intent or {}).get("seed")
     base_seed = seed if seed is not None else (intent_seed if intent_seed is not None else 0)
     rng = random.Random(base_seed)
-    grid_total = sum(1 for placement in placements if _relation_for(placement) in GRID_RELATIONS)
+    grid_total = sum(
+        _placement_count(placement)
+        for placement in placements
+        if _relation_for(placement) in GRID_RELATIONS
+    )
     grid_columns = max(1, math.ceil(math.sqrt(grid_total)))
     grid_index = 0
     line_index = 0
@@ -37,22 +41,30 @@ def compute_placement(anchor_pos: Any, intent: dict[str, Any] | None, seed: Any 
         if relation not in SUPPORTED_RELATIONS:
             raise ValueError(f"Unsupported placement relation: {relation}")
 
-        spacing = float(placement.get("spacing_cm", DEFAULT_SPACING_CM))
+        count = _placement_count(placement)
+        spacing = _spacing_cm(placement.get("spacing_cm", DEFAULT_SPACING_CM))
         origin = _placement_origin(anchor, placement)
-        if relation in CIRCLE_RELATIONS:
-            candidate = _circle_scatter(origin, spacing, placement, rng)
-        elif relation in TARGET_RELATIONS:
-            candidate = _target_position(origin, placement)
-        elif relation in GRID_RELATIONS:
-            candidate = _grid_position(origin, spacing, grid_index, grid_columns)
-            grid_index += 1
-        else:
-            candidate = _line_position(origin, spacing, line_index)
-            line_index += 1
+        placement_rng = (
+            random.Random(placement["seed"])
+            if placement.get("seed") is not None
+            else rng
+        )
 
-        if placement.get("snap"):
-            candidate = snap_to_floor(candidate, floor_z=float(placement.get("floor_z", 0.0)))
-        positions.append(candidate)
+        for _instance_index in range(count):
+            if relation in CIRCLE_RELATIONS:
+                candidate = _circle_scatter(origin, spacing, placement_rng)
+            elif relation in TARGET_RELATIONS:
+                candidate = _target_position(origin, placement)
+            elif relation in GRID_RELATIONS:
+                candidate = _grid_position(origin, spacing, grid_index, grid_columns)
+                grid_index += 1
+            else:
+                candidate = _line_position(origin, spacing, line_index)
+                line_index += 1
+
+            if placement.get("snap"):
+                candidate = snap_to_floor(candidate, floor_z=float(placement.get("floor_z", 0.0)))
+            positions.append(candidate)
 
     return positions
 
@@ -80,9 +92,8 @@ def snap_to_floor(pos: Any, floor_z: float = 0.0) -> Vec3:
     return (x, y, float(floor_z))
 
 
-def _circle_scatter(anchor: Vec3, spacing: float, placement: dict[str, Any], rng: random.Random) -> Vec3:
-    placement_rng = random.Random(placement["seed"]) if placement.get("seed") is not None else rng
-    angle = placement_rng.random() * math.tau
+def _circle_scatter(anchor: Vec3, spacing: float, rng: random.Random) -> Vec3:
+    angle = rng.random() * math.tau
     return (
         anchor[0] + math.cos(angle) * spacing,
         anchor[1] + math.sin(angle) * spacing,
@@ -109,6 +120,21 @@ def _placement_origin(anchor: Vec3, placement: dict[str, Any]) -> Vec3:
     if "position" not in placement:
         return anchor
     return _as_vec3(placement["position"], "position")
+
+
+def _placement_count(placement: dict[str, Any]) -> int:
+    count = int(placement.get("count", 1))
+    if count < 1:
+        raise ValueError("placement count must be at least 1")
+    return count
+
+
+def _spacing_cm(value: Any) -> float:
+    if isinstance(value, list | tuple):
+        if len(value) != 2:
+            raise ValueError("spacing_cm range must contain two values")
+        return float(min(value))
+    return float(value)
 
 
 def _relation_for(placement: dict[str, Any]) -> str:

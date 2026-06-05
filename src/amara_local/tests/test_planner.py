@@ -131,6 +131,53 @@ def test_build_operation_plan_requires_position_per_placement():
         build_operation_plan(make_shot_spec(), placement_positions=[])
 
 
+def test_build_operation_plan_expands_counted_placement_positions():
+    shot_spec = make_shot_spec(
+        placements=[
+            {
+                "asset_query": "ink shard",
+                "relation": "line",
+                "target": "hero",
+                "count": 3,
+                "spacing_cm": [120.0, 220.0],
+            }
+        ]
+    )
+
+    plan = build_operation_plan(
+        shot_spec,
+        placement_positions=[
+            (0.0, 0.0, 0.0),
+            (120.0, 0.0, 0.0),
+            (240.0, 0.0, 0.0),
+        ],
+    )
+
+    assert plan["placements"] == [
+        {
+            "asset_query": "ink shard",
+            "relation": "line",
+            "target": "hero",
+            "instance_index": 0,
+            "location": {"x": 0.0, "y": 0.0, "z": 0.0},
+        },
+        {
+            "asset_query": "ink shard",
+            "relation": "line",
+            "target": "hero",
+            "instance_index": 1,
+            "location": {"x": 120.0, "y": 0.0, "z": 0.0},
+        },
+        {
+            "asset_query": "ink shard",
+            "relation": "line",
+            "target": "hero",
+            "instance_index": 2,
+            "location": {"x": 240.0, "y": 0.0, "z": 0.0},
+        },
+    ]
+
+
 def test_build_operation_plan_allows_missing_source_assets():
     plan = build_operation_plan(
         make_shot_spec(source_assets=None),

@@ -20,7 +20,7 @@ def build_operation_plan(
         raise ValueError("shot_spec cannot be None")
 
     placements = list(shot_spec.get("placements") or [])
-    if len(placements) != len(placement_positions):
+    if _placement_position_count(placements) != len(placement_positions):
         raise ValueError("placement_positions must match ShotSpec placements")
 
     _assert_no_absolute_positions(placements)
@@ -43,12 +43,7 @@ def build_operation_plan(
             {"path": niagara_path, "asserted_scope": True},
             {"path": report_path, "asserted_scope": True},
         ],
-        "placements": [
-            _planned_placement(placement, position)
-            for placement, position in zip(
-                placements, placement_positions, strict=True
-            )
-        ],
+        "placements": _planned_placements(placements, placement_positions),
         "technique_refs": list(shot_spec.get("technique_refs") or []),
         "operations": [
             _ensure_folder_operation(f"{write_scope}Sequences/"),
@@ -105,14 +100,47 @@ def _read_refs(shot_spec: dict[str, Any]) -> list[str]:
 def _planned_placement(
     placement: dict[str, Any],
     position: Any,
+    instance_index: int | None = None,
 ) -> dict[str, Any]:
     planned = {
         "asset_query": placement.get("asset_query"),
         "relation": placement.get("relation"),
         "target": placement.get("target"),
+        "instance_index": instance_index,
         "location": _location(position),
     }
     return {key: value for key, value in planned.items() if value is not None}
+
+
+def _planned_placements(
+    placements: list[dict[str, Any]],
+    placement_positions: list[Any],
+) -> list[dict[str, Any]]:
+    planned: list[dict[str, Any]] = []
+    position_index = 0
+    for placement in placements:
+        count = _placement_count(placement)
+        for instance_index in range(count):
+            planned.append(
+                _planned_placement(
+                    placement,
+                    placement_positions[position_index],
+                    instance_index=instance_index if count > 1 else None,
+                )
+            )
+            position_index += 1
+    return planned
+
+
+def _placement_position_count(placements: list[dict[str, Any]]) -> int:
+    return sum(_placement_count(placement) for placement in placements)
+
+
+def _placement_count(placement: dict[str, Any]) -> int:
+    count = int(placement.get("count", 1))
+    if count < 1:
+        raise ValueError("placement count must be at least 1")
+    return count
 
 
 def _location(position: Any) -> dict[str, float]:
