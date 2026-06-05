@@ -114,11 +114,56 @@ def test_retrieve_command_outputs_matching_asset_records(tmp_path, capsys):
         {
             "asset_path": "/Game/Study/HeroSpark",
             "type": "NiagaraSystem",
-            "tags": ["hero", "impact", "spark"],
-            "source": {
-                "path": "study/vfx/hero_spark.uasset",
-                "content_hash": "hash-hero",
+            "score_breakdown": {
+                "manual": ["hero", "spark"],
+                "visual": [],
+                "text": ["hero", "spark"],
             },
+            "reason": "manual tag matched hero, spark",
+        }
+    ]
+
+
+def test_retrieve_command_outputs_visual_match_reasons_for_style_query(
+    tmp_path,
+    capsys,
+):
+    catalog = [
+        {
+            "asset_path": "/Game/Props/SM_Chair_A",
+            "type": "StaticMesh",
+            "vision_tags": ["破旧", "椅子", "木质"],
+            "thumbnail_path": "thumbs/chair-a.png",
+            "bounds": {"x": 90, "y": 90, "z": 130},
+        }
+    ]
+    catalog_path = tmp_path / "catalog.json"
+    catalog_path.write_text(json.dumps(catalog), encoding="utf-8")
+
+    exit_code = cli_module.main(
+        [
+            "retrieve",
+            "--query",
+            "破旧的椅子",
+            "--catalog",
+            str(catalog_path),
+        ]
+    )
+
+    records = json.loads(capsys.readouterr().out)
+    assert exit_code == 0
+    assert records == [
+        {
+            "asset_path": "/Game/Props/SM_Chair_A",
+            "type": "StaticMesh",
+            "thumbnail_path": "thumbs/chair-a.png",
+            "bounds": {"x": 90, "y": 90, "z": 130},
+            "score_breakdown": {
+                "manual": [],
+                "visual": ["椅子", "破旧"],
+                "text": [],
+            },
+            "reason": "visual signal matched 椅子, 破旧",
         }
     ]
 

@@ -7,13 +7,14 @@ import json
 from pathlib import Path
 from typing import Any
 
-from amara_local.assets.catalog import find_assets
+from amara_local.assets.catalog import read_asset_catalogs
 from amara_local.config import MCP_URL
 from amara_local.driver import run_operation_plan
 from amara_local.knowledge.retrieve import retrieve_techniques
 from amara_local.mcp_client import MCPClient
 from amara_local.orchestrate.planner import build_operation_plan
 from amara_local.orchestrate.solver import compute_placement
+from amara_local.retrieval.hybrid_rank import hybrid_rank_assets
 
 
 def main(argv: list[str] | None = None) -> int:
@@ -86,9 +87,10 @@ def _build_parser() -> argparse.ArgumentParser:
 
 
 def _retrieve_assets(args: argparse.Namespace) -> list[dict[str, Any]]:
-    return find_assets(
+    records = read_asset_catalogs(Path(path) for path in args.catalog_paths)
+    return hybrid_rank_assets(
         args.query,
-        catalog_paths=[Path(path) for path in args.catalog_paths],
+        records,
         limit=args.limit,
     )
 
