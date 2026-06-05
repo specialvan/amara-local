@@ -19,5 +19,7 @@
 ## study（持续学习知识引擎）
 
 - **HANDOFF**：`study/HANDOFF.md`
-- **评审**：独立评审线已完成（`opus-review/SG1-SG9-REVIEW.md` 等，由 study 线维护）
+- **Opus 评审目录**：[study/](study/)
+- **评审**：[study/SG1-SG9-REVIEW.md](study/SG1-SG9-REVIEW.md)
+- **评审交接**：[study/HANDOFF.md](study/HANDOFF.md)
 - **结论**：轻量栈跑通，SG6/SG7/SG8/SG9 轻量通过；SG3/SG4 deferred、SG5 未满足（视频处理待授权）。
