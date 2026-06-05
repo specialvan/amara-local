@@ -7,13 +7,13 @@ import json
 from pathlib import Path
 from typing import Any
 
-from amara_local.assets.catalog import read_asset_catalogs
+from amara_local.assets.catalog import build_asset_catalog_from_mcp, read_asset_catalogs
 from amara_local.config import MCP_URL
 from amara_local.driver import build_rollback_plan, run_operation_plan
 from amara_local.knowledge.refs import technique_refs_from_cards
 from amara_local.knowledge.retrieve import retrieve_techniques
 from amara_local.manifest import RunManifest
-from amara_local.mcp_client import MCPClient
+from amara_local.mcp_client import MCPClient, READ_ONLY_INVENTORY_TOOLSETS
 from amara_local.orchestrate.planner import build_operation_plan
 from amara_local.orchestrate.solver import compute_placement
 from amara_local.retrieval.hybrid_rank import hybrid_rank_assets
@@ -22,6 +22,11 @@ from amara_local.retrieval.hybrid_rank import hybrid_rank_assets
 def main(argv: list[str] | None = None) -> int:
     parser = _build_parser()
     args = parser.parse_args(argv)
+
+    if args.command == "catalog" and args.catalog_command == "build":
+        records = _catalog_build(args)
+        print(json.dumps(records, ensure_ascii=False, indent=2))
+        return 0
 
     if args.command == "retrieve":
         records = _retrieve_assets(args)
@@ -55,6 +60,18 @@ def main(argv: list[str] | None = None) -> int:
 def _build_parser() -> argparse.ArgumentParser:
     parser = argparse.ArgumentParser(prog="amara-local")
     subparsers = parser.add_subparsers(dest="command")
+
+    catalog_parser = subparsers.add_parser("catalog")
+    catalog_subparsers = catalog_parser.add_subparsers(dest="catalog_command")
+
+    catalog_build_parser = catalog_subparsers.add_parser("build")
+    catalog_build_parser.add_argument("--output", required=True)
+    catalog_build_parser.add_argument("--folder", default="/Game")
+    catalog_build_parser.add_argument("--type", default="")
+    catalog_build_parser.add_argument("--name", default="")
+    catalog_build_parser.add_argument("--limit", type=int, default=100)
+    catalog_build_parser.add_argument("--no-recursive", action="store_true")
+    catalog_build_parser.add_argument("--mcp-url", default=MCP_URL)
 
     retrieve_parser = subparsers.add_parser("retrieve")
     retrieve_parser.add_argument("--query", required=True)
@@ -101,6 +118,24 @@ def _build_parser() -> argparse.ArgumentParser:
     rollback_parser.add_argument("--execute", action="store_true")
     rollback_parser.add_argument("--mcp-url", default=MCP_URL)
     return parser
+
+
+def _catalog_build(args: argparse.Namespace) -> list[dict[str, Any]]:
+    mcp_client = MCPClient(args.mcp_url)
+    mcp_client.initialize()
+    mcp_client.send_initialized()
+    mcp_client.load_recommended_toolsets(READ_ONLY_INVENTORY_TOOLSETS)
+
+    records = build_asset_catalog_from_mcp(
+        mcp_client,
+        folder_path=args.folder,
+        name=args.name,
+        asset_type=args.type,
+        recursive=not args.no_recursive,
+        limit=args.limit,
+    )
+    _write_json(Path(args.output), records)
+    return records
 
 
 def _retrieve_assets(args: argparse.Namespace) -> list[dict[str, Any]]:
@@ -198,7 +233,7 @@ def _read_json(path: Path) -> dict[str, Any]:
         return json.load(handle)
 
 
-def _write_json(path: Path, payload: dict[str, Any]) -> None:
+def _write_json(path: Path, payload: Any) -> None:
     path.parent.mkdir(parents=True, exist_ok=True)
     path.write_text(
         json.dumps(payload, ensure_ascii=False, indent=2),

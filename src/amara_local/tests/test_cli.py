@@ -121,6 +121,139 @@ def make_catalog_file(tmp_path):
     return catalog_path
 
 
+class CatalogBuildMCPClient:
+    instances = []
+
+    def __init__(self, url):
+        self.url = url
+        self.initialized = False
+        self.sent_initialized = False
+        self.calls = []
+        CatalogBuildMCPClient.instances.append(self)
+
+    def initialize(self):
+        self.initialized = True
+        return {"capabilities": {"tools": {"listChanged": True}}}
+
+    def send_initialized(self):
+        self.sent_initialized = True
+
+    def load_recommended_toolsets(self, toolsets=None):
+        self.calls.append(
+            {
+                "name": "load_recommended_toolsets",
+                "toolsets": list(toolsets or []),
+            }
+        )
+        return [{"toolset": "asset-tools", "result": {"returnValue": True}}]
+
+    def find_assets(
+        self,
+        folder_path="/Game",
+        name="",
+        asset_type=None,
+        recursive=True,
+    ):
+        self.calls.append(
+            {
+                "name": "find_assets",
+                "folder_path": folder_path,
+                "name_filter": name,
+                "asset_type": asset_type,
+                "recursive": recursive,
+            }
+        )
+        return [
+            "/Game/VFX/NS_InkImpact",
+            {
+                "asset_path": "/Game/VFX/NS_SpeedLines",
+                "type": "NiagaraSystem",
+                "tags": ["speed_lines"],
+                "bounds": {"x": 100, "y": 20, "z": 20},
+            },
+        ]
+
+
+def test_catalog_build_writes_mcp_asset_records(tmp_path, monkeypatch, capsys):
+    CatalogBuildMCPClient.instances = []
+    monkeypatch.setattr(cli_module, "MCPClient", CatalogBuildMCPClient)
+    output_path = tmp_path / "catalog" / "niagara.json"
+
+    exit_code = cli_module.main(
+        [
+            "catalog",
+            "build",
+            "--output",
+            str(output_path),
+            "--folder",
+            "/Game/VFX",
+            "--type",
+            "NiagaraSystem",
+            "--name",
+            "NS_",
+            "--limit",
+            "2",
+            "--no-recursive",
+            "--mcp-url",
+            "http://127.0.0.1:8586/mcp",
+        ]
+    )
+
+    stdout_records = json.loads(capsys.readouterr().out)
+    written_records = json.loads(output_path.read_text(encoding="utf-8"))
+    client = CatalogBuildMCPClient.instances[0]
+
+    assert exit_code == 0
+    assert client.url == "http://127.0.0.1:8586/mcp"
+    assert client.initialized is True
+    assert client.sent_initialized is True
+    assert client.calls == [
+        {
+            "name": "load_recommended_toolsets",
+            "toolsets": [
+                "toolset_registry.toolsets.core.asset.AssetTools",
+                "toolset_registry.toolsets.core.scene.SceneTools",
+                "ToolsetRegistry.EditorAppToolset",
+                "SlateInspectorToolset.SlateInspectorToolset",
+            ],
+        },
+        {
+            "name": "find_assets",
+            "folder_path": "/Game/VFX",
+            "name_filter": "NS_",
+            "asset_type": {"refPath": "/Script/Niagara.NiagaraSystem"},
+            "recursive": False,
+        },
+    ]
+    assert stdout_records == written_records
+    assert written_records == [
+        {
+            "asset_path": "/Game/VFX/NS_InkImpact",
+            "type": "NiagaraSystem",
+            "source": {
+                "provider": "ue5_mcp",
+                "folder_path": "/Game/VFX",
+                "name_filter": "NS_",
+                "asset_type": "NiagaraSystem",
+                "recursive": False,
+            },
+        },
+        {
+            "asset_path": "/Game/VFX/NS_SpeedLines",
+            "type": "NiagaraSystem",
+            "tags": ["speed_lines"],
+            "bounds": {"x": 100, "y": 20, "z": 20},
+            "source": {
+                "provider": "ue5_mcp",
+                "folder_path": "/Game/VFX",
+                "name_filter": "NS_",
+                "asset_type": "NiagaraSystem",
+                "recursive": False,
+            },
+        },
+    ]
+
+
 def test_retrieve_command_outputs_matching_asset_records(tmp_path, capsys):
     catalog_path = make_catalog_file(tmp_path)
 
