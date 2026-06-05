@@ -2,7 +2,8 @@ import json
 
 from study import cli
 from study.config import StudySettings
-from study.quality.audit import run_quality_audit
+from study.quality.acceptance_pack import _load_evidence
+from study.quality.audit import _default_expected_evidence, run_quality_audit
 
 
 def test_quality_audit_passes_local_policy_gitignore_and_evidence(tmp_path):
@@ -196,6 +197,17 @@ def test_quality_audit_default_expected_evidence_tracks_current_lightweight_acce
     assert "amara_local_all_sources_asset_query.json" in check.detail
 
 
+def test_quality_audit_default_expected_evidence_covers_acceptance_pack_inputs(tmp_path):
+    expected = {path.resolve() for path in _default_expected_evidence(tmp_path)}
+    acceptance_inputs = {
+        path.resolve()
+        for path in _load_evidence(tmp_path)["paths"]
+        if path.name != "STUDY-audit.json"
+    }
+
+    assert acceptance_inputs <= expected
+
+
 def test_quality_audit_cli_writes_json_and_markdown(tmp_path, capsys):
     source = tmp_path / "source"
     source.mkdir()
@@ -212,20 +224,9 @@ def test_quality_audit_cli_writes_json_and_markdown(tmp_path, capsys):
         ),
         encoding="utf-8",
     )
-    evidence_dir = tmp_path / "study" / "outputs" / "lightweight"
-    evidence_dir.mkdir(parents=True)
-    for name in [
-        "all_sources_summary.json",
-        "amara_local_integration_evidence.json",
-        "amara_local_all_sources_asset_query.json",
-        "ark_pdf_text_layer_learning_evidence.json",
-        "g_liquigen_azielarts_uproject_learning_evidence.json",
-        "houdini_duplicate_layout_report.json",
-    ]:
-        (evidence_dir / name).write_text("{}", encoding="utf-8")
-    archive_reports = evidence_dir / "all_sources_archive_reports"
-    archive_reports.mkdir()
-    (archive_reports / "summary.json").write_text("{}", encoding="utf-8")
+    for evidence_path in _default_expected_evidence(tmp_path):
+        evidence_path.parent.mkdir(parents=True, exist_ok=True)
+        evidence_path.write_text("{}", encoding="utf-8")
     output = tmp_path / "audit.json"
     markdown_output = tmp_path / "audit.md"
 
