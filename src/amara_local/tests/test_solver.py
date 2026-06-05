@@ -121,6 +121,46 @@ def test_compute_placement_expands_count_and_accepts_spacing_range():
     ]
 
 
+def test_compute_placement_moves_candidates_outside_forbidden_zones():
+    intent = {
+        "placements": [
+            {
+                "relation": "line",
+                "count": 3,
+                "spacing_cm": 100.0,
+                "forbidden_zones": [
+                    {
+                        "center": [0.0, 0.0, 0.0],
+                        "half_extents": [50.0, 50.0, 50.0],
+                    }
+                ],
+            }
+        ]
+    }
+
+    positions = compute_placement((0.0, 0.0, 0.0), intent)
+
+    assert positions == [
+        (100.0, 0.0, 0.0),
+        (100.0, 0.0, 0.0),
+        (200.0, 0.0, 0.0),
+    ]
+
+
+def test_compute_placement_rejects_invalid_forbidden_zone_shape():
+    intent = {
+        "placements": [
+            {
+                "relation": "at",
+                "forbidden_zones": [{"center": [0.0, 0.0, 0.0]}],
+            }
+        ]
+    }
+
+    with pytest.raises(ValueError, match="forbidden zone"):
+        compute_placement((0.0, 0.0, 0.0), intent)
+
+
 def test_snap_truthy_placement_sets_z_to_floor():
     positions = compute_placement(
         (0.0, 0.0, 35.0),

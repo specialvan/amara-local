@@ -43,6 +43,7 @@ def compute_placement(anchor_pos: Any, intent: dict[str, Any] | None, seed: Any 
 
         count = _placement_count(placement)
         spacing = _spacing_cm(placement.get("spacing_cm", DEFAULT_SPACING_CM))
+        forbidden_zones = _forbidden_zones(placement.get("forbidden_zones", []))
         origin = _placement_origin(anchor, placement)
         placement_rng = (
             random.Random(placement["seed"])
@@ -64,6 +65,7 @@ def compute_placement(anchor_pos: Any, intent: dict[str, Any] | None, seed: Any 
 
             if placement.get("snap"):
                 candidate = snap_to_floor(candidate, floor_z=float(placement.get("floor_z", 0.0)))
+            candidate = _avoid_forbidden_zones(candidate, spacing, forbidden_zones)
             positions.append(candidate)
 
     return positions
@@ -135,6 +137,50 @@ def _spacing_cm(value: Any) -> float:
             raise ValueError("spacing_cm range must contain two values")
         return float(min(value))
     return float(value)
+
+
+def _forbidden_zones(value: Any) -> list[tuple[Vec3, Vec3]]:
+    zones: list[tuple[Vec3, Vec3]] = []
+    for index, zone in enumerate(value or []):
+        if not isinstance(zone, dict):
+            raise ValueError("forbidden zone must be a dict")
+        if "center" not in zone or "half_extents" not in zone:
+            raise ValueError("forbidden zone requires center and half_extents")
+        zones.append(
+            (
+                _as_vec3(zone["center"], f"forbidden_zones[{index}].center"),
+                _as_vec3(
+                    zone["half_extents"],
+                    f"forbidden_zones[{index}].half_extents",
+                ),
+            )
+        )
+    return zones
+
+
+def _avoid_forbidden_zones(
+    candidate: Vec3,
+    spacing: float,
+    forbidden_zones: list[tuple[Vec3, Vec3]],
+) -> Vec3:
+    adjusted = candidate
+    step = spacing if spacing > 0 else DEFAULT_SPACING_CM
+    max_attempts = len(forbidden_zones) + 32
+    for _attempt in range(max_attempts):
+        if not any(
+            _point_inside_aabb(adjusted, center, half_extents)
+            for center, half_extents in forbidden_zones
+        ):
+            return adjusted
+        adjusted = (adjusted[0] + step, adjusted[1], adjusted[2])
+    raise ValueError("candidate could not be moved outside forbidden zones")
+
+
+def _point_inside_aabb(point: Vec3, center: Vec3, half_extents: Vec3) -> bool:
+    return all(
+        abs(point[axis] - center[axis]) <= half_extents[axis]
+        for axis in range(3)
+    )
 
 
 def _relation_for(placement: dict[str, Any]) -> str:
