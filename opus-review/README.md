@@ -2,6 +2,12 @@
 
 各工程评审**独立进行**，互不混入同一判断。接手某工程时，先读该工程 HANDOFF 再读对应评审报告。
 
+## 拆分状态
+
+- **三工程边界事实源**：`UE-AMARA/opus-research/v1/PROJECT-BOUNDARIES.md`
+- **拆分状态证据**：[PROJECT-SPLIT-STATUS.md](PROJECT-SPLIT-STATUS.md)
+- **根级评审入口**：`OPUS_REVIEW_HANDOFF.md`
+
 ## hard-research-mcp（UE5 MCP 社区横向调研）★ 最新
 
 - **被评审**：`research/hard-research-mcp/`（Codex 补的社区后端调研，回应「闭门造车/重复造轮子」质疑）

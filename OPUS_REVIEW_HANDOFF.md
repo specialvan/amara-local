@@ -6,6 +6,7 @@
 
 - 当前分支：`master`。
 - 三工程边界单一事实源：`UE-AMARA/opus-research/v1/PROJECT-BOUNDARIES.md`。
+- 三工程拆分状态证据：`opus-review/PROJECT-SPLIT-STATUS.md`。
 - 当前仓库内有三条工程线，彼此独立：
   - `src/amara_local/` / `UE-AMARA/opus-research/`：本地 Amara V1 包。
   - `study/`：持续学习知识生产侧。
@@ -22,6 +23,7 @@
 | research | `research/hard-research-mcp/README.md` | `opus-review/hard-research-mcp/` | 社区 MCP 方案调研 |
 
 根级 `opus-review/README.md` 只做评审索引；具体事实以各工程 handoff 为准。
+根级 `opus-review/PROJECT-SPLIT-STATUS.md` 只做拆分状态核验；不替代各工程 handoff。
 
 ## 3. 提交纪律
 
