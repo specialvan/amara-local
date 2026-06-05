@@ -84,6 +84,7 @@ def _scan_ue_project_manifest(project_dir: Path, *, limit: int = 200) -> dict[st
     return {
         "config_files": config_files,
         "plugin_descriptors": plugin_descriptors,
+        "plugin_descriptor_details": _summarize_plugin_descriptors(project_dir, plugin_descriptors),
         "config_summary": config_summary,
         "map_references": _map_references(config_summary["entries"]),
         "ue_assets": ue_assets,
@@ -93,6 +94,71 @@ def _scan_ue_project_manifest(project_dir: Path, *, limit: int = 200) -> dict[st
         "asset_summary": asset_summary,
         "ue_asset_type_summary": _ue_asset_type_summary(ue_asset_paths),
     }
+
+
+def _summarize_plugin_descriptors(project_dir: Path, plugin_descriptors: list[str]) -> list[dict[str, object]]:
+    details: list[dict[str, object]] = []
+    for relative_file in plugin_descriptors:
+        path = project_dir / relative_file
+        try:
+            payload = json.loads(path.read_text(encoding="utf-8-sig"))
+        except json.JSONDecodeError as exc:
+            details.append({"relative_path": relative_file, "status": "invalid_json", "error": exc.msg})
+            continue
+        if not isinstance(payload, dict):
+            details.append({"relative_path": relative_file, "status": "non_object"})
+            continue
+        details.append(
+            {
+                "relative_path": relative_file,
+                "friendly_name": _json_string(payload.get("FriendlyName")),
+                "version_name": _json_string(payload.get("VersionName")),
+                "category": _json_string(payload.get("Category")),
+                "can_contain_content": bool(payload.get("CanContainContent")),
+                "enabled_by_default": bool(payload.get("EnabledByDefault")),
+                "modules": _plugin_descriptor_modules(payload),
+                "plugins_enabled": _plugin_descriptor_enabled_plugins(payload),
+            }
+        )
+    return details
+
+
+def _plugin_descriptor_modules(payload: dict[str, object]) -> list[dict[str, str]]:
+    modules = payload.get("Modules", [])
+    if not isinstance(modules, list):
+        return []
+    summary: list[dict[str, str]] = []
+    for item in modules:
+        if not isinstance(item, dict):
+            continue
+        name = _json_string(item.get("Name"))
+        if not name:
+            continue
+        summary.append(
+            {
+                "name": name,
+                "type": _json_string(item.get("Type")),
+                "loading_phase": _json_string(item.get("LoadingPhase")),
+            }
+        )
+    return summary
+
+
+def _plugin_descriptor_enabled_plugins(payload: dict[str, object]) -> list[str]:
+    plugins = payload.get("Plugins", [])
+    if not isinstance(plugins, list):
+        return []
+    names: list[str] = []
+    for item in plugins:
+        if isinstance(item, dict) and bool(item.get("Enabled")):
+            name = _json_string(item.get("Name"))
+            if name:
+                names.append(name)
+    return names
+
+
+def _json_string(value: object) -> str:
+    return value if isinstance(value, str) else ""
 
 
 def _relative_files(root: Path, project_dir: Path, suffixes: set[str], *, limit: int | None) -> list[str]:

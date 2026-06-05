@@ -108,6 +108,52 @@ def test_lightweight_uproject_parser_scans_adjacent_project_manifest(tmp_path):
     } in result.metadata["config_summary"]["entries"]
 
 
+def test_lightweight_uproject_parser_summarizes_local_uplugin_descriptors(tmp_path):
+    project_file = tmp_path / "PluginProject.uproject"
+    project_file.write_text('{"FileVersion": 3}', encoding="utf-8")
+    plugin_dir = tmp_path / "Plugins" / "FXTools"
+    plugin_dir.mkdir(parents=True)
+    (plugin_dir / "FXTools.uplugin").write_text(
+        json.dumps(
+            {
+                "FriendlyName": "FX Tools",
+                "VersionName": "1.2.3",
+                "Category": "VFX",
+                "CanContainContent": True,
+                "EnabledByDefault": False,
+                "Modules": [
+                    {"Name": "FXToolsRuntime", "Type": "Runtime", "LoadingPhase": "Default"},
+                    {"Name": "FXToolsEditor", "Type": "Editor"},
+                ],
+                "Plugins": [
+                    {"Name": "Niagara", "Enabled": True},
+                    {"Name": "ChaosNiagara", "Enabled": False},
+                ],
+            }
+        ),
+        encoding="utf-8",
+    )
+
+    result = inspect_project_file(project_file)
+
+    assert result.metadata["plugin_descriptors"] == ["Plugins/FXTools/FXTools.uplugin"]
+    assert result.metadata["plugin_descriptor_details"] == [
+        {
+            "relative_path": "Plugins/FXTools/FXTools.uplugin",
+            "friendly_name": "FX Tools",
+            "version_name": "1.2.3",
+            "category": "VFX",
+            "can_contain_content": True,
+            "enabled_by_default": False,
+            "modules": [
+                {"name": "FXToolsRuntime", "type": "Runtime", "loading_phase": "Default"},
+                {"name": "FXToolsEditor", "type": "Editor", "loading_phase": ""},
+            ],
+            "plugins_enabled": ["Niagara"],
+        }
+    ]
+
+
 def test_lightweight_uproject_manifest_reports_truncated_asset_sample_with_total_counts(tmp_path):
     project_file = tmp_path / "LargeProject.uproject"
     project_file.write_text('{"FileVersion": 3}', encoding="utf-8")

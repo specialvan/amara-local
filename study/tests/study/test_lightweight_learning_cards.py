@@ -106,6 +106,30 @@ def test_build_project_card_infers_ue_asset_type_tags_from_lightweight_manifest(
     ]
 
 
+def test_build_project_card_uses_local_uplugin_dependencies_for_template_candidates(tmp_path):
+    project_file = tmp_path / "PluginProject.uproject"
+    project_file.write_text('{"FileVersion": 3}', encoding="utf-8")
+    plugin_dir = tmp_path / "Plugins" / "FXTools"
+    plugin_dir.mkdir(parents=True)
+    (plugin_dir / "FXTools.uplugin").write_text(
+        json.dumps(
+            {
+                "FriendlyName": "FX Tools",
+                "Modules": [{"Name": "FXToolsRuntime", "Type": "Runtime"}],
+                "Plugins": [{"Name": "Niagara", "Enabled": True}],
+            }
+        ),
+        encoding="utf-8",
+    )
+    inspection = inspect_project_file(project_file)
+
+    card = build_project_card(inspection, content_hash=sha256_file(project_file))
+
+    assert "ue.niagara" in card.technique_tags
+    assert card.maps_to_templates == ["niagara.fx_system"]
+    assert card.project_graph["metadata"]["plugin_descriptor_details"][0]["plugins_enabled"] == ["Niagara"]
+
+
 def test_build_document_card_from_extracted_text(tmp_path):
     document = tmp_path / "water_notes.md"
     document.write_text("# Water Notes\nCurl noise shapes the splash.", encoding="utf-8")
