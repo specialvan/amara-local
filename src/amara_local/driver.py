@@ -9,11 +9,13 @@ from dataclasses import asdict
 from pathlib import Path
 from typing import Any
 
+from amara_local.config import ACTOR_PREFIX
 from amara_local.manifest import RunManifest
 from amara_local.safety import assert_plan_safe
 
 
 DELETE_ASSET_TOOL = "toolset_registry.toolsets.core.asset.AssetTools.delete"
+DELETE_ACTOR_TOOL = "toolset_registry.toolsets.core.scene.SceneTools.delete_actor"
 
 
 def run_operation_plan(
@@ -95,7 +97,11 @@ def run_operation_plan(
 def build_rollback_plan(manifest: RunManifest | dict[str, Any]) -> dict[str, Any]:
     rollback = _manifest_field(manifest, "rollback", default={})
     assets = _dedupe_strings(rollback.get("assets") or [])
-    operations = [_delete_draft_asset_operation(path) for path in assets]
+    actors = _dedupe_draft_actor_refs(rollback.get("new_actors") or [])
+    operations = [
+        *[_delete_draft_actor_operation(actor_ref) for actor_ref in actors],
+        *[_delete_draft_asset_operation(path) for path in assets],
+    ]
     plan = {
         "plan_type": "amara_local.rollback_plan",
         "mode": "dry_run",
@@ -144,6 +150,15 @@ def _delete_draft_asset_operation(path: str) -> dict[str, Any]:
     }
 
 
+def _delete_draft_actor_operation(actor_ref: str) -> dict[str, Any]:
+    return {
+        "kind": "delete_draft_actor",
+        "tool": DELETE_ACTOR_TOOL,
+        "arguments": {"actor": {"refPath": actor_ref}},
+        "actor_ref": actor_ref,
+    }
+
+
 def _manifest_field(
     manifest: RunManifest | dict[str, Any],
     key: str,
@@ -153,6 +168,36 @@ def _manifest_field(
     if isinstance(manifest, dict):
         return manifest.get(key, default)
     return getattr(manifest, key, default)
+
+
+def _dedupe_draft_actor_refs(values: list[Any]) -> list[str]:
+    result: list[str] = []
+    seen: set[str] = set()
+    for value in values:
+        text = _actor_ref_path(value)
+        if not text or text in seen:
+            continue
+        if not _is_draft_actor_ref(text):
+            raise ValueError(
+                f"Rollback actor must start with {ACTOR_PREFIX}: {text}"
+            )
+        seen.add(text)
+        result.append(text)
+    return result
+
+
+def _actor_ref_path(value: Any) -> str:
+    if isinstance(value, dict):
+        ref_path = value.get("refPath")
+        return ref_path if isinstance(ref_path, str) else ""
+    return str(value)
+
+
+def _is_draft_actor_ref(actor_ref: str) -> bool:
+    actor_name = actor_ref
+    for separator in ("/", ":", "."):
+        actor_name = actor_name.rsplit(separator, 1)[-1]
+    return actor_name.startswith(ACTOR_PREFIX)
 
 
 def _dedupe_strings(values: list[Any]) -> list[str]:

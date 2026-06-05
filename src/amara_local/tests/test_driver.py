@@ -411,3 +411,44 @@ def test_build_rollback_plan_rejects_unsafe_asset():
 
     with pytest.raises(ValueError, match="/Game/AI_Drafts/"):
         build_rollback_plan(manifest)
+
+
+def test_build_rollback_plan_deletes_draft_actors_from_manifest():
+    actor_ref = "/Game/Maps/ShotLevel.ShotLevel:PersistentLevel.AI_Draft_InkShard_001"
+    manifest = make_manifest_for_rollback(
+        rollback={
+            "new_actors": [
+                {"refPath": actor_ref},
+                actor_ref,
+            ],
+            "assets": [],
+            "transform_snapshots": [],
+        }
+    )
+
+    plan = build_rollback_plan(manifest)
+
+    assert plan["writes"] == []
+    assert plan["operations"] == [
+        {
+            "kind": "delete_draft_actor",
+            "tool": "toolset_registry.toolsets.core.scene.SceneTools.delete_actor",
+            "arguments": {"actor": {"refPath": actor_ref}},
+            "actor_ref": actor_ref,
+        }
+    ]
+
+
+def test_build_rollback_plan_rejects_non_draft_actor():
+    manifest = make_manifest_for_rollback(
+        rollback={
+            "new_actors": [
+                "/Game/Maps/ShotLevel.ShotLevel:PersistentLevel.HeroCharacter"
+            ],
+            "assets": [],
+            "transform_snapshots": [],
+        }
+    )
+
+    with pytest.raises(ValueError, match="AI_Draft_"):
+        build_rollback_plan(manifest)
