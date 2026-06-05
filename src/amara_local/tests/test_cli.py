@@ -68,6 +68,33 @@ def make_plan_file(tmp_path):
     return plan_path
 
 
+def make_manifest_file(tmp_path):
+    manifest = {
+        "trace_id": "trace-cli-execute",
+        "mode": "execute",
+        "shot_id": "SHOT_AI_INK_IMPACT_001",
+        "plan_path": str(tmp_path / "outputs" / "trace-cli-execute" / "plan.json"),
+        "tool_calls": [],
+        "writes": [
+            {
+                "path": "/Game/AI_Drafts/Sequences/LS_SHOT_AI_INK_IMPACT_001",
+                "asserted_scope": True,
+            }
+        ],
+        "screenshots": [],
+        "rollback": {
+            "new_actors": [],
+            "assets": ["/Game/AI_Drafts/Sequences/LS_SHOT_AI_INK_IMPACT_001"],
+            "transform_snapshots": [],
+        },
+        "blockers": [],
+        "human_review": [],
+    }
+    manifest_path = tmp_path / "manifest.json"
+    manifest_path.write_text(json.dumps(manifest), encoding="utf-8")
+    return manifest_path
+
+
 def make_catalog_file(tmp_path):
     catalog = [
         {
@@ -485,6 +512,92 @@ def test_shot_apply_execute_initializes_mcp_client(
         "result": {"returnValue": True},
         "error": None,
     }
+    assert report["status"] == "executed"
+
+
+def test_shot_rollback_defaults_to_dry_run_and_does_not_connect_mcp(
+    tmp_path,
+    monkeypatch,
+    capsys,
+):
+    manifest_path = make_manifest_file(tmp_path)
+
+    def fail_if_connected(url):
+        raise AssertionError(f"unexpected MCP connection to {url}")
+
+    monkeypatch.setattr(cli_module, "MCPClient", fail_if_connected)
+
+    exit_code = cli_module.main(
+        [
+            "shot",
+            "rollback",
+            "--manifest",
+            str(manifest_path),
+            "--output-root",
+            str(tmp_path / "outputs"),
+            "--trace-id",
+            "trace-cli-rollback",
+        ]
+    )
+
+    report = json.loads(capsys.readouterr().out)
+    assert exit_code == 0
+    assert report["status"] == "dry_run"
+    assert report["execute"] is False
+    assert report["operations"] == [
+        {
+            "kind": "delete_draft_asset",
+            "tool": "toolset_registry.toolsets.core.asset.AssetTools.delete",
+            "arguments": {
+                "path": "/Game/AI_Drafts/Sequences/LS_SHOT_AI_INK_IMPACT_001"
+            },
+            "write_path": "/Game/AI_Drafts/Sequences/LS_SHOT_AI_INK_IMPACT_001",
+        }
+    ]
+
+
+def test_shot_rollback_execute_initializes_mcp_client_and_deletes_assets(
+    tmp_path,
+    monkeypatch,
+    capsys,
+):
+    FakeMCPClient.instances = []
+    manifest_path = make_manifest_file(tmp_path)
+    monkeypatch.setattr(cli_module, "MCPClient", FakeMCPClient)
+
+    exit_code = cli_module.main(
+        [
+            "shot",
+            "rollback",
+            "--manifest",
+            str(manifest_path),
+            "--output-root",
+            str(tmp_path / "outputs"),
+            "--trace-id",
+            "trace-cli-rollback-execute",
+            "--execute",
+            "--mcp-url",
+            "http://127.0.0.1:8586/mcp",
+        ]
+    )
+
+    report = json.loads(capsys.readouterr().out)
+    client = FakeMCPClient.instances[0]
+    assert exit_code == 0
+    assert client.initialized is True
+    assert client.sent_initialized is True
+    assert client.calls == [
+        {
+            "name": "load_toolset",
+            "arguments": {"toolset_name": "recommended"},
+        },
+        {
+            "name": "toolset_registry.toolsets.core.asset.AssetTools.delete",
+            "arguments": {
+                "path": "/Game/AI_Drafts/Sequences/LS_SHOT_AI_INK_IMPACT_001"
+            },
+        },
+    ]
     assert report["status"] == "executed"
 
 

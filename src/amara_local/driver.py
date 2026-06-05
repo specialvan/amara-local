@@ -13,6 +13,9 @@ from amara_local.manifest import RunManifest
 from amara_local.safety import assert_plan_safe
 
 
+DELETE_ASSET_TOOL = "toolset_registry.toolsets.core.asset.AssetTools.delete"
+
+
 def run_operation_plan(
     plan: dict[str, Any],
     output_root: str | Path,
@@ -89,6 +92,31 @@ def run_operation_plan(
     return report
 
 
+def build_rollback_plan(manifest: RunManifest | dict[str, Any]) -> dict[str, Any]:
+    rollback = _manifest_field(manifest, "rollback", default={})
+    assets = _dedupe_strings(rollback.get("assets") or [])
+    operations = [_delete_draft_asset_operation(path) for path in assets]
+    plan = {
+        "plan_type": "amara_local.rollback_plan",
+        "mode": "dry_run",
+        "shot_id": f"rollback:{_manifest_field(manifest, 'shot_id', default='')}",
+        "writes": [
+            {"path": path, "asserted_scope": True}
+            for path in assets
+        ],
+        "operations": operations,
+        "rollback": {
+            "new_actors": [],
+            "assets": [],
+            "transform_snapshots": [],
+        },
+        "requires_human_review": [],
+        "source_trace_id": _manifest_field(manifest, "trace_id", default=""),
+    }
+    assert_plan_safe(plan)
+    return plan
+
+
 def _preflight_execute_blockers(
     plan: dict[str, Any],
     mcp_client: Any,
@@ -105,6 +133,38 @@ def _preflight_execute_blockers(
                 f"Operation '{operation.get('kind', '<unknown>')}' has no MCP tool binding"
             )
     return blockers
+
+
+def _delete_draft_asset_operation(path: str) -> dict[str, Any]:
+    return {
+        "kind": "delete_draft_asset",
+        "tool": DELETE_ASSET_TOOL,
+        "arguments": {"path": path},
+        "write_path": path,
+    }
+
+
+def _manifest_field(
+    manifest: RunManifest | dict[str, Any],
+    key: str,
+    *,
+    default: Any,
+) -> Any:
+    if isinstance(manifest, dict):
+        return manifest.get(key, default)
+    return getattr(manifest, key, default)
+
+
+def _dedupe_strings(values: list[Any]) -> list[str]:
+    result: list[str] = []
+    seen: set[str] = set()
+    for value in values:
+        text = str(value)
+        if not text or text in seen:
+            continue
+        seen.add(text)
+        result.append(text)
+    return result
 
 
 def _load_recommended_toolsets(

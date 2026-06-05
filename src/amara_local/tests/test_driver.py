@@ -3,7 +3,7 @@ import base64
 
 import pytest
 
-from amara_local.driver import run_operation_plan
+from amara_local.driver import build_rollback_plan, run_operation_plan
 from amara_local.manifest import RunManifest
 
 
@@ -324,3 +324,90 @@ def test_run_operation_plan_rejects_unsafe_plan(tmp_path):
 
     with pytest.raises(ValueError, match="/Game/AI_Drafts/"):
         run_operation_plan(unsafe, output_root=tmp_path, trace_id="trace-bad")
+
+
+def make_manifest_for_rollback(**overrides):
+    manifest = RunManifest(
+        trace_id="trace-source",
+        mode="execute",
+        shot_id="SHOT_AI_INK_IMPACT_001",
+        plan_path="outputs/trace-source/plan.json",
+        tool_calls=[],
+        writes=[
+            {
+                "path": "/Game/AI_Drafts/Sequences/LS_SHOT_AI_INK_IMPACT_001",
+                "asserted_scope": True,
+            }
+        ],
+        screenshots=[],
+        rollback={
+            "new_actors": [],
+            "assets": [
+                "/Game/AI_Drafts/Sequences/LS_SHOT_AI_INK_IMPACT_001",
+                "/Game/AI_Drafts/Niagara/NS_SHOT_AI_INK_IMPACT_001",
+                "/Game/AI_Drafts/Sequences/LS_SHOT_AI_INK_IMPACT_001",
+            ],
+            "transform_snapshots": [],
+        },
+        blockers=[],
+        human_review=[],
+    )
+    return RunManifest(**{**manifest.__dict__, **overrides})
+
+
+def test_build_rollback_plan_deletes_draft_assets_from_manifest():
+    plan = build_rollback_plan(make_manifest_for_rollback())
+
+    assert plan == {
+        "plan_type": "amara_local.rollback_plan",
+        "mode": "dry_run",
+        "shot_id": "rollback:SHOT_AI_INK_IMPACT_001",
+        "writes": [
+            {
+                "path": "/Game/AI_Drafts/Sequences/LS_SHOT_AI_INK_IMPACT_001",
+                "asserted_scope": True,
+            },
+            {
+                "path": "/Game/AI_Drafts/Niagara/NS_SHOT_AI_INK_IMPACT_001",
+                "asserted_scope": True,
+            },
+        ],
+        "operations": [
+            {
+                "kind": "delete_draft_asset",
+                "tool": "toolset_registry.toolsets.core.asset.AssetTools.delete",
+                "arguments": {
+                    "path": "/Game/AI_Drafts/Sequences/LS_SHOT_AI_INK_IMPACT_001"
+                },
+                "write_path": "/Game/AI_Drafts/Sequences/LS_SHOT_AI_INK_IMPACT_001",
+            },
+            {
+                "kind": "delete_draft_asset",
+                "tool": "toolset_registry.toolsets.core.asset.AssetTools.delete",
+                "arguments": {
+                    "path": "/Game/AI_Drafts/Niagara/NS_SHOT_AI_INK_IMPACT_001"
+                },
+                "write_path": "/Game/AI_Drafts/Niagara/NS_SHOT_AI_INK_IMPACT_001",
+            },
+        ],
+        "rollback": {
+            "new_actors": [],
+            "assets": [],
+            "transform_snapshots": [],
+        },
+        "requires_human_review": [],
+        "source_trace_id": "trace-source",
+    }
+
+
+def test_build_rollback_plan_rejects_unsafe_asset():
+    manifest = make_manifest_for_rollback(
+        rollback={
+            "new_actors": [],
+            "assets": ["/Game/Production/Sequence_To_Delete"],
+            "transform_snapshots": [],
+        }
+    )
+
+    with pytest.raises(ValueError, match="/Game/AI_Drafts/"):
+        build_rollback_plan(manifest)

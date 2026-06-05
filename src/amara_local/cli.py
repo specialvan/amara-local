@@ -9,9 +9,10 @@ from typing import Any
 
 from amara_local.assets.catalog import read_asset_catalogs
 from amara_local.config import MCP_URL
-from amara_local.driver import run_operation_plan
+from amara_local.driver import build_rollback_plan, run_operation_plan
 from amara_local.knowledge.refs import technique_refs_from_cards
 from amara_local.knowledge.retrieve import retrieve_techniques
+from amara_local.manifest import RunManifest
 from amara_local.mcp_client import MCPClient
 from amara_local.orchestrate.planner import build_operation_plan
 from amara_local.orchestrate.solver import compute_placement
@@ -39,6 +40,11 @@ def main(argv: list[str] | None = None) -> int:
 
     if args.command == "shot" and args.shot_command == "apply":
         report = _shot_apply(args)
+        print(json.dumps(report, ensure_ascii=False, indent=2))
+        return 0
+
+    if args.command == "shot" and args.shot_command == "rollback":
+        report = _shot_rollback(args)
         print(json.dumps(report, ensure_ascii=False, indent=2))
         return 0
 
@@ -87,6 +93,13 @@ def _build_parser() -> argparse.ArgumentParser:
     apply_parser.add_argument("--trace-id", required=True)
     apply_parser.add_argument("--execute", action="store_true")
     apply_parser.add_argument("--mcp-url", default=MCP_URL)
+
+    rollback_parser = shot_subparsers.add_parser("rollback")
+    rollback_parser.add_argument("--manifest", required=True)
+    rollback_parser.add_argument("--output-root", required=True)
+    rollback_parser.add_argument("--trace-id", required=True)
+    rollback_parser.add_argument("--execute", action="store_true")
+    rollback_parser.add_argument("--mcp-url", default=MCP_URL)
     return parser
 
 
@@ -146,11 +159,7 @@ def _shot_spec_with_technique_refs(
 
 def _shot_apply(args: argparse.Namespace) -> dict[str, Any]:
     plan = _read_json(Path(args.plan))
-    mcp_client = None
-    if args.execute:
-        mcp_client = MCPClient(args.mcp_url)
-        mcp_client.initialize()
-        mcp_client.send_initialized()
+    mcp_client = _execute_client(args)
 
     return run_operation_plan(
         plan,
@@ -159,6 +168,29 @@ def _shot_apply(args: argparse.Namespace) -> dict[str, Any]:
         execute=args.execute,
         mcp_client=mcp_client,
     )
+
+
+def _shot_rollback(args: argparse.Namespace) -> dict[str, Any]:
+    manifest = RunManifest.from_json(Path(args.manifest))
+    plan = build_rollback_plan(manifest)
+    mcp_client = _execute_client(args)
+
+    return run_operation_plan(
+        plan,
+        output_root=args.output_root,
+        trace_id=args.trace_id,
+        execute=args.execute,
+        mcp_client=mcp_client,
+    )
+
+
+def _execute_client(args: argparse.Namespace) -> MCPClient | None:
+    mcp_client = None
+    if args.execute:
+        mcp_client = MCPClient(args.mcp_url)
+        mcp_client.initialize()
+        mcp_client.send_initialized()
+    return mcp_client
 
 
 def _read_json(path: Path) -> dict[str, Any]:
