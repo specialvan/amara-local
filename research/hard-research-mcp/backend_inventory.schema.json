@@ -1,0 +1,332 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://local/amara/backend_inventory.schema.json",
+  "title": "Amara Local UE MCP Backend Inventory",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "schema_version",
+    "backend_id",
+    "captured_at",
+    "evidence_grade",
+    "capture_method",
+    "claim_ids",
+    "source",
+    "environment",
+    "transport",
+    "counts",
+    "safety",
+    "claimed_features",
+    "probe",
+    "license",
+    "decision"
+  ],
+  "properties": {
+    "schema_version": {
+      "type": "string",
+      "const": "1.1"
+    },
+    "backend_id": {
+      "type": "string",
+      "pattern": "^[a-z0-9_\\-]+$"
+    },
+    "claim_ids": {
+      "type": "array",
+      "items": {
+        "type": "string",
+        "pattern": "^CLM-[0-9]{4}$"
+      }
+    },
+    "evidence_grade": {
+      "type": "string",
+      "enum": [
+        "E0_UNVERIFIED",
+        "E1_PRIMARY_CLAIM",
+        "E2_SOURCE_STATIC",
+        "E3_READ_ONLY_PROBE",
+        "E4_CONTROLLED_WRITE_PROBE",
+        "E5_REPEATABLE_CLOSED_LOOP"
+      ]
+    },
+    "capture_method": {
+      "type": "string",
+      "enum": [
+        "docs_only",
+        "source_static",
+        "mcp_tools_list",
+        "read_only_probe",
+        "write_probe"
+      ]
+    },
+    "captured_at": {
+      "type": "string",
+      "format": "date-time"
+    },
+    "source": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["name", "url", "version_basis"],
+      "properties": {
+        "name": {"type": "string"},
+        "url": {"type": "string"},
+        "version_basis": {"type": "string"},
+        "commit": {"type": "string"},
+        "release": {"type": "string"},
+        "docs_url": {"type": "string"}
+      }
+    },
+    "environment": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["host_os", "ue_version", "uproject", "project_is_copy"],
+      "properties": {
+        "host_os": {"type": "string"},
+        "ue_version": {"type": "string"},
+        "uproject": {"type": "string"},
+        "project_is_copy": {"type": "boolean"},
+        "notes": {"type": "string"}
+      }
+    },
+    "reproduce_command": {
+      "type": "string"
+    },
+    "raw_artifacts": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": ["path", "sha256"],
+        "properties": {
+          "path": {"type": "string"},
+          "sha256": {"type": "string"},
+          "description": {"type": "string"}
+        }
+      }
+    },
+    "transport": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["type", "endpoint", "auth", "bind_scope"],
+      "properties": {
+        "type": {
+          "type": "string",
+          "enum": ["streamable_http", "http_sse", "stdio", "websocket", "tcp", "unknown"]
+        },
+        "endpoint": {"type": "string"},
+        "port": {"type": "integer"},
+        "auth": {
+          "type": "string",
+          "enum": ["none", "bearer", "api_key", "license", "unknown"]
+        },
+        "bind_scope": {
+          "type": "string",
+          "enum": ["loopback", "lan", "unknown"]
+        },
+        "cors": {"type": "string"}
+      }
+    },
+    "counts": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["mcp_tools", "actions"],
+      "properties": {
+        "mcp_tools": {"type": "integer", "minimum": 0},
+        "actions": {"type": "integer", "minimum": 0},
+        "service_methods": {"type": "integer", "minimum": 0},
+        "categories": {
+          "type": "array",
+          "items": {"type": "string"}
+        },
+        "raw_inventory_path": {"type": "string"}
+      }
+    },
+    "tool_safety_counts": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "read_only": {"type": "integer", "minimum": 0},
+        "scene_write": {"type": "integer", "minimum": 0},
+        "asset_write": {"type": "integer", "minimum": 0},
+        "destructive": {"type": "integer", "minimum": 0},
+        "escape_hatch": {"type": "integer", "minimum": 0},
+        "unknown": {"type": "integer", "minimum": 0}
+      }
+    },
+    "safety": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "classifies_read_write",
+        "supports_dry_run",
+        "supports_rollback",
+        "supports_write_scope_guard",
+        "escape_hatches"
+      ],
+      "properties": {
+        "classifies_read_write": {"type": "boolean"},
+        "supports_dry_run": {"type": "boolean"},
+        "supports_rollback": {"type": "boolean"},
+        "supports_write_scope_guard": {"type": "boolean"},
+        "supports_source_control_status": {"type": "boolean"},
+        "escape_hatches": {
+          "type": "array",
+          "items": {
+            "type": "string",
+            "enum": ["execute_python", "console", "filesystem", "project_settings", "raw_cpp", "unknown"]
+          }
+        }
+      }
+    },
+    "claimed_features": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "assets": {"type": "boolean"},
+        "actors": {"type": "boolean"},
+        "sequencer": {"type": "boolean"},
+        "niagara": {"type": "boolean"},
+        "blueprints": {"type": "boolean"},
+        "materials": {"type": "boolean"},
+        "control_rig": {"type": "boolean"},
+        "slate_or_ui": {"type": "boolean"},
+        "screenshots": {"type": "boolean"},
+        "logs": {"type": "boolean"},
+        "pie": {"type": "boolean"},
+        "source_or_api_index": {"type": "boolean"},
+        "project_impact_analysis": {"type": "boolean"}
+      }
+    },
+    "observed_features": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "assets": {"type": "boolean"},
+        "actors": {"type": "boolean"},
+        "sequencer": {"type": "boolean"},
+        "niagara": {"type": "boolean"},
+        "blueprints": {"type": "boolean"},
+        "materials": {"type": "boolean"},
+        "control_rig": {"type": "boolean"},
+        "slate_or_ui": {"type": "boolean"},
+        "screenshots": {"type": "boolean"},
+        "logs": {"type": "boolean"},
+        "pie": {"type": "boolean"},
+        "source_or_api_index": {"type": "boolean"},
+        "project_impact_analysis": {"type": "boolean"}
+      }
+    },
+    "operation_mapping": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": ["canonical_operation", "backend_call", "evidence_grade"],
+        "properties": {
+          "canonical_operation": {"type": "string"},
+          "backend_call": {"type": "string"},
+          "safety_class": {
+            "type": "string",
+            "enum": [
+              "read_only",
+              "scene_write",
+              "asset_write",
+              "destructive",
+              "escape_hatch",
+              "unknown"
+            ]
+          },
+          "evidence_grade": {"type": "string"},
+          "notes": {"type": "string"}
+        }
+      }
+    },
+    "write_scope_guard_proof": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "proved": {"type": "boolean"},
+        "evidence_path": {"type": "string"},
+        "notes": {"type": "string"}
+      }
+    },
+    "network_observations": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "bind_address": {"type": "string"},
+        "auth_required": {"type": "boolean"},
+        "cors_policy": {"type": "string"},
+        "external_calls_observed": {"type": "boolean"},
+        "notes": {"type": "string"}
+      }
+    },
+    "install_footprint": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "requires_project_plugin": {"type": "boolean"},
+        "modifies_uproject": {"type": "boolean"},
+        "requires_engine_build": {"type": "boolean"},
+        "requires_project_copy": {"type": "boolean"},
+        "uninstall_notes": {"type": "string"}
+      }
+    },
+    "probe": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["status", "read_only_probe_path"],
+      "properties": {
+        "status": {
+          "type": "string",
+          "enum": ["not_installed", "docs_only", "read_only_passed", "read_only_failed", "write_probe_passed", "blocked"]
+        },
+        "read_only_probe_path": {"type": "string"},
+        "write_probe_path": {"type": "string"},
+        "manifest_path": {"type": "string"},
+        "blockers": {
+          "type": "array",
+          "items": {"type": "string"}
+        }
+      }
+    },
+    "license": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["declared", "commercial_allowed"],
+      "properties": {
+        "declared": {"type": "string"},
+        "commercial_allowed": {
+          "type": "string",
+          "enum": ["yes", "no", "paid", "unknown"]
+        },
+        "notes": {"type": "string"}
+      }
+    },
+    "conflicts": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": ["claim_id", "description"],
+        "properties": {
+          "claim_id": {"type": "string"},
+          "description": {"type": "string"},
+          "resolution": {"type": "string"}
+        }
+      }
+    },
+    "decision": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["recommendation", "rationale"],
+      "properties": {
+        "recommendation": {
+          "type": "string",
+          "enum": ["default_backend", "candidate_backend", "context_layer", "research_only", "reject"]
+        },
+        "rationale": {"type": "string"},
+        "next_action": {"type": "string"}
+      }
+    }
+  }
+}

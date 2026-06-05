@@ -101,6 +101,7 @@
 - **AC-5**：dry-run 报告列出将执行写操作；execute 报告列出实际结果；失败定位到具体 tool/参数/error；原始资产误改次数 = 0。
 
 ### FR-6 MCP 客户端（C6）
+> **后端抽象注记（2026-06-05 调研后）**：V1 仍只用 UE5.8 官方 MCP 单后端。但实现时 `mcp_client.py` 应被包成「默认 backend = official_ue58_mcp」的 adapter 形态，为 V2 多后端（VibeUE/Monolith 等）预留接口。多后端 inventory/parity/escape-hatch 是 **V2 闸门 G9–G11**，不进 V1 DoD。依据：`research/hard-research-mcp/` + `opus-review/hard-research-mcp/2026-06-05-research-package-review.md`。
 - FR-6.1 复用 `mcp-operations.md`：initialize / notifications/initialized / load_toolset（按 JSON-RPC id 取 SSE 结果）。
 - FR-6.2 默认端口 8586；超时、端口/进程检查、单步执行、失败不盲目重试。
 - **AC-6**：能稳定握手并加载推荐 toolset；断连/超时有可解释错误而非卡死。
