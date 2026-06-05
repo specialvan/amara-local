@@ -69,6 +69,7 @@ def _load_evidence(root: Path) -> dict[str, Any]:
         "ue_payload_query": lightweight / "g_liquigen_azielarts_payload_query.json",
         "ark_pdf_text": lightweight / "ark_pdf_text_layer_learning_evidence.json",
         "redefinefx_template_query": lightweight / "redefinefx_template_query_water_attack.json",
+        "redefinefx_embedding_fallback_query": lightweight / "redefinefx_embedding_fallback_query.json",
         "ue_template_query": lightweight / "g_liquigen_template_query_material_lookdev.json",
         "ue_learning": lightweight / "g_liquigen_azielarts_uproject_learning_evidence.json",
         "ue_manifest": lightweight / "g_liquigen_azielarts_uproject_manifest.json",
@@ -94,6 +95,7 @@ def _render_markdown(
     ue_payload_query = evidence["ue_payload_query"]
     pdf = evidence["ark_pdf_text"]
     redefinefx_template_query = evidence["redefinefx_template_query"]
+    redefinefx_embedding_fallback_query = evidence["redefinefx_embedding_fallback_query"]
     ue_template_query = evidence["ue_template_query"]
     ue_learning = evidence["ue_learning"]
     ue_manifest = evidence["ue_manifest"]
@@ -138,6 +140,13 @@ def _render_markdown(
         expected=list,
     )
     ue_template_assets = _first_nested(ue_template_query, ["results", 0, "assets"], [], expected=list)
+    embedding_fallback_card = _first_nested(redefinefx_embedding_fallback_query, ["results", 0, "card_id"], "missing")
+    embedding_fallback_fields = _first_nested(
+        redefinefx_embedding_fallback_query,
+        ["results", 0, "matched_fields"],
+        [],
+        expected=list,
+    )
     template_embedding_refs = [
         value
         for value in [
@@ -243,6 +252,7 @@ def _render_markdown(
         "Evidence:",
         f"- amara_local technique query hit: `{technique_card}`.",
         f"- amara_local payload query hit: `{payload_card}`; payload config entries: {payload_config_entries}; payload map references: {len(payload_map_references)}.",
+        f"- Local embedding fallback query hit: `{embedding_fallback_card}`; matched fields: {_format_code_list(embedding_fallback_fields)}.",
         "- PDF retrieval evidence includes fragmented text matching such as `VAT Houdini`.",
         "",
         "## SG8 Incremental Learning",

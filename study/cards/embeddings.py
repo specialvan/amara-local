@@ -24,8 +24,12 @@ def local_card_embedding(card: TechniqueCard, *, dimensions: int = LOCAL_HASH_EM
     This is a lightweight local-first placeholder for later bge-m3 style
     embeddings; it keeps the store contract usable without external calls.
     """
+    return local_text_embedding(_card_text(card), dimensions=dimensions)
+
+
+def local_text_embedding(text: str, *, dimensions: int = LOCAL_HASH_EMBEDDING_DIMENSIONS) -> list[float]:
     vector = [0.0] * dimensions
-    for token in _tokens(_card_text(card)):
+    for token in _tokens(text):
         digest = hashlib.blake2b(token.encode("utf-8"), digest_size=8).digest()
         value = int.from_bytes(digest, byteorder="big", signed=False)
         index = value % dimensions
@@ -35,6 +39,12 @@ def local_card_embedding(card: TechniqueCard, *, dimensions: int = LOCAL_HASH_EM
     if norm == 0:
         return vector
     return [round(value / norm, 6) for value in vector]
+
+
+def cosine_similarity(left: list[float], right: list[float]) -> float:
+    if not left or not right or len(left) != len(right):
+        return 0.0
+    return sum(left_value * right_value for left_value, right_value in zip(left, right, strict=True))
 
 
 def _card_text(card: TechniqueCard) -> str:

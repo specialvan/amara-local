@@ -1,6 +1,7 @@
 import json
 
 from study import cli
+from study.cards.embeddings import local_card_embedding
 from study.store.models import TechniqueCard
 from study.store.retrieval import query_cards
 from study.store.sqlite_store import StudyStore
@@ -158,3 +159,37 @@ def test_query_cards_searches_template_candidates_and_asset_refs(tmp_path):
     assert "maps_to_templates" in template_results[0].matched_fields
     assert [result.card.card_id for result in asset_results] == ["project/water"]
     assert "assets" in asset_results[0].matched_fields
+
+
+def test_query_cards_uses_local_embedding_fallback_when_strict_tokens_do_not_all_match(tmp_path):
+    store = StudyStore(tmp_path / "study.sqlite")
+    store.initialize()
+    water_card = TechniqueCard(
+        card_id="project/water",
+        title="58_Water_Attack",
+        source={"path": "study/work/58_Water_Attack.liquigen", "kind": "project_file"},
+        content_hash="sha256:" + "1" * 64,
+        tools=["LiquiGen"],
+        technique_tags=["project.liquigen", "fx.water_attack"],
+        maps_to_templates=["niagara.water_attack"],
+        executable_confidence="high",
+        embedding_ref="vec://study/local-hash/project/water",
+    )
+    gravity_card = TechniqueCard(
+        card_id="project/gravity",
+        title="57_gravity",
+        source={"path": "study/work/57_gravity.liquigen", "kind": "project_file"},
+        content_hash="sha256:" + "2" * 64,
+        tools=["LiquiGen"],
+        technique_tags=["project.liquigen", "fx.gravity"],
+        maps_to_templates=["niagara.gravity_field"],
+        executable_confidence="high",
+        embedding_ref="vec://study/local-hash/project/gravity",
+    )
+    store.upsert_card(water_card, embedding=local_card_embedding(water_card))
+    store.upsert_card(gravity_card, embedding=local_card_embedding(gravity_card))
+
+    results = query_cards(tmp_path / "study.sqlite", "water attack impact", limit=3)
+
+    assert [result.card.card_id for result in results] == ["project/water"]
+    assert "embedding" in results[0].matched_fields

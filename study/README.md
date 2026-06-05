@@ -30,6 +30,7 @@ study doctor --project-root . --json
 study inventory --project-root . --source "E:\panbaidu\RedefineFX LiquiGen工程" --output study\outputs\lightweight\redefinefx_inventory.json --summary-output study\outputs\lightweight\redefinefx_summary.json --queue-output study\outputs\lightweight\redefinefx_queue.json --json
 study learn-archives --queue-json study\outputs\lightweight\redefinefx_queue.json --work-dir study\work --store-db study\store\study.sqlite --reports-dir study\outputs\lightweight\redefinefx_archive_reports --blockers-dir study\outputs\blockers --asset-catalog study\outputs\lightweight\redefinefx_asset_catalog.json --json
 study kb query --store-db study\store\study.sqlite --query "Water Attack" --limit 5 --json
+study kb query --store-db study\store\study.sqlite --query "water attack impact" --limit 1 --include-payload --json
 study inventory --project-root . --source "E:\panbaidu\月神三彩世界" --max-bytes 250000000 --output study\outputs\lightweight\moon_inventory.json --summary-output study\outputs\lightweight\moon_summary.json --queue-output study\outputs\lightweight\moon_queue.json --json
 study inventory --project-root . --source "E:\panbaidu\韩国方舟第九期" --max-bytes 250000000 --output study\outputs\lightweight\ark_inventory.json --summary-output study\outputs\lightweight\ark_summary.json --queue-output study\outputs\lightweight\ark_queue.json --json
 study inspect-project --path "G:\LiquiGen实时流体&UE5\AzielArts_Material 5.6\AzielArts_Material.uproject" --output study\outputs\lightweight\g_liquigen_azielarts_uproject_manifest.json --json

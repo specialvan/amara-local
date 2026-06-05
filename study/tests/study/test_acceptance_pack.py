@@ -63,6 +63,20 @@ def test_acceptance_pack_cli_generates_sg_evidence_markdown(tmp_path, capsys):
         ),
         encoding="utf-8",
     )
+    (evidence_dir / "redefinefx_embedding_fallback_query.json").write_text(
+        json.dumps(
+            {
+                "results": [
+                    {
+                        "card_id": "project/Water/abc",
+                        "matched_fields": ["title", "embedding"],
+                        "embedding_ref": "vec://study/local-hash/project/Water/abc",
+                    }
+                ]
+            }
+        ),
+        encoding="utf-8",
+    )
     (evidence_dir / "g_liquigen_template_query_material_lookdev.json").write_text(
         json.dumps(
             {
@@ -150,6 +164,7 @@ def test_acceptance_pack_cli_generates_sg_evidence_markdown(tmp_path, capsys):
     assert "project/Water/abc" in markdown
     assert "payload query hit: `project/AzielArts_Material/be4b24c519e3`" in markdown
     assert "payload config entries: 191" in markdown
+    assert "Local embedding fallback query hit: `project/Water/abc`; matched fields: `title`, `embedding`" in markdown
     assert "UE config entries: 4" in markdown
     assert "map references: 1" in markdown
     assert "SG3 Transcription" in markdown
