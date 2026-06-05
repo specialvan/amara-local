@@ -8,7 +8,7 @@
 - 根级 `OPUS_REVIEW_HANDOFF.md` 只做评审路由，不承载任何单工程实现细节。
 - Opus 评审统一落在根级 `opus-review/<project>/`。
 - 三个物理独立仓库快照已在 `D:\workspace\` 下初始化，各自有独立 `.git`。
-- 当前不继续进入任一工程开发；等待对应 Opus 独立评审。
+- 三个物理独立仓库根目录均已有自己的 `OPUS_REVIEW_HANDOFF.md`，可直接交给 Opus 分包评审。
 
 ## 2. 主仓库逻辑边界
 
@@ -25,13 +25,19 @@
 
 ## 3. 物理独立仓库快照
 
-| 独立仓库 | 路径 | 当前根提交 | 范围 |
-| --- | --- | --- | --- |
-| `ue5-amara-local` | `D:\workspace\ue5-amara-local` | `2a4de2f chore: 初始化 amara_local 独立仓库` | `src/amara_local/`、`UE-AMARA/opus-research/`、`opus-review/amara_local/` |
-| `ue5-study-knowledge` | `D:\workspace\ue5-study-knowledge` | `4495f47 chore: 初始化 Study 知识库独立仓库` | `study/`、`opus-review/study/` |
-| `ue5-mcp-research` | `D:\workspace\ue5-mcp-research` | `a912ea9 chore: 初始化 MCP research 独立仓库` | `research/hard-research-mcp/` 内容平铺为 research 仓库根、`opus-review/hard-research-mcp/` |
+| 独立仓库 | 路径 | 初始化提交 | 当前提交 | 范围 |
+| --- | --- | --- | --- | --- |
+| `ue5-amara-local` | `D:\workspace\ue5-amara-local` | `2a4de2f chore: 初始化 amara_local 独立仓库` | `4bcfc91 docs: 增加 Opus 独立评审入口` | `src/amara_local/`、`UE-AMARA/opus-research/`、`opus-review/amara_local/` |
+| `ue5-study-knowledge` | `D:\workspace\ue5-study-knowledge` | `4495f47 chore: 初始化 Study 知识库独立仓库` | `078cb98 docs: 增加 Opus 独立评审入口` | `study/`、`opus-review/study/` |
+| `ue5-mcp-research` | `D:\workspace\ue5-mcp-research` | `a912ea9 chore: 初始化 MCP research 独立仓库` | `140490d docs: 增加 Opus 独立评审入口` | `research/hard-research-mcp/` 内容平铺为 research 仓库根、`opus-review/hard-research-mcp/` |
 
 这些仓库是独立快照，不是主仓库 submodule；后续若继续开发，需要先明确进入哪个仓库，再按该仓库自己的状态提交。
+
+每个独立仓库的根级 `OPUS_REVIEW_HANDOFF.md`：
+
+- `D:\workspace\ue5-amara-local\OPUS_REVIEW_HANDOFF.md`
+- `D:\workspace\ue5-study-knowledge\OPUS_REVIEW_HANDOFF.md`
+- `D:\workspace\ue5-mcp-research\OPUS_REVIEW_HANDOFF.md`
 
 ## 4. 最近主仓库拆分提交
 
@@ -78,6 +84,12 @@ python -m json.tool claim-register.seed.json
 - `ue5-amara-local`：`116 passed`
 - `ue5-study-knowledge`：`115 passed`
 - `ue5-mcp-research`：JSON schema/seed 文件格式校验通过
+
+2026-06-05 独立仓库 handoff 补齐后复跑结果：
+
+- `ue5-amara-local`：`116 passed in 1.21s`
+- `ue5-study-knowledge`：`115 passed in 1.86s`
+- `ue5-mcp-research`：`research json ok`
 
 ## 6. Opus 接手规则
 
