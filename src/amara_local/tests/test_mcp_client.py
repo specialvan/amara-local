@@ -36,7 +36,7 @@ def request_headers(headers):
 def install_fake_http(monkeypatch, responses, calls=None):
     calls = calls if calls is not None else []
 
-    def fake_post(url, data, headers, timeout):
+    def fake_post(url, data, headers, timeout, expected_id=None):
         calls.append(
             {
                 "url": url,
@@ -107,6 +107,77 @@ def test_http_transport_uses_keep_alive_connection(monkeypatch):
         },
         "closed": True,
     }
+
+
+def test_http_transport_stops_sse_read_after_matching_json_rpc_id(monkeypatch):
+    captured = {}
+
+    class FakeHTTPResponse:
+        def __init__(self):
+            self._lines = iter(
+                [
+                    b"event: message\n",
+                    b'data: {"jsonrpc":"2.0","id":99,"result":{"ignored":true}}\n',
+                    b"\n",
+                    b"event: message\n",
+                    b'data: {"jsonrpc":"2.0","method":"notifications/tools/list_changed","params":{}}\n',
+                    b"\n",
+                    b"event: message\n",
+                    b'data: {"jsonrpc":"2.0","id":7,"result":{"ok":true}}\n',
+                    b"\n",
+                ]
+            )
+            self.read_called = False
+
+        def read(self):
+            self.read_called = True
+            raise AssertionError("SSE response should not be read to EOF")
+
+        def readline(self):
+            return next(self._lines)
+
+        def getheaders(self):
+            return [("Content-Type", "text/event-stream")]
+
+    class FakeHTTPConnection:
+        def __init__(self, host, timeout):
+            captured["host"] = host
+            captured["timeout"] = timeout
+            self.response = FakeHTTPResponse()
+
+        def request(self, method, path, body=None, headers=None):
+            captured["method"] = method
+            captured["path"] = path
+            captured["body"] = body
+            captured["headers"] = headers
+
+        def getresponse(self):
+            return self.response
+
+        def close(self):
+            captured["closed"] = True
+
+    monkeypatch.setattr(
+        mcp_client_module.http.client,
+        "HTTPConnection",
+        FakeHTTPConnection,
+    )
+
+    body, headers = mcp_client_module._post_http(
+        "http://127.0.0.1:8586/mcp",
+        b'{"jsonrpc":"2.0","id":7}',
+        {"Accept": "application/json, text/event-stream"},
+        timeout=15,
+        expected_id=7,
+    )
+
+    assert mcp_client_module._parse_response_payload(body, expected_id=7) == {
+        "jsonrpc": "2.0",
+        "id": 7,
+        "result": {"ok": True},
+    }
+    assert headers == {"Content-Type": "text/event-stream"}
+    assert captured["closed"] is True
 
 
 def test_initialize_returns_result_payload_and_saves_session_id(monkeypatch):
@@ -203,7 +274,7 @@ def test_send_initialized_includes_session_and_protocol_headers(monkeypatch):
 def test_initialize_connection_failures_raise_mcp_connection_error(
     monkeypatch, failure
 ):
-    def fake_post(url, data, headers, timeout):
+    def fake_post(url, data, headers, timeout, expected_id=None):
         raise failure
 
     monkeypatch.setattr(mcp_client_module, "_post_http", fake_post)

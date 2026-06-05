@@ -260,6 +260,7 @@ class MCPClient:
                 json.dumps(payload).encode("utf-8"),
                 headers,
                 timeout=TIMEOUT_SECONDS,
+                expected_id=expected_id,
             )
             response_payload = _parse_response_payload(
                 response_text,
@@ -298,6 +299,7 @@ def _post_http(
     data: bytes,
     headers: dict[str, str],
     timeout: int,
+    expected_id: int | None = None,
 ) -> tuple[str, dict[str, str]]:
     parsed_url = urllib.parse.urlparse(url)
     if parsed_url.scheme not in {"http", "https"}:
@@ -318,9 +320,45 @@ def _post_http(
     try:
         connection.request("POST", path, body=data, headers=connection_headers)
         response = connection.getresponse()
-        return response.read().decode("utf-8"), dict(response.getheaders())
+        response_headers = dict(response.getheaders())
+        if expected_id is not None and _is_sse_response(response_headers):
+            return (
+                _read_sse_response_until_id(response, expected_id),
+                response_headers,
+            )
+        return response.read().decode("utf-8"), response_headers
     finally:
         connection.close()
+
+
+def _is_sse_response(headers: dict[str, str]) -> bool:
+    for key, value in headers.items():
+        if key.lower() == "content-type":
+            return "text/event-stream" in str(value).lower()
+    return False
+
+
+def _read_sse_response_until_id(response: Any, expected_id: int) -> str:
+    event_lines: list[str] = []
+    while True:
+        raw_line = response.readline()
+        if raw_line == b"":
+            break
+
+        line = raw_line.decode("utf-8")
+        event_lines.append(line)
+        if line.strip():
+            continue
+
+        event_text = "".join(event_lines)
+        if _find_sse_payload_by_id(event_text, expected_id) is not None:
+            return event_text
+        event_lines = []
+
+    event_text = "".join(event_lines)
+    if event_text and _find_sse_payload_by_id(event_text, expected_id) is not None:
+        return event_text
+    return event_text
 
 
 def _parse_response_payload(
