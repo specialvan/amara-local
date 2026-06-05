@@ -10,6 +10,7 @@ from typing import Any
 from amara_local.assets.catalog import read_asset_catalogs
 from amara_local.config import MCP_URL
 from amara_local.driver import run_operation_plan
+from amara_local.knowledge.refs import technique_refs_from_cards
 from amara_local.knowledge.retrieve import retrieve_techniques
 from amara_local.mcp_client import MCPClient
 from amara_local.orchestrate.planner import build_operation_plan
@@ -76,6 +77,9 @@ def _build_parser() -> argparse.ArgumentParser:
     plan_parser.add_argument("--output", required=True)
     plan_parser.add_argument("--anchor", type=_parse_vec3, default=(0.0, 0.0, 0.0))
     plan_parser.add_argument("--seed", type=int, default=None)
+    plan_parser.add_argument("--technique-query", default="")
+    plan_parser.add_argument("--technique-store-db", default="")
+    plan_parser.add_argument("--technique-limit", type=int, default=3)
 
     apply_parser = shot_subparsers.add_parser("apply")
     apply_parser.add_argument("--plan", required=True)
@@ -106,6 +110,7 @@ def _kb_query(args: argparse.Namespace) -> list[dict[str, Any]]:
 
 def _shot_plan(args: argparse.Namespace) -> dict[str, Any]:
     shot_spec = _read_json(Path(args.shot_spec))
+    shot_spec = _shot_spec_with_technique_refs(shot_spec, args)
     intent = {"placements": shot_spec.get("placements") or []}
     if args.seed is not None:
         intent["seed"] = args.seed
@@ -113,6 +118,30 @@ def _shot_plan(args: argparse.Namespace) -> dict[str, Any]:
     plan = build_operation_plan(shot_spec, placement_positions)
     _write_json(Path(args.output), plan)
     return plan
+
+
+def _shot_spec_with_technique_refs(
+    shot_spec: dict[str, Any],
+    args: argparse.Namespace,
+) -> dict[str, Any]:
+    if not args.technique_query:
+        return shot_spec
+    if not args.technique_store_db:
+        raise ValueError("--technique-store-db is required with --technique-query")
+
+    cards = retrieve_techniques(
+        args.technique_query,
+        store_db=Path(args.technique_store_db),
+        limit=args.technique_limit,
+        include_payload=False,
+    )
+    refs = _dedupe_refs(
+        [
+            *list(shot_spec.get("technique_refs") or []),
+            *technique_refs_from_cards(cards),
+        ]
+    )
+    return {**shot_spec, "technique_refs": refs}
 
 
 def _shot_apply(args: argparse.Namespace) -> dict[str, Any]:
@@ -143,6 +172,18 @@ def _write_json(path: Path, payload: dict[str, Any]) -> None:
         json.dumps(payload, ensure_ascii=False, indent=2),
         encoding="utf-8",
     )
+
+
+def _dedupe_refs(refs: list[Any]) -> list[str]:
+    result: list[str] = []
+    seen: set[str] = set()
+    for ref in refs:
+        text = str(ref)
+        if not text or text in seen:
+            continue
+        seen.add(text)
+        result.append(text)
+    return result
 
 
 def _parse_vec3(value: str) -> tuple[float, float, float]:

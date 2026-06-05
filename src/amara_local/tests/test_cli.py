@@ -7,7 +7,7 @@ import pytest
 import amara_local.cli as cli_module
 
 
-def make_shot_spec_file(tmp_path):
+def make_shot_spec_file(tmp_path, **overrides):
     shot_spec = {
         "shot_id": "SHOT_AI_INK_IMPACT_001",
         "duration_seconds": 5,
@@ -31,6 +31,7 @@ def make_shot_spec_file(tmp_path):
         },
         "requires_human_review": ["composition"],
     }
+    shot_spec.update(overrides)
     shot_spec_path = tmp_path / "shot_spec.json"
     shot_spec_path.write_text(json.dumps(shot_spec), encoding="utf-8")
     return shot_spec_path
@@ -273,6 +274,86 @@ def test_shot_plan_writes_operation_plan_from_shot_spec(tmp_path, capsys):
             "relation": "line",
             "target": "hero",
             "location": {"x": 10.0, "y": 20.0, "z": 0.0},
+        }
+    ]
+
+
+def test_shot_plan_can_inject_technique_refs_from_kb_query(
+    tmp_path,
+    monkeypatch,
+    capsys,
+):
+    calls = []
+
+    def fake_retrieve_techniques(
+        query,
+        *,
+        store_db,
+        limit,
+        include_payload,
+    ):
+        calls.append(
+            {
+                "query": query,
+                "store_db": store_db,
+                "limit": limit,
+                "include_payload": include_payload,
+            }
+        )
+        return [
+            {
+                "card_id": "video/Ink_Burst/abc123",
+                "source": {
+                    "path": "private/tutorial_03.mp4",
+                    "time_range": "00:12:40-00:14:05",
+                },
+                "technique_tags": ["video.phase_v1", "fx.ink_burst"],
+            }
+        ]
+
+    monkeypatch.setattr(
+        cli_module,
+        "retrieve_techniques",
+        fake_retrieve_techniques,
+    )
+    shot_spec_path = make_shot_spec_file(
+        tmp_path,
+        technique_refs=["fx.hand_authored@existing#00:01:00"],
+    )
+    plan_path = tmp_path / "plan.json"
+    store_db = tmp_path / "study.sqlite"
+
+    exit_code = cli_module.main(
+        [
+            "shot",
+            "plan",
+            "--shot-spec",
+            str(shot_spec_path),
+            "--output",
+            str(plan_path),
+            "--anchor",
+            "0,0,0",
+            "--technique-query",
+            "ink burst",
+            "--technique-store-db",
+            str(store_db),
+            "--technique-limit",
+            "2",
+        ]
+    )
+
+    plan = json.loads(capsys.readouterr().out)
+    assert exit_code == 0
+    assert plan["technique_refs"] == [
+        "fx.hand_authored@existing#00:01:00",
+        "fx.ink_burst@tutorial_03#00:12:40-00:14:05",
+    ]
+    assert calls == [
+        {
+            "query": "ink burst",
+            "store_db": store_db,
+            "limit": 2,
+            "include_payload": False,
         }
     ]
 
