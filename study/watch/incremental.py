@@ -9,6 +9,7 @@ from pathlib import Path
 from study.assets.catalog_feed import catalog_asset_file, upsert_asset_catalog
 from study.cards.embeddings import local_card_embedding
 from study.cards.lightweight import build_document_card, build_project_card
+from study.ingest.blockers import write_ingest_blocker
 from study.ingest.inventory import scan_inventory, sha256_file, summarize_inventory
 from study.ingest.lightweight_pipeline import ArchiveLearningSummary, learn_project_archives
 from study.ingest.queue import build_ingest_queue
@@ -127,7 +128,7 @@ def _process_non_archive_items(
             try:
                 extraction = extract_document_text(path)
             except ValueError as exc:
-                blockers.append(_write_blocker(item, blockers_path, str(exc)))
+                blockers.append(write_ingest_blocker(item, blockers_path, str(exc)))
                 blocked_item_ids.add(item.item_id)
                 continue
             card = build_document_card(extraction, content_hash=item.content_hash)
@@ -136,7 +137,7 @@ def _process_non_archive_items(
         elif item.kind == "project_file":
             inspection = inspect_project_file(path)
             if inspection.status != "done":
-                blockers.append(_write_blocker(item, blockers_path, inspection.blocker))
+                blockers.append(write_ingest_blocker(item, blockers_path, inspection.blocker))
                 blocked_item_ids.add(item.item_id)
                 continue
             card = build_project_card(inspection, content_hash=item.content_hash)
@@ -147,7 +148,7 @@ def _process_non_archive_items(
             upsert_asset_catalog([asset], asset_catalog_path)
             assets.append(asset)
         else:
-            blockers.append(_write_blocker(item, blockers_path, f"unsupported lightweight item kind: {item.kind}"))
+            blockers.append(write_ingest_blocker(item, blockers_path, f"unsupported lightweight item kind: {item.kind}"))
             blocked_item_ids.add(item.item_id)
     return cards, assets, blockers, blocked_item_ids
 
@@ -177,25 +178,3 @@ def _processed_state_items(queue: list[IngestItem], *, blocked_item_ids: set[str
 def _write_json(path: Path, payload: object) -> None:
     path.parent.mkdir(parents=True, exist_ok=True)
     path.write_text(json.dumps(payload, ensure_ascii=False, indent=2), encoding="utf-8")
-
-
-def _write_blocker(item: IngestItem, blockers_dir: Path, reason: str) -> Path:
-    target = blockers_dir / f"{item.item_id}.md"
-    target.write_text(
-        "\n".join(
-            [
-                f"# Blocker: {item.item_id}",
-                "",
-                f"- source: `{item.path}`",
-                f"- kind: `{item.kind}`",
-                f"- content_hash: `{item.content_hash}`",
-                "",
-                "## Reason",
-                "",
-                reason.strip() or "unspecified blocker",
-            ]
-        )
-        + "\n",
-        encoding="utf-8",
-    )
-    return target

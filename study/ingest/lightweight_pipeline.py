@@ -3,7 +3,6 @@
 from __future__ import annotations
 
 import json
-import hashlib
 from dataclasses import asdict, dataclass, field
 from pathlib import Path
 
@@ -11,6 +10,7 @@ from study.assets.catalog_feed import catalog_asset_file, upsert_asset_catalog
 from study.assets.catalog_schema import AssetCatalogItem
 from study.cards.embeddings import local_card_embedding
 from study.cards.lightweight import build_document_card, build_project_card
+from study.ingest.blockers import write_ingest_blocker
 from study.ingest.inventory import classify_path, sha256_file
 from study.ingest.unpack import UnpackResult, unpack_project_archive
 from study.parse.documents import extract_document_text
@@ -66,9 +66,9 @@ def learn_project_archives(
         if result.status == "done" and (cards or assets):
             archives_done += 1
         if result.status != "done":
-            blockers.append(_write_blocker(item, blockers_path, result.blocker or "archive unpack failed"))
+            blockers.append(write_ingest_blocker(item, blockers_path, result.blocker or "archive unpack failed"))
         if result.status == "done" and not cards and not assets and not blockers:
-            blockers.append(_write_blocker(item, blockers_path, "no lightweight project or document files found in archive"))
+            blockers.append(write_ingest_blocker(item, blockers_path, "no lightweight project or document files found in archive"))
         card_ids.extend(card.card_id for card in cards)
         blocker_paths.extend(str(path) for path in blockers)
         _write_archive_report(reports_path, item, result, cards, assets, blockers)
@@ -119,7 +119,7 @@ def _learn_unpacked_files(
             inspection = inspect_project_file(path)
             if inspection.status != "done":
                 blockers.append(
-                    _write_blocker(
+                    write_ingest_blocker(
                         item,
                         blockers_dir,
                         inspection.blocker,
@@ -133,11 +133,11 @@ def _learn_unpacked_files(
             try:
                 extraction = extract_document_text(path)
             except ValueError as exc:
-                blockers.append(_write_blocker(item, blockers_dir, str(exc), file_path=path))
+                blockers.append(write_ingest_blocker(item, blockers_dir, str(exc), file_path=path))
                 continue
             card = build_document_card(extraction, content_hash=sha256_file(path))
         else:
-            blockers.append(_write_blocker(item, blockers_dir, f"unsupported lightweight file kind: {kind}", file_path=path))
+            blockers.append(write_ingest_blocker(item, blockers_dir, f"unsupported lightweight file kind: {kind}", file_path=path))
             continue
         store.upsert_card(card, embedding=local_card_embedding(card))
         cards.append(card)
@@ -178,44 +178,3 @@ def _write_archive_report(
     }
     report_path = reports_dir / f"{item.item_id}.archive_report.json"
     report_path.write_text(json.dumps(payload, ensure_ascii=False, indent=2), encoding="utf-8")
-
-
-def _write_blocker(
-    item: IngestItem,
-    blockers_dir: Path,
-    reason: str,
-    *,
-    file_path: Path | None = None,
-    inspection_metadata: dict[str, object] | None = None,
-) -> Path:
-    target = blockers_dir / f"{_blocker_name(item, file_path)}.md"
-    lines = [
-        f"# Blocker: {item.item_id}",
-        "",
-        f"- source: `{item.path}`",
-        f"- kind: `{item.kind}`",
-        f"- content_hash: `{item.content_hash}`",
-    ]
-    if file_path is not None:
-        lines.append(f"- file: `{file_path}`")
-    lines.extend(["", "## Reason", "", reason.strip() or "unspecified blocker"])
-    if inspection_metadata:
-        lines.extend(
-            [
-                "",
-                "## Lightweight Inspection",
-                "",
-                "```json",
-                json.dumps(inspection_metadata, ensure_ascii=False, indent=2),
-                "```",
-            ]
-        )
-    target.write_text("\n".join(lines) + "\n", encoding="utf-8")
-    return target
-
-
-def _blocker_name(item: IngestItem, file_path: Path | None) -> str:
-    if file_path is None:
-        return item.item_id
-    suffix = hashlib.sha1(str(file_path).encode("utf-8")).hexdigest()[:8]
-    return f"{item.item_id}-{suffix}"
