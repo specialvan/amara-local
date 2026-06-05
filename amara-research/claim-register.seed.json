@@ -1,0 +1,314 @@
+{
+  "claims": [
+    {
+      "id": "CLM-0001",
+      "subject": "official_ue58_mcp",
+      "claim": "Local UE5.8 MCP research records a session expanding to 296 MCP tools after loading relevant toolsets.",
+      "evidence_level": "E3_READ_ONLY_PROBE",
+      "sources": [
+        {
+          "type": "local_file",
+          "ref": "amara-research/docs/ue5-ai-mcp/toolset-field-guide.md",
+          "quote_or_fact": "Local ToolsetRegistry inventory notes 296 tools after loading recommended toolsets."
+        }
+      ],
+      "confidence": "high",
+      "decision_impact": "backend_candidate",
+      "fit_notes": "Keep as current default backend, but require reproducible backend inventory before treating the count as an acceptance fact.",
+      "review_questions": [
+        "Can the 296-tool inventory be regenerated on the current UE install?",
+        "Which of those tools are required for the cinematic V1 minimum loop?"
+      ]
+    },
+    {
+      "id": "CLM-0002",
+      "subject": "VibeUE",
+      "claim": "The public VibeUE README advertises UE5.7+, 10 MCP tools, 31 Python API services, 1049 methods, 34 skills, MIT license, and API-key-gated startup.",
+      "evidence_level": "E1_PRIMARY_CLAIM",
+      "sources": [
+        {
+          "type": "url",
+          "ref": "https://github.com/kevinpbuckley/VibeUE",
+          "quote_or_fact": "README/product metadata claim the tool/service/skill counts and API key requirement."
+        }
+      ],
+      "confidence": "high",
+      "decision_impact": "backend_candidate",
+      "fit_notes": "Strong service-layer reference, but raw Python and API-key behavior need a read-only spike.",
+      "review_questions": [
+        "Does API-key validation send project or asset context off-machine?",
+        "Can execute_python_code be disabled or isolated behind explicit approval?"
+      ]
+    },
+    {
+      "id": "CLM-0003",
+      "subject": "StraySpark Unreal MCP Server",
+      "claim": "Public StraySpark docs advertise UE5.7 support, port 13579, 359 tools, local CORS allow-list, optional auth, and production-safety concepts such as scope gates and dry-run previews.",
+      "evidence_level": "E1_PRIMARY_CLAIM",
+      "sources": [
+        {
+          "type": "url",
+          "ref": "https://www.strayspark.studio/docs/unreal-mcp-server/getting-started",
+          "quote_or_fact": "Getting Started page provides install/runtime claims and 359-tool example logs."
+        },
+        {
+          "type": "url",
+          "ref": "https://www.strayspark.studio/docs",
+          "quote_or_fact": "Public overview describes scope gates, source-control awareness, PIE/debug, and dry-run previews."
+        }
+      ],
+      "confidence": "medium",
+      "decision_impact": "risk_only",
+      "fit_notes": "Useful safety reference; detailed API docs are license-locked, so it cannot enter DoD without a licensed spike.",
+      "review_questions": [
+        "Which claims remain visible without a license?",
+        "Can scope gates be verified in a copy project?"
+      ]
+    },
+    {
+      "id": "CLM-0004",
+      "subject": "UE-MCP",
+      "claim": "The UE-MCP README advertises 21 category tools, 513+ actions, a TypeScript MCP server with C++ bridge, and BUSL/commercial licensing constraints.",
+      "evidence_level": "E1_PRIMARY_CLAIM",
+      "sources": [
+        {
+          "type": "url",
+          "ref": "https://github.com/db-lyon/ue-mcp",
+          "quote_or_fact": "README describes the category/action surface, bridge architecture, and license posture."
+        }
+      ],
+      "confidence": "high",
+      "decision_impact": "backend_candidate",
+      "fit_notes": "Flow/rollback ideas are relevant, but license and project mutation during init must be treated as hard gates.",
+      "review_questions": [
+        "Does npx ue-mcp init modify the test project?",
+        "Is BUSL/commercial licensing compatible with this use case?"
+      ]
+    },
+    {
+      "id": "CLM-0005",
+      "subject": "Monolith",
+      "claim": "The Monolith README body advertises 29 MCP tools, 1389 actions, 25 namespaces, MIT license, and UE5.7+ native C++ support; the GitHub About/title text currently shows 1,387 actions, so exact counts require inventory.",
+      "evidence_level": "E1_PRIMARY_CLAIM",
+      "sources": [
+        {
+          "type": "url",
+          "ref": "https://github.com/tumourlove/monolith",
+          "quote_or_fact": "README body and GitHub page metadata expose a small action-count discrepancy."
+        }
+      ],
+      "confidence": "medium",
+      "decision_impact": "backend_candidate",
+      "fit_notes": "Namespace dispatch is highly relevant, but port binding and UE5.8 compatibility require local proof.",
+      "review_questions": [
+        "Can the action inventory be machine-read and mapped to canonical operations?",
+        "Does the local server bind only to loopback?"
+      ]
+    },
+    {
+      "id": "CLM-0006",
+      "subject": "unreal-api-mcp",
+      "claim": "The unreal-api-mcp README advertises a UE API lookup MCP with a versioned SQLite database and five lookup tools; it is a context layer, not an editor-control backend.",
+      "evidence_level": "E1_PRIMARY_CLAIM",
+      "sources": [
+        {
+          "type": "url",
+          "ref": "https://github.com/Codeturion/unreal-api-mcp",
+          "quote_or_fact": "README describes UE API search/signature/include/deprecation lookup behavior."
+        }
+      ],
+      "confidence": "high",
+      "decision_impact": "context_candidate",
+      "fit_notes": "Useful for reducing UE API hallucinations; should not be placed on the execute path.",
+      "review_questions": [
+        "Is PolyForm Noncommercial compatible with the intended local/private use?",
+        "Which UE version database should be installed for the current project?"
+      ]
+    },
+    {
+      "id": "CLM-0007",
+      "subject": "gdep",
+      "claim": "The gdep README advertises 30 MCP tools for UE5/Unity/Axmol project analysis; GitHub API metadata was not available in this environment.",
+      "evidence_level": "E1_PRIMARY_CLAIM",
+      "sources": [
+        {
+          "type": "url",
+          "ref": "https://github.com/pirua-game/ai_game_base_analysis_cli_mcp_tool",
+          "quote_or_fact": "README raw content includes '30 MCP Tools at a glance'."
+        },
+        {
+          "type": "command_output",
+          "ref": "Invoke-RestMethod https://api.github.com/repos/pirua-game/ai_game_base_analysis_cli_mcp_tool",
+          "quote_or_fact": "GitHub API returned 403 in this environment."
+        }
+      ],
+      "confidence": "medium",
+      "decision_impact": "context_candidate",
+      "fit_notes": "Potential project-intelligence layer; binary asset conclusions must preserve confidence tiers.",
+      "review_questions": [
+        "Does gdep run fully local on this repository?",
+        "Can Blueprint and binary-asset findings be represented with confidence levels?"
+      ]
+    },
+    {
+      "id": "CLM-0008",
+      "subject": "backend_selection_policy",
+      "claim": "Tool/action counts should be treated as discovery and context-cost signals, not as quality metrics; any backend entering execute mode must first produce backend_inventory evidence.",
+      "evidence_level": "E2_SOURCE_STATIC",
+      "sources": [
+        {
+          "type": "local_file",
+          "ref": "amara-research/backend_inventory.schema.json",
+          "quote_or_fact": "Schema defines the minimum evidence shape for backend inventory, safety, probe, license, and decision."
+        },
+        {
+          "type": "local_file",
+          "ref": "amara-local/src/amara_local/driver.py",
+          "quote_or_fact": "Current execute path already depends on manifest/blocker semantics."
+        }
+      ],
+      "confidence": "high",
+      "decision_impact": "prd_gate",
+      "fit_notes": "This is the governing conclusion for PRD updates and should be challenged before adding G9-G11 gates.",
+      "review_questions": [
+        "Does backend_inventory.schema.json cover every stop condition?",
+        "Can official_ue58_mcp produce a first inventory without changing the current execute behavior?"
+      ]
+    },
+    {
+      "id": "CLM-0009",
+      "subject": "VibeUE count drift",
+      "claim": "VibeUE public sources disagree on service/method counts: tools page claims 30 services / 1030 methods, while README sections claim 31 services / 1049 methods and 30 services / 1020 methods.",
+      "evidence_level": "E1_PRIMARY_CLAIM",
+      "sources": [
+        {
+          "type": "url",
+          "ref": "https://www.vibeue.com/tools",
+          "quote_or_fact": "Tools page count claim."
+        },
+        {
+          "type": "url",
+          "ref": "https://github.com/kevinpbuckley/VibeUE",
+          "quote_or_fact": "README count claims."
+        }
+      ],
+      "confidence": "high",
+      "decision_impact": "risk_only",
+      "fit_notes": "Counts must be inventoried live; do not use public counts as acceptance facts.",
+      "review_questions": [
+        "Which count is returned by live tools/skill/service discovery?",
+        "Does the proxy manifest have stale counts?"
+      ]
+    },
+    {
+      "id": "CLM-0010",
+      "subject": "StraySpark alpha limitations",
+      "claim": "Public StraySpark v3 alpha materials include schema-only or deferred areas such as Modeling bodies, MetaSound graph mutators, parts of Chaos, metahuman_import, WebSocket, and progress streaming.",
+      "evidence_level": "E1_PRIMARY_CLAIM",
+      "sources": [
+        {
+          "type": "url",
+          "ref": "https://www.strayspark.studio/blog/unreal-mcp-server-v3-359-tools-closed-loop-ai-agent",
+          "quote_or_fact": "Blog names schema-only/deferred alpha areas."
+        }
+      ],
+      "confidence": "high",
+      "decision_impact": "risk_only",
+      "fit_notes": "The 359-tool headline cannot be treated as 359 implemented production tools.",
+      "review_questions": [
+        "Which tools are implemented vs schema-only in the licensed package?",
+        "Do locked API docs mark dry-run and scope support per tool?"
+      ]
+    },
+    {
+      "id": "CLM-0011",
+      "subject": "Monolith network risk",
+      "claim": "Monolith public security docs warn its local HTTP server on port 9316 may be reachable on all network interfaces and needs firewall or server-disable mitigation on untrusted networks.",
+      "evidence_level": "E1_PRIMARY_CLAIM",
+      "sources": [
+        {
+          "type": "url",
+          "ref": "https://github.com/tumourlove/monolith/blob/master/SECURITY.md",
+          "quote_or_fact": "Security doc describes port 9316 and network exposure considerations."
+        }
+      ],
+      "confidence": "high",
+      "decision_impact": "risk_only",
+      "fit_notes": "Any Monolith spike needs network preflight before tool discovery.",
+      "review_questions": [
+        "Can Windows Firewall restrict port 9316 to loopback?",
+        "Can MCP server and auto-update be disabled by configuration?"
+      ]
+    },
+    {
+      "id": "CLM-0012",
+      "subject": "UE-MCP flow value and license gate",
+      "claim": "UE-MCP public docs advertise YAML flows with hooks/retry/rollback/git snapshot, but README/commercial-license materials state BUSL/commercial licensing constraints for commercial/internal production use.",
+      "evidence_level": "E1_PRIMARY_CLAIM",
+      "sources": [
+        {
+          "type": "url",
+          "ref": "https://db-lyon.github.io/ue-mcp/flows/",
+          "quote_or_fact": "Flows page describes hooks, retry, rollback_on_failure, git snapshot."
+        },
+        {
+          "type": "url",
+          "ref": "https://github.com/db-lyon/ue-mcp/blob/main/COMMERCIAL-LICENSE.md",
+          "quote_or_fact": "Commercial license page describes production/internal use constraints."
+        }
+      ],
+      "confidence": "high",
+      "decision_impact": "backend_candidate",
+      "fit_notes": "Flow ideas are relevant, but license must be resolved before production execute dependency.",
+      "review_questions": [
+        "Can UE-MCP be used in this commercial/internal pipeline without paid license?",
+        "Can UE-MCP flows be generated from OperationPlan without becoming a second source of truth?"
+      ]
+    },
+    {
+      "id": "CLM-0013",
+      "subject": "early_bridge_rejection",
+      "claim": "kvick-games/UnrealMCP and chongdashu/unreal-mcp are editor-control bridges with WIP/Experimental status and weak governance, so they should remain historical references rather than execute backends.",
+      "evidence_level": "E1_PRIMARY_CLAIM",
+      "sources": [
+        {
+          "type": "url",
+          "ref": "https://github.com/kvick-games/UnrealMCP",
+          "quote_or_fact": "README says VERY WIP and lists early command surface."
+        },
+        {
+          "type": "url",
+          "ref": "https://github.com/chongdashu/unreal-mcp",
+          "quote_or_fact": "README marks project experimental."
+        }
+      ],
+      "confidence": "high",
+      "decision_impact": "reject",
+      "fit_notes": "They inform bridge risk patterns but should not enter driver.py.",
+      "review_questions": [
+        "Has any newer release added dry-run/manifest/rollback?",
+        "Are license files sufficient for reuse?"
+      ]
+    },
+    {
+      "id": "CLM-0014",
+      "subject": "context_mcp_policy",
+      "claim": "unreal-api-mcp and gdep should be treated as read-only context MCPs: they may produce ContextEvidence for planning/review but must not emit executable UE backend calls.",
+      "evidence_level": "E2_SOURCE_STATIC",
+      "sources": [
+        {
+          "type": "local_file",
+          "ref": "amara-research/backends/early_bridges_context_mcp.md",
+          "quote_or_fact": "Deep dive classifies context MCPs separately from control backends."
+        }
+      ],
+      "confidence": "high",
+      "decision_impact": "prd_gate",
+      "fit_notes": "This prevents API/project analysis MCPs from bypassing OperationPlan safety.",
+      "review_questions": [
+        "Does the PRD define ContextEvidence separately from OperationPlan?",
+        "Do context MCP failures become review flags/blockers rather than silent fallback?"
+      ]
+    }
+  ]
+}

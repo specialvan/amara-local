@@ -1,6 +1,6 @@
 # UE5 Niagara Manga Motion Pipeline
 
-Governance-first project for Phase-1 closed-loop delivery.
+Governance-first project for Phase-1 closed-loop delivery plus isolated Amara engineering packages.
 
 ## Quick Start
 
@@ -14,19 +14,24 @@ python -m ue5_mangju_pipeline.cli apply-ue5 --bundle outputs/pipeline/<trace_id>
 python -m ue5_mangju_pipeline.cli apply-ue5 --bundle outputs/pipeline/<trace_id>.preview_bundle.json --bridge-module ue5_mangju_pipeline.integrations.ue5.unreal_live_bridge_project --live-context-json docs/ue5/live_context.sample.json --live
 ```
 
+## Amara Packages
+
+| Package | Purpose |
+| --- | --- |
+| `amara-local/` | Local Amara plugin development, UE/MCP execution, safety, templates, acceptance |
+| `amara-study/` | Extension knowledge base: ingest, TechniqueCards, store/catalog, Study acceptance |
+| `amara-research/` | Research and development方案输入: MCP backends, scorecards, probe scripts, roadmap |
+
+Python import names remain stable:
+
+- `amara_local` is discovered from `amara-local/src`.
+- `study` is discovered from `amara-study`.
+
 ## Start Here
 
-- `OPUS_REVIEW_HANDOFF.md`
-- `docs/governance/START_HERE.md`
-- `docs/governance/SHORT_NAV.md`
-- `docs/governance/FINAL_DOCUMENT_INDEX.md`
-- `docs/ue5/LIVE_BRIDGE.md`
-
-## Active Delivery
-
-- `docs/governance/INCREMENT_ROADMAP.md`
-- `docs/increment/phase-1/tasks/T1-T11.md`
-- `docs/superpowers/plans/2026-04-24-ue5-mangju-v1-implementation-plan.md`
+- `amara-local/`
+- `amara-study/`
+- `amara-research/`
 
 ## Implemented Baseline
 

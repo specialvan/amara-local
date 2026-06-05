@@ -34,10 +34,10 @@ amara-local = "amara_local.cli:main"
 study = "study.cli:main"
 
 [tool.pytest.ini_options]
-pythonpath = ["src", "."]
-testpaths = ["tests", "study/tests"]
+pythonpath = ["src", "amara-local/src", "amara-study", "."]
+testpaths = ["tests", "amara-local/src/amara_local/tests", "amara-study/study/tests"]
 
 [tool.setuptools.packages.find]
-where = ["src", "."]
+where = ["src", "amara-local/src", "amara-study"]
 include = ["ue5_mangju_pipeline*", "study*", "amara_local*"]
 exclude = ["tests*", "study.tests*"]

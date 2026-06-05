@@ -6,7 +6,7 @@ REPO_ROOT = Path(__file__).resolve().parents[2]
 
 
 def test_phase0_inventory_uses_empty_asset_name_filter_for_all_assets() -> None:
-    script = REPO_ROOT / "research" / "scripts" / "Invoke-Ue58McpPhase0Inventory.ps1"
+    script = REPO_ROOT / "amara-research" / "scripts" / "Invoke-Ue58McpPhase0Inventory.ps1"
     content = script.read_text(encoding="utf-8")
 
     match = re.search(

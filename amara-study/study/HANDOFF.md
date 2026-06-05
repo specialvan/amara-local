@@ -1,0 +1,230 @@
+# HANDOFF - Study 持续学习知识引擎
+
+> Opus / Codex 接手入口。本文按“评审先读什么、当前事实、证据在哪里、哪些事不能碰、下一步怎么推进”组织。除非要深挖实现细节，先读本文即可。
+
+最后更新：2026-06-05
+当前原则：工程/文档/资产轻量路径优先；真实视频转录、OCR、VLM 重任务仍需用户显式授权。
+
+---
+
+## 0. Opus 评审索引
+
+建议按以下顺序审查本轮变更：
+
+1. **Video Phase V2 批次治理**
+   入口：`amara-study/study/video/batch.py`、`amara-study/study/cli.py`、`amara-study/study/quality/video_batch_acceptance.py`、`amara-study/study/codex-review/PHASE-V2-VIDEO-BATCH-GOVERNANCE.md`。
+   重点：只消费显式 pending queue；每轮 `--max-jobs` 有界；只处理本地 transcript + OCR JSON 证据；缺证据 job 写 blocker，不启动 Whisper/OCR/VLM。
+
+2. **主验收包与审计证据收口**
+   入口：`amara-study/study/quality/acceptance_pack.py`、`amara-study/study/quality/audit.py`、`amara-study/study/outputs/STUDY-acceptance-pack.md`、`amara-study/study/outputs/STUDY-audit.md`。
+   重点：SG1-SG9 不伪装全绿；Moon/Ark 分源 archive summary、Video Phase V2 batch pack、SG1 duplicate-layout 证据都纳入 expected evidence。
+
+3. **blocker 写入器去重**
+   入口：`amara-study/study/ingest/blockers.py`、`amara-study/study/ingest/lightweight_pipeline.py`、`amara-study/study/watch/incremental.py`。
+   重点：archive 与 incremental 共用 `write_ingest_blocker`，保留 source/kind/content_hash、per-file blocker 命名、Houdini best-effort inspection metadata。
+
+4. **文档状态与 Opus 复审材料**
+   入口：`TASK-BACKLOG.md`、`../opus-review/SG1-SG9-REVIEW.md`、本文。
+   重点：SG3/SG4 deferred、SG5 not yet satisfied 是真实边界，不是遗漏；真实课程 Phase V2 复跑仍待用户授权。
+
+本轮已按内容拆分提交：
+
+| Commit | 内容 |
+| --- | --- |
+| `c71bc14` | `docs(opus): 梳理根级评审入口与提交边界` |
+| `d40cbc5` | `docs(amara_local): 更新 Opus 评审交接状态` |
+| `654f052` | `docs(opus): 同步验收包命令与验证快照` |
+| `6ff42bc` | `feat(study): 增加视频 Phase V2 批次治理` |
+| `4686891` | `test(study): 扩充主验收包与审计证据覆盖` |
+| `861c545` | `refactor(study): 统一轻量 ingest blocker 写入` |
+| `0fcc37d` | `feat(amara): 增加 V1 验收包生成命令` |
+| `881ca9c` | `docs(study): 梳理 Opus 评审 handoff` |
+| `77a6bfa` | `test(amara): 规范验收包测试文件命名` |
+
+---
+
+## 1. 当前结论
+
+本工程把用户本地几百 GB 教学/工程/资产资料转成 `amara_local` 可检索、可执行、可复利的知识。当前最稳的价值路径仍是：**优先解析工程文件和已有文本层证据，不逆向真实长视频**。
+
+当前已建立：
+
+- 六源轻量盘点、队列、解包、文档/工程轻量解析。
+- RedefineFX / Moon / Ark / G 盘工程包轻量学习证据。
+- TechniqueCard 本地 SQLite store、local-hash embedding、KB query。
+- 小行星与全源 asset catalog，供 `amara_local` 只读消费。
+- Phase V1 授权片段/fixture 的字幕 + OCR + 时间线 + 视频卡 + feedback + acceptance pack 闭环。
+- Phase V2 批次计划、批次处理、批次验收包：只处理显式证据，不触发重任务。
+- `study audit` 与 `study acceptance-pack` 可重复生成质量/IP/验收证据。
+
+当前仍未声称完成：
+
+- 真实课程视频转录（SG3）仍 deferred。
+- 真实课程帧 OCR（SG4）仍 deferred。
+- narration + OCR + VLM 时间对齐的完整多模态卡（SG5）仍 not yet satisfied。
+- Houdini `.hip` 可信节点图导出仍待 hython/hou。
+- UE asset registry / Niagara / 材质深度导出仍待 headless UE 或 MCP live 能力。
+
+---
+
+## 2. 验证快照
+
+最近一次本地验证结果：
+
+| 范围 | 结果 |
+| --- | --- |
+| Full repo default pytest | `168 passed` |
+| Expanded coverage scope | `281 passed`, total coverage `91%` |
+| Video focused + subtitle reuse | `26 passed` |
+| `amara-local/src/amara_local/tests` | `113 passed` |
+| `study audit` | `pass` |
+| `study acceptance-pack` | `evidence_issues=[]` |
+| `git diff --check` | clean |
+
+关键命令：
+
+```powershell
+python -m pytest -q
+python -m pytest amara-local\src\amara_local\tests -q
+$files = @(Get-ChildItem amara-study\study\tests\study -Filter test_video_*.py | ForEach-Object { $_.FullName }); $files += (Resolve-Path amara-study\study\tests\study\test_subtitle_reuse.py).Path; python -m pytest @files -q
+coverage erase; coverage run --source=study,amara_local --omit="amara-study/study/tests/*,amara-local/src/amara_local/tests/*,tests/*" -m pytest tests amara-study\study\tests amara-local\src\amara_local\tests -q; coverage report -m
+python -m study.cli audit --project-root . --output amara-study\study\outputs\STUDY-audit.json --markdown-output amara-study\study\outputs\STUDY-audit.md --json
+python -m study.cli acceptance-pack --project-root . --output amara-study\study\outputs\STUDY-acceptance-pack.md --pytest-result "168 passed" --coverage-result "coverage run --source=study,amara_local --omit=amara-study/study/tests/*,amara-local/src/amara_local/tests/*,tests/* -m pytest tests amara-study/study/tests amara-local/src/amara_local/tests -q: 281 passed; coverage report -m: total coverage 91%" --json
+```
+
+---
+
+## 3. 证据地图
+
+轻量全局证据：
+
+- `amara-study/study/outputs/lightweight/all_sources_summary.json`：六源 1,109 文件轻量盘点。
+- `amara-study/study/outputs/lightweight/houdini_duplicate_layout_report.json`：Houdini duplicate layout 证据。
+- `amara-study/study/outputs/lightweight/all_sources_archive_reports/summary.json`：34 archives，22 done，12 blocked，7 cards，198 assets。
+- `amara-study/study/outputs/lightweight/redefinefx_archive_reports/summary.json`：RedefineFX 7/7 done，5 cards，3 assets。
+- `amara-study/study/outputs/lightweight/moon_archive_reports/summary.json`：Moon 8/11 done，3 blocked，2 cards，24 assets。
+- `amara-study/study/outputs/lightweight/ark_archive_reports/summary.json`：Ark 4/13 done，9 blocked，0 cards，28 assets。
+
+KB / asset / amara_local 证据：
+
+- `amara-study/study/outputs/lightweight/amara_local_integration_evidence.json`：`Water Attack` 可从 amara_local 只读查到 Study 技法卡。
+- `amara-study/study/outputs/lightweight/amara_local_all_sources_asset_query.json`：小行星 + 全源 asset catalog 合并查询证据。
+- `amara-study/study/outputs/lightweight/g_liquigen_azielarts_payload_query.json`：UE 工程卡 payload 查询，敏感值 redacted。
+- `amara-study/study/outputs/lightweight/redefinefx_template_query_water_attack.json`：LiquiGen 水攻击卡映射 `niagara.water_attack`。
+- `amara-study/study/outputs/lightweight/ark_pdf_template_query_vat_houdini.json`：Ark 文本层 PDF 命中 Houdini VAT 模板候选。
+
+质量 / 验收证据：
+
+- `amara-study/study/outputs/STUDY-audit.json` / `.md`：local-first、外部 API/VLM 关闭、runtime 路径、gitignore、source dirs、blocker 完整性、sensitive evidence redaction、expected evidence。
+- `amara-study/study/outputs/STUDY-acceptance-pack.md`：主 SG1-SG9 验收包；SG3/SG4 deferred，SG5 not yet satisfied。
+- `amara-study/study/outputs/video/VIDEO-V1-acceptance-pack.md`：Phase V1 fixture/授权片段闭环验收。
+- `amara-study/study/outputs/video/VIDEO-V2-batch-acceptance-pack.md`：Phase V2 batch BVSG1-BVSG7 验收；done card 与 blocked blocker 都有证据。
+
+blocker 证据：
+
+- `amara-study/study/outputs/blockers/`：21 份 blocker report，均应含 source/kind/content_hash/reason。
+- `amara-study/study/ingest/blockers.py`：archive 与 incremental 共享 blocker writer，避免证据字段分叉。
+
+---
+
+## 4. 源资料与红线
+
+源资料只读，不修改 `E:\` / `G:\`：
+
+| 路径 | 内容 | 当前策略 |
+| --- | --- | --- |
+| `E:\panbaidu\RedefineFX LiquiGen工程` | 7 个工程 zip | 已轻量处理完成 |
+| `E:\panbaidu\月神三彩世界` | 攻击动效视频 + 工程包 | 只处理工程包/文本证据，视频待授权 |
+| `E:\panbaidu\韩国方舟第九期` | 视频 + 工程 + PDF/字幕线索 | PDF 文本层已处理，视频待授权 |
+| `G:\LiquiGen实时流体&UE5` | UE 工程/视频 | `.uproject` 轻量解析已验证，视频待授权 |
+| `E:\panbaidu\Houdini more特效第五期` | Houdini 视频目录 | duplicate layout 已记录，视频待授权 |
+| `E:\panbaidu\小行星资产` | tif/obj/fbx asset pack | 已编目为 amara_local 共享资产目录 |
+
+硬红线：
+
+- 本地优先；IP 不外发。
+- 不在未授权情况下启动 Whisper、OCR、VLM 或真实长视频处理。
+- 扫描件/不可读 PDF 只写 blocker，不启动 OCR。
+- Houdini 无 hython 时不伪造节点图；只写 blocker + low-confidence best-effort metadata。
+- 失败写 blocker，不伪造 TechniqueCard。
+- runtime/IP 输出留在 `amara-study/study/work`、`amara-study/study/store`、`amara-study/study/outputs` 等 gitignore 路径。
+
+---
+
+## 5. Phase V2 视频批次现状
+
+已新增命令：
+
+```powershell
+python -m study.cli video batch-plan --manifest <manifest.json> --queue-output <jobs.json> --summary-output <summary.json> --max-video-minutes 15 --max-total-minutes 60 --json
+python -m study.cli video batch-process --queue-json <jobs.json> --summary-output <process_summary.json> --summaries-dir <job_summaries> --store-db <study.sqlite> --blockers-dir <blockers> --max-jobs 1 --json
+python -m study.cli video batch-acceptance-pack --summary <process_summary.json> --queue-json <processed_jobs.json> --output <VIDEO-V2-batch-acceptance-pack.md> --store-db <study.sqlite> --json
+```
+
+治理约束：
+
+- `batch-plan` 只计划，不处理。
+- `batch-process` 只消费 pending jobs，且受 `--max-jobs` 限制。
+- job 必须显式携带本地 transcript 和 OCR JSON 路径。
+- 缺 transcript/OCR、路径不存在、或未产出 narration+OCR aligned card，都写 blocker。
+- 不使用 Whisper fallback，不采真实帧，不调用 VLM。
+- aggregate summary 会统计 done/blocked/pending 和成本字段：video_minutes、frames_sampled、ocr_entries、vlm_calls。
+
+真实课程复跑条件：
+
+- 用户明确授权具体课程/片段。
+- 小 manifest 明确 source、time_range、topic、transcript、ocr_json。
+- 继续保持缺证据 job blocker 化，而不是补跑重任务。
+
+---
+
+## 6. Opus 重点审查点
+
+建议 Opus 重点看这些问题：
+
+- `study video batch-process` 是否在所有缺证据路径都保持 blocker-only，不触发重任务。
+- `VIDEO-V2-batch-acceptance-pack.md` 的 BVSG1-BVSG7 是否覆盖 queue、summary、store card、blocker report 与 `vlm_calls=0`。
+- 主 `acceptance-pack` 是否诚实区分 SG3/SG4 deferred 与 SG5 not yet satisfied。
+- `study audit` 的 expected evidence 是否不会循环依赖自身，并能捕获 missing/empty/invalid evidence。
+- 共享 `write_ingest_blocker` 是否保持 archive per-file blocker 命名和 Houdini inspection metadata。
+- 文档中任何 “pass” 是否都有可复跑命令或 JSON/Markdown evidence 支撑。
+
+---
+
+## 7. 下一步
+
+无需用户授权即可继续的工作：
+
+- 继续轻量扩大 Moon / Ark / G 盘工程包 coverage。
+- 提高 `.uproject` 本地轻量解析的 asset type / plugin / config evidence 质量。
+- 继续清理 Opus P1/P2 代码质量项，例如更清晰区分 Houdini best-effort confidence 与 hython availability。
+
+需要用户显式授权后才能做的工作：
+
+- 对真实课程 5-15 分钟片段跑 Phase V1 视频闭环。
+- 对真实课程小 manifest 跑 Phase V2 batch-plan/process/acceptance-pack。
+- 启动任何 Whisper 转录、OCR、VLM 或真实视频帧采样重任务。
+
+---
+
+## 8. 外部消费者
+
+`amara_local` 是消费者，只读本工程产出的 `amara-study/study/store/` 与 asset catalog；本工程是生产者。两边可并行推进，Study store 未就绪时 amara_local 可用 fixture，不互相阻塞。
+
+---
+
+## 9. 记忆与导航
+
+优先阅读：
+
+- `PRD.md`
+- `TASK-BACKLOG.md`
+- `../opus-review/SG1-SG9-REVIEW.md`
+- `codex-review/PHASE-V2-VIDEO-BATCH-GOVERNANCE.md`
+- `amara-study/study/outputs/STUDY-acceptance-pack.md`
+- `amara-study/study/outputs/STUDY-audit.md`
+
+历史记忆位置：
+
+- `.claude/projects/.../memory/study-knowledge-engine`
+- `.claude/projects/.../memory/amara-local-replacement`
