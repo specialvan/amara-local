@@ -49,6 +49,22 @@ def test_acceptance_pack_cli_generates_sg_evidence_markdown(tmp_path, capsys):
         json.dumps({"pdfs_learned": [{"card_id": "doc/C02/pdf"}]}),
         encoding="utf-8",
     )
+    (evidence_dir / "ark_pdf_template_query_vat_houdini.json").write_text(
+        json.dumps(
+            {
+                "results": [
+                    {
+                        "card_id": "doc/C02/pdf",
+                        "tools": ["Houdini"],
+                        "technique_tags": ["doc.lightweight", "doc.houdini", "fx.vertex_animation_texture"],
+                        "maps_to_templates": ["houdini.vertex_animation_texture"],
+                        "embedding_ref": "vec://study/local-hash/doc/C02/pdf",
+                    }
+                ]
+            }
+        ),
+        encoding="utf-8",
+    )
     (evidence_dir / "redefinefx_template_query_water_attack.json").write_text(
         json.dumps(
             {
@@ -170,7 +186,8 @@ def test_acceptance_pack_cli_generates_sg_evidence_markdown(tmp_path, capsys):
     assert "SG3 Transcription" in markdown
     assert "Status: deferred by user instruction." in markdown
     assert "Template candidate query hit: `project/Water/abc` -> `niagara.water_attack`" in markdown
+    assert "Document template candidate query hit: `doc/C02/pdf` -> `houdini.vertex_animation_texture`; tools: `Houdini`" in markdown
     assert "UE template candidate query hit: `project/AzielArts_Material/be4b24c519e3` -> `ue.material_lookdev`, `ue.level_map_setup`; payload assets: 1" in markdown
-    assert "Local embedding refs: `vec://study/local-hash/project/Water/abc`, `vec://study/local-hash/project/AzielArts_Material/be4b24c519e3`" in markdown
+    assert "Local embedding refs: `vec://study/local-hash/project/Water/abc`, `vec://study/local-hash/doc/C02/pdf`, `vec://study/local-hash/project/AzielArts_Material/be4b24c519e3`" in markdown
     assert "Sensitive evidence redaction: 7 JSON evidence file(s) checked" in markdown
     assert "not a final SG1-SG9 pass" in markdown

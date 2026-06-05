@@ -68,6 +68,7 @@ def _load_evidence(root: Path) -> dict[str, Any]:
         "amara_local_integration": lightweight / "amara_local_integration_evidence.json",
         "ue_payload_query": lightweight / "g_liquigen_azielarts_payload_query.json",
         "ark_pdf_text": lightweight / "ark_pdf_text_layer_learning_evidence.json",
+        "ark_pdf_template_query": lightweight / "ark_pdf_template_query_vat_houdini.json",
         "redefinefx_template_query": lightweight / "redefinefx_template_query_water_attack.json",
         "redefinefx_embedding_fallback_query": lightweight / "redefinefx_embedding_fallback_query.json",
         "ue_template_query": lightweight / "g_liquigen_template_query_material_lookdev.json",
@@ -94,6 +95,7 @@ def _render_markdown(
     amara = evidence["amara_local_integration"]
     ue_payload_query = evidence["ue_payload_query"]
     pdf = evidence["ark_pdf_text"]
+    ark_pdf_template_query = evidence["ark_pdf_template_query"]
     redefinefx_template_query = evidence["redefinefx_template_query"]
     redefinefx_embedding_fallback_query = evidence["redefinefx_embedding_fallback_query"]
     ue_template_query = evidence["ue_template_query"]
@@ -132,6 +134,14 @@ def _render_markdown(
         [],
         expected=list,
     )
+    doc_template_card = _first_nested(ark_pdf_template_query, ["results", 0, "card_id"], "missing")
+    doc_template_candidates = _first_nested(
+        ark_pdf_template_query,
+        ["results", 0, "maps_to_templates"],
+        [],
+        expected=list,
+    )
+    doc_template_tools = _first_nested(ark_pdf_template_query, ["results", 0, "tools"], [], expected=list)
     ue_template_card = _first_nested(ue_template_query, ["results", 0, "card_id"], "missing")
     ue_template_candidates = _first_nested(
         ue_template_query,
@@ -151,6 +161,7 @@ def _render_markdown(
         value
         for value in [
             _first_nested(redefinefx_template_query, ["results", 0, "embedding_ref"], ""),
+            _first_nested(ark_pdf_template_query, ["results", 0, "embedding_ref"], ""),
             _first_nested(ue_template_query, ["results", 0, "embedding_ref"], ""),
         ]
         if value
@@ -234,6 +245,7 @@ def _render_markdown(
         "Evidence:",
         f"- Existing lightweight PDF/document evidence includes {pdf_cards} learned PDF card(s).",
         f"- Template candidate query hit: `{template_card}` -> {_format_code_list(template_candidates)}.",
+        f"- Document template candidate query hit: `{doc_template_card}` -> {_format_code_list(doc_template_candidates)}; tools: {_format_code_list(doc_template_tools)}.",
         f"- UE template candidate query hit: `{ue_template_card}` -> {_format_code_list(ue_template_candidates)}; payload assets: {len(ue_template_assets)}.",
         f"- Local embedding refs: {_format_code_list(template_embedding_refs)}.",
         "- Existing cards are not full narration/OCR/VLM timeline-aligned multimodal cards.",

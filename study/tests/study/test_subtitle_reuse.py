@@ -41,7 +41,7 @@ def test_extract_srt_normalizes_timed_segments(tmp_path):
             "text": "Export the cache before Unreal import.",
         },
     ]
-    assert card.technique_tags == ["subtitle.reuse"]
+    assert card.technique_tags == ["subtitle.reuse", "fx.noise_controls"]
     assert card.narration == extracted.segments
 
 

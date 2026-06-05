@@ -81,6 +81,48 @@ def test_build_document_card_from_extracted_text(tmp_path):
     assert card.narration[0]["text"].startswith("# Water Notes")
 
 
+def test_build_document_card_infers_tools_tags_and_template_candidates_from_text(tmp_path):
+    document = tmp_path / "houdini_vat_notes.md"
+    document.write_text(
+        "\n".join(
+            [
+                "# Houdini VAT Notes",
+                "SideFX Houdini Vertex Animation Texture export.",
+                "Curl noise controls the water attack splash direction.",
+            ]
+        ),
+        encoding="utf-8",
+    )
+    extracted = extract_document_text(document)
+
+    card = build_document_card(extracted, content_hash=sha256_file(document))
+
+    assert card.tools == ["Houdini"]
+    assert card.technique_tags == [
+        "doc.lightweight",
+        "doc.houdini",
+        "fx.vertex_animation_texture",
+        "fx.noise_controls",
+        "fx.water_attack",
+    ]
+    assert card.maps_to_templates == [
+        "houdini.vertex_animation_texture",
+        "houdini.noise_controls",
+        "niagara.water_attack",
+    ]
+
+
+def test_build_document_card_infers_vat_from_fragmented_pdf_text(tmp_path):
+    document = tmp_path / "fragmented_vat.md"
+    document.write_text("V\nA\nT\nHoudini\nSideFX", encoding="utf-8")
+    extracted = extract_document_text(document)
+
+    card = build_document_card(extracted, content_hash=sha256_file(document))
+
+    assert "fx.vertex_animation_texture" in card.technique_tags
+    assert "houdini.vertex_animation_texture" in card.maps_to_templates
+
+
 def test_learn_project_cli_writes_card_to_store(tmp_path, capsys):
     project_file = tmp_path / "MoonAttack.uproject"
     project_file.write_text('{"FileVersion": 3, "Modules": [{"Name": "MoonAttack"}]}', encoding="utf-8")
