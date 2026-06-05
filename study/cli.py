@@ -262,6 +262,8 @@ def main(argv: Sequence[str] | None = None) -> int:
     video_acceptance_parser = video_subparsers.add_parser("acceptance-pack", help="Render VSG1-VSG7 Phase V1 evidence pack.")
     video_acceptance_parser.add_argument("--summary", required=True, help="Phase V1 summary JSON.")
     video_acceptance_parser.add_argument("--output", required=True, help="Markdown output path.")
+    video_acceptance_parser.add_argument("--store-db", default="", help="Optional SQLite DB path for VSG6 feedback evidence.")
+    video_acceptance_parser.add_argument("--audit-json", default="", help="Optional Study audit JSON path for VSG7 evidence.")
     video_acceptance_parser.add_argument("--json", action="store_true", help="Print JSON payload.")
 
     args = parser.parse_args(argv)
@@ -561,7 +563,12 @@ def main(argv: Sequence[str] | None = None) -> int:
             print(summary["card_id"])
         return 0
     if args.command == "video" and args.video_command == "acceptance-pack":
-        pack = build_video_acceptance_pack(args.summary, args.output)
+        pack = build_video_acceptance_pack(
+            args.summary,
+            args.output,
+            store_db=Path(args.store_db) if args.store_db else None,
+            audit_json=Path(args.audit_json) if args.audit_json else None,
+        )
         payload = pack.to_dict()
         if args.json:
             print(json.dumps(payload, ensure_ascii=False, indent=2))

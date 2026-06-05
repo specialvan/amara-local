@@ -87,7 +87,7 @@ Retrieval checks:
 
 ## Current Acceptance Pack
 
-`study/outputs/video/VIDEO-V1-acceptance-pack.md` is generated from the summary JSON. The generated table keeps VSG6 as `pending_feedback` and VSG7 as `pending_audit` because those are separate commands after card use; the complete acceptance sequence records feedback and audit immediately after generating the card.
+`study video acceptance-pack` is generated from the summary JSON and can now take `--store-db` plus `--audit-json`. With those evidence inputs it promotes VSG6 from feedback summary (`uses > 0` and `review_passes > 0`) and VSG7 from audit JSON (`status=pass`) instead of leaving both gates pending after the separate feedback/audit commands.
 
 ## Remaining Limits
 

@@ -381,7 +381,7 @@ $cardId = $summary.card_id
 python -m study.cli feedback record --store-db study\store\study.sqlite --card-id $cardId --template-id "niagara.water_attack" --used --review-passed --json
 python -m study.cli kb query --store-db study\store\study.sqlite --query "Water Attack" --limit 1 --include-payload --json
 
-python -m study.cli video acceptance-pack --summary study\outputs\video\phase_v1_summary.json --output study\outputs\video\VIDEO-V1-acceptance-pack.md --json
+python -m study.cli video acceptance-pack --summary study\outputs\video\phase_v1_summary.json --output study\outputs\video\VIDEO-V1-acceptance-pack.md --store-db study\store\study.sqlite --audit-json study\outputs\STUDY-audit.json --json
 python -m study.cli audit --project-root . --output study\outputs\STUDY-audit.json --markdown-output study\outputs\STUDY-audit.md --json
 ```
 
@@ -391,7 +391,7 @@ Expected:
 - `video process` 输出 `status=done`，`card_id` 以 `video/Water_Attack/` 开头。
 - 两次 `kb query` 命中同一视频卡，其中 `Strength 200` 通过 OCR 证据命中。
 - `feedback record` 输出 `uses=1`、`review_passes=1`；后续 query 可见 `feedback_score > 0` 和 `review_status=curated`。
-- `video acceptance-pack` 写出 `study/outputs/video/VIDEO-V1-acceptance-pack.md`。
+- `video acceptance-pack` 写出 `study/outputs/video/VIDEO-V1-acceptance-pack.md`，并在反馈/audit 证据存在时把 VSG6/VSG7 标为 `pass`。
 - `audit` 输出 `status=pass`。
 
 ## Regression 验收命令
