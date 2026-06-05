@@ -219,6 +219,46 @@ def test_lightweight_uproject_parser_summarizes_unreal_source_rule_files(tmp_pat
     ]
 
 
+def test_lightweight_uproject_parser_summarizes_unreal_cpp_source_files(tmp_path):
+    project_file = tmp_path / "CppProject.uproject"
+    project_file.write_text('{"FileVersion": 3}', encoding="utf-8")
+    source_dir = tmp_path / "Source" / "CppProject"
+    source_dir.mkdir(parents=True)
+    (source_dir / "WaterAttackActor.cpp").write_text(
+        "\n".join(
+            [
+                '#include "NiagaraFunctionLibrary.h"',
+                '#include "Materials/MaterialInstanceDynamic.h"',
+                "void AWaterAttackActor::BeginPlay()",
+                "{",
+                '  ConstructorHelpers::FObjectFinder<UNiagaraSystem> WaterFx(TEXT("/Game/FX/NS_WaterAttack.NS_WaterAttack"));',
+                "  UNiagaraFunctionLibrary::SpawnSystemAtLocation(GetWorld(), WaterFx.Object, GetActorLocation());",
+                "  UMaterialInstanceDynamic* Mid = Mesh->CreateDynamicMaterialInstance(0);",
+                '  Mid->SetScalarParameterValue(TEXT("FoamAmount"), 1.0f);',
+                "}",
+            ]
+        ),
+        encoding="utf-8",
+    )
+
+    result = inspect_project_file(project_file)
+
+    assert result.metadata["source_code_files"] == ["Source/CppProject/WaterAttackActor.cpp"]
+    assert result.metadata["source_code_details"] == [
+        {
+            "relative_path": "Source/CppProject/WaterAttackActor.cpp",
+            "api_mentions": [
+                "UNiagaraFunctionLibrary",
+                "UNiagaraSystem",
+                "UMaterialInstanceDynamic",
+                "CreateDynamicMaterialInstance",
+                "SetScalarParameterValue",
+            ],
+            "asset_references": ["/Game/FX/NS_WaterAttack.NS_WaterAttack"],
+        }
+    ]
+
+
 def test_lightweight_uproject_manifest_reports_truncated_asset_sample_with_total_counts(tmp_path):
     project_file = tmp_path / "LargeProject.uproject"
     project_file.write_text('{"FileVersion": 3}', encoding="utf-8")

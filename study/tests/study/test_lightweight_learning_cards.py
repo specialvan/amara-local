@@ -152,6 +152,36 @@ def test_build_project_card_uses_unreal_build_dependencies_for_template_candidat
     ]
 
 
+def test_build_project_card_uses_unreal_cpp_source_signals_for_template_candidates(tmp_path):
+    project_file = tmp_path / "CppProject.uproject"
+    project_file.write_text('{"FileVersion": 3}', encoding="utf-8")
+    source_dir = tmp_path / "Source" / "CppProject"
+    source_dir.mkdir(parents=True)
+    (source_dir / "WaterAttackActor.cpp").write_text(
+        "\n".join(
+            [
+                '#include "NiagaraFunctionLibrary.h"',
+                '#include "Materials/MaterialInstanceDynamic.h"',
+                "void AWaterAttackActor::BeginPlay()",
+                "{",
+                '  ConstructorHelpers::FObjectFinder<UNiagaraSystem> WaterFx(TEXT("/Game/FX/NS_WaterAttack.NS_WaterAttack"));',
+                "  UNiagaraFunctionLibrary::SpawnSystemAtLocation(GetWorld(), WaterFx.Object, GetActorLocation());",
+                "  UMaterialInstanceDynamic* Mid = Mesh->CreateDynamicMaterialInstance(0);",
+                "}",
+            ]
+        ),
+        encoding="utf-8",
+    )
+    inspection = inspect_project_file(project_file)
+
+    card = build_project_card(inspection, content_hash=sha256_file(project_file))
+
+    assert "ue.niagara" in card.technique_tags
+    assert "ue.materials" in card.technique_tags
+    assert card.maps_to_templates == ["niagara.fx_system", "ue.material_lookdev"]
+    assert "/Game/FX/NS_WaterAttack.NS_WaterAttack" in card.assets
+
+
 def test_build_document_card_from_extracted_text(tmp_path):
     document = tmp_path / "water_notes.md"
     document.write_text("# Water Notes\nCurl noise shapes the splash.", encoding="utf-8")

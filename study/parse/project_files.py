@@ -68,6 +68,7 @@ def _scan_ue_project_manifest(project_dir: Path, *, limit: int = 200) -> dict[st
     config_files = _relative_files(project_dir / "Config", project_dir, {".ini"}, limit=limit)
     plugin_descriptors = _relative_files(project_dir / "Plugins", project_dir, {".uplugin"}, limit=limit)
     source_rule_files = _source_rule_files(project_dir, limit=limit)
+    source_code_files = _source_code_files(project_dir, limit=limit)
     ue_asset_paths = _relative_files(project_dir / "Content", project_dir, {".uasset", ".umap"}, limit=None)
     config_summary = _summarize_ini_configs(project_dir, config_files)
     ue_assets = [
@@ -88,6 +89,8 @@ def _scan_ue_project_manifest(project_dir: Path, *, limit: int = 200) -> dict[st
         "plugin_descriptor_details": _summarize_plugin_descriptors(project_dir, plugin_descriptors),
         "source_rule_files": source_rule_files,
         "source_rule_details": _summarize_source_rule_files(project_dir, source_rule_files),
+        "source_code_files": source_code_files,
+        "source_code_details": _summarize_source_code_files(project_dir, source_code_files),
         "config_summary": config_summary,
         "map_references": _map_references(config_summary["entries"]),
         "ue_assets": ue_assets,
@@ -142,6 +145,59 @@ def _summarize_target_rule(relative_file: str, text: str) -> dict[str, object]:
         "target_type": _first_regex_group(text, r"Type\s*=\s*TargetType\.(\w+)"),
         "extra_modules": _rule_string_array(text, "ExtraModuleNames"),
     }
+
+
+def _source_code_files(project_dir: Path, *, limit: int | None) -> list[str]:
+    source_dir = project_dir / "Source"
+    if not source_dir.exists():
+        return []
+    suffixes = {".cpp", ".cc", ".cxx", ".h", ".hpp", ".inl"}
+    files = [
+        path.relative_to(project_dir).as_posix()
+        for path in sorted(item for item in source_dir.rglob("*") if item.is_file())
+        if path.suffix.lower() in suffixes
+    ]
+    return files[:limit] if limit is not None else files
+
+
+def _summarize_source_code_files(project_dir: Path, source_code_files: list[str]) -> list[dict[str, object]]:
+    details: list[dict[str, object]] = []
+    for relative_file in source_code_files:
+        path = project_dir / relative_file
+        text = path.read_text(encoding="utf-8-sig", errors="replace")
+        details.append(
+            {
+                "relative_path": relative_file,
+                "api_mentions": _source_api_mentions(text),
+                "asset_references": _game_asset_references(text),
+            }
+        )
+    return details
+
+
+def _source_api_mentions(text: str) -> list[str]:
+    api_tokens = [
+        "UNiagaraFunctionLibrary",
+        "UNiagaraComponent",
+        "UNiagaraSystem",
+        "UNiagaraEmitter",
+        "UMaterialInstanceDynamic",
+        "UMaterialInterface",
+        "UMaterialParameterCollection",
+        "CreateDynamicMaterialInstance",
+        "SetScalarParameterValue",
+        "SetVectorParameterValue",
+        "SetTextureParameterValue",
+        "UStaticMesh",
+        "USkeletalMesh",
+        "UBlueprint",
+        "UUserWidget",
+    ]
+    return [token for token in api_tokens if token in text]
+
+
+def _game_asset_references(text: str) -> list[str]:
+    return _dedupe_strings(re.findall(r"/Game/[A-Za-z0-9_./-]+", text))
 
 
 def _rule_string_array(text: str, collection_name: str) -> list[str]:

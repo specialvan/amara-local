@@ -135,14 +135,22 @@ def _project_template_candidates(inspection: ProjectFileInspection, technique_ta
 
 
 def _project_assets(inspection: ProjectFileInspection) -> list[str]:
-    assets = inspection.metadata.get("ue_assets", [])
-    if not isinstance(assets, list):
-        return []
     relative_paths: list[str] = []
-    for asset in assets:
-        if isinstance(asset, dict) and isinstance(asset.get("relative_path"), str):
-            relative_paths.append(asset["relative_path"])
-    return relative_paths
+    assets = inspection.metadata.get("ue_assets", [])
+    if isinstance(assets, list):
+        for asset in assets:
+            if isinstance(asset, dict) and isinstance(asset.get("relative_path"), str):
+                relative_paths.append(asset["relative_path"])
+    source_details = inspection.metadata.get("source_code_details", [])
+    if isinstance(source_details, list):
+        for detail in source_details:
+            if not isinstance(detail, dict):
+                continue
+            asset_references = detail.get("asset_references", [])
+            if not isinstance(asset_references, list):
+                continue
+            relative_paths.extend(reference for reference in asset_references if isinstance(reference, str))
+    return _dedupe(relative_paths)
 
 
 def _document_tools(extraction: DocumentExtraction) -> list[str]:
