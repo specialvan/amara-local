@@ -8,6 +8,7 @@
 - 评审对象分两条线：`UE-AMARA/opus-research/` 的 amara_local V1 方案，以及 `study/` 持续学习知识引擎。
 - `src/amara_local/` 已有最小只读消费端：`knowledge.retrieve` 和 `assets.catalog`。这不是完整 V1 插件闭环；V1 编排、UE 写入治理、manifest、截图、回滚仍未按 `v1/TASK-BACKLOG-v1.md` 完整启动。
 - `study/` 已经跑出轻量工程/文档路径、只读联调、审计和验收包草案。视频转录、OCR、VLM 暂缓，不应在评审接入时自动开启。
+- 本轮 Codex 目标是完成轻量 Source 规则文件学习、深度梳理 handoff、按内容拆分 git commit，然后暂停等待 Opus 评审。
 - 本地 evidence 在 `study/outputs/`，属于忽略目录；评审可读本机文件，但不要把课程/IP 输出提交进仓库。
 
 ## 2. 阅读顺序
@@ -35,4 +36,4 @@
 ## 5. 下一步边界
 
 - 继续开发时，优先补 amara_local V1 的治理骨架，不要覆盖现有只读消费端。
-- 继续 study 时，优先扩大轻量工程/文档覆盖或完善验收材料；除非用户重新授权，不启动大规模视频转录、OCR 或 VLM。
+- 继续 study 时，优先扩大轻量工程/文档覆盖或完善验收材料；除非用户重新授权，不启动大规模视频转录、OCR 或 VLM。当前暂停点是等待 Opus 按上述口径评审。
