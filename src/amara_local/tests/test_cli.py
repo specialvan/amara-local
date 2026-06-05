@@ -395,6 +395,12 @@ class FakeMCPClient:
     def send_initialized(self):
         self.sent_initialized = True
 
+    def load_recommended_toolsets(self):
+        self.calls.append(
+            {"name": "load_toolset", "arguments": {"toolset_name": "recommended"}}
+        )
+        return [{"toolset": "recommended", "result": {"returnValue": True}}]
+
     def call_tool(self, name, arguments):
         self.calls.append({"name": name, "arguments": arguments})
         return {"returnValue": True}
@@ -465,10 +471,20 @@ def test_shot_apply_execute_initializes_mcp_client(
     assert client.sent_initialized is True
     assert client.calls == [
         {
+            "name": "load_toolset",
+            "arguments": {"toolset_name": "recommended"},
+        },
+        {
             "name": "toolset_registry.toolsets.core.asset.AssetTools.create_folder",
             "arguments": {"path": "/Game/AI_Drafts/Sequences/"},
         }
     ]
+    assert report["tool_calls"][0] == {
+        "tool": "load_toolset",
+        "args": {"toolset_name": "recommended"},
+        "result": {"returnValue": True},
+        "error": None,
+    }
     assert report["status"] == "executed"
 
 

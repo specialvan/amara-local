@@ -41,11 +41,14 @@ def run_operation_plan(
     if execute:
         blockers.extend(_preflight_execute_blockers(plan, mcp_client))
         if not blockers:
-            tool_calls, blockers, captured_screenshots = _execute_operations(
+            tool_calls, blockers = _load_recommended_toolsets(mcp_client)
+        if not blockers:
+            operation_tool_calls, blockers, captured_screenshots = _execute_operations(
                 plan,
                 mcp_client,
                 trace_dir,
             )
+            tool_calls.extend(operation_tool_calls)
         if blockers:
             blocker_path = _write_blocker_report(
                 root=root,
@@ -102,6 +105,44 @@ def _preflight_execute_blockers(
                 f"Operation '{operation.get('kind', '<unknown>')}' has no MCP tool binding"
             )
     return blockers
+
+
+def _load_recommended_toolsets(
+    mcp_client: Any,
+) -> tuple[list[dict[str, Any]], list[str]]:
+    if not hasattr(mcp_client, "load_recommended_toolsets"):
+        return [
+            {
+                "tool": "load_toolset",
+                "args": {"toolset_name": "<recommended>"},
+                "result": None,
+                "error": "MCP client cannot load recommended toolsets",
+            }
+        ], ["load_toolset failed: MCP client cannot load recommended toolsets"]
+
+    try:
+        results = mcp_client.load_recommended_toolsets()
+    except Exception as exc:  # noqa: BLE001 - surfaced as blocker evidence.
+        error = str(exc)
+        return [
+            {
+                "tool": "load_toolset",
+                "args": {"toolset_name": "<recommended>"},
+                "result": None,
+                "error": error,
+            }
+        ], [f"load_toolset failed: {error}"]
+
+    return [
+        {
+            "tool": "load_toolset",
+            "args": {"toolset_name": str(item.get("toolset", "<recommended>"))},
+            "result": item.get("result", item),
+            "error": None,
+        }
+        for item in results
+        if isinstance(item, dict)
+    ], []
 
 
 def _execute_operations(

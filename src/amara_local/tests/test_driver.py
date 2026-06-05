@@ -41,6 +41,16 @@ class FakeMCPClient:
     def __init__(self, failure=None):
         self.calls = []
         self.failure = failure
+        self.loaded_toolsets = []
+
+    def load_recommended_toolsets(self):
+        self.loaded_toolsets.append("recommended")
+        return [
+            {
+                "toolset": "toolset_registry.toolsets.core.asset.AssetTools",
+                "result": {"returnValue": True},
+            }
+        ]
 
     def call_tool(self, name, arguments):
         self.calls.append({"name": name, "arguments": arguments})
@@ -100,6 +110,7 @@ def test_run_operation_plan_execute_calls_bound_mcp_tools(tmp_path):
     )
 
     assert report["status"] == "executed"
+    assert client.loaded_toolsets == ["recommended"]
     assert client.calls == [
         {
             "name": "toolset_registry.toolsets.core.asset.AssetTools.create_folder",
@@ -107,6 +118,14 @@ def test_run_operation_plan_execute_calls_bound_mcp_tools(tmp_path):
         }
     ]
     assert report["tool_calls"] == [
+        {
+            "tool": "load_toolset",
+            "args": {
+                "toolset_name": "toolset_registry.toolsets.core.asset.AssetTools"
+            },
+            "result": {"returnValue": True},
+            "error": None,
+        },
         {
             "tool": "toolset_registry.toolsets.core.asset.AssetTools.create_folder",
             "args": {"path": "/Game/AI_Drafts/Sequences/"},
@@ -170,6 +189,14 @@ def test_run_operation_plan_execute_records_mcp_failure_as_blocker(tmp_path):
     assert report["status"] == "blocked"
     assert report["tool_calls"] == [
         {
+            "tool": "load_toolset",
+            "args": {
+                "toolset_name": "toolset_registry.toolsets.core.asset.AssetTools"
+            },
+            "result": {"returnValue": True},
+            "error": None,
+        },
+        {
             "tool": "toolset_registry.toolsets.core.asset.AssetTools.create_folder",
             "args": {"path": "/Game/AI_Drafts/Sequences/"},
             "result": None,
@@ -198,6 +225,9 @@ def test_run_operation_plan_execute_persists_capture_editor_image(tmp_path):
     )
 
     class ImageMCPClient:
+        def load_recommended_toolsets(self):
+            return []
+
         def call_tool(self, name, arguments):
             return {
                 "returnValue": {
@@ -234,6 +264,9 @@ def test_run_operation_plan_execute_blocks_invalid_screenshot_payload(tmp_path):
     )
 
     class InvalidImageMCPClient:
+        def load_recommended_toolsets(self):
+            return []
+
         def call_tool(self, name, arguments):
             return {"returnValue": {"mimeType": "image/png", "data": "not-base64"}}
 
@@ -254,6 +287,34 @@ def test_run_operation_plan_execute_blocks_invalid_screenshot_payload(tmp_path):
     assert "invalid base64 image data" in (
         tmp_path / "blockers" / "trace-bad-image.md"
     ).read_text(encoding="utf-8")
+
+
+def test_run_operation_plan_execute_blocks_when_toolset_loading_fails(tmp_path):
+    class FailingLoadMCPClient:
+        def load_recommended_toolsets(self):
+            raise RuntimeError("load failed")
+
+        def call_tool(self, name, arguments):
+            raise AssertionError("plan operations must not run after load failure")
+
+    report = run_operation_plan(
+        make_plan(mode="execute"),
+        output_root=tmp_path,
+        trace_id="trace-load-failure",
+        execute=True,
+        mcp_client=FailingLoadMCPClient(),
+    )
+
+    assert report["status"] == "blocked"
+    assert report["tool_calls"] == [
+        {
+            "tool": "load_toolset",
+            "args": {"toolset_name": "<recommended>"},
+            "result": None,
+            "error": "load failed",
+        }
+    ]
+    assert report["blockers"] == ["load_toolset failed: load failed"]
 
 
 def test_run_operation_plan_rejects_unsafe_plan(tmp_path):
