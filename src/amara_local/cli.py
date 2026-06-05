@@ -1,0 +1,111 @@
+"""Command-line entry points for local Amara workflows."""
+
+from __future__ import annotations
+
+import argparse
+import json
+from pathlib import Path
+from typing import Any
+
+from amara_local.config import MCP_URL
+from amara_local.driver import run_operation_plan
+from amara_local.mcp_client import MCPClient
+from amara_local.orchestrate.planner import build_operation_plan
+from amara_local.orchestrate.solver import compute_placement
+
+
+def main(argv: list[str] | None = None) -> int:
+    parser = _build_parser()
+    args = parser.parse_args(argv)
+
+    if args.command == "shot" and args.shot_command == "plan":
+        plan = _shot_plan(args)
+        print(json.dumps(plan, ensure_ascii=False, indent=2))
+        return 0
+
+    if args.command == "shot" and args.shot_command == "apply":
+        report = _shot_apply(args)
+        print(json.dumps(report, ensure_ascii=False, indent=2))
+        return 0
+
+    parser.print_help()
+    return 2
+
+
+def _build_parser() -> argparse.ArgumentParser:
+    parser = argparse.ArgumentParser(prog="amara-local")
+    subparsers = parser.add_subparsers(dest="command")
+
+    shot_parser = subparsers.add_parser("shot")
+    shot_subparsers = shot_parser.add_subparsers(dest="shot_command")
+
+    plan_parser = shot_subparsers.add_parser("plan")
+    plan_parser.add_argument("--shot-spec", required=True)
+    plan_parser.add_argument("--output", required=True)
+    plan_parser.add_argument("--anchor", type=_parse_vec3, default=(0.0, 0.0, 0.0))
+    plan_parser.add_argument("--seed", type=int, default=None)
+
+    apply_parser = shot_subparsers.add_parser("apply")
+    apply_parser.add_argument("--plan", required=True)
+    apply_parser.add_argument("--output-root", required=True)
+    apply_parser.add_argument("--trace-id", required=True)
+    apply_parser.add_argument("--execute", action="store_true")
+    apply_parser.add_argument("--mcp-url", default=MCP_URL)
+    return parser
+
+
+def _shot_plan(args: argparse.Namespace) -> dict[str, Any]:
+    shot_spec = _read_json(Path(args.shot_spec))
+    intent = {"placements": shot_spec.get("placements") or []}
+    if args.seed is not None:
+        intent["seed"] = args.seed
+    placement_positions = compute_placement(args.anchor, intent, seed=args.seed)
+    plan = build_operation_plan(shot_spec, placement_positions)
+    _write_json(Path(args.output), plan)
+    return plan
+
+
+def _shot_apply(args: argparse.Namespace) -> dict[str, Any]:
+    plan = _read_json(Path(args.plan))
+    mcp_client = None
+    if args.execute:
+        mcp_client = MCPClient(args.mcp_url)
+        mcp_client.initialize()
+        mcp_client.send_initialized()
+
+    return run_operation_plan(
+        plan,
+        output_root=args.output_root,
+        trace_id=args.trace_id,
+        execute=args.execute,
+        mcp_client=mcp_client,
+    )
+
+
+def _read_json(path: Path) -> dict[str, Any]:
+    with path.open("r", encoding="utf-8") as handle:
+        return json.load(handle)
+
+
+def _write_json(path: Path, payload: dict[str, Any]) -> None:
+    path.parent.mkdir(parents=True, exist_ok=True)
+    path.write_text(
+        json.dumps(payload, ensure_ascii=False, indent=2),
+        encoding="utf-8",
+    )
+
+
+def _parse_vec3(value: str) -> tuple[float, float, float]:
+    parts = [part.strip() for part in value.split(",")]
+    if len(parts) != 3:
+        raise argparse.ArgumentTypeError("expected three comma-separated numbers")
+    try:
+        return (float(parts[0]), float(parts[1]), float(parts[2]))
+    except ValueError as exc:
+        raise argparse.ArgumentTypeError(
+            "expected three comma-separated numbers"
+        ) from exc
+
+
+if __name__ == "__main__":
+    raise SystemExit(main())

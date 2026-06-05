@@ -1,0 +1,227 @@
+import json
+from pathlib import Path
+import tomllib
+
+import pytest
+
+import amara_local.cli as cli_module
+
+
+def make_shot_spec_file(tmp_path):
+    shot_spec = {
+        "shot_id": "SHOT_AI_INK_IMPACT_001",
+        "duration_seconds": 5,
+        "host_level": "/Game/Levels/MetaHumanSample",
+        "write_scope": "/Game/AI_Drafts/",
+        "source_assets": ["/Game/Props/SM_InkShard"],
+        "technique_refs": ["fx.ink_burst@tutorial_03#12:40"],
+        "placements": [
+            {
+                "asset_query": "ink shard",
+                "relation": "line",
+                "target": "hero",
+                "spacing_cm": 120.0,
+                "snap": "floor",
+            }
+        ],
+        "camera": {"type": "push_in", "focal_mm": 50, "look_at": "hero"},
+        "fx": {
+            "template": "niagara.ink_impact",
+            "params": {"intensity": 0.8, "burst": 180},
+        },
+        "requires_human_review": ["composition"],
+    }
+    shot_spec_path = tmp_path / "shot_spec.json"
+    shot_spec_path.write_text(json.dumps(shot_spec), encoding="utf-8")
+    return shot_spec_path
+
+
+def make_plan_file(tmp_path):
+    plan = {
+        "plan_type": "amara_local.operation_plan",
+        "mode": "dry_run",
+        "shot_id": "SHOT_AI_INK_IMPACT_001",
+        "writes": [
+            {
+                "path": "/Game/AI_Drafts/Sequences/LS_SHOT_AI_INK_IMPACT_001",
+                "asserted_scope": True,
+            }
+        ],
+        "operations": [
+            {
+                "kind": "ensure_folder",
+                "tool": "toolset_registry.toolsets.core.asset.AssetTools.create_folder",
+                "arguments": {"path": "/Game/AI_Drafts/Sequences/"},
+                "write_path": "/Game/AI_Drafts/Sequences/",
+            }
+        ],
+        "rollback": {
+            "new_actors": [],
+            "assets": ["/Game/AI_Drafts/Sequences/LS_SHOT_AI_INK_IMPACT_001"],
+            "transform_snapshots": [],
+        },
+        "requires_human_review": ["composition"],
+    }
+    plan_path = tmp_path / "plan.json"
+    plan_path.write_text(json.dumps(plan), encoding="utf-8")
+    return plan_path
+
+
+def test_shot_plan_writes_operation_plan_from_shot_spec(tmp_path, capsys):
+    shot_spec_path = make_shot_spec_file(tmp_path)
+    plan_path = tmp_path / "plan.json"
+
+    exit_code = cli_module.main(
+        [
+            "shot",
+            "plan",
+            "--shot-spec",
+            str(shot_spec_path),
+            "--output",
+            str(plan_path),
+            "--anchor",
+            "10,20,30",
+            "--seed",
+            "99",
+        ]
+    )
+
+    stdout_plan = json.loads(capsys.readouterr().out)
+    written_plan = json.loads(plan_path.read_text(encoding="utf-8"))
+    assert exit_code == 0
+    assert stdout_plan == written_plan
+    assert written_plan["plan_type"] == "amara_local.operation_plan"
+    assert written_plan["mode"] == "dry_run"
+    assert written_plan["shot_id"] == "SHOT_AI_INK_IMPACT_001"
+    assert written_plan["writes"][0]["path"] == (
+        "/Game/AI_Drafts/Sequences/LS_SHOT_AI_INK_IMPACT_001"
+    )
+    assert written_plan["placements"] == [
+        {
+            "asset_query": "ink shard",
+            "relation": "line",
+            "target": "hero",
+            "location": {"x": 10.0, "y": 20.0, "z": 0.0},
+        }
+    ]
+
+
+def test_shot_plan_rejects_invalid_anchor(tmp_path):
+    shot_spec_path = make_shot_spec_file(tmp_path)
+
+    with pytest.raises(SystemExit) as exc_info:
+        cli_module.main(
+            [
+                "shot",
+                "plan",
+                "--shot-spec",
+                str(shot_spec_path),
+                "--output",
+                str(tmp_path / "plan.json"),
+                "--anchor",
+                "10,20",
+            ]
+        )
+
+    assert exc_info.value.code == 2
+
+
+class FakeMCPClient:
+    instances = []
+
+    def __init__(self, url):
+        self.url = url
+        self.initialized = False
+        self.sent_initialized = False
+        self.calls = []
+        FakeMCPClient.instances.append(self)
+
+    def initialize(self):
+        self.initialized = True
+        return {"capabilities": {"tools": {"listChanged": True}}}
+
+    def send_initialized(self):
+        self.sent_initialized = True
+
+    def call_tool(self, name, arguments):
+        self.calls.append({"name": name, "arguments": arguments})
+        return {"returnValue": True}
+
+
+def test_shot_apply_defaults_to_dry_run_and_does_not_connect_mcp(
+    tmp_path,
+    monkeypatch,
+    capsys,
+):
+    plan_path = make_plan_file(tmp_path)
+
+    def fail_if_connected(url):
+        raise AssertionError(f"unexpected MCP connection to {url}")
+
+    monkeypatch.setattr(cli_module, "MCPClient", fail_if_connected)
+
+    exit_code = cli_module.main(
+        [
+            "shot",
+            "apply",
+            "--plan",
+            str(plan_path),
+            "--output-root",
+            str(tmp_path / "outputs"),
+            "--trace-id",
+            "trace-cli-dry",
+        ]
+    )
+
+    report = json.loads(capsys.readouterr().out)
+    assert exit_code == 0
+    assert report["status"] == "dry_run"
+    assert report["execute"] is False
+    assert (tmp_path / "outputs" / "trace-cli-dry" / "manifest.json").exists()
+
+
+def test_shot_apply_execute_initializes_mcp_client(
+    tmp_path,
+    monkeypatch,
+    capsys,
+):
+    FakeMCPClient.instances = []
+    plan_path = make_plan_file(tmp_path)
+    monkeypatch.setattr(cli_module, "MCPClient", FakeMCPClient)
+
+    exit_code = cli_module.main(
+        [
+            "shot",
+            "apply",
+            "--plan",
+            str(plan_path),
+            "--output-root",
+            str(tmp_path / "outputs"),
+            "--trace-id",
+            "trace-cli-execute",
+            "--execute",
+            "--mcp-url",
+            "http://127.0.0.1:8586/mcp",
+        ]
+    )
+
+    report = json.loads(capsys.readouterr().out)
+    client = FakeMCPClient.instances[0]
+    assert exit_code == 0
+    assert client.url == "http://127.0.0.1:8586/mcp"
+    assert client.initialized is True
+    assert client.sent_initialized is True
+    assert client.calls == [
+        {
+            "name": "toolset_registry.toolsets.core.asset.AssetTools.create_folder",
+            "arguments": {"path": "/Game/AI_Drafts/Sequences/"},
+        }
+    ]
+    assert report["status"] == "executed"
+
+
+def test_pyproject_registers_amara_local_cli():
+    repo_root = Path(__file__).resolve().parents[3]
+    pyproject = tomllib.loads((repo_root / "pyproject.toml").read_text(encoding="utf-8"))
+
+    assert pyproject["project"]["scripts"]["amara-local"] == "amara_local.cli:main"
