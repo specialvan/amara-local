@@ -17,6 +17,7 @@ outputs/
 
 # Local editor/user state
 .vs/
+.claude/settings.local.json
 *.sln
 *.suo
 *.user
