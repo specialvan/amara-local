@@ -109,6 +109,8 @@ def _searchable_card_values(card: TechniqueCard) -> dict[str, str]:
         "source": json.dumps(card.source, ensure_ascii=False),
         "project_graph": json.dumps(card.project_graph, ensure_ascii=False),
         "narration": json.dumps(card.narration, ensure_ascii=False),
+        "screen_ocr": json.dumps(card.screen_ocr, ensure_ascii=False),
+        "vlm_notes": json.dumps(card.vlm_notes, ensure_ascii=False),
         "maps_to_templates": " ".join(card.maps_to_templates),
         "assets": " ".join(card.assets),
     }
@@ -142,6 +144,8 @@ def _field_weight(field: str) -> float:
         "technique_tags": 3.0,
         "tools": 2.0,
         "project_graph": 1.5,
+        "screen_ocr": 1.5,
+        "vlm_notes": 1.0,
         "maps_to_templates": 2.5,
         "assets": 1.5,
         "narration": 1.0,

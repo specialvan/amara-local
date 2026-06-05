@@ -27,6 +27,8 @@ from study.quality.acceptance_pack import build_acceptance_pack
 from study.quality.audit import run_quality_audit, write_audit_json, write_audit_markdown
 from study.store.retrieval import query_cards
 from study.store.sqlite_store import StudyStore
+from study.video.pipeline import run_phase_v1_video_job
+from study.video.queue import build_video_job, write_video_job
 from study.watch.incremental import run_incremental_ingest
 
 
@@ -227,6 +229,35 @@ def main(argv: Sequence[str] | None = None) -> int:
     ingest_parser.add_argument("--asset-catalog", default="", help="Asset catalog JSON path. Defaults to study/outputs/lightweight/incremental_asset_catalog.json.")
     ingest_parser.add_argument("--max-bytes", type=int, default=0, help="Skip files larger than this many bytes when >0.")
     ingest_parser.add_argument("--json", action="store_true", help="Print JSON payload.")
+
+    video_parser = subparsers.add_parser("video", help="Phase V1 bounded video knowledge commands.")
+    video_subparsers = video_parser.add_subparsers(dest="video_command", required=True)
+    video_plan_parser = video_subparsers.add_parser("plan", help="Write a pending authorized video job JSON.")
+    video_plan_parser.add_argument("--source", required=True, help="Video/audio/subtitle file path.")
+    video_plan_parser.add_argument("--time-range", required=True, help="Bounded START-END range.")
+    video_plan_parser.add_argument("--topic", required=True, help="Technique topic label.")
+    video_plan_parser.add_argument("--linked-project-card-id", default="", help="Optional existing project card id.")
+    video_plan_parser.add_argument("--max-video-minutes", type=int, default=15, help="Maximum allowed segment length.")
+    video_plan_parser.add_argument("--output", required=True, help="Output job JSON path.")
+    video_plan_parser.add_argument("--json", action="store_true", help="Print JSON payload.")
+
+    video_process_parser = video_subparsers.add_parser("process", help="Run one authorized Phase V1 video segment.")
+    video_process_parser.add_argument("--source", required=True, help="Video/audio/subtitle file path.")
+    video_process_parser.add_argument("--time-range", required=True, help="Bounded START-END range.")
+    video_process_parser.add_argument("--topic", required=True, help="Technique topic label.")
+    video_process_parser.add_argument("--transcript", default="", help="Explicit subtitle/transcript file to reuse.")
+    video_process_parser.add_argument("--ocr-json", default="", help="Explicit OCR evidence JSON.")
+    video_process_parser.add_argument("--frames-dir", default="", help="Frame output directory when local sampling is enabled.")
+    video_process_parser.add_argument("--enable-ffmpeg-sampling", action="store_true", help="Run local ffmpeg keyframe sampling for the bounded segment.")
+    video_process_parser.add_argument("--enable-local-ocr", action="store_true", help="Run local tesseract OCR on sampled frames.")
+    video_process_parser.add_argument("--fps", type=float, default=0.5, help="Frame sampling fps for bounded keyframes.")
+    video_process_parser.add_argument("--max-frames", type=int, default=24, help="Maximum sampled frames.")
+    video_process_parser.add_argument("--linked-project-card-id", default="", help="Optional existing project card id.")
+    video_process_parser.add_argument("--max-video-minutes", type=int, default=15, help="Maximum allowed segment length.")
+    video_process_parser.add_argument("--store-db", default="", help="SQLite DB path. Defaults to study/store/study.sqlite.")
+    video_process_parser.add_argument("--summary-output", required=True, help="Phase V1 summary JSON output.")
+    video_process_parser.add_argument("--blockers-dir", default="", help="Blockers directory. Defaults to study/outputs/blockers.")
+    video_process_parser.add_argument("--json", action="store_true", help="Print JSON payload.")
 
     args = parser.parse_args(argv)
     if args.command == "doctor":
@@ -483,6 +514,46 @@ def main(argv: Sequence[str] | None = None) -> int:
         else:
             print(f"new_items: {summary.new_items}")
             print(f"skipped_existing: {summary.skipped_existing}")
+        return 0
+    if args.command == "video" and args.video_command == "plan":
+        job = build_video_job(
+            args.source,
+            time_range=args.time_range,
+            topic=args.topic,
+            max_video_minutes=int(args.max_video_minutes),
+            linked_project_card_id=args.linked_project_card_id,
+        )
+        write_video_job(job, args.output)
+        payload = job.model_dump(mode="json")
+        if args.json:
+            print(json.dumps(payload, ensure_ascii=False, indent=2))
+        else:
+            print(job.job_id)
+        return 0
+    if args.command == "video" and args.video_command == "process":
+        project_root = find_project_root(Path.cwd())
+        settings = StudySettings.from_project_root(project_root)
+        summary = run_phase_v1_video_job(
+            source=args.source,
+            time_range=args.time_range,
+            topic=args.topic,
+            transcript_path=Path(args.transcript) if args.transcript else None,
+            ocr_json_path=Path(args.ocr_json) if args.ocr_json else None,
+            frames_dir=Path(args.frames_dir) if args.frames_dir else None,
+            enable_ffmpeg_sampling=bool(args.enable_ffmpeg_sampling),
+            enable_local_ocr=bool(args.enable_local_ocr),
+            fps=float(args.fps),
+            max_frames=int(args.max_frames),
+            store_db=_store_db_path(args.store_db),
+            summary_output=args.summary_output,
+            blockers_dir=Path(args.blockers_dir) if args.blockers_dir else settings.outputs_dir / "blockers",
+            max_video_minutes=int(args.max_video_minutes),
+            linked_project_card_id=args.linked_project_card_id,
+        )
+        if args.json:
+            print(json.dumps(summary, ensure_ascii=False, indent=2))
+        else:
+            print(summary["card_id"])
         return 0
     return 1
 
