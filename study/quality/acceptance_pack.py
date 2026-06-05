@@ -77,6 +77,7 @@ def _load_evidence(root: Path) -> dict[str, Any]:
         "redefinefx_archive": lightweight / "redefinefx_archive_reports" / "summary.json",
         "g_incremental_first": lightweight / "g_liquigen_incremental_summary_first.json",
         "g_incremental_second": lightweight / "g_liquigen_incremental_summary_second.json",
+        "store_refresh": lightweight / "store_refresh_cards_summary.json",
         "audit": root / "study" / "outputs" / "STUDY-audit.json",
     }
     evidence: dict[str, Any] = {name: _read_json(path) for name, path in paths.items()}
@@ -104,6 +105,7 @@ def _render_markdown(
     redefinefx = evidence["redefinefx_archive"]
     inc_first = evidence["g_incremental_first"]
     inc_second = evidence["g_incremental_second"]
+    store_refresh = evidence["store_refresh"]
     audit = evidence["audit"]
 
     total_files = _number(summary, "total_files")
@@ -274,6 +276,7 @@ def _render_markdown(
         "Evidence:",
         f"- G-drive first run: new_items={_number(inc_first, 'new_items')}, cards_written={_number(inc_first, 'cards_written')}, archives_done={_number(inc_first, 'archives_done')}.",
         f"- G-drive second run: new_items={_number(inc_second, 'new_items')}, skipped_existing={_number(inc_second, 'skipped_existing')}.",
+        f"- Derived card refresh: refreshed={_number(store_refresh, 'cards_refreshed')}/{_number(store_refresh, 'cards_total')}, skipped={_number(store_refresh, 'cards_skipped')}.",
         "",
         "## SG9 Quality/IP",
         "",

@@ -10,6 +10,7 @@ from typing import Sequence
 
 from study.assets.catalog_feed import catalog_asset_directory
 from study.cards.embeddings import local_card_embedding
+from study.cards.refresh import refresh_store_cards
 from study.config import StudySettings
 from study.doctor import run_doctor
 from study.cards.lightweight import build_document_card, build_project_card
@@ -167,6 +168,13 @@ def main(argv: Sequence[str] | None = None) -> int:
     learn_archives_parser.add_argument("--blockers-dir", default="", help="Blockers directory. Defaults to study/outputs/blockers.")
     learn_archives_parser.add_argument("--asset-catalog", default="", help="Asset catalog JSON path. Defaults inside reports dir.")
     learn_archives_parser.add_argument("--json", action="store_true", help="Print JSON payload.")
+
+    refresh_cards_parser = subparsers.add_parser(
+        "refresh-cards",
+        help="Refresh existing lightweight TechniqueCards with current local derivation rules.",
+    )
+    refresh_cards_parser.add_argument("--store-db", default="", help="SQLite DB path. Defaults to study/store/study.sqlite.")
+    refresh_cards_parser.add_argument("--json", action="store_true", help="Print JSON payload.")
 
     kb_parser = subparsers.add_parser("kb", help="Read-only Study knowledge base commands.")
     kb_subparsers = kb_parser.add_subparsers(dest="kb_command", required=True)
@@ -389,6 +397,15 @@ def main(argv: Sequence[str] | None = None) -> int:
         else:
             print(f"archives_done: {summary.archives_done}/{summary.archives_total}")
             print(f"cards_written: {summary.cards_written}")
+        return 0
+    if args.command == "refresh-cards":
+        summary = refresh_store_cards(_store_db_path(args.store_db))
+        payload = summary.to_dict()
+        if args.json:
+            print(json.dumps(payload, ensure_ascii=False, indent=2))
+        else:
+            print(f"cards_refreshed: {summary.cards_refreshed}/{summary.cards_total}")
+            print(f"cards_skipped: {summary.cards_skipped}")
         return 0
     if args.command == "kb" and args.kb_command == "query":
         results = query_cards(_store_db_path(args.store_db), args.query, limit=int(args.limit))

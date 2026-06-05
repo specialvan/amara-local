@@ -42,6 +42,7 @@ study extract-doc --path "E:\panbaidu\rebelway基础技术进阶\week02\B-010-�
 study learn-doc --path "E:\panbaidu\韩国方舟第九期\工程\C02-Vfx-艺术家-李基成7-讲课资料-Master.pdf" --store-db study\store\study.sqlite --json
 study kb query --store-db study\store\study.sqlite --query "houdini vertex animation texture" --limit 1 --include-payload --json
 study kb query --store-db study\store\study.sqlite --query "Houdini" --limit 5 --json
+study refresh-cards --store-db study\store\study.sqlite --json
 study feedback record --store-db study\store\study.sqlite --card-id "project/58_Water_Attack/d8b00992a090" --template-id "niagara.water_attack" --used --review-passed --json
 study compare-dirs --left "E:\panbaidu\Houdini more特效第五期" --right "E:\panbaidu\houdini教程\Houdini more特效第五期" --output study\outputs\lightweight\houdini_duplicate_layout_report.json --json
 study audit --project-root . --output study\outputs\STUDY-audit.json --markdown-output study\outputs\STUDY-audit.md --json

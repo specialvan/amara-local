@@ -129,6 +129,10 @@ def test_acceptance_pack_cli_generates_sg_evidence_markdown(tmp_path, capsys):
         json.dumps({"new_items": 0, "skipped_existing": 2}),
         encoding="utf-8",
     )
+    (evidence_dir / "store_refresh_cards_summary.json").write_text(
+        json.dumps({"cards_total": 3, "cards_refreshed": 2, "cards_skipped": 1}),
+        encoding="utf-8",
+    )
     audit = tmp_path / "study" / "outputs" / "STUDY-audit.json"
     audit.write_text(
         json.dumps(
@@ -181,6 +185,7 @@ def test_acceptance_pack_cli_generates_sg_evidence_markdown(tmp_path, capsys):
     assert "payload query hit: `project/AzielArts_Material/be4b24c519e3`" in markdown
     assert "payload config entries: 191" in markdown
     assert "Local embedding fallback query hit: `project/Water/abc`; matched fields: `title`, `embedding`" in markdown
+    assert "Derived card refresh: refreshed=2/3, skipped=1" in markdown
     assert "UE config entries: 4" in markdown
     assert "map references: 1" in markdown
     assert "SG3 Transcription" in markdown

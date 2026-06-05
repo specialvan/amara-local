@@ -15,11 +15,11 @@
 | --- | --- |
 | PRD + 任务清单 | ✅ 完成（`study/PRD.md`、`study/TASK-BACKLOG.md`） |
 | 源资料盘点 | ✅ 完成（实测六目录，见 PRD §2） |
-| **代码（study/ingest/parse/...）** | 🟡 已启动：S01/S02/S03 完成；RedefineFX 轻量 S04/S05/S06 跑通；月神/方舟小包已试跑；小行星 S09 catalog 已产出且 amara_local 可读；S16 轻量工程/文档模板候选可用但非完整多模态卡；S17 只读联调、payload 检索与本地 embedding 兜底检索可用；S18 增量轻量路径可用；S19 本地反馈回写可用 |
+| **代码（study/ingest/parse/...）** | 🟡 已启动：S01/S02/S03 完成；RedefineFX 轻量 S04/S05/S06 跑通；月神/方舟小包已试跑；小行星 S09 catalog 已产出且 amara_local 可读；S16 轻量工程/文档模板候选可用但非完整多模态卡；S17 只读联调、payload 检索与本地 embedding 兜底检索可用；S18 增量轻量路径与派生卡刷新可用；S19 本地反馈回写可用 |
 | Codex 处理几百 G | 🟡 仅轻量工程/文档路径启动；视频转录/OCR/VLM 暂缓 |
 | Opus 验收 | ⏳ 未开始 |
 
-**一句话**：基础包、doctor、SQLite schema、轻量 inventory/queue/unpack/doc/project inspector、文本层 PDF 抽取、`.uproject` 轻量清单、archive 批处理、资产候选编目、本地 kb query、amara_local 只读消费端、payload 检索、本地 embedding 兜底检索、轻量工程/文档模板候选、轻量增量 ingest、S10 现成字幕复用解析和 S19 本地反馈回写已建立；RedefineFX 7 个 zip 已全部轻量处理（5 张 LiquiGen 工程卡 + 3 个 FBX 资产候选，0 blocker），韩国方舟 C02 PDF 文本层已能推断 Houdini VAT 模板候选，月神/方舟小型工程包已跑出资产/文档卡与 hython blockers，G 盘 UE 工程已跑出 filename-level Content/Config 清单，小行星资产目录已产 74 条共享记录并被 amara_local 查询命中。下一步扩大工程包覆盖或做验收材料，不启动视频转录。
+**一句话**：基础包、doctor、SQLite schema、轻量 inventory/queue/unpack/doc/project inspector、文本层 PDF 抽取、`.uproject` 轻量清单、archive 批处理、资产候选编目、本地 kb query、amara_local 只读消费端、payload 检索、本地 embedding 兜底检索、轻量工程/文档模板候选、轻量增量 ingest、派生卡刷新、S10 现成字幕复用解析和 S19 本地反馈回写已建立；RedefineFX 7 个 zip 已全部轻量处理（5 张 LiquiGen 工程卡 + 3 个 FBX 资产候选，0 blocker），韩国方舟 C02 PDF 文本层已能推断 Houdini VAT 模板候选，月神/方舟小型工程包已跑出资产/文档卡与 hython blockers，G 盘 UE 工程已跑出 filename-level Content/Config 清单，小行星资产目录已产 74 条共享记录并被 amara_local 查询命中。下一步扩大工程包覆盖或做验收材料，不启动视频转录。
 
 ### 本轮新增证据
 
@@ -40,6 +40,7 @@
 - `study/outputs/lightweight/redefinefx_template_query_water_attack.json`：`niagara water_attack` 查询命中 `project/58_Water_Attack/d8b00992a090`，`technique_tags` 含 `fx.water_attack`，`maps_to_templates` 含 `niagara.water_attack`，`embedding_ref` 为本地 `vec://study/local-hash/...`。
 - `study/outputs/lightweight/redefinefx_embedding_fallback_query.json`：`water attack impact` 在严格全 token 检索为空时走本地 `local-hash` embedding 兜底，命中 `project/58_Water_Attack/d8b00992a090`，`matched_fields` 含 `embedding`。
 - `study/outputs/lightweight/ark_pdf_template_query_vat_houdini.json`：`houdini vertex animation texture` 查询命中韩国方舟 C02 PDF 卡 `doc/C02-Vfx-艺术家-李基成7-讲课资料-Master/34a9e1a9f4a9`，`tools` 含 `Houdini`，`technique_tags` 含 `doc.houdini`/`fx.vertex_animation_texture`，`maps_to_templates` 含 `houdini.vertex_animation_texture`。
+- `study/outputs/lightweight/store_refresh_cards_summary.json`：`study refresh-cards` 对当前真实 store 做派生字段刷新，`cards_total=14/cards_refreshed=12/cards_skipped=2`；跳过项记录缺失源路径原因，不伪造结果。
 - `study/outputs/lightweight/g_liquigen_template_query_material_lookdev.json`：`material_lookdev ray_tracing` 查询命中 `project/AzielArts_Material/be4b24c519e3`，`maps_to_templates` 含 `ue.material_lookdev`、`ue.level_map_setup`、`ue.render_ray_tracing`，payload assets 为 200 条 UE filename sample，`embedding_ref` 为本地 `vec://study/local-hash/...`。
 - `study/outputs/lightweight/redefinefx_incremental_summary_first.json` / `redefinefx_incremental_summary_second.json`：增量 ingest 首跑吸收 7 项，二跑跳过 7 项且不重算。
 - `study/outputs/lightweight/ark_incremental_summary_first.json` / `ark_incremental_summary_second.json`：韩国方舟轻量增量首跑吸收 17 项（1 张文档卡、29 个资产记录，PDF 写 blocker），二跑跳过 17 项且不重算。
@@ -50,7 +51,7 @@
 - `study/outputs/lightweight/rebelway_srt_kb_query_noise.json`：本地 KB 查询命中 `subtitle.reuse` 字幕卡 `doc/B-010-噪声控制noise controls-中文/3b7c5a887078`。
 - `study/outputs/lightweight/ark_pdf_text_layer_learning_evidence.json`：韩国方舟 2 份 PDF 通过本地文本层抽取入库；检索会归一化 `V\nA\nT` 这类 PDF 断行 token，`VAT Houdini` 可命中 C02 PDF 卡；没有启用 OCR。
 - `study/outputs/lightweight/default_source_subtitle_discovery.json`：当前默认六源未发现独立 `.srt/.vtt/.ass/.ssa/.smi/.lrc` 字幕文件；韩国方舟“原声字幕”目前是视频目录，不能当作轻量字幕复用。
-- `study/outputs/STUDY-audit.json` / `study/outputs/STUDY-audit.md`：`study audit` 质量/IP 审计为 `pass`，覆盖 local-first、外部 API/VLM 关闭、runtime 路径在 `study/`、gitignore runtime/IP 保护、六源存在、关键 evidence 存在，并确认 20 个 blocker 报表含 source/kind/content_hash/reason、125 个 JSON evidence 文件无未脱敏敏感值；本轮 `python -m pytest -q` 为 66 passed，覆盖率命令为 66 passed / total 90%。
+- `study/outputs/STUDY-audit.json` / `study/outputs/STUDY-audit.md`：`study audit` 质量/IP 审计为 `pass`，覆盖 local-first、外部 API/VLM 关闭、runtime 路径在 `study/`、gitignore runtime/IP 保护、六源存在、关键 evidence 存在，并确认 20 个 blocker 报表含 source/kind/content_hash/reason、126 个 JSON evidence 文件无未脱敏敏感值；本轮 `python -m pytest -q` 为 68 passed，覆盖率命令为 68 passed / total 90%。
 - `study/outputs/STUDY-acceptance-pack.md`：由 `study acceptance-pack` 可重复生成；按 SG1–SG9 串起轻量证据，并明确 SG3 转录、SG4 OCR、SG5 多模态卡因当前用户指令暂缓/未满足。
 - `study/outputs/lightweight/water_attack_feedback_record.json`：本地记录 RedefineFX 水攻击卡被 `niagara.water_attack` 模板使用并通过 review。
 - `study/outputs/lightweight/water_attack_feedback_query.json`：反馈后查询 `Water Attack` 命中同一卡，`feedback_score=3.5`，卡片已标为 `curated`。
@@ -90,7 +91,7 @@
 ## 7. Opus 进来该做什么
 
 - **当前优先级**：用户已明确“视频转录成文本的繁重任务先不做，先学习轻量的工程文件、文档内容”。后续会话不要直接启动 S11/S12/S13/S14；先继续 S04/S05/S06/S07/S08 的轻量工程/文档路径。
-- **若继续执行**：`src/amara_local/knowledge/retrieve.py` 与 `src/amara_local/assets/catalog.py` 已有只读消费端；`retrieve_techniques()` 默认包含 `project_graph`/`narration`/`assets`/`maps_to_templates`/`embedding_ref` payload，CLI 侧用 `study kb query --include-payload` 显式输出完整字段；检索语料包含 `maps_to_templates` 和 `assets`，严格词面匹配为空时会用本地 `local-hash` embedding 加部分字段命中兜底。`study ingest --incremental` 已有轻量状态文件，`.srt/.vtt/.ass/.ssa` 可复用成带时间戳 narration，文本层 PDF 可本地抽取入库并从文本推断 Houdini/VAT/noise 等轻量模板候选，`.uproject` 可生成 filename-level UE 清单与 Config `.ini` 摘要（敏感键值 redacted），工程卡会从轻量信号推断模板候选并写入本地 `local-hash` embedding，`study feedback record` 可把 card/template 使用反馈写入本地 SQLite 并影响检索排序。下一步可继续扩大月神/方舟/G 盘工程包覆盖，或准备 S20/S21 验收材料；`.hip/.hda/.hiplc` 无 hython 时继续写 blocker，不伪造节点图。
+- **若继续执行**：`src/amara_local/knowledge/retrieve.py` 与 `src/amara_local/assets/catalog.py` 已有只读消费端；`retrieve_techniques()` 默认包含 `project_graph`/`narration`/`assets`/`maps_to_templates`/`embedding_ref` payload，CLI 侧用 `study kb query --include-payload` 显式输出完整字段；检索语料包含 `maps_to_templates` 和 `assets`，严格词面匹配为空时会用本地 `local-hash` embedding 加部分字段命中兜底。`study ingest --incremental` 已有轻量状态文件，`.srt/.vtt/.ass/.ssa` 可复用成带时间戳 narration，文本层 PDF 可本地抽取入库并从文本推断 Houdini/VAT/noise 等轻量模板候选，`.uproject` 可生成 filename-level UE 清单与 Config `.ini` 摘要（敏感键值 redacted），工程卡会从轻量信号推断模板候选并写入本地 `local-hash` embedding；`study refresh-cards` 可用当前推断规则刷新已有 store 卡片且保留稳定 card_id/embedding_ref；`study feedback record` 可把 card/template 使用反馈写入本地 SQLite 并影响检索排序。下一步可继续扩大月神/方舟/G 盘工程包覆盖，或准备 S20/S21 验收材料；`.hip/.hda/.hiplc` 无 hython 时继续写 blocker，不伪造节点图。
 - **若 Codex 跑过**：读 `study/outputs/STUDY-acceptance-pack.md`（S21 产物），按 **PRD §9 SG1–SG9** 逐条验收：
   - SG1 盘点去重 · SG2 工程解析出 high 卡 · SG3 转录 · SG4 OCR · SG5 多模态卡 · SG6 资产馈送 amara_local · SG7 跨工程检索联调 · SG8 增量学习 · SG9 质量/IP。
   - 验收报告落 `claude-review/`。**不得为凑数接受低质卡片**。
@@ -120,6 +121,7 @@
 - [x] S20 基础质量/IP 审计：`study audit` 可生成 JSON/Markdown 报告，真实项目审计当前为 `pass`，并覆盖 blocker 报表完整性与 JSON evidence 敏感值脱敏检查；最终 SG9 仍需纳入 Opus 验收包。
 - [x] S21 验收包草案：`study acceptance-pack` 可重复生成 `study/outputs/STUDY-acceptance-pack.md` 并串起 SG1–SG9 当前证据；重任务闸门仍按 deferred/not satisfied 标注。
 - [x] S16 轻量模板候选 + 本地 embedding：工程卡可根据文件名/插件/Config/Content 路径推断 `maps_to_templates`，文档/字幕卡可根据文本层内容推断 Houdini/VAT/noise 等轻量模板候选，可通过模板候选或资产路径检索，并写入 `vec://study/local-hash/<card_id>` 与 SQLite 64 维本地向量；完整多模态卡仍未完成。
+- [x] S18 派生卡刷新：`study refresh-cards` 可对现有 store 重新派生工程/文档卡字段与本地 embedding，保留原 `card_id`/`embedding_ref`，缺源项写入 skipped 原因。
 - [x] 最快复利闭环：RedefineFX 水攻击工程已入本地 kb query，并可被 amara_local `knowledge.retrieve` 查到。
 - [x] S17 payload/兜底检索：UE `AzielArts_Material` 卡可通过 `RayTracing EditorStartupMap` 命中，并返回 Config/Content 轻量 payload 给 amara_local 消费；RedefineFX 水攻击卡可在 `"water attack impact"` 这类多余 token 查询下通过本地 embedding 兜底命中。
 - [ ] 首轮跑完 Opus 按 SG1–SG9 验收。

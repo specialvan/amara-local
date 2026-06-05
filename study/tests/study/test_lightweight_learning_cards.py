@@ -2,9 +2,11 @@ import json
 
 from study import cli
 from study.cards.lightweight import build_document_card, build_project_card
+from study.cards.refresh import refresh_store_cards
 from study.ingest.inventory import sha256_file
 from study.parse.documents import extract_document_text
 from study.parse.project_files import inspect_project_file
+from study.store.models import TechniqueCard
 from study.store.sqlite_store import StudyStore
 
 
@@ -161,3 +163,63 @@ def test_learn_doc_cli_writes_card_to_store(tmp_path, capsys):
     assert stored.embedding_ref == f"vec://study/local-hash/{stored.card_id}"
     assert embedding is not None
     assert len(embedding) == 64
+
+
+def test_refresh_store_cards_rebuilds_document_templates_without_changing_card_id(tmp_path):
+    document = tmp_path / "vat_notes.md"
+    document.write_text("V\nA\nT\nHoudini\nSideFX", encoding="utf-8")
+    content_hash = sha256_file(document)
+    old_card = TechniqueCard(
+        card_id=f"doc/{document.stem}/legacy",
+        title="Old VAT Notes",
+        source={"path": str(document), "kind": "doc"},
+        content_hash=content_hash,
+        technique_tags=["doc.lightweight"],
+        executable_confidence="low",
+        embedding_ref="vec://study/local-hash/legacy",
+    )
+    db_path = tmp_path / "study.sqlite"
+    store = StudyStore(db_path)
+    store.initialize()
+    store.upsert_card(old_card)
+
+    summary = refresh_store_cards(db_path)
+
+    stored = StudyStore(db_path).get_card(old_card.card_id)
+    embedding = StudyStore(db_path).get_embedding(old_card.card_id)
+    assert summary.cards_refreshed == 1
+    assert summary.refreshed_card_ids == [old_card.card_id]
+    assert stored is not None
+    assert stored.card_id == old_card.card_id
+    assert stored.tools == ["Houdini"]
+    assert "fx.vertex_animation_texture" in stored.technique_tags
+    assert stored.maps_to_templates == ["houdini.vertex_animation_texture"]
+    assert stored.embedding_ref == old_card.embedding_ref
+    assert embedding is not None
+    assert len(embedding) == 64
+
+
+def test_refresh_cards_cli_reports_refresh_summary(tmp_path, capsys):
+    document = tmp_path / "vat_notes.md"
+    document.write_text("V\nA\nT\nHoudini\nSideFX", encoding="utf-8")
+    old_card = TechniqueCard(
+        card_id=f"doc/{document.stem}/legacy",
+        title="Old VAT Notes",
+        source={"path": str(document), "kind": "doc"},
+        content_hash=sha256_file(document),
+        technique_tags=["doc.lightweight"],
+        executable_confidence="low",
+        embedding_ref="vec://study/local-hash/legacy",
+    )
+    db_path = tmp_path / "study.sqlite"
+    store = StudyStore(db_path)
+    store.initialize()
+    store.upsert_card(old_card)
+
+    exit_code = cli.main(["refresh-cards", "--store-db", str(db_path), "--json"])
+
+    payload = json.loads(capsys.readouterr().out)
+    assert exit_code == 0
+    assert payload["cards_total"] == 1
+    assert payload["cards_refreshed"] == 1
+    assert payload["refreshed_card_ids"] == [old_card.card_id]
