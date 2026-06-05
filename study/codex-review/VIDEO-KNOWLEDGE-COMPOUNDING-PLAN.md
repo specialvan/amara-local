@@ -195,7 +195,7 @@ VLM 产物是 `vlm_notes`：节点布局、连接关系、界面状态、视觉�
 
 评审时应读取：
 
-1. 本方案：`study/opus-review/VIDEO-KNOWLEDGE-COMPOUNDING-PLAN.md`
+1. 本方案：`study/codex-review/VIDEO-KNOWLEDGE-COMPOUNDING-PLAN.md`
 2. 当前 Study 评审：`study/opus-review/SG1-SG9-REVIEW.md`
 3. 当前验收包：`study/outputs/STUDY-acceptance-pack.md`
 4. 当前审计：`study/outputs/STUDY-audit.md`
