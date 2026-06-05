@@ -16,13 +16,46 @@ def assert_not_protected(path: str) -> None:
         raise ValueError(f"Protected asset cannot be modified: {path}")
 
 
+def assert_plan_safe(plan: dict) -> None:
+    if plan is None:
+        raise ValueError("Plan cannot be None")
+
+    for write in plan.get("writes", []):
+        write_path = _write_path(write)
+        if write_path is None:
+            raise ValueError(f"Write entry must include a path: {write}")
+
+        if isinstance(write, dict) and write.get("asserted_scope") is not True:
+            raise ValueError(
+                f"Write entry must set asserted_scope=True: {write_path}"
+            )
+
+        assert_not_protected(write_path)
+        assert_write_scope(write_path)
+
+
 def validate_plan(plan: dict) -> None:
     if plan is None:
         raise ValueError("Plan cannot be None")
 
+    if isinstance(plan, dict) and "writes" in plan:
+        assert_plan_safe(plan)
+        return
+
     for path in _iter_game_paths(plan):
         assert_not_protected(path)
         assert_write_scope(path)
+
+
+def _write_path(write: Any) -> str | None:
+    if isinstance(write, str):
+        return write
+
+    if isinstance(write, dict):
+        path = write.get("path")
+        return path if isinstance(path, str) else None
+
+    return None
 
 
 def _iter_game_paths(value: Any) -> Iterator[str]:
