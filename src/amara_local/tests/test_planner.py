@@ -67,7 +67,7 @@ def test_build_operation_plan_returns_safe_dry_run_plan():
             "location": {"x": 100.0, "y": 200.0, "z": 0.0},
         }
     ]
-    assert plan["operations"] == [
+    assert plan["operations"][:3] == [
         {
             "kind": "ensure_folder",
             "tool": "toolset_registry.toolsets.core.asset.AssetTools.create_folder",
@@ -86,20 +86,35 @@ def test_build_operation_plan_returns_safe_dry_run_plan():
             "arguments": {"path": "/Game/AI_Drafts/Reports/"},
             "write_path": "/Game/AI_Drafts/Reports/",
         },
-        {
-            "kind": "instantiate_niagara_template",
-            "template": "niagara.ink_impact",
-            "target_path": "/Game/AI_Drafts/Niagara/NS_SHOT_AI_INK_IMPACT_001",
-            "params": {"intensity": 0.8, "burst": 180},
-        },
-        {
-            "kind": "create_sequence_template",
-            "template": "camera.push_in",
-            "target_path": "/Game/AI_Drafts/Sequences/LS_SHOT_AI_INK_IMPACT_001",
-            "duration_seconds": 5,
-            "camera": {"type": "push_in", "focal_mm": 50, "look_at": "hero"},
-        },
     ]
+    assert all(operation.get("tool") for operation in plan["operations"])
+    assert all(
+        isinstance(operation.get("arguments"), dict)
+        for operation in plan["operations"]
+    )
+    assert [operation["kind"] for operation in plan["operations"][3:]] == [
+        "inspect_niagara_system_schema",
+        "create_niagara_system",
+        "inspect_niagara_system_topology",
+        "set_ink_impact_params",
+        "inspect_niagara_compile_state",
+        "create_push_in_sequence",
+        "open_push_in_sequence",
+        "set_push_in_display_rate",
+        "set_push_in_playback_range",
+        "set_push_in_work_range",
+    ]
+    assert plan["operations"][4]["arguments"] == {
+        "assetName": "NS_SHOT_AI_INK_IMPACT_001",
+        "assetPath": "/Game/AI_Drafts/Niagara",
+        "templateSystem": {
+            "refPath": "/Game/AI_Drafts/Templates/NS_InkImpact_Template"
+        },
+    }
+    assert plan["operations"][8]["arguments"] == {
+        "package_path": "/Game/AI_Drafts/Sequences",
+        "asset_name": "LS_SHOT_AI_INK_IMPACT_001",
+    }
     assert plan["rollback"] == {
         "new_actors": [],
         "assets": [

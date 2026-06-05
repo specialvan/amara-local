@@ -7,6 +7,7 @@ from typing import Any
 
 from amara_local.config import WRITE_SCOPE
 from amara_local.safety import assert_plan_safe
+from amara_local.templates import bind_template_operations
 
 
 CREATE_FOLDER_TOOL = "toolset_registry.toolsets.core.asset.AssetTools.create_folder"
@@ -49,19 +50,13 @@ def build_operation_plan(
             _ensure_folder_operation(f"{write_scope}Sequences/"),
             _ensure_folder_operation(f"{write_scope}Niagara/"),
             _ensure_folder_operation(f"{write_scope}Reports/"),
-            {
-                "kind": "instantiate_niagara_template",
-                "template": (shot_spec.get("fx") or {}).get("template"),
-                "target_path": niagara_path,
-                "params": (shot_spec.get("fx") or {}).get("params", {}),
-            },
-            {
-                "kind": "create_sequence_template",
-                "template": "camera.push_in",
-                "target_path": sequence_path,
-                "duration_seconds": shot_spec.get("duration_seconds"),
-                "camera": shot_spec.get("camera", {}),
-            },
+            *bind_template_operations(
+                fx=shot_spec.get("fx") or {},
+                camera=shot_spec.get("camera") or {},
+                niagara_path=niagara_path,
+                sequence_path=sequence_path,
+                duration_seconds=shot_spec.get("duration_seconds"),
+            ),
         ],
         "rollback": {
             "new_actors": [],
