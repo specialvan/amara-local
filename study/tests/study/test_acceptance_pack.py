@@ -49,6 +49,33 @@ def test_acceptance_pack_cli_generates_sg_evidence_markdown(tmp_path, capsys):
         json.dumps({"pdfs_learned": [{"card_id": "doc/C02/pdf"}]}),
         encoding="utf-8",
     )
+    (evidence_dir / "redefinefx_template_query_water_attack.json").write_text(
+        json.dumps(
+            {
+                "results": [
+                    {
+                        "card_id": "project/Water/abc",
+                        "maps_to_templates": ["niagara.water_attack"],
+                    }
+                ]
+            }
+        ),
+        encoding="utf-8",
+    )
+    (evidence_dir / "g_liquigen_template_query_material_lookdev.json").write_text(
+        json.dumps(
+            {
+                "results": [
+                    {
+                        "card_id": "project/AzielArts_Material/be4b24c519e3",
+                        "maps_to_templates": ["ue.material_lookdev", "ue.level_map_setup"],
+                        "assets": ["Content/Materials/M_Water.uasset"],
+                    }
+                ]
+            }
+        ),
+        encoding="utf-8",
+    )
     (evidence_dir / "g_liquigen_azielarts_uproject_manifest.json").write_text(
         json.dumps(
             {
@@ -125,5 +152,7 @@ def test_acceptance_pack_cli_generates_sg_evidence_markdown(tmp_path, capsys):
     assert "map references: 1" in markdown
     assert "SG3 Transcription" in markdown
     assert "Status: deferred by user instruction." in markdown
+    assert "Template candidate query hit: `project/Water/abc` -> `niagara.water_attack`" in markdown
+    assert "UE template candidate query hit: `project/AzielArts_Material/be4b24c519e3` -> `ue.material_lookdev`, `ue.level_map_setup`; payload assets: 1" in markdown
     assert "Sensitive evidence redaction: 7 JSON evidence file(s) checked" in markdown
     assert "not a final SG1-SG9 pass" in markdown

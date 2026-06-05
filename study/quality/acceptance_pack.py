@@ -68,6 +68,8 @@ def _load_evidence(root: Path) -> dict[str, Any]:
         "amara_local_integration": lightweight / "amara_local_integration_evidence.json",
         "ue_payload_query": lightweight / "g_liquigen_azielarts_payload_query.json",
         "ark_pdf_text": lightweight / "ark_pdf_text_layer_learning_evidence.json",
+        "redefinefx_template_query": lightweight / "redefinefx_template_query_water_attack.json",
+        "ue_template_query": lightweight / "g_liquigen_template_query_material_lookdev.json",
         "ue_learning": lightweight / "g_liquigen_azielarts_uproject_learning_evidence.json",
         "ue_manifest": lightweight / "g_liquigen_azielarts_uproject_manifest.json",
         "redefinefx_archive": lightweight / "redefinefx_archive_reports" / "summary.json",
@@ -91,6 +93,8 @@ def _render_markdown(
     amara = evidence["amara_local_integration"]
     ue_payload_query = evidence["ue_payload_query"]
     pdf = evidence["ark_pdf_text"]
+    redefinefx_template_query = evidence["redefinefx_template_query"]
+    ue_template_query = evidence["ue_template_query"]
     ue_learning = evidence["ue_learning"]
     ue_manifest = evidence["ue_manifest"]
     redefinefx = evidence["redefinefx_archive"]
@@ -119,6 +123,21 @@ def _render_markdown(
     )
     asset_path = _first_nested(amara, ["asset_query", "results", 0, "asset_path"], "missing")
     pdf_cards = len(pdf.get("pdfs_learned", [])) if isinstance(pdf, dict) and isinstance(pdf.get("pdfs_learned"), list) else 0
+    template_card = _first_nested(redefinefx_template_query, ["results", 0, "card_id"], "missing")
+    template_candidates = _first_nested(
+        redefinefx_template_query,
+        ["results", 0, "maps_to_templates"],
+        [],
+        expected=list,
+    )
+    ue_template_card = _first_nested(ue_template_query, ["results", 0, "card_id"], "missing")
+    ue_template_candidates = _first_nested(
+        ue_template_query,
+        ["results", 0, "maps_to_templates"],
+        [],
+        expected=list,
+    )
+    ue_template_assets = _first_nested(ue_template_query, ["results", 0, "assets"], [], expected=list)
     ue_card = _string(ue_learning.get("card_id", "missing")) if isinstance(ue_learning, dict) else "missing"
     ue_metadata = _first_nested(ue_manifest, ["metadata"], {}, expected=dict)
     if not ue_metadata:
@@ -197,6 +216,8 @@ def _render_markdown(
         "",
         "Evidence:",
         f"- Existing lightweight PDF/document evidence includes {pdf_cards} learned PDF card(s).",
+        f"- Template candidate query hit: `{template_card}` -> {_format_code_list(template_candidates)}.",
+        f"- UE template candidate query hit: `{ue_template_card}` -> {_format_code_list(ue_template_candidates)}; payload assets: {len(ue_template_assets)}.",
         "- Existing cards are not full narration/OCR/VLM timeline-aligned multimodal cards.",
         "",
         "## SG6 Asset Feed",
@@ -255,6 +276,12 @@ def _number(payload: Any, key: str) -> int:
         return 0
     value = payload.get(key, 0)
     return int(value) if isinstance(value, int | float) else 0
+
+
+def _format_code_list(values: list[Any]) -> str:
+    if not values:
+        return "`missing`"
+    return ", ".join(f"`{_string(value)}`" for value in values)
 
 
 def _string(value: Any) -> str:

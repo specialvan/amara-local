@@ -70,6 +70,8 @@ def _score_card(card: TechniqueCard, tokens: list[str]) -> tuple[float, list[str
         "source": json.dumps(card.source, ensure_ascii=False),
         "project_graph": json.dumps(card.project_graph, ensure_ascii=False),
         "narration": json.dumps(card.narration, ensure_ascii=False),
+        "maps_to_templates": " ".join(card.maps_to_templates),
+        "assets": " ".join(card.assets),
     }
     matched: list[str] = []
     score = 0.0
@@ -101,6 +103,8 @@ def _field_weight(field: str) -> float:
         "technique_tags": 3.0,
         "tools": 2.0,
         "project_graph": 1.5,
+        "maps_to_templates": 2.5,
+        "assets": 1.5,
         "narration": 1.0,
         "source": 0.5,
     }.get(field, 1.0)

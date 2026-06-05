@@ -20,6 +20,51 @@ def test_build_project_card_from_liquigen_inspection(tmp_path):
     assert card.executable_confidence == "high"
     assert card.project_graph["project_type"] == "liquigen"
     assert card.project_graph["metadata"]["app_id"] == "liquigen"
+    assert "fx.water_attack" in card.technique_tags
+    assert "niagara.water_attack" in card.maps_to_templates
+
+
+def test_build_project_card_infers_ue_template_candidates_from_lightweight_manifest(tmp_path):
+    project_file = tmp_path / "AzielArts_Material.uproject"
+    project_file.write_text(
+        json.dumps(
+            {
+                "FileVersion": 3,
+                "EngineAssociation": "5.6",
+                "Plugins": [{"Name": "Niagara", "Enabled": True}],
+            }
+        ),
+        encoding="utf-8",
+    )
+    (tmp_path / "Config").mkdir()
+    (tmp_path / "Config" / "DefaultEngine.ini").write_text(
+        "\n".join(
+            [
+                "[/Script/EngineSettings.GameMapsSettings]",
+                "EditorStartupMap=/Game/Maps/Showcase.Showcase",
+                "[/Script/Engine.RendererSettings]",
+                "r.RayTracing=True",
+            ]
+        ),
+        encoding="utf-8",
+    )
+    (tmp_path / "Content" / "Materials").mkdir(parents=True)
+    (tmp_path / "Content" / "Maps").mkdir(parents=True)
+    (tmp_path / "Content" / "Materials" / "M_Water.uasset").write_bytes(b"asset")
+    (tmp_path / "Content" / "Maps" / "Showcase.umap").write_bytes(b"map")
+    inspection = inspect_project_file(project_file)
+
+    card = build_project_card(inspection, content_hash=sha256_file(project_file))
+
+    assert "ue.materials" in card.technique_tags
+    assert "ue.maps" in card.technique_tags
+    assert "ue.ray_tracing" in card.technique_tags
+    assert card.maps_to_templates == [
+        "niagara.fx_system",
+        "ue.material_lookdev",
+        "ue.level_map_setup",
+        "ue.render_ray_tracing",
+    ]
 
 
 def test_build_document_card_from_extracted_text(tmp_path):

@@ -132,3 +132,29 @@ def test_query_cards_matches_fragmented_pdf_text_tokens(tmp_path):
 
     assert [result.card.card_id for result in results] == ["doc/vat"]
     assert "narration" in results[0].matched_fields
+
+
+def test_query_cards_searches_template_candidates_and_asset_refs(tmp_path):
+    store = StudyStore(tmp_path / "study.sqlite")
+    store.initialize()
+    store.upsert_card(
+        TechniqueCard(
+            card_id="project/water",
+            title="58_Water_Attack",
+            source={"path": "study/work/58_Water_Attack.liquigen", "kind": "project_file"},
+            content_hash="sha256:" + "f" * 64,
+            tools=["LiquiGen"],
+            technique_tags=["project.liquigen"],
+            maps_to_templates=["niagara.water_attack"],
+            assets=["Content/Materials/M_Water.uasset"],
+            executable_confidence="high",
+        )
+    )
+
+    template_results = query_cards(tmp_path / "study.sqlite", "niagara water_attack", limit=3)
+    asset_results = query_cards(tmp_path / "study.sqlite", "M_Water", limit=3)
+
+    assert [result.card.card_id for result in template_results] == ["project/water"]
+    assert "maps_to_templates" in template_results[0].matched_fields
+    assert [result.card.card_id for result in asset_results] == ["project/water"]
+    assert "assets" in asset_results[0].matched_fields
