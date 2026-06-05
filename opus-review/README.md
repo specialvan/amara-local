@@ -10,6 +10,7 @@
 | 文件 | 对象 | 状态 |
 | --- | --- | --- |
 | [amara_local/2026-06-05-codex-work-review.md](amara_local/2026-06-05-codex-work-review.md) | amara_local V1 Codex 首轮产出 | ✅ 完成 |
+| study/（另一条评审线） | study 持续学习知识引擎 | ✅ 独立评审已完成（另一 commit） |
 
 ## 快速结论
 
