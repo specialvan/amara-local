@@ -17,7 +17,7 @@
 | --- | --- |
 | PRD + 任务清单 | ✅ `PRD.md` + `TASK-BACKLOG.md` |
 | 代码 | 🟡 S01–S03 骨架完整；轻量栈全通（inventory/queue/unpack/doc/project）；轻量工程卡入库；增量/反馈回路可用；视频 Phase V1 授权片段闭环已具备 |
-| 测试 | ✅ Phase V1 focused 20 passed；审计工具核 IP 红线 |
+| 测试 | ✅ Video focused 22 passed；审计工具核 IP 红线 |
 | 视频转录/OCR/VLM | 🟡 fixture/授权片段路径已实现字幕/OCR/时间线/卡片/反馈/验收包；真实源视频重任务仍需用户显式授权 |
 | Opus 验收 | ✅ 首轮 SG6/SG7/SG8/SG9 轻量通过；SG1/SG2 partial；SG3/SG4 deferred；SG5 未满足 |
 
@@ -90,7 +90,7 @@ amara_local 只读消费本工程 `study/store/`（knowledge/retrieve.py + asset
 ## 9. 下一步
 
 - [ ] 用户授权真实 5–15 分钟片段后，按 Phase V1 命令跑真实视频证据闭环
-- [ ] 设计 Phase V2 单门课扩展：批次队列、成本统计、失败 blocker 汇总、Opus 验收包
+- [ ] 基于 `study video batch-plan` 继续实现 Phase V2 batch process：消费 pending queue、写 per-job summary、汇总 done/blocked/pending
 - [ ] 继续扩大月神/方舟/G 盘工程包覆盖（轻量 archive 批处理）
 
 ## 10. 记忆

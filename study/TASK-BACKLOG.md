@@ -45,6 +45,7 @@
 - [ ] **S05 队列与去重**：`ingest/queue.py` 生成 IngestItem 队列，内容哈希去重，按 PRD §2 优先级排序（工程>有字幕>攻击动效>其它视频）。
   - 验收：队列去重正确；优先级排序符合预期。依赖：S04。
   - 当前证据：轻量队列默认跳过 video/audio；支持 `--max-bytes` 避免巨型 zip 入队。RedefineFX 7、月神 11、方舟 17 个轻量项已入队；默认六源轻量队列 117 项（34 project_zip、1 project_file、3 doc、2 pdf、77 asset），无 video/audio。
+  - 视频 Phase V2 补充：已新增 `study video batch-plan`，从显式 manifest 生成多片段 pending `VideoJob` 队列和成本摘要；支持单段 `--max-video-minutes`、总量 `--max-total-minutes`，默认拒绝 VLM tier。该命令只计划，不处理视频。
 
 ## Epic S2 · 工程文件解析（Tier A，最高价值）
 

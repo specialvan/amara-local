@@ -11,6 +11,7 @@
 - `VIDEO-KNOWLEDGE-COMPOUNDING-PLAN.md`：Codex 根据用户确认的 B 方案整理的视频知识复利方案。该文档用于提交给 Opus 评审，不是 Opus 的评审结论。
 - `PHASE-V1-VIDEO-IMPLEMENTATION-PLAN.md`：Codex Phase V1 可执行实施计划，拆分 VSG1-VSG7 任务、文件边界、测试命令和端到端验收命令。
 - `PHASE-V1-VIDEO-IMPLEMENTATION-STATUS.md`：Codex Phase V1 已实施状态、提交链路、fixture 证据、测试结果和剩余限制。
+- `PHASE-V2-VIDEO-BATCH-GOVERNANCE.md`：Codex Phase V2 批次治理记录，说明 `study video batch-plan` 的 manifest、成本闸门、输出和下一步。
 
 ## 追责边界
 
