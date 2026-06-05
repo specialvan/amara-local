@@ -67,6 +67,7 @@ def _inspect_uproject(path: Path) -> ProjectFileInspection:
 def _scan_ue_project_manifest(project_dir: Path, *, limit: int = 200) -> dict[str, object]:
     config_files = _relative_files(project_dir / "Config", project_dir, {".ini"}, limit=limit)
     plugin_descriptors = _relative_files(project_dir / "Plugins", project_dir, {".uplugin"}, limit=limit)
+    source_rule_files = _source_rule_files(project_dir, limit=limit)
     ue_asset_paths = _relative_files(project_dir / "Content", project_dir, {".uasset", ".umap"}, limit=None)
     config_summary = _summarize_ini_configs(project_dir, config_files)
     ue_assets = [
@@ -85,6 +86,8 @@ def _scan_ue_project_manifest(project_dir: Path, *, limit: int = 200) -> dict[st
         "config_files": config_files,
         "plugin_descriptors": plugin_descriptors,
         "plugin_descriptor_details": _summarize_plugin_descriptors(project_dir, plugin_descriptors),
+        "source_rule_files": source_rule_files,
+        "source_rule_details": _summarize_source_rule_files(project_dir, source_rule_files),
         "config_summary": config_summary,
         "map_references": _map_references(config_summary["entries"]),
         "ue_assets": ue_assets,
@@ -94,6 +97,81 @@ def _scan_ue_project_manifest(project_dir: Path, *, limit: int = 200) -> dict[st
         "asset_summary": asset_summary,
         "ue_asset_type_summary": _ue_asset_type_summary(ue_asset_paths),
     }
+
+
+def _source_rule_files(project_dir: Path, *, limit: int | None) -> list[str]:
+    source_dir = project_dir / "Source"
+    if not source_dir.exists():
+        return []
+    files = [
+        path.relative_to(project_dir).as_posix()
+        for path in sorted(item for item in source_dir.rglob("*.cs") if item.is_file())
+        if path.name.endswith((".Build.cs", ".Target.cs"))
+    ]
+    return files[:limit] if limit is not None else files
+
+
+def _summarize_source_rule_files(project_dir: Path, source_rule_files: list[str]) -> list[dict[str, object]]:
+    details: list[dict[str, object]] = []
+    for relative_file in source_rule_files:
+        path = project_dir / relative_file
+        text = path.read_text(encoding="utf-8-sig", errors="replace")
+        if path.name.endswith(".Build.cs"):
+            details.append(_summarize_build_rule(relative_file, text))
+        elif path.name.endswith(".Target.cs"):
+            details.append(_summarize_target_rule(relative_file, text))
+    return details
+
+
+def _summarize_build_rule(relative_file: str, text: str) -> dict[str, object]:
+    return {
+        "relative_path": relative_file,
+        "rule_type": "module",
+        "module_name": _first_regex_group(text, r"class\s+(\w+)\s*:\s*ModuleRules"),
+        "public_dependencies": _rule_string_array(text, "PublicDependencyModuleNames"),
+        "private_dependencies": _rule_string_array(text, "PrivateDependencyModuleNames"),
+        "dynamic_dependencies": _rule_string_array(text, "DynamicallyLoadedModuleNames"),
+    }
+
+
+def _summarize_target_rule(relative_file: str, text: str) -> dict[str, object]:
+    return {
+        "relative_path": relative_file,
+        "rule_type": "target",
+        "target_name": _first_regex_group(text, r"class\s+(\w+)\s*:\s*TargetRules"),
+        "target_type": _first_regex_group(text, r"Type\s*=\s*TargetType\.(\w+)"),
+        "extra_modules": _rule_string_array(text, "ExtraModuleNames"),
+    }
+
+
+def _rule_string_array(text: str, collection_name: str) -> list[str]:
+    values: list[str] = []
+    pattern = re.compile(rf"{re.escape(collection_name)}\s*\.\s*AddRange\s*\((.*?)\)", re.DOTALL)
+    for match in pattern.finditer(text):
+        values.extend(_quoted_strings(match.group(1)))
+    single_pattern = re.compile(rf"{re.escape(collection_name)}\s*\.\s*Add\s*\(\s*\"([^\"]+)\"\s*\)")
+    values.extend(match.group(1) for match in single_pattern.finditer(text))
+    return _dedupe_strings(values)
+
+
+def _quoted_strings(value: str) -> list[str]:
+    return [match.group(1) for match in re.finditer(r"\"([^\"]+)\"", value)]
+
+
+def _first_regex_group(text: str, pattern: str) -> str:
+    match = re.search(pattern, text)
+    return match.group(1) if match else ""
+
+
+def _dedupe_strings(values: list[str]) -> list[str]:
+    seen: set[str] = set()
+    result: list[str] = []
+    for value in values:
+        if value in seen:
+            continue
+        seen.add(value)
+        result.append(value)
+    return result
 
 
 def _summarize_plugin_descriptors(project_dir: Path, plugin_descriptors: list[str]) -> list[dict[str, object]]:

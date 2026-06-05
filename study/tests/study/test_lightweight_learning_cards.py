@@ -130,6 +130,28 @@ def test_build_project_card_uses_local_uplugin_dependencies_for_template_candida
     assert card.project_graph["metadata"]["plugin_descriptor_details"][0]["plugins_enabled"] == ["Niagara"]
 
 
+def test_build_project_card_uses_unreal_build_dependencies_for_template_candidates(tmp_path):
+    project_file = tmp_path / "SourceProject.uproject"
+    project_file.write_text('{"FileVersion": 3}', encoding="utf-8")
+    source_dir = tmp_path / "Source" / "SourceProject"
+    source_dir.mkdir(parents=True)
+    (source_dir / "SourceProject.Build.cs").write_text(
+        'PublicDependencyModuleNames.AddRange(new string[] { "Core", "Engine", "Niagara" });',
+        encoding="utf-8",
+    )
+    inspection = inspect_project_file(project_file)
+
+    card = build_project_card(inspection, content_hash=sha256_file(project_file))
+
+    assert "ue.niagara" in card.technique_tags
+    assert card.maps_to_templates == ["niagara.fx_system"]
+    assert card.project_graph["metadata"]["source_rule_details"][0]["public_dependencies"] == [
+        "Core",
+        "Engine",
+        "Niagara",
+    ]
+
+
 def test_build_document_card_from_extracted_text(tmp_path):
     document = tmp_path / "water_notes.md"
     document.write_text("# Water Notes\nCurl noise shapes the splash.", encoding="utf-8")

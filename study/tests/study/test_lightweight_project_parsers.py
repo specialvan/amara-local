@@ -154,6 +154,71 @@ def test_lightweight_uproject_parser_summarizes_local_uplugin_descriptors(tmp_pa
     ]
 
 
+def test_lightweight_uproject_parser_summarizes_unreal_source_rule_files(tmp_path):
+    project_file = tmp_path / "SourceProject.uproject"
+    project_file.write_text('{"FileVersion": 3}', encoding="utf-8")
+    source_dir = tmp_path / "Source" / "SourceProject"
+    source_dir.mkdir(parents=True)
+    (source_dir / "SourceProject.Build.cs").write_text(
+        "\n".join(
+            [
+                "using UnrealBuildTool;",
+                "public class SourceProject : ModuleRules",
+                "{",
+                "  public SourceProject(ReadOnlyTargetRules Target) : base(Target)",
+                "  {",
+                '    PublicDependencyModuleNames.AddRange(new string[] { "Core", "CoreUObject", "Engine", "Niagara" });',
+                '    PrivateDependencyModuleNames.AddRange(new string[] { "Slate", "UMG" });',
+                '    DynamicallyLoadedModuleNames.AddRange(new string[] { "AssetRegistry" });',
+                "  }",
+                "}",
+            ]
+        ),
+        encoding="utf-8",
+    )
+    (tmp_path / "Source" / "SourceProjectEditor.Target.cs").write_text(
+        "\n".join(
+            [
+                "using UnrealBuildTool;",
+                "public class SourceProjectEditorTarget : TargetRules",
+                "{",
+                "  public SourceProjectEditorTarget(TargetInfo Target) : base(Target)",
+                "  {",
+                "    Type = TargetType.Editor;",
+                "    DefaultBuildSettings = BuildSettingsVersion.V5;",
+                '    ExtraModuleNames.AddRange(new string[] { "SourceProject" });',
+                "  }",
+                "}",
+            ]
+        ),
+        encoding="utf-8",
+    )
+
+    result = inspect_project_file(project_file)
+
+    assert result.metadata["source_rule_files"] == [
+        "Source/SourceProject/SourceProject.Build.cs",
+        "Source/SourceProjectEditor.Target.cs",
+    ]
+    assert result.metadata["source_rule_details"] == [
+        {
+            "relative_path": "Source/SourceProject/SourceProject.Build.cs",
+            "rule_type": "module",
+            "module_name": "SourceProject",
+            "public_dependencies": ["Core", "CoreUObject", "Engine", "Niagara"],
+            "private_dependencies": ["Slate", "UMG"],
+            "dynamic_dependencies": ["AssetRegistry"],
+        },
+        {
+            "relative_path": "Source/SourceProjectEditor.Target.cs",
+            "rule_type": "target",
+            "target_name": "SourceProjectEditorTarget",
+            "target_type": "Editor",
+            "extra_modules": ["SourceProject"],
+        },
+    ]
+
+
 def test_lightweight_uproject_manifest_reports_truncated_asset_sample_with_total_counts(tmp_path):
     project_file = tmp_path / "LargeProject.uproject"
     project_file.write_text('{"FileVersion": 3}', encoding="utf-8")
