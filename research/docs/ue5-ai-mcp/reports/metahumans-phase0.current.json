@@ -1,5 +1,5 @@
 ﻿{
-    "generatedAt":  "2026-06-04T16:18:30.2050873+08:00",
+    "generatedAt":  "2026-06-04T21:09:09.3021792+08:00",
     "uri":  "http://127.0.0.1:8586/mcp",
     "protocolVersion":  "2025-11-25",
     "sessionIdPresent":  true,
@@ -33,157 +33,157 @@
                                          "count":  51,
                                          "sample":  [
                                                         {
-                                                            "refPath":  "/Game/Levels/MetaHumanSample.MetaHumanSample:PersistentLevel.Debug_Visual_Camera"
-                                                        },
-                                                        {
-                                                            "refPath":  "/Game/Levels/LightingLevels/MH_Gen4Lighting.MH_Gen4Lighting:PersistentLevel.Actor_1"
-                                                        },
-                                                        {
-                                                            "refPath":  "/Game/Levels/LightingLevels/MH_Gen4Lighting.MH_Gen4Lighting:PersistentLevel.SpotLight_onHand"
-                                                        },
-                                                        {
-                                                            "refPath":  "/Game/Levels/LightingLevels/MH_MobileLighting.MH_MobileLighting:PersistentLevel.Actor2"
-                                                        },
-                                                        {
-                                                            "refPath":  "/Game/Levels/MetaHumanSample.MetaHumanSample:PersistentLevel.BP_Ada_C_1"
-                                                        },
-                                                        {
-                                                            "refPath":  "/Game/Levels/LightingLevels/MH_CinematicLighting.MH_CinematicLighting:PersistentLevel.rim"
-                                                        },
-                                                        {
-                                                            "refPath":  "/Game/Levels/LightingLevels/MH_CinematicLighting.MH_CinematicLighting:PersistentLevel.PostProcessVolume_cine"
-                                                        },
-                                                        {
-                                                            "refPath":  "/Game/Levels/MetaHumanSample.MetaHumanSample:PersistentLevel.Actor_metahuman_001_body_CR"
-                                                        },
-                                                        {
-                                                            "refPath":  "/Game/Levels/LightingLevels/MH_Gen5-PcNoRT_Lighting.MH_Gen5-PcNoRT_Lighting:PersistentLevel.Actor5"
-                                                        },
-                                                        {
-                                                            "refPath":  "/Game/Levels/MetaHumanSample.MetaHumanSample:PersistentLevel.LOD_Text_2"
-                                                        },
-                                                        {
-                                                            "refPath":  "/Game/Levels/LightingLevels/MH_CinematicLighting.MH_CinematicLighting:PersistentLevel.Actor3"
-                                                        },
-                                                        {
-                                                            "refPath":  "/Game/Levels/MetaHumanSample.MetaHumanSample:PersistentLevel.Actor_metahuman_004_CR"
-                                                        },
-                                                        {
-                                                            "refPath":  "/Game/Levels/LightingLevels/MH_Gen4Lighting.MH_Gen4Lighting:PersistentLevel.key_background"
-                                                        },
-                                                        {
-                                                            "refPath":  "/Game/Levels/MetaHumanSample.MetaHumanSample:PersistentLevel.PostProcessVolume_1"
-                                                        },
-                                                        {
-                                                            "refPath":  "/Game/Levels/LightingLevels/MH_Gen4Lighting.MH_Gen4Lighting:PersistentLevel.fil"
-                                                        },
-                                                        {
-                                                            "refPath":  "/Game/Levels/LightingLevels/MH_Gen5-PcNoRT_Lighting.MH_Gen5-PcNoRT_Lighting:PersistentLevel.Actor3"
-                                                        },
-                                                        {
-                                                            "refPath":  "/Game/Levels/MetaHumanSample.MetaHumanSample:PersistentLevel.Plane_2"
-                                                        },
-                                                        {
-                                                            "refPath":  "/Game/Levels/LightingLevels/MH_Gen5-PcNoRT_Lighting.MH_Gen5-PcNoRT_Lighting:PersistentLevel.bnc"
-                                                        },
-                                                        {
-                                                            "refPath":  "/Game/Levels/LightingLevels/MH_Gen4Lighting.MH_Gen4Lighting:PersistentLevel.Actor2"
-                                                        },
-                                                        {
-                                                            "refPath":  "/Game/Levels/LightingLevels/MH_Gen5-PcNoRT_Lighting.MH_Gen5-PcNoRT_Lighting:PersistentLevel.rim"
-                                                        },
-                                                        {
-                                                            "refPath":  "/Game/Levels/LightingLevels/MH_CinematicLighting.MH_CinematicLighting:PersistentLevel.Actor2"
-                                                        },
-                                                        {
-                                                            "refPath":  "/Game/Levels/MetaHumanSample.MetaHumanSample:PersistentLevel.Cam_Near"
-                                                        },
-                                                        {
-                                                            "refPath":  "/Game/Levels/LightingLevels/MH_Gen4Lighting.MH_Gen4Lighting:PersistentLevel.Key"
-                                                        },
-                                                        {
-                                                            "refPath":  "/Game/Levels/LightingLevels/MH_CinematicLighting.MH_CinematicLighting:PersistentLevel.bnc"
-                                                        },
-                                                        {
-                                                            "refPath":  "/Game/Levels/LightingLevels/MH_CinematicLighting.MH_CinematicLighting:PersistentLevel.SpotLight_onHand"
-                                                        },
-                                                        {
-                                                            "refPath":  "/Game/Levels/MetaHumanSample.MetaHumanSample:PersistentLevel.InstancedFoliageActor_0"
-                                                        },
-                                                        {
-                                                            "refPath":  "/Game/Levels/LightingLevels/MH_Gen5-PcNoRT_Lighting.MH_Gen5-PcNoRT_Lighting:PersistentLevel.key_background"
-                                                        },
-                                                        {
                                                             "refPath":  "/Game/Levels/LightingLevels/MH_Gen5-PcNoRT_Lighting.MH_Gen5-PcNoRT_Lighting:PersistentLevel.Key"
-                                                        },
-                                                        {
-                                                            "refPath":  "/Game/Levels/MetaHumanSample.MetaHumanSample:PersistentLevel.MetaHumanSample_Sequence"
-                                                        },
-                                                        {
-                                                            "refPath":  "/Game/Levels/MetaHumanSample.MetaHumanSample:PersistentLevel.ExponentialHeightFog_1"
-                                                        },
-                                                        {
-                                                            "refPath":  "/Game/Levels/MetaHumanSample.MetaHumanSample:PersistentLevel.PlayerStart"
                                                         },
                                                         {
                                                             "refPath":  "/Game/Levels/MetaHumanSample.MetaHumanSample:PersistentLevel.Actor_metahuman_001_face_CR"
                                                         },
                                                         {
-                                                            "refPath":  "/Game/Levels/LightingLevels/MH_MobileLighting.MH_MobileLighting:PersistentLevel.Actor_1"
-                                                        },
-                                                        {
-                                                            "refPath":  "/Game/Levels/LightingLevels/MH_CinematicLighting.MH_CinematicLighting:PersistentLevel.fil"
-                                                        },
-                                                        {
-                                                            "refPath":  "/Game/Levels/LightingLevels/MH_Gen5-PcNoRT_Lighting.MH_Gen5-PcNoRT_Lighting:PersistentLevel.PostProcessVolume_cine"
-                                                        },
-                                                        {
-                                                            "refPath":  "/Game/Levels/LightingLevels/MH_Gen5-PcNoRT_Lighting.MH_Gen5-PcNoRT_Lighting:PersistentLevel.Gen5_Key"
-                                                        },
-                                                        {
-                                                            "refPath":  "/Game/Levels/LightingLevels/MH_Gen5-PcNoRT_Lighting.MH_Gen5-PcNoRT_Lighting:PersistentLevel.Actor2"
+                                                            "refPath":  "/Game/Levels/MetaHumanSample.MetaHumanSample:PersistentLevel.Debug_Visual_Camera"
                                                         },
                                                         {
                                                             "refPath":  "/Game/Levels/LightingLevels/MH_CinematicLighting.MH_CinematicLighting:PersistentLevel.Actor5"
                                                         },
                                                         {
-                                                            "refPath":  "/Game/Levels/MetaHumanSample.MetaHumanSample:PersistentLevel.Cam_VFar"
-                                                        },
-                                                        {
-                                                            "refPath":  "/Game/Levels/LightingLevels/MH_MobileLighting.MH_MobileLighting:PersistentLevel.key2_background"
-                                                        },
-                                                        {
-                                                            "refPath":  "/Game/Levels/MetaHumanSample.MetaHumanSample:PersistentLevel.Cam_Far"
-                                                        },
-                                                        {
-                                                            "refPath":  "/Game/Levels/MetaHumanSample.MetaHumanSample:PersistentLevel.Cam_Mid"
-                                                        },
-                                                        {
-                                                            "refPath":  "/Game/Levels/LightingLevels/MH_MobileLighting.MH_MobileLighting:PersistentLevel.Key"
-                                                        },
-                                                        {
-                                                            "refPath":  "/Game/Levels/LightingLevels/MH_CinematicLighting.MH_CinematicLighting:PersistentLevel.Gen5_Key"
-                                                        },
-                                                        {
-                                                            "refPath":  "/Game/Levels/LightingLevels/MH_MobileLighting.MH_MobileLighting:PersistentLevel.fil"
-                                                        },
-                                                        {
-                                                            "refPath":  "/Game/Levels/LightingLevels/MH_CinematicLighting.MH_CinematicLighting:PersistentLevel.Key"
+                                                            "refPath":  "/Game/Levels/LightingLevels/MH_Gen4Lighting.MH_Gen4Lighting:PersistentLevel.Actor_1"
                                                         },
                                                         {
                                                             "refPath":  "/Game/Levels/LightingLevels/MH_MobileLighting.MH_MobileLighting:PersistentLevel.SpotLight_onHand"
                                                         },
                                                         {
-                                                            "refPath":  "/Game/Levels/LightingLevels/MH_Gen5-PcNoRT_Lighting.MH_Gen5-PcNoRT_Lighting:PersistentLevel.SpotLight_onHand"
+                                                            "refPath":  "/Game/Levels/LightingLevels/MH_Gen5-PcNoRT_Lighting.MH_Gen5-PcNoRT_Lighting:PersistentLevel.Actor2"
                                                         },
                                                         {
                                                             "refPath":  "/Game/Levels/LightingLevels/MH_Gen5-PcNoRT_Lighting.MH_Gen5-PcNoRT_Lighting:PersistentLevel.fil"
                                                         },
                                                         {
-                                                            "refPath":  "/Game/Levels/MetaHumanSample.MetaHumanSample:PersistentLevel.Cam_Moving"
+                                                            "refPath":  "/Game/Levels/MetaHumanSample.MetaHumanSample:PersistentLevel.PlayerStart"
+                                                        },
+                                                        {
+                                                            "refPath":  "/Game/Levels/LightingLevels/MH_CinematicLighting.MH_CinematicLighting:PersistentLevel.Key"
+                                                        },
+                                                        {
+                                                            "refPath":  "/Game/Levels/LightingLevels/MH_CinematicLighting.MH_CinematicLighting:PersistentLevel.bnc"
                                                         },
                                                         {
                                                             "refPath":  "/Game/Levels/MetaHumanSample.MetaHumanSample:PersistentLevel.BP_Taro_C_1"
+                                                        },
+                                                        {
+                                                            "refPath":  "/Game/Levels/MetaHumanSample.MetaHumanSample:PersistentLevel.ExponentialHeightFog_1"
+                                                        },
+                                                        {
+                                                            "refPath":  "/Game/Levels/LightingLevels/MH_CinematicLighting.MH_CinematicLighting:PersistentLevel.fil"
+                                                        },
+                                                        {
+                                                            "refPath":  "/Game/Levels/LightingLevels/MH_MobileLighting.MH_MobileLighting:PersistentLevel.fil"
+                                                        },
+                                                        {
+                                                            "refPath":  "/Game/Levels/LightingLevels/MH_Gen5-PcNoRT_Lighting.MH_Gen5-PcNoRT_Lighting:PersistentLevel.Actor3"
+                                                        },
+                                                        {
+                                                            "refPath":  "/Game/Levels/LightingLevels/MH_CinematicLighting.MH_CinematicLighting:PersistentLevel.SpotLight_onHand"
+                                                        },
+                                                        {
+                                                            "refPath":  "/Game/Levels/LightingLevels/MH_Gen4Lighting.MH_Gen4Lighting:PersistentLevel.Key"
+                                                        },
+                                                        {
+                                                            "refPath":  "/Game/Levels/LightingLevels/MH_MobileLighting.MH_MobileLighting:PersistentLevel.Actor2"
+                                                        },
+                                                        {
+                                                            "refPath":  "/Game/Levels/LightingLevels/MH_MobileLighting.MH_MobileLighting:PersistentLevel.key2_background"
+                                                        },
+                                                        {
+                                                            "refPath":  "/Game/Levels/LightingLevels/MH_CinematicLighting.MH_CinematicLighting:PersistentLevel.Actor3"
+                                                        },
+                                                        {
+                                                            "refPath":  "/Game/Levels/LightingLevels/MH_Gen5-PcNoRT_Lighting.MH_Gen5-PcNoRT_Lighting:PersistentLevel.bnc"
+                                                        },
+                                                        {
+                                                            "refPath":  "/Game/Levels/MetaHumanSample.MetaHumanSample:PersistentLevel.Actor_metahuman_001_body_CR"
+                                                        },
+                                                        {
+                                                            "refPath":  "/Game/Levels/MetaHumanSample.MetaHumanSample:PersistentLevel.Plane_2"
+                                                        },
+                                                        {
+                                                            "refPath":  "/Game/Levels/MetaHumanSample.MetaHumanSample:PersistentLevel.LOD_Text_2"
+                                                        },
+                                                        {
+                                                            "refPath":  "/Game/Levels/LightingLevels/MH_Gen5-PcNoRT_Lighting.MH_Gen5-PcNoRT_Lighting:PersistentLevel.rim"
+                                                        },
+                                                        {
+                                                            "refPath":  "/Game/Levels/LightingLevels/MH_CinematicLighting.MH_CinematicLighting:PersistentLevel.Gen5_Key"
+                                                        },
+                                                        {
+                                                            "refPath":  "/Game/Levels/MetaHumanSample.MetaHumanSample:PersistentLevel.Cam_Far"
+                                                        },
+                                                        {
+                                                            "refPath":  "/Game/Levels/LightingLevels/MH_MobileLighting.MH_MobileLighting:PersistentLevel.Key"
+                                                        },
+                                                        {
+                                                            "refPath":  "/Game/Levels/LightingLevels/MH_CinematicLighting.MH_CinematicLighting:PersistentLevel.rim"
+                                                        },
+                                                        {
+                                                            "refPath":  "/Game/Levels/MetaHumanSample.MetaHumanSample:PersistentLevel.InstancedFoliageActor_0"
+                                                        },
+                                                        {
+                                                            "refPath":  "/Game/Levels/LightingLevels/MH_Gen5-PcNoRT_Lighting.MH_Gen5-PcNoRT_Lighting:PersistentLevel.Actor5"
+                                                        },
+                                                        {
+                                                            "refPath":  "/Game/Levels/LightingLevels/MH_Gen4Lighting.MH_Gen4Lighting:PersistentLevel.SpotLight_onHand"
+                                                        },
+                                                        {
+                                                            "refPath":  "/Game/Levels/LightingLevels/MH_Gen4Lighting.MH_Gen4Lighting:PersistentLevel.fil"
+                                                        },
+                                                        {
+                                                            "refPath":  "/Game/Levels/MetaHumanSample.MetaHumanSample:PersistentLevel.Cam_Mid"
+                                                        },
+                                                        {
+                                                            "refPath":  "/Game/Levels/MetaHumanSample.MetaHumanSample:PersistentLevel.Cam_VFar"
+                                                        },
+                                                        {
+                                                            "refPath":  "/Game/Levels/LightingLevels/MH_CinematicLighting.MH_CinematicLighting:PersistentLevel.PostProcessVolume_cine"
+                                                        },
+                                                        {
+                                                            "refPath":  "/Game/Levels/LightingLevels/MH_Gen4Lighting.MH_Gen4Lighting:PersistentLevel.Actor2"
+                                                        },
+                                                        {
+                                                            "refPath":  "/Game/Levels/LightingLevels/MH_CinematicLighting.MH_CinematicLighting:PersistentLevel.Actor2"
+                                                        },
+                                                        {
+                                                            "refPath":  "/Game/Levels/MetaHumanSample.MetaHumanSample:PersistentLevel.PostProcessVolume_1"
+                                                        },
+                                                        {
+                                                            "refPath":  "/Game/Levels/MetaHumanSample.MetaHumanSample:PersistentLevel.MetaHumanSample_Sequence"
+                                                        },
+                                                        {
+                                                            "refPath":  "/Game/Levels/MetaHumanSample.MetaHumanSample:PersistentLevel.Cam_Near"
+                                                        },
+                                                        {
+                                                            "refPath":  "/Game/Levels/MetaHumanSample.MetaHumanSample:PersistentLevel.BP_Ada_C_1"
+                                                        },
+                                                        {
+                                                            "refPath":  "/Game/Levels/LightingLevels/MH_Gen5-PcNoRT_Lighting.MH_Gen5-PcNoRT_Lighting:PersistentLevel.SpotLight_onHand"
+                                                        },
+                                                        {
+                                                            "refPath":  "/Game/Levels/MetaHumanSample.MetaHumanSample:PersistentLevel.Cam_Moving"
+                                                        },
+                                                        {
+                                                            "refPath":  "/Game/Levels/LightingLevels/MH_Gen5-PcNoRT_Lighting.MH_Gen5-PcNoRT_Lighting:PersistentLevel.key_background"
+                                                        },
+                                                        {
+                                                            "refPath":  "/Game/Levels/LightingLevels/MH_MobileLighting.MH_MobileLighting:PersistentLevel.Actor_1"
+                                                        },
+                                                        {
+                                                            "refPath":  "/Game/Levels/LightingLevels/MH_Gen4Lighting.MH_Gen4Lighting:PersistentLevel.key_background"
+                                                        },
+                                                        {
+                                                            "refPath":  "/Game/Levels/MetaHumanSample.MetaHumanSample:PersistentLevel.Actor_metahuman_004_CR"
+                                                        },
+                                                        {
+                                                            "refPath":  "/Game/Levels/LightingLevels/MH_Gen5-PcNoRT_Lighting.MH_Gen5-PcNoRT_Lighting:PersistentLevel.Gen5_Key"
+                                                        },
+                                                        {
+                                                            "refPath":  "/Game/Levels/LightingLevels/MH_Gen5-PcNoRT_Lighting.MH_Gen5-PcNoRT_Lighting:PersistentLevel.PostProcessVolume_cine"
                                                         }
                                                     ]
                                      },
