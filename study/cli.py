@@ -25,6 +25,7 @@ from study.parse.documents import extract_document_text
 from study.parse.project_files import inspect_project_file
 from study.quality.acceptance_pack import build_acceptance_pack
 from study.quality.audit import run_quality_audit, write_audit_json, write_audit_markdown
+from study.quality.video_acceptance import build_video_acceptance_pack
 from study.store.retrieval import query_cards
 from study.store.sqlite_store import StudyStore
 from study.video.pipeline import run_phase_v1_video_job
@@ -258,6 +259,10 @@ def main(argv: Sequence[str] | None = None) -> int:
     video_process_parser.add_argument("--summary-output", required=True, help="Phase V1 summary JSON output.")
     video_process_parser.add_argument("--blockers-dir", default="", help="Blockers directory. Defaults to study/outputs/blockers.")
     video_process_parser.add_argument("--json", action="store_true", help="Print JSON payload.")
+    video_acceptance_parser = video_subparsers.add_parser("acceptance-pack", help="Render VSG1-VSG7 Phase V1 evidence pack.")
+    video_acceptance_parser.add_argument("--summary", required=True, help="Phase V1 summary JSON.")
+    video_acceptance_parser.add_argument("--output", required=True, help="Markdown output path.")
+    video_acceptance_parser.add_argument("--json", action="store_true", help="Print JSON payload.")
 
     args = parser.parse_args(argv)
     if args.command == "doctor":
@@ -554,6 +559,14 @@ def main(argv: Sequence[str] | None = None) -> int:
             print(json.dumps(summary, ensure_ascii=False, indent=2))
         else:
             print(summary["card_id"])
+        return 0
+    if args.command == "video" and args.video_command == "acceptance-pack":
+        pack = build_video_acceptance_pack(args.summary, args.output)
+        payload = pack.to_dict()
+        if args.json:
+            print(json.dumps(payload, ensure_ascii=False, indent=2))
+        else:
+            print(pack.output)
         return 0
     return 1
 
