@@ -6,7 +6,7 @@
 
 `src/amara_local/` 是本地 Amara 平替的 V1 独立子包。它定位为叠加在 UE5 MCP 之上的治理优先编排层，用于镜头作用域内的漫画动效草稿生成；它不是 Amara 全量复刻，也不是可交互世界生成器。
 
-当前代码已经不再只是首轮评审时的只读消费桩。现在已经包含安全配置、manifest、MCP 客户端、摆放求解、受控 operation plan、种子模板绑定、dry-run/execute driver、截图记录、回滚、CLI、资产目录构建/索引/检索，以及 Study 知识查询与入库交接。
+当前代码已经不再只是首轮评审时的只读消费桩。现在已经包含安全配置、manifest、MCP 客户端、摆放求解、受控 operation plan、种子模板绑定、dry-run/execute driver、截图记录、回滚、CLI、资产目录构建/索引/检索、acceptance pack 生成器，以及 Study 知识查询与入库交接。
 
 V1 仍未完成。缺口集中在 UE live 证据：真实连接 UE 后创建草稿资产、真实编辑器截图、以及按 PRD G1-G8 汇总的最终验收包。
 
@@ -26,6 +26,7 @@ Opus 建议按以下顺序读：
 
 最近 amara_local 相关提交：
 
+- `0fcc37d feat(amara): 增加 V1 验收包生成命令`
 - `9f6b16d feat: 索引 amara_local 本地资产库`
 - `9d2c3da feat: 捕获 amara_local 资产缩略图`
 - `a76ac67 feat: 回滚 amara_local 草稿演员`
@@ -43,6 +44,7 @@ Opus 建议按以下顺序读：
 
 治理底座：
 
+- `acceptance.py`：保守生成 V1 G1-G8 acceptance pack，显式标记 evidence 和 gap。
 - `config.py`：本地默认配置、MCP URL、写入域 `/Game/AI_Drafts/`、actor 前缀 `AI_Draft_`。
 - `safety.py`：写入域和保护资产断言。
 - `manifest.py`：`RunManifest` JSON 往返与 mode 校验。
@@ -74,6 +76,7 @@ MCP 与执行：
 
 CLI：
 
+- `amara-local acceptance pack`
 - `amara-local catalog build`
 - `amara-local catalog index`
 - `amara-local retrieve`
@@ -89,10 +92,10 @@ CLI：
 
 ```powershell
 python -m pytest src/amara_local/tests/ -q
-# 110 passed
+# 113 passed
 
 python -m pytest src/amara_local/tests/ --cov=src/amara_local -q
-# 110 passed, TOTAL 94%
+# 113 passed, TOTAL 95%
 ```
 
 评审时应重新运行以上命令。`study/` 有独立脏改时，不要用全仓 pytest 替代 amara_local scoped 验证。
@@ -106,7 +109,7 @@ python -m pytest src/amara_local/tests/ --cov=src/amara_local -q
 | G3 检索 | 部分通过 | 已有 hybrid fixture 检索、visual-tag 理由、本地 SQLite embedding store、`retrieve --store-db`；尚未接入真实 bge/CLIP/SigLIP。 |
 | G4 知识库 | 部分通过 | Study 只读查询与 `kb ingest` handoff 已有；三门真实教程入库证明属于 Study 侧证据，本线未完成。 |
 | G5 端到端 | 未通过 | 尚无 connected UE 证明 NL -> plan -> execute -> draft sequence/Niagara -> screenshot。 |
-| G6 质量 | 当前包通过 | `src/amara_local/tests/` 为 110 passed，包覆盖率 94%。 |
+| G6 质量 | 当前包通过 | `src/amara_local/tests/` 为 113 passed，包覆盖率 95%。 |
 | G7 可复现 | 部分通过 | seeded placement 与确定性本地 embedding 路径有测试；仍缺两次 seed acceptance evidence。 |
 | G8 韧性 | 部分通过 | MCP failure、toolset load failure、unbound operation、invalid screenshot payload 都有 blocker 测试；仍缺 live UE failure injection evidence。 |
 
@@ -134,10 +137,9 @@ python -m pytest src/amara_local/tests/ --cov=src/amara_local -q
 
 推荐顺序：
 
-1. 生成可重复的 V1 acceptance evidence pack，runtime outputs 继续不提交。
-2. 连接 UE MCP，在 `/Game/AI_Drafts/` 下跑一次受控 live draft。
-3. 持久化真实 editor screenshot + manifest evidence。
-4. 增加 live failure injection 证据以补 G8。
-5. 在依赖和运行环境允许后，把 local embedding bridge 升级到目标本地模型/向量后端。
+1. 连接 UE MCP，在 `/Game/AI_Drafts/` 下跑一次受控 live draft。
+2. 持久化真实 editor screenshot + manifest evidence，并喂给 `amara-local acceptance pack`。
+3. 增加 live failure injection 证据以补 G8。
+4. 在依赖和运行环境允许后，把 local embedding bridge 升级到目标本地模型/向量后端。
 
 完成这些之前，目标保持 active，不宣称 V1 完成。

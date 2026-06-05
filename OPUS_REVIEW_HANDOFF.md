@@ -36,16 +36,17 @@
 - placement solver 与 operation planner。
 - Niagara 与 Sequencer seed template bindings。
 - dry-run/execute driver、blocker reports、screenshot persistence、draft asset/actor rollback。
-- catalog、retrieve、kb、shot plan/apply/rollback CLI。
+- V1 acceptance pack 生成器，能保守汇总 G1-G8 证据和缺口。
+- acceptance、catalog、retrieve、kb、shot plan/apply/rollback CLI。
 
 本 handoff 更新前最新 scoped 验证：
 
 ```powershell
 python -m pytest src/amara_local/tests/ -q
-# 110 passed
+# 113 passed
 
 python -m pytest src/amara_local/tests/ --cov=src/amara_local -q
-# 110 passed, TOTAL 94%
+# 113 passed, TOTAL 95%
 ```
 
 ## 4. 尚未完成
@@ -55,7 +56,7 @@ python -m pytest src/amara_local/tests/ --cov=src/amara_local -q
 - 尚无 connected UE live execution proof。
 - 尚无真实 UE-created draft sequence/Niagara evidence。
 - 尚无 live UE editor screenshot。
-- 尚无逐条映射 PRD G1-G8 的最终 V1 acceptance pack。
+- 已有逐条映射 PRD G1-G8 的 acceptance pack 生成命令，但尚无带 live UE evidence 的最终可签署验收包。
 - local embedding 是确定性 fixture-safe bridge，不是完整 bge-m3 + CLIP/SigLIP。
 - 三门真实教程入库证明属于 Study 线证据，不在本次 amara_local handoff 内完成。
 
@@ -113,10 +114,9 @@ python -m pytest src/amara_local/tests/ --cov=src/amara_local -q
 
 Opus review 后，Codex 下一步应优先补 live evidence：
 
-1. 建立可重复的 V1 acceptance-pack 命令或 artifact。
-2. 通过 UE MCP 在 `/Game/AI_Drafts/` 下执行一次受控 live draft。
-3. 捕获真实 screenshot + manifest。
-4. 增加 G8 failure-injection evidence。
-5. 环境允许后升级 local embedding 实现。
+1. 通过 UE MCP 在 `/Game/AI_Drafts/` 下执行一次受控 live draft。
+2. 捕获真实 screenshot + manifest，并喂给 `amara-local acceptance pack`。
+3. 增加 G8 failure-injection evidence。
+4. 环境允许后升级 local embedding 实现。
 
 在这些证据完成前，持续目标仍保持 active；本 handoff 只负责准备评审面。
