@@ -45,9 +45,10 @@ opus-review/
     └── 2026-06-05-research-package-review.md
 ```
 
-**要清理**：`study/codex-review/` 和 `study/opus-review/` 是混在 study 工程里的评审目录。
+**已清理状态（2026-06-05）**：
 - `study/codex-review/`（Codex 自己的实现计划）→ 保留在 study 内（属于 study 的开发文档，不是 Opus 评审）。
-- `study/opus-review/`（Opus 对 study 的评审）→ **应迁移到根 `opus-review/study/`**，保持「Opus 评审统一在根 opus-review」。
+- `study/opus-review/`（Opus 对 study 的评审）→ 已迁移到根 `opus-review/study/`，保持「Opus 评审统一在根 opus-review」。
+- 当前拆分核验证据见根级 `opus-review/PROJECT-SPLIT-STATUS.md`。
 
 > 根级 `OPUS_REVIEW_HANDOFF.md` 是「评审总入口」，指向三个工程各自的 handoff——保留，但只做路由，不写具体内容。
 
@@ -79,24 +80,22 @@ docs(amara): ...      # UE-AMARA/opus-research/ 规划改动
 
 ---
 
-## 5. 给 Codex 的工程拆分指令
+## 5. Codex 工程拆分执行记录
 
-> 复制给 Codex 执行一次性整理：
+2026-06-05 已完成一次性整理：
 
-```
-读 UE-AMARA/opus-research/v1/PROJECT-BOUNDARIES.md。整理三工程边界，分三个独立 commit：
+- `docs(study): 迁移 Opus 评审到根目录`
+  - `study/opus-review/*` 已迁移到 `opus-review/study/`
+  - `study/HANDOFF.md` 已改为指向 `../opus-review/study/`
+  - `study/codex-review/` 保留不动
+- `docs(opus): 补齐 Study 评审索引`
+  - `opus-review/README.md` 已加入 `study/` 子目录指针
+- `docs(opus): 重整根级评审交接入口`
+  - 根级 `OPUS_REVIEW_HANDOFF.md` 已改为三工程路由
+- `docs(opus): 补三工程拆分状态证据`
+  - 新增 `opus-review/PROJECT-SPLIT-STATUS.md`，记录逻辑边界、物理独立仓库快照和验证命令
 
-1. docs(study): 把 study/opus-review/ 迁移到根 opus-review/study/
-   - git mv study/opus-review/* opus-review/study/
-   - 更新 study/HANDOFF.md 里指向 study/opus-review 的链接为 opus-review/study/
-   - study/codex-review/ 保留不动(是 study 自己的开发文档)
-
-2. docs(opus): 更新 opus-review/README.md 索引,补 study/ 子目录指针
-
-3. (不要动 amara_local 和 research 的代码)
-
-每个 commit 前 git status --short 确认无跨工程文件混入。
-```
+后续不要重复执行迁移动作；若继续开发，按第 4 节 commit 纪律进入单一工程。
 
 ---
 
