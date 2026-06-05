@@ -10,6 +10,7 @@ from typing import Any
 from amara_local.assets.catalog import build_asset_catalog_from_mcp, read_asset_catalogs
 from amara_local.config import MCP_URL
 from amara_local.driver import build_rollback_plan, run_operation_plan
+from amara_local.knowledge.ingest import build_ingest_request
 from amara_local.knowledge.refs import technique_refs_from_cards
 from amara_local.knowledge.retrieve import retrieve_techniques
 from amara_local.manifest import RunManifest
@@ -31,6 +32,11 @@ def main(argv: list[str] | None = None) -> int:
     if args.command == "retrieve":
         records = _retrieve_assets(args)
         print(json.dumps(records, ensure_ascii=False, indent=2))
+        return 0
+
+    if args.command == "kb" and args.kb_command == "ingest":
+        request = _kb_ingest(args)
+        print(json.dumps(request, ensure_ascii=False, indent=2))
         return 0
 
     if args.command == "kb" and args.kb_command == "query":
@@ -85,6 +91,22 @@ def _build_parser() -> argparse.ArgumentParser:
 
     kb_parser = subparsers.add_parser("kb")
     kb_subparsers = kb_parser.add_subparsers(dest="kb_command")
+
+    kb_ingest_parser = kb_subparsers.add_parser("ingest")
+    kb_ingest_parser.add_argument(
+        "--source",
+        action="append",
+        dest="sources",
+        required=True,
+    )
+    kb_ingest_parser.add_argument("--store-db", required=True)
+    kb_ingest_parser.add_argument("--output", required=True)
+    kb_ingest_parser.add_argument("--trace-id", default="")
+    kb_ingest_parser.add_argument(
+        "--embedding-provider",
+        choices=["local", "openai"],
+        default="local",
+    )
 
     kb_query_parser = kb_subparsers.add_parser("query")
     kb_query_parser.add_argument("--store-db", required=True)
@@ -145,6 +167,18 @@ def _retrieve_assets(args: argparse.Namespace) -> list[dict[str, Any]]:
         records,
         limit=args.limit,
     )
+
+
+def _kb_ingest(args: argparse.Namespace) -> dict[str, Any]:
+    request = build_ingest_request(
+        sources=[Path(source) for source in args.sources],
+        store_db=Path(args.store_db),
+        output_path=Path(args.output),
+        trace_id=args.trace_id,
+        embedding_provider=args.embedding_provider,
+    )
+    _write_json(Path(args.output), request)
+    return request
 
 
 def _kb_query(args: argparse.Namespace) -> list[dict[str, Any]]:

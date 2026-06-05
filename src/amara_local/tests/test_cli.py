@@ -399,6 +399,53 @@ def test_kb_query_command_outputs_technique_cards(
     ]
 
 
+def test_kb_ingest_command_writes_handoff_request(tmp_path, capsys):
+    source_path = tmp_path / "tutorial.mp4"
+    source_path.write_bytes(b"video")
+    output_path = tmp_path / "requests" / "kb-ingest.json"
+    store_db = tmp_path / "study.sqlite"
+
+    exit_code = cli_module.main(
+        [
+            "kb",
+            "ingest",
+            "--source",
+            str(source_path),
+            "--store-db",
+            str(store_db),
+            "--output",
+            str(output_path),
+            "--trace-id",
+            "trace-kb-cli",
+            "--embedding-provider",
+            "local",
+        ]
+    )
+
+    stdout_request = json.loads(capsys.readouterr().out)
+    written_request = json.loads(output_path.read_text(encoding="utf-8"))
+
+    assert exit_code == 0
+    assert stdout_request == written_request
+    assert written_request == {
+        "request_type": "amara_local.kb_ingest_handoff",
+        "trace_id": "trace-kb-cli",
+        "status": "ready",
+        "embedding_provider": "local",
+        "store_db": str(store_db),
+        "output_path": str(output_path),
+        "sources": [
+            {
+                "path": str(source_path),
+                "exists": True,
+                "extension": ".mp4",
+            }
+        ],
+        "blockers": [],
+        "next_step": "Run the Study ingest producer with these sources, then query the resulting store from amara_local.",
+    }
+
+
 def test_shot_plan_writes_operation_plan_from_shot_spec(tmp_path, capsys):
     shot_spec_path = make_shot_spec_file(tmp_path)
     plan_path = tmp_path / "plan.json"
