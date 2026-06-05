@@ -9,6 +9,7 @@
 ## 当前文件
 
 - `VIDEO-KNOWLEDGE-COMPOUNDING-PLAN.md`：Codex 根据用户确认的 B 方案整理的视频知识复利方案。该文档用于提交给 Opus 评审，不是 Opus 的评审结论。
+- `PHASE-V1-VIDEO-IMPLEMENTATION-PLAN.md`：Codex 根据已评审通过的 B 方案整理的 Phase V1 实施计划，拆分视频单片段闭环的代码任务、测试、验收命令和提交点。
 
 ## 追责边界
 
