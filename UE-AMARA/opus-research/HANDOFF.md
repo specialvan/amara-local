@@ -20,7 +20,7 @@ Opus 建议按以下顺序读：
 4. `src/amara_local/tests/`：当前自动化回归证据。
 5. `opus-review/amara_local/2026-06-05-codex-work-review.md`：首轮 Opus 评审，仅作为历史基线；其中多项“不存在”判断已被后续提交改变。
 
-不要把 `study/` 当前脏改纳入本次 amara_local 评审，除非用户明确要求评审 Study 线。`study/` 目前有独立的未提交变更。
+不要把 `study/` 或 `research/hard-research-mcp/` 纳入本次 amara_local 评审，除非用户明确切换评审线。`study/` 是教学视频/知识库生产侧，`research/hard-research-mcp/` 是社区 MCP 方案调研侧，本文件只评审本地 Amara 插件开发进度。
 
 ## 3. 当前提交链
 
@@ -121,7 +121,7 @@ python -m pytest src/amara_local/tests/ --cov=src/amara_local -q
 - 缩略图与截图目前依赖 MCP image payload；测试使用 fake payload。
 - 种子模板 operation 已绑定 MCP tool，但尚未证明在 UE 中成功编译/产出真实资产。
 - 首轮 Opus 评审已经过期；其中关于 `safety.py`、`manifest.py`、CLI、driver、templates 等不存在的判断不再适用。
-- 根目录 `study/` 有脏改，不能混入 amara_local 评审提交。
+- `study/` 与 `research/hard-research-mcp/` 的工作区内容不能混入 amara_local 评审提交。
 
 ## 8. 建议 Opus 评审动作
 

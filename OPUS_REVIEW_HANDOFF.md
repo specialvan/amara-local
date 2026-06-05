@@ -5,11 +5,12 @@
 ## 1. 当前暂停点
 
 - 当前分支：`master`。
-- 评审线分两条，彼此独立：
+- 当前仓库内有三条工程线，彼此独立：
   - `src/amara_local/` / `UE-AMARA/opus-research/`：本地 Amara V1 包。
   - `study/`：持续学习知识生产侧。
-- 本次 handoff 更新聚焦 amara_local 是否可交给 Opus 评审。
-- `study/` 当前存在独立未提交改动，本次 amara_local handoff 不 staging、不提交、不混合解释。
+  - `research/hard-research-mcp/`：社区 MCP 方案调研线。
+- 本次 handoff 更新只聚焦 `src/amara_local/` 本地 Amara 开发进度是否可交给 Opus 评审。
+- `study/` 与 `research/hard-research-mcp/` 不参与本轮 amara_local 评审；如有未跟踪或未提交内容，不 staging、不提交、不混合解释。
 - runtime evidence 和本地 outputs 默认不提交；除非后续验收包任务明确要求纳入仓库。
 
 ## 2. 阅读顺序
@@ -23,7 +24,9 @@
 4. `opus-review/amara_local/2026-06-05-codex-work-review.md`
    - 首轮历史评审。该报告已过期，不能覆盖当前代码事实。
 5. `study/HANDOFF.md`
-   - 仅当 Opus 同时评审 Study 生产侧时阅读；其当前脏改需独立处理。
+   - 仅当 Opus 同时评审 Study 生产侧时阅读；不纳入本轮 amara_local 结论。
+
+不要在本轮阅读或提交 `research/hard-research-mcp/`，那是独立社区 MCP 方案调研线。
 
 ## 3. amara_local 当前摘要
 
@@ -63,7 +66,7 @@ python -m pytest src/amara_local/tests/ --cov=src/amara_local -q
 ## 5. 评审规则
 
 - 以当前 worktree 和命令输出为准。
-- 不要把 `study/` 脏改混进 amara_local review commit。
+- 不要把 `study/` 或 `research/hard-research-mcp/` 改动混进 amara_local review commit。
 - 生成的本地 outputs 只有在验收包任务明确纳入时才算 committed evidence。
 - 旧 Opus review 只做历史背景；凡与当前代码冲突，以当前代码和测试为准。
 - UE 写入闭环没有 live manifest + screenshot 时，对应闸门只能判 partial 或 failed。
@@ -106,7 +109,9 @@ python -m pytest src/amara_local/tests/ --cov=src/amara_local -q
 
 本次排除：
 
-- `study/` 脏改。
+- `study/`。
+- `research/hard-research-mcp/`。
+- `opus-review/hard-research-mcp/`。
 - runtime outputs。
 - 新 Opus 评审结论。评审结论应由 Opus 在独立 review commit 中写入。
 
