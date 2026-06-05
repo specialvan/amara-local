@@ -50,7 +50,7 @@ def test_bind_seed_templates_returns_mcp_bound_operations():
             "assetName": "NS_SHOT_AI_INK_IMPACT_001",
             "assetPath": "/Game/AI_Drafts/Niagara",
             "templateSystem": {
-                "refPath": "/Game/AI_Drafts/Templates/NS_InkImpact_Template"
+                "refPath": "/Niagara/DefaultAssets/Templates/Systems/FountainLightweight"
             },
         },
         "write_path": "/Game/AI_Drafts/Niagara/NS_SHOT_AI_INK_IMPACT_001",

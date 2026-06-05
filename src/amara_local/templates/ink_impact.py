@@ -9,7 +9,7 @@ from amara_local.safety import assert_write_scope
 
 
 TEMPLATE_NAME = "niagara.ink_impact"
-DEFAULT_TEMPLATE_SYSTEM = "/Game/AI_Drafts/Templates/NS_InkImpact_Template"
+DEFAULT_TEMPLATE_SYSTEM = "/Niagara/DefaultAssets/Templates/Systems/FountainLightweight"
 
 GET_SCHEMA_TOOL = "NiagaraToolsets.NiagaraToolset_System.GetSystemSchema"
 CREATE_SYSTEM_TOOL = "NiagaraToolsets.NiagaraToolset_System.CreateNiagaraSystem"

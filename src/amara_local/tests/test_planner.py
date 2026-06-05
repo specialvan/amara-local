@@ -109,7 +109,7 @@ def test_build_operation_plan_returns_safe_dry_run_plan():
         "assetName": "NS_SHOT_AI_INK_IMPACT_001",
         "assetPath": "/Game/AI_Drafts/Niagara",
         "templateSystem": {
-            "refPath": "/Game/AI_Drafts/Templates/NS_InkImpact_Template"
+            "refPath": "/Niagara/DefaultAssets/Templates/Systems/FountainLightweight"
         },
     }
     assert plan["operations"][8]["arguments"] == {
