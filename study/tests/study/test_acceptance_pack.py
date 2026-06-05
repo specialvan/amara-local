@@ -56,6 +56,7 @@ def test_acceptance_pack_cli_generates_sg_evidence_markdown(tmp_path, capsys):
                     {
                         "card_id": "project/Water/abc",
                         "maps_to_templates": ["niagara.water_attack"],
+                        "embedding_ref": "vec://study/local-hash/project/Water/abc",
                     }
                 ]
             }
@@ -70,6 +71,7 @@ def test_acceptance_pack_cli_generates_sg_evidence_markdown(tmp_path, capsys):
                         "card_id": "project/AzielArts_Material/be4b24c519e3",
                         "maps_to_templates": ["ue.material_lookdev", "ue.level_map_setup"],
                         "assets": ["Content/Materials/M_Water.uasset"],
+                        "embedding_ref": "vec://study/local-hash/project/AzielArts_Material/be4b24c519e3",
                     }
                 ]
             }
@@ -154,5 +156,6 @@ def test_acceptance_pack_cli_generates_sg_evidence_markdown(tmp_path, capsys):
     assert "Status: deferred by user instruction." in markdown
     assert "Template candidate query hit: `project/Water/abc` -> `niagara.water_attack`" in markdown
     assert "UE template candidate query hit: `project/AzielArts_Material/be4b24c519e3` -> `ue.material_lookdev`, `ue.level_map_setup`; payload assets: 1" in markdown
+    assert "Local embedding refs: `vec://study/local-hash/project/Water/abc`, `vec://study/local-hash/project/AzielArts_Material/be4b24c519e3`" in markdown
     assert "Sensitive evidence redaction: 7 JSON evidence file(s) checked" in markdown
     assert "not a final SG1-SG9 pass" in markdown

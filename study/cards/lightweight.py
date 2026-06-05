@@ -6,6 +6,7 @@ import hashlib
 import json
 from pathlib import Path
 
+from study.cards.embeddings import local_embedding_ref
 from study.parse.documents import DocumentExtraction
 from study.parse.project_files import ProjectFileInspection
 from study.store.models import TechniqueCard
@@ -31,6 +32,7 @@ def build_project_card(inspection: ProjectFileInspection, *, content_hash: str) 
         maps_to_templates=_project_template_candidates(inspection, technique_tags),
         executable_confidence="high" if inspection.status == "done" else "low",
         review_status="auto",
+        embedding_ref=local_embedding_ref(card_id),
     )
 
 
@@ -46,6 +48,7 @@ def build_document_card(extraction: DocumentExtraction, *, content_hash: str) ->
         narration=extraction.segments if extraction.segments else [{"t": "doc", "text": extraction.text}],
         executable_confidence="low",
         review_status="auto",
+        embedding_ref=local_embedding_ref(card_id),
     )
 
 

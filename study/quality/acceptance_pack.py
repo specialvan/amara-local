@@ -138,6 +138,14 @@ def _render_markdown(
         expected=list,
     )
     ue_template_assets = _first_nested(ue_template_query, ["results", 0, "assets"], [], expected=list)
+    template_embedding_refs = [
+        value
+        for value in [
+            _first_nested(redefinefx_template_query, ["results", 0, "embedding_ref"], ""),
+            _first_nested(ue_template_query, ["results", 0, "embedding_ref"], ""),
+        ]
+        if value
+    ]
     ue_card = _string(ue_learning.get("card_id", "missing")) if isinstance(ue_learning, dict) else "missing"
     ue_metadata = _first_nested(ue_manifest, ["metadata"], {}, expected=dict)
     if not ue_metadata:
@@ -218,6 +226,7 @@ def _render_markdown(
         f"- Existing lightweight PDF/document evidence includes {pdf_cards} learned PDF card(s).",
         f"- Template candidate query hit: `{template_card}` -> {_format_code_list(template_candidates)}.",
         f"- UE template candidate query hit: `{ue_template_card}` -> {_format_code_list(ue_template_candidates)}; payload assets: {len(ue_template_assets)}.",
+        f"- Local embedding refs: {_format_code_list(template_embedding_refs)}.",
         "- Existing cards are not full narration/OCR/VLM timeline-aligned multimodal cards.",
         "",
         "## SG6 Asset Feed",

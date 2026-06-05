@@ -7,6 +7,7 @@ from dataclasses import asdict, dataclass, field
 from pathlib import Path
 
 from study.assets.catalog_feed import catalog_asset_file, upsert_asset_catalog
+from study.cards.embeddings import local_card_embedding
 from study.cards.lightweight import build_document_card, build_project_card
 from study.ingest.inventory import scan_inventory, sha256_file, summarize_inventory
 from study.ingest.lightweight_pipeline import ArchiveLearningSummary, learn_project_archives
@@ -130,7 +131,7 @@ def _process_non_archive_items(
                 blocked_item_ids.add(item.item_id)
                 continue
             card = build_document_card(extraction, content_hash=item.content_hash)
-            store.upsert_card(card)
+            store.upsert_card(card, embedding=local_card_embedding(card))
             cards.append(card)
         elif item.kind == "project_file":
             inspection = inspect_project_file(path)
@@ -139,7 +140,7 @@ def _process_non_archive_items(
                 blocked_item_ids.add(item.item_id)
                 continue
             card = build_project_card(inspection, content_hash=item.content_hash)
-            store.upsert_card(card)
+            store.upsert_card(card, embedding=local_card_embedding(card))
             cards.append(card)
         elif item.kind == "asset":
             asset = catalog_asset_file(path, source_archive="", content_hash=item.content_hash)

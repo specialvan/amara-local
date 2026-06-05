@@ -9,6 +9,7 @@ from pathlib import Path
 from typing import Sequence
 
 from study.assets.catalog_feed import catalog_asset_directory
+from study.cards.embeddings import local_card_embedding
 from study.config import StudySettings
 from study.doctor import run_doctor
 from study.cards.lightweight import build_document_card, build_project_card
@@ -351,7 +352,7 @@ def main(argv: Sequence[str] | None = None) -> int:
         card = build_project_card(inspection, content_hash=sha256_file(project_path))
         store = StudyStore(_store_db_path(args.store_db))
         store.initialize()
-        store.upsert_card(card)
+        store.upsert_card(card, embedding=local_card_embedding(card))
         payload = {"card_id": card.card_id, "title": card.title, "status": inspection.status}
         if args.json:
             print(json.dumps(payload, ensure_ascii=False, indent=2))
@@ -364,7 +365,7 @@ def main(argv: Sequence[str] | None = None) -> int:
         card = build_document_card(extraction, content_hash=sha256_file(doc_path))
         store = StudyStore(_store_db_path(args.store_db))
         store.initialize()
-        store.upsert_card(card)
+        store.upsert_card(card, embedding=local_card_embedding(card))
         payload = {"card_id": card.card_id, "title": card.title, "status": "done"}
         if args.json:
             print(json.dumps(payload, ensure_ascii=False, indent=2))

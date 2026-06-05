@@ -22,6 +22,7 @@ def test_build_project_card_from_liquigen_inspection(tmp_path):
     assert card.project_graph["metadata"]["app_id"] == "liquigen"
     assert "fx.water_attack" in card.technique_tags
     assert "niagara.water_attack" in card.maps_to_templates
+    assert card.embedding_ref == f"vec://study/local-hash/{card.card_id}"
 
 
 def test_build_project_card_infers_ue_template_candidates_from_lightweight_manifest(tmp_path):
@@ -89,10 +90,14 @@ def test_learn_project_cli_writes_card_to_store(tmp_path, capsys):
 
     payload = json.loads(capsys.readouterr().out)
     stored = StudyStore(db_path).get_card(payload["card_id"])
+    embedding = StudyStore(db_path).get_embedding(payload["card_id"])
 
     assert exit_code == 0
     assert stored is not None
     assert stored.executable_confidence == "high"
+    assert stored.embedding_ref == f"vec://study/local-hash/{stored.card_id}"
+    assert embedding is not None
+    assert len(embedding) == 64
     assert stored.project_graph["metadata"]["modules"] == ["MoonAttack"]
 
 
@@ -105,8 +110,12 @@ def test_learn_doc_cli_writes_card_to_store(tmp_path, capsys):
 
     payload = json.loads(capsys.readouterr().out)
     stored = StudyStore(db_path).get_card(payload["card_id"])
+    embedding = StudyStore(db_path).get_embedding(payload["card_id"])
 
     assert exit_code == 0
     assert stored is not None
     assert stored.title == "Notes"
     assert stored.executable_confidence == "low"
+    assert stored.embedding_ref == f"vec://study/local-hash/{stored.card_id}"
+    assert embedding is not None
+    assert len(embedding) == 64

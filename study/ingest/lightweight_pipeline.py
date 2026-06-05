@@ -9,6 +9,7 @@ from pathlib import Path
 
 from study.assets.catalog_feed import catalog_asset_file, upsert_asset_catalog
 from study.assets.catalog_schema import AssetCatalogItem
+from study.cards.embeddings import local_card_embedding
 from study.cards.lightweight import build_document_card, build_project_card
 from study.ingest.inventory import classify_path, sha256_file
 from study.ingest.unpack import UnpackResult, unpack_project_archive
@@ -130,7 +131,7 @@ def _learn_unpacked_files(
         else:
             blockers.append(_write_blocker(item, blockers_dir, f"unsupported lightweight file kind: {kind}", file_path=path))
             continue
-        store.upsert_card(card)
+        store.upsert_card(card, embedding=local_card_embedding(card))
         cards.append(card)
     return cards, blockers
 
