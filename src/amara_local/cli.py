@@ -7,7 +7,11 @@ import json
 from pathlib import Path
 from typing import Any
 
-from amara_local.assets.catalog import build_asset_catalog_from_mcp, read_asset_catalogs
+from amara_local.assets.catalog import (
+    attach_asset_thumbnails,
+    build_asset_catalog_from_mcp,
+    read_asset_catalogs,
+)
 from amara_local.config import MCP_URL
 from amara_local.driver import build_rollback_plan, run_operation_plan
 from amara_local.knowledge.ingest import build_ingest_request
@@ -77,6 +81,11 @@ def _build_parser() -> argparse.ArgumentParser:
     catalog_build_parser.add_argument("--name", default="")
     catalog_build_parser.add_argument("--limit", type=int, default=100)
     catalog_build_parser.add_argument("--no-recursive", action="store_true")
+    catalog_build_parser.add_argument("--capture-thumbnails", action="store_true")
+    catalog_build_parser.add_argument(
+        "--thumbnail-root",
+        default="outputs/catalog/thumbnails",
+    )
     catalog_build_parser.add_argument("--mcp-url", default=MCP_URL)
 
     retrieve_parser = subparsers.add_parser("retrieve")
@@ -156,6 +165,12 @@ def _catalog_build(args: argparse.Namespace) -> list[dict[str, Any]]:
         recursive=not args.no_recursive,
         limit=args.limit,
     )
+    if args.capture_thumbnails:
+        records = attach_asset_thumbnails(
+            mcp_client,
+            records,
+            thumbnail_root=Path(args.thumbnail_root),
+        )
     _write_json(Path(args.output), records)
     return records
 

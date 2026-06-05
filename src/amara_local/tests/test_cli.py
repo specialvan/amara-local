@@ -1,3 +1,4 @@
+import base64
 import json
 from pathlib import Path
 import tomllib
@@ -129,7 +130,7 @@ class CatalogBuildMCPClient:
         self.initialized = False
         self.sent_initialized = False
         self.calls = []
-        CatalogBuildMCPClient.instances.append(self)
+        type(self).instances.append(self)
 
     def initialize(self):
         self.initialized = True
@@ -172,6 +173,41 @@ class CatalogBuildMCPClient:
                 "bounds": {"x": 100, "y": 20, "z": 20},
             },
         ]
+
+
+class ThumbnailCatalogMCPClient(CatalogBuildMCPClient):
+    def find_assets(
+        self,
+        folder_path="/Game",
+        name="",
+        asset_type=None,
+        recursive=True,
+    ):
+        self.calls.append(
+            {
+                "name": "find_assets",
+                "folder_path": folder_path,
+                "name_filter": name,
+                "asset_type": asset_type,
+                "recursive": recursive,
+            }
+        )
+        return ["/Game/VFX/NS_InkImpact"]
+
+    def capture_asset_image(self, asset_path, b_show_ui=False):
+        self.calls.append(
+            {
+                "name": "capture_asset_image",
+                "asset_path": asset_path,
+                "b_show_ui": b_show_ui,
+            }
+        )
+        return {
+            "returnValue": {
+                "mimeType": "image/png",
+                "data": base64.b64encode(b"thumbnail").decode("ascii"),
+            }
+        }
 
 
 def test_catalog_build_writes_mcp_asset_records(tmp_path, monkeypatch, capsys):
@@ -252,6 +288,53 @@ def test_catalog_build_writes_mcp_asset_records(tmp_path, monkeypatch, capsys):
             },
         },
     ]
+
+
+def test_catalog_build_can_capture_asset_thumbnails(tmp_path, monkeypatch, capsys):
+    ThumbnailCatalogMCPClient.instances = []
+    monkeypatch.setattr(cli_module, "MCPClient", ThumbnailCatalogMCPClient)
+    output_path = tmp_path / "catalog.json"
+    thumbnail_root = tmp_path / "thumbs"
+    thumbnail_path = thumbnail_root / "Game_VFX_NS_InkImpact.png"
+
+    exit_code = cli_module.main(
+        [
+            "catalog",
+            "build",
+            "--output",
+            str(output_path),
+            "--folder",
+            "/Game/VFX",
+            "--limit",
+            "1",
+            "--capture-thumbnails",
+            "--thumbnail-root",
+            str(thumbnail_root),
+        ]
+    )
+
+    records = json.loads(capsys.readouterr().out)
+    client = ThumbnailCatalogMCPClient.instances[0]
+
+    assert exit_code == 0
+    assert thumbnail_path.read_bytes() == b"thumbnail"
+    assert records == [
+        {
+            "asset_path": "/Game/VFX/NS_InkImpact",
+            "source": {
+                "provider": "ue5_mcp",
+                "folder_path": "/Game/VFX",
+                "recursive": True,
+            },
+            "thumbnail_path": str(thumbnail_path),
+        }
+    ]
+    assert json.loads(output_path.read_text(encoding="utf-8")) == records
+    assert client.calls[-1] == {
+        "name": "capture_asset_image",
+        "asset_path": "/Game/VFX/NS_InkImpact",
+        "b_show_ui": False,
+    }
 
 
 def test_retrieve_command_outputs_matching_asset_records(tmp_path, capsys):

@@ -2,6 +2,8 @@
 
 from __future__ import annotations
 
+import base64
+import binascii
 import json
 import re
 from pathlib import Path
@@ -99,6 +101,42 @@ def build_asset_catalog_from_mcp(
         if len(records) >= limit:
             break
     return records
+
+
+def attach_asset_thumbnails(
+    mcp_client: Any,
+    records: list[dict[str, Any]],
+    *,
+    thumbnail_root: str | Path,
+    b_show_ui: bool = False,
+) -> list[dict[str, Any]]:
+    """Capture local thumbnails for catalog records when UE MCP is available."""
+    root = Path(thumbnail_root)
+    root.mkdir(parents=True, exist_ok=True)
+    updated_records: list[dict[str, Any]] = []
+    for record in records:
+        updated = dict(record)
+        asset_path = str(updated.get("asset_path", ""))
+        if not asset_path:
+            updated_records.append(updated)
+            continue
+        try:
+            image = _extract_image_payload(
+                mcp_client.capture_asset_image(asset_path, b_show_ui=b_show_ui)
+            )
+            if image is None:
+                raise ValueError("tool result did not include an asset image")
+            thumbnail_path = _asset_thumbnail_path(
+                root,
+                asset_path,
+                mime_type=image["mimeType"],
+            )
+            thumbnail_path.write_bytes(_decode_image_bytes(image["data"]))
+            updated["thumbnail_path"] = str(thumbnail_path)
+        except Exception as exc:  # noqa: BLE001 - preserve scan even if capture fails.
+            updated["thumbnail_error"] = str(exc)
+        updated_records.append(updated)
+    return updated_records
 
 
 def _tokens(query: str) -> list[str]:
@@ -241,3 +279,42 @@ def _mcp_source_metadata(
     if asset_type_label:
         source["asset_type"] = asset_type_label
     return source
+
+
+def _extract_image_payload(result: Any) -> dict[str, str] | None:
+    if not isinstance(result, dict):
+        return None
+    if _is_image_payload(result):
+        return result
+    return_value = result.get("returnValue")
+    if isinstance(return_value, dict) and _is_image_payload(return_value):
+        return return_value
+    return None
+
+
+def _is_image_payload(value: dict[str, Any]) -> bool:
+    return isinstance(value.get("mimeType"), str) and isinstance(
+        value.get("data"), str
+    )
+
+
+def _decode_image_bytes(data: str) -> bytes:
+    try:
+        return base64.b64decode(data, validate=True)
+    except (binascii.Error, ValueError) as exc:
+        raise ValueError("tool result included invalid base64 image data") from exc
+
+
+def _asset_thumbnail_path(root: Path, asset_path: str, *, mime_type: str) -> Path:
+    slug = re.sub(r"[^A-Za-z0-9]+", "_", asset_path).strip("_") or "asset"
+    return root / f"{slug}.{_mime_extension(mime_type)}"
+
+
+def _mime_extension(mime_type: str) -> str:
+    if mime_type == "image/png":
+        return "png"
+    if mime_type == "image/jpeg":
+        return "jpg"
+    if mime_type == "image/webp":
+        return "webp"
+    return "bin"
