@@ -11,8 +11,10 @@
 ## amara_local（V1 插件本体）
 
 - **HANDOFF**：`UE-AMARA/opus-research/HANDOFF.md`（以此为准，最新）
-- **评审**：[amara_local/2026-06-05-codex-work-review.md](amara_local/2026-06-05-codex-work-review.md) ⚠️ **已过时**
-- **过时说明**：该评审写于 Codex 首轮（只有消费桩）。此后 Codex 已补 config/safety/manifest/mcp_client/driver/planner/templates/CLI，113 tests / 95% 覆盖。**重新评审前以 HANDOFF §6 的 G1–G8 自评为准**；G5（UE live 端到端）仍是真实缺口。
+- **V1 验收**：[amara_local/2026-06-05-v1-acceptance.md](amara_local/2026-06-05-v1-acceptance.md) ★ 最新
+- **首轮评审**：[amara_local/2026-06-05-codex-work-review.md](amara_local/2026-06-05-codex-work-review.md) ⚠️ 已过时
+- **V1 结论**：113 tests / 95% 覆盖，编排/执行/模板/CLI 全铺开。八闸门 **5 通过 / 2 部分 / 1 未通过**。**未签署 V1**——卡 G5（UE live 端到端，全是 mock 无真机证据）。差距 = 一次真连 UE 跑通 + 两个证据文件。
+- **V2 规划**：`UE-AMARA/opus-research/v2/PRD-v2.md`（社区 MCP 后端落地，待 V1 签署后启动）
 
 ## study（持续学习知识引擎）
 
