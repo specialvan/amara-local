@@ -17,11 +17,11 @@
 | --- | --- |
 | 评审与战略文档（01–06） | ✅ 完成 |
 | V1 PRD + 任务清单（v1/） | ✅ 完成，四项决策已锁定 |
-| **代码 `src/amara_local/`** | ❌ **未开始**（src 下只有 `ue5_mangju_pipeline`） |
-| Codex 开发 | ⏳ 未启动 / 待用户让 Codex 按 backlog 跑 |
-| Opus 验收 | ⏳ 未开始（无代码可验） |
+| **代码 `src/amara_local/`** | 🟡 已有最小只读消费端：`knowledge.retrieve`、`assets.catalog`；完整 V1 编排/UE 写入闭环未完成 |
+| Codex 开发 | 🟡 `study/` 知识供给侧已跑多轮；amara_local V1 主线仍需按 backlog 从治理骨架补齐 |
+| Opus 验收 | ⏳ V1 插件闭环未验收；可先评审规划、只读消费端与 `study/` 轻量验收包 |
 
-**一句话**：规划完成，开发未启动。下一步是 Codex 按 `v1/TASK-BACKLOG-v1.md` 从 T01 起逐个突破。
+**一句话**：规划完成，知识供给侧和 amara_local 最小只读联调已建立；完整 V1 插件闭环仍未完成。下一步是保留现有只读端，按 `v1/TASK-BACKLOG-v1.md` 从治理骨架、manifest、安全边界、UE 执行闭环补齐。
 
 ## 3. 文件地图
 
@@ -64,9 +64,12 @@ UE-AMARA/opus-research/
 
 按 `v1/TASK-BACKLOG-v1.md`：Epic E0→E8 / T01→T27，TDD（≥80% 覆盖）、治理内建、不扩范围、反黑箱（遇阻写 `outputs/blockers/<task>.md` 并停，不伪造成功）。无 MCP 时先做离线逻辑层（E0/E2 mock、E4 知识库、E5 求解器）。
 
+注意：仓库里已有 `src/amara_local/knowledge/retrieve.py` 与 `src/amara_local/assets/catalog.py`，它们是 `study/` 侧产物的只读消费端。启动 V1 主线时应复用它们，不要按旧 backlog 误判为完全空目录后覆盖。
+
 ## 7. Opus 进来该做什么
 
-- **若代码未动**：确认用户是否已让 Codex 开跑；没有则提示启动，或协助细化某个 Task 的接口。
+- **先读根入口**：`OPUS_REVIEW_HANDOFF.md` 给出本轮暂停点、阅读顺序和评审口径。
+- **若 V1 闭环未动**：确认用户是否要让 Codex 继续补 V1 治理骨架；没有则只评审当前规划、只读消费端和 `study/` 验收包，不要判完整 V1 通过。
 - **若 Codex 跑过**：读 `outputs/V1-acceptance-pack.md`（T27 产物），按 **PRD §8 八闸门 G1–G8** 逐条验收：
   - G1 边界(写路径/保护清单静态测试) · G2 证据(dry-run+execute report+manifest+截图) · G3 检索(形容词查询命中) · G4 知识库(计划含溯源) · G5 端到端(NL→草稿镜头,原资产零误改) · G6 质量(≥80%覆盖+安全清单) · G7 可复现(同seed) · G8 韧性(故障出blocker非假成功)。
   - **无截图/无 manifest 一律判未完成**。验收报告落 `claude-review/`（按全局 CLAUDE.md 规则 2）。
@@ -78,9 +81,9 @@ UE-AMARA/opus-research/
 
 ## 9. 未决 / 下一步
 
-- [ ] 让 Codex 按 v1 backlog 启动 T01。
+- [ ] 复核 `src/amara_local` 现有只读端，按 v1 backlog 补 V1 治理骨架与 UE 执行闭环。
 - [ ] （可选）用户要求时生成仓库根 `KICKOFF.md` 双工程启动指令。
-- [ ] Codex 首轮跑完后 Opus 验收并出报告。
+- [ ] Opus 先按 `OPUS_REVIEW_HANDOFF.md` 接入评审；Codex 首轮 V1 闭环跑完后再验收 G1–G8。
 
 ## 10. 记忆与背景
 

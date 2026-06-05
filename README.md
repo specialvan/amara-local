@@ -16,6 +16,7 @@ python -m ue5_mangju_pipeline.cli apply-ue5 --bundle outputs/pipeline/<trace_id>
 
 ## Start Here
 
+- `OPUS_REVIEW_HANDOFF.md`
 - `docs/governance/START_HERE.md`
 - `docs/governance/SHORT_NAV.md`
 - `docs/governance/FINAL_DOCUMENT_INDEX.md`

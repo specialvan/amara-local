@@ -95,10 +95,12 @@
 
 ## 7. Opus 进来该做什么
 
+- **先读根入口**：`../OPUS_REVIEW_HANDOFF.md` 是本轮评审接入的总入口，明确暂停点、阅读顺序和哪些证据只在本机 `study/outputs/` 中。
 - **当前优先级**：用户已明确“视频转录成文本的繁重任务先不做，先学习轻量的工程文件、文档内容”。后续会话不要直接启动 S11/S12/S13/S14；先继续 S04/S05/S06/S07/S08 的轻量工程/文档路径。
 - **若继续执行**：`src/amara_local/knowledge/retrieve.py` 与 `src/amara_local/assets/catalog.py` 已有只读消费端；`retrieve_techniques()` 默认包含 `project_graph`/`narration`/`assets`/`maps_to_templates`/`embedding_ref` payload，CLI 侧用 `study kb query --include-payload` 显式输出完整字段；检索语料包含 `maps_to_templates` 和 `assets`，严格词面匹配为空时会用本地 `local-hash` embedding 加部分字段命中兜底。`study ingest --incremental` 已有轻量状态文件，`.srt/.vtt/.ass/.ssa` 可复用成带时间戳 narration，普通文档支持 GB18030/GBK/HTML visible-text 轻量抽取，文本层 PDF 可本地抽取入库并从文本推断 Houdini/VAT/noise 等轻量模板候选；空文档、免责声明和 UE 生成缓存文本会被 blocker/跳过。`.uproject` 可生成 filename-level UE 清单、UE 资产类型摘要、Config `.ini` 摘要（敏感键值 redacted）和本地 `.uplugin` descriptor 摘要，工程卡会从轻量信号推断模板候选并写入本地 `local-hash` embedding；`study refresh-cards --prune-invalid` 可用当前推断规则刷新已有 store 卡片、保留稳定 card_id/embedding_ref，并显式移除当前规则拒绝的低信号文档卡；`study feedback record` 可把 card/template 使用反馈写入本地 SQLite 并影响检索排序。下一步可继续扩大月神/方舟/G 盘工程包覆盖，或准备 S20/S21 验收材料；`.hip/.hda/.hiplc` 无 hython 时继续写 blocker，并保留低置信度字符串摘要，不伪造节点图。
 - **若 Codex 跑过**：读 `study/outputs/STUDY-acceptance-pack.md`（S21 产物），按 **PRD §9 SG1–SG9** 逐条验收：
   - SG1 盘点去重 · SG2 工程解析出 high 卡 · SG3 转录 · SG4 OCR · SG5 多模态卡 · SG6 资产馈送 amara_local · SG7 跨工程检索联调 · SG8 增量学习 · SG9 质量/IP。
+  - 当前轻量验收包只可支持 SG6/SG7/SG8/SG9 的轻量通过判断；SG3/SG4/完整 SG5 按用户指令暂缓，不能为凑数判通过。
   - 验收报告落 `claude-review/`。**不得为凑数接受低质卡片**。
 
 ## 8. 跨工程关系（与 amara_local 的契约）
