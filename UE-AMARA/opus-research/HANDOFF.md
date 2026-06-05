@@ -19,9 +19,9 @@
 | V1 PRD + 任务清单（v1/） | ✅ 完成，四项决策已锁定 |
 | **代码 `src/amara_local/`** | 🟡 已有最小只读消费端：`knowledge.retrieve`、`assets.catalog`；完整 V1 编排/UE 写入闭环未完成 |
 | Codex 开发 | 🟡 `study/` 知识供给侧已跑多轮；amara_local V1 主线仍需按 backlog 从治理骨架补齐 |
-| Opus 验收 | ⏳ V1 插件闭环未验收；可先评审规划、只读消费端与 `study/` 轻量验收包 |
+| Opus 验收 | ✅ 2026-06-05 首轮评审完成，报告 → `opus-review/amara_local/2026-06-05-codex-work-review.md` |
 
-**一句话**：规划完成，知识供给侧和 amara_local 最小只读联调已建立；完整 V1 插件闭环仍未完成。下一步是保留现有只读端，按 `v1/TASK-BACKLOG-v1.md` 从治理骨架、manifest、安全边界、UE 执行闭环补齐。
+**一句话**：规划完成，知识供给侧和 amara_local 最小只读联调已建立；完整 V1 插件闭环仍未完成。下一步是保留现有只读端，按 `v1/TASK-BACKLOG-v1.md` 从治理骨架、manifest、安全边界、UE 执行闭环补齐。新 Opus 接手先读 `opus-review/` 当前评审结论。
 
 ## 3. 文件地图
 
