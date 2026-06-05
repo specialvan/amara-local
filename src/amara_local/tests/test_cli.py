@@ -588,6 +588,37 @@ def test_kb_ingest_command_writes_handoff_request(tmp_path, capsys):
     }
 
 
+def test_acceptance_pack_command_writes_gate_summary(tmp_path, capsys):
+    output_path = tmp_path / "V1-acceptance-pack.md"
+    blocker_path = tmp_path / "blockers" / "trace-failure.md"
+    blocker_path.parent.mkdir()
+    blocker_path.write_text("# Blocker\n\nconnection reset", encoding="utf-8")
+
+    exit_code = cli_module.main(
+        [
+            "acceptance",
+            "pack",
+            "--output",
+            str(output_path),
+            "--pytest-result",
+            "110 passed",
+            "--coverage-result",
+            "TOTAL 94%",
+            "--blocker-report",
+            str(blocker_path),
+        ]
+    )
+
+    summary = json.loads(capsys.readouterr().out)
+
+    assert exit_code == 0
+    assert summary["output_path"] == str(output_path)
+    assert summary["overall_status"] == "not_ready"
+    assert summary["gate_statuses"]["G6 Quality"] == "pass"
+    assert summary["gate_statuses"]["G8 Resilience"] == "pass"
+    assert "| G8 Resilience | pass |" in output_path.read_text(encoding="utf-8")
+
+
 def test_shot_plan_writes_operation_plan_from_shot_spec(tmp_path, capsys):
     shot_spec_path = make_shot_spec_file(tmp_path)
     plan_path = tmp_path / "plan.json"

@@ -7,6 +7,7 @@ import json
 from pathlib import Path
 from typing import Any
 
+from amara_local.acceptance import build_acceptance_pack, write_acceptance_pack
 from amara_local.assets.catalog import (
     attach_asset_thumbnails,
     build_asset_catalog_from_mcp,
@@ -28,6 +29,11 @@ from amara_local.retrieval.hybrid_rank import hybrid_rank_assets
 def main(argv: list[str] | None = None) -> int:
     parser = _build_parser()
     args = parser.parse_args(argv)
+
+    if args.command == "acceptance" and args.acceptance_command == "pack":
+        summary = _acceptance_pack(args)
+        print(json.dumps(summary, ensure_ascii=False, indent=2))
+        return 0
 
     if args.command == "catalog" and args.catalog_command == "build":
         records = _catalog_build(args)
@@ -76,6 +82,33 @@ def main(argv: list[str] | None = None) -> int:
 def _build_parser() -> argparse.ArgumentParser:
     parser = argparse.ArgumentParser(prog="amara-local")
     subparsers = parser.add_subparsers(dest="command")
+
+    acceptance_parser = subparsers.add_parser("acceptance")
+    acceptance_subparsers = acceptance_parser.add_subparsers(
+        dest="acceptance_command"
+    )
+
+    acceptance_pack_parser = acceptance_subparsers.add_parser("pack")
+    acceptance_pack_parser.add_argument("--output", required=True)
+    acceptance_pack_parser.add_argument("--pytest-result", default="")
+    acceptance_pack_parser.add_argument("--coverage-result", default="")
+    acceptance_pack_parser.add_argument("--manifest", default="")
+    acceptance_pack_parser.add_argument(
+        "--screenshot",
+        action="append",
+        dest="screenshots",
+        default=[],
+    )
+    acceptance_pack_parser.add_argument(
+        "--blocker-report",
+        action="append",
+        dest="blocker_reports",
+        default=[],
+    )
+    acceptance_pack_parser.add_argument("--retrieval-demo", default="")
+    acceptance_pack_parser.add_argument("--kb-query", default="")
+    acceptance_pack_parser.add_argument("--seed-comparison", default="")
+    acceptance_pack_parser.add_argument("--live-execution", action="store_true")
 
     catalog_parser = subparsers.add_parser("catalog")
     catalog_subparsers = catalog_parser.add_subparsers(dest="catalog_command")
@@ -170,6 +203,29 @@ def _build_parser() -> argparse.ArgumentParser:
     rollback_parser.add_argument("--execute", action="store_true")
     rollback_parser.add_argument("--mcp-url", default=MCP_URL)
     return parser
+
+
+def _acceptance_pack(args: argparse.Namespace) -> dict[str, Any]:
+    pack = build_acceptance_pack(
+        pytest_result=args.pytest_result,
+        coverage_result=args.coverage_result,
+        manifest_path=args.manifest,
+        screenshot_paths=[Path(path) for path in args.screenshots],
+        blocker_report_paths=[Path(path) for path in args.blocker_reports],
+        retrieval_demo_path=args.retrieval_demo,
+        kb_query_path=args.kb_query,
+        seed_comparison_path=args.seed_comparison,
+        live_execution=args.live_execution,
+    )
+    output_path = write_acceptance_pack(pack, Path(args.output))
+    return {
+        "output_path": str(output_path),
+        "overall_status": pack["summary"]["overall_status"],
+        "gate_statuses": {
+            gate["gate"]: gate["status"]
+            for gate in pack["gates"]
+        },
+    }
 
 
 def _catalog_build(args: argparse.Namespace) -> list[dict[str, Any]]:
