@@ -25,6 +25,16 @@ def test_acceptance_pack_cli_generates_sg_evidence_markdown(tmp_path, capsys):
         ),
         encoding="utf-8",
     )
+    (evidence_dir / "amara_local_all_sources_asset_query.json").write_text(
+        json.dumps(
+            {
+                "records_total": 198,
+                "query": "fountain fbx",
+                "results": [{"asset_path": "/Game/AI_Assets/fountain"}],
+            }
+        ),
+        encoding="utf-8",
+    )
     (evidence_dir / "g_liquigen_azielarts_payload_query.json").write_text(
         json.dumps(
             {
@@ -229,4 +239,5 @@ def test_acceptance_pack_cli_generates_sg_evidence_markdown(tmp_path, capsys):
     assert "UE template candidate query hit: `project/AzielArts_Material/be4b24c519e3` -> `ue.material_lookdev`, `ue.level_map_setup`; payload assets: 1" in markdown
     assert "Local embedding refs: `vec://study/local-hash/project/Water/abc`, `vec://study/local-hash/doc/C02/pdf`, `vec://study/local-hash/project/AzielArts_Material/be4b24c519e3`" in markdown
     assert "Sensitive evidence redaction: 7 JSON evidence file(s) checked" in markdown
+    assert "Combined asset catalog query: 198 records; `fountain fbx` -> `/Game/AI_Assets/fountain`." in markdown
     assert "not a final SG1-SG9 pass" in markdown

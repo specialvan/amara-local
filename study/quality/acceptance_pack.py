@@ -66,6 +66,7 @@ def _load_evidence(root: Path) -> dict[str, Any]:
     paths = {
         "all_sources_summary": lightweight / "all_sources_summary.json",
         "amara_local_integration": lightweight / "amara_local_integration_evidence.json",
+        "amara_local_all_sources_asset_query": lightweight / "amara_local_all_sources_asset_query.json",
         "ue_payload_query": lightweight / "g_liquigen_azielarts_payload_query.json",
         "ark_pdf_text": lightweight / "ark_pdf_text_layer_learning_evidence.json",
         "ark_pdf_template_query": lightweight / "ark_pdf_template_query_vat_houdini.json",
@@ -96,6 +97,7 @@ def _render_markdown(
 ) -> str:
     summary = evidence["all_sources_summary"]
     amara = evidence["amara_local_integration"]
+    amara_all_sources_asset_query = evidence["amara_local_all_sources_asset_query"]
     ue_payload_query = evidence["ue_payload_query"]
     pdf = evidence["ark_pdf_text"]
     ark_pdf_template_query = evidence["ark_pdf_template_query"]
@@ -132,6 +134,13 @@ def _render_markdown(
         expected=list,
     )
     asset_path = _first_nested(amara, ["asset_query", "results", 0, "asset_path"], "missing")
+    combined_asset_records = _number(amara_all_sources_asset_query, "records_total")
+    combined_asset_query = _string(amara_all_sources_asset_query.get("query", "missing"))
+    combined_asset_path = _first_nested(
+        amara_all_sources_asset_query,
+        ["results", 0, "asset_path"],
+        "missing",
+    )
     pdf_cards = len(pdf.get("pdfs_learned", [])) if isinstance(pdf, dict) and isinstance(pdf.get("pdfs_learned"), list) else 0
     template_card = _first_nested(redefinefx_template_query, ["results", 0, "card_id"], "missing")
     template_candidates = _first_nested(
@@ -267,6 +276,7 @@ def _render_markdown(
         "",
         "Evidence:",
         f"- amara_local asset query hit: `{asset_path}`.",
+        f"- Combined asset catalog query: {combined_asset_records} records; `{combined_asset_query}` -> `{combined_asset_path}`.",
         "",
         "## SG7 Retrieval API",
         "",

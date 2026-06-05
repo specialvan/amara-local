@@ -37,6 +37,7 @@
 - `study/outputs/lightweight/all_sources_archive_reports/summary.json`：默认全源轻量 archive 批处理证据，34 个 archive 中 22 个 done、12 个 blocked、7 张卡、198 个资产记录；未触发视频转录、OCR 或 VLM。
 - `study/outputs/lightweight/asteroids_asset_catalog.json`：小行星资产 74 条共享记录，mesh 记录引用现有 PVW 图。
 - `study/outputs/lightweight/amara_local_integration_evidence.json`：`amara_local.knowledge.retrieve` 命中 RedefineFX 水攻击卡，`amara_local.assets.catalog` 命中小行星 FBX。
+- `study/outputs/lightweight/amara_local_all_sources_asset_query.json`：`amara_local.assets.catalog` 可合并读取多个 Study asset catalog 并按 `source.content_hash` 去重；小行星 catalog + 全源 catalog 合并后 199 条记录，`fountain fbx` 命中 `/Game/AI_Assets/fountain`。
 - `study/outputs/lightweight/g_liquigen_azielarts_payload_query.json`：`study kb query --include-payload` 查询 `RayTracing EditorStartupMap` 命中 `project/AzielArts_Material/be4b24c519e3`，返回 `project_graph` 中 UE Config `entries_count=191`、`map_references=3`，敏感键 `SecurityToken` 为 `<redacted>`；amara_local `retrieve_techniques()` 默认可返回同类 payload，消费端可直接读取工程配置/资产/模板字段。
 - `study/outputs/lightweight/redefinefx_template_query_water_attack.json`：`niagara water_attack` 查询命中 `project/58_Water_Attack/d8b00992a090`，`technique_tags` 含 `fx.water_attack`，`maps_to_templates` 含 `niagara.water_attack`，`embedding_ref` 为本地 `vec://study/local-hash/...`。
 - `study/outputs/lightweight/redefinefx_embedding_fallback_query.json`：`water attack impact` 在严格全 token 检索为空时走本地 `local-hash` embedding 兜底，命中 `project/58_Water_Attack/d8b00992a090`，`matched_fields` 含 `embedding`。
@@ -55,8 +56,8 @@
 - `study/outputs/lightweight/ark_pdf_text_layer_learning_evidence.json`：韩国方舟 2 份 PDF 通过本地文本层抽取入库；检索会归一化 `V\nA\nT` 这类 PDF 断行 token，`VAT Houdini` 可命中 C02 PDF 卡；没有启用 OCR。
 - 轻量文档抽取现支持 UTF-8/GB18030/GBK/Big5 本地解码 fallback，`.html/.htm` 会用标准库抽 visible text 并优先用 heading/title；空文档、UE `Intermediate`/`Saved/ShaderDebugInfo` 等生成物、`免责声明`/disclaimer 文档会写 blocker/跳过，不再伪装成技法卡。已用 `refresh-cards --prune-invalid` 从当前 store 移除 `doc/DDCKey-Editor/0bbcac77f392`、`doc/extra_urls/6bf2dd5ff5a5`、`doc/免责声明/bcafc5891d91`，当前 `store_refresh_cards_summary.json` 为 `cards_total=11/cards_refreshed=11/cards_skipped=0/cards_pruned=0`。
 - `study/outputs/lightweight/default_source_subtitle_discovery.json`：当前默认六源未发现独立 `.srt/.vtt/.ass/.ssa/.smi/.lrc` 字幕文件；韩国方舟“原声字幕”目前是视频目录，不能当作轻量字幕复用。
-- `study/outputs/STUDY-audit.json` / `study/outputs/STUDY-audit.md`：`study audit` 质量/IP 审计为 `pass`，覆盖 local-first、外部 API/VLM 关闭、runtime 路径在 `study/`、gitignore runtime/IP 保护、六源存在、关键 evidence 存在，并确认 20 个 blocker 报表含 source/kind/content_hash/reason、164 个 JSON evidence 文件无未脱敏敏感值；本轮 `python -m pytest -q` 为 131 passed，覆盖率命令为 81 passed / total 91%。
-- `study/outputs/STUDY-acceptance-pack.md`：由 `study acceptance-pack` 可重复生成；按 SG1–SG9 串起轻量证据，SG2 已纳入全源轻量 archive 汇总，并明确 SG3 转录、SG4 OCR、SG5 多模态卡因当前用户指令暂缓/未满足。
+- `study/outputs/STUDY-audit.json` / `study/outputs/STUDY-audit.md`：`study audit` 质量/IP 审计为 `pass`，覆盖 local-first、外部 API/VLM 关闭、runtime 路径在 `study/`、gitignore runtime/IP 保护、六源存在、关键 evidence 存在，并确认 20 个 blocker 报表含 source/kind/content_hash/reason、165 个 JSON evidence 文件无未脱敏敏感值；本轮 `python -m pytest -q` 为 132 passed，覆盖率命令为 82 passed / total 91%。
+- `study/outputs/STUDY-acceptance-pack.md`：由 `study acceptance-pack` 可重复生成；按 SG1–SG9 串起轻量证据，SG2 已纳入全源轻量 archive 汇总，SG6 已纳入合并 asset catalog 查询证据，并明确 SG3 转录、SG4 OCR、SG5 多模态卡因当前用户指令暂缓/未满足。
 - `study/outputs/lightweight/water_attack_feedback_record.json`：本地记录 RedefineFX 水攻击卡被 `niagara.water_attack` 模板使用并通过 review。
 - `study/outputs/lightweight/water_attack_feedback_query.json`：反馈后查询 `Water Attack` 命中同一卡，`feedback_score=3.5`，卡片已标为 `curated`。
 - `study/store/study.sqlite`：已写入 RedefineFX 工程卡。
@@ -115,6 +116,7 @@
 - [x] 月神/方舟小型工程 zip 轻量试跑：已输出 archive summary、资产候选与 hython blockers。
 - [x] 默认全源轻量 archive 批处理完成：34 个 archive 中 22 个 done、12 个 blocked、7 张卡、198 个资产记录；验收包 SG2 已接入该汇总。
 - [x] 小行星资产 S09 Study 侧 catalog：74 条共享记录。
+- [x] S09/SG6 多 catalog 资产消费：amara_local 可合并小行星 catalog 与全源 asset catalog，按 content_hash 去重后查询命中工程包资产 `/Game/AI_Assets/fountain`。
 - [x] amara_local 最小只读联调：知识卡和资产 catalog 均可查询。
 - [x] S18 轻量增量路径：RedefineFX/韩国方舟首跑吸收、二跑跳过已验证。
 - [x] S18 G 盘轻量增量路径：`LiquiGen实时流体&UE5` 首跑吸收 14 项、二跑跳过 14 项；no-op 二跑不覆盖既有 archive summary。

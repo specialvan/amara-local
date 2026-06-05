@@ -35,6 +35,39 @@ def test_amara_local_retrieves_technique_cards_from_study_store(tmp_path):
     assert "project_graph" not in light_results[0]
 
 
+def test_amara_local_reads_multiple_study_asset_catalogs_with_hash_dedupe(tmp_path):
+    from amara_local.assets.catalog import find_assets, read_asset_catalogs
+
+    asteroid = {
+        "asset_path": "/Game/AI_Assets/asteroid_Lods_GRP",
+        "type": "StaticMeshCandidate",
+        "bounds_cm": {"x": 0.0, "y": 0.0, "z": 0.0},
+        "tags": ["asset.fbx", "source.study"],
+        "source": {"path": "E:/assets/asteroid.fbx", "content_hash": "sha256:" + "a" * 64},
+    }
+    duplicate_asteroid = {**asteroid, "source": {"path": "study/work/asteroid.fbx", "content_hash": "sha256:" + "a" * 64}}
+    fountain = {
+        "asset_path": "/Game/AI_Assets/fountain",
+        "type": "StaticMeshCandidate",
+        "bounds_cm": {"x": 0.0, "y": 0.0, "z": 0.0},
+        "tags": ["asset.fbx", "source.study"],
+        "source": {"path": "study/work/fountain.fbx", "content_hash": "sha256:" + "b" * 64},
+    }
+    catalog_a = tmp_path / "asteroids.json"
+    catalog_b = tmp_path / "all_sources.json"
+    catalog_a.write_text(json.dumps([asteroid]), encoding="utf-8")
+    catalog_b.write_text(json.dumps([duplicate_asteroid, fountain]), encoding="utf-8")
+
+    records = read_asset_catalogs([catalog_a, catalog_b])
+    matches = find_assets("fountain fbx", catalog_paths=[catalog_a, catalog_b])
+
+    assert [record["asset_path"] for record in records] == [
+        "/Game/AI_Assets/asteroid_Lods_GRP",
+        "/Game/AI_Assets/fountain",
+    ]
+    assert matches[0]["asset_path"] == "/Game/AI_Assets/fountain"
+
+
 def test_amara_local_reads_study_asset_catalog(tmp_path):
     from amara_local.assets.catalog import find_assets, read_asset_catalog
 

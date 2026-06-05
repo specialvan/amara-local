@@ -64,6 +64,7 @@
 - [ ] **S09 资产包编目**：`assets/catalog_feed.py` 处理小行星（tif/obj/fbx）→ 元数据+缩略图→写入 amara_local 共享资产目录格式（PRD §5）。
   - 验收：**SG6**——小行星资产编目并可被 amara_local 目录读取。依赖：S03。
   - 当前证据：小行星资产已按 amara_local 共享格式写入 `study/outputs/lightweight/asteroids_asset_catalog.json`（74 条，mesh 记录引用现有 PVW 图）；`src/amara_local/assets/catalog.py` 可只读查询该 catalog。真实联调证据在 `study/outputs/lightweight/amara_local_integration_evidence.json`。
+  - 本轮补充：`src/amara_local/assets/catalog.py` 支持合并读取多个 Study asset catalog，并按 `source.content_hash` 去重；真实 evidence `study/outputs/lightweight/amara_local_all_sources_asset_query.json` 显示小行星 catalog + 全源 catalog 合并后 199 条记录，`fountain fbx` 命中 `/Game/AI_Assets/fountain`。
 
 ## Epic S4 · 音频转录（Tier B）
 
@@ -110,7 +111,7 @@
 
 - [ ] **S20 覆盖率与 IP/安全检查**：`pytest --cov`≥80%（逻辑层）；核对无外发、源只读、密钥 env、blocker 报表完整。
   - 验收：**SG9**。依赖：全部。
-  - 当前证据：已实现 `study audit` 本地质量/IP 审计，检查 local-first、外部 API/VLM 关闭、runtime 路径留在 `study/`、`.gitignore` 保护 runtime/IP 输出、六源目录存在、关键 evidence 存在、blocker 报表含 source/kind/content_hash/reason，并扫描 JSON evidence 中的敏感键值是否 redacted；真实审计 `study/outputs/STUDY-audit.json` / `STUDY-audit.md` 为 `pass`，确认 20 个 blocker 报表完整、164 个 JSON evidence 文件无未脱敏敏感值。本轮 `python -m pytest -q` 为 131 passed；`coverage run --source=study,amara_local --omit="study/tests/*" -m pytest study/tests/amara_local study/tests/study -q; coverage report -m` 为 81 passed、总覆盖率 91%。最终 SG9 仍需纳入 Opus 验收材料。
+  - 当前证据：已实现 `study audit` 本地质量/IP 审计，检查 local-first、外部 API/VLM 关闭、runtime 路径留在 `study/`、`.gitignore` 保护 runtime/IP 输出、六源目录存在、关键 evidence 存在、blocker 报表含 source/kind/content_hash/reason，并扫描 JSON evidence 中的敏感键值是否 redacted；真实审计 `study/outputs/STUDY-audit.json` / `STUDY-audit.md` 为 `pass`，确认 20 个 blocker 报表完整、165 个 JSON evidence 文件无未脱敏敏感值。本轮 `python -m pytest -q` 为 132 passed；`coverage run --source=study,amara_local --omit="study/tests/*" -m pytest study/tests/amara_local study/tests/study -q; coverage report -m` 为 82 passed、总覆盖率 91%。最终 SG9 仍需纳入 Opus 验收材料。
 - [ ] **S21 Opus 验收材料**：`study/outputs/STUDY-acceptance-pack.md` 对照 SG1–SG9 逐条贴证据（盘点表、工程解析卡、转录样本、OCR 样本、多模态卡、资产馈送、跨工程检索、增量证明、blocker 报表）。
   - 验收：九闸门逐条有证据。依赖：S20。
   - 本轮补充：`study acceptance-pack` 已接入 `all_sources_archive_reports/summary.json`，SG2 会列出全源轻量工程包证据：22/34 done、12 blocked、7 cards、198 assets。
