@@ -126,7 +126,11 @@ python -m pytest -q
 ## 7. V2/R0 后端盘点状态
 
 - 已实现：`amara-local backend inventory --backend official_ue58_mcp` 可连接 MCP、加载只读推荐 toolsets、读取 `tools/list`、采集 current level / actors / assets / optional editor image，并写出 `inventory.json` 与 `read_only_probe.json`。
-- 证据等级：该代码路径在测试中按 schema 校验；真实 E3 仍必须在 UE5.8 副本工程运行后，把 `outputs/mcp-backends/official_ue58_mcp/inventory.json` 与 `read_only_probe.json` 作为 runtime evidence 归档。
+- 本机 E3：2026-06-05 已在 `D:\epicgames\ueprojects\MetaHumans_UE58_AI_PoC\MetaHumans.uproject` 真连 UE5.8 MCP 8586 跑通 read-only probe，输出：
+  - `outputs/mcp-backends/official_ue58_mcp/inventory.json`
+  - `outputs/mcp-backends/official_ue58_mcp/read_only_probe.json`
+- probe 摘要：`mcp_tools=62`，`current_level=/Game/Levels/MetaHumanSample`，`actors_count=51`，`assets_count=728`，`project_is_copy=True`，inventory 通过 `research/hard-research-mcp/backend_inventory.schema.json` 校验。
+- 提交边界：上述 `outputs/` 是本机 runtime evidence，默认不提交；Opus 在当前机器评审时可直接读取。
 - 边界：这不是 V1 G5 live execute proof，不证明 `/Game/AI_Drafts/` 写入、Niagara/Sequencer 产物、rollback 或真实截图。
 - 社区后端：VibeUE / Monolith 仍未接代码；按 V2 PRD，必须先有 official R0 真实 probe 与后端抽象，再做副本工程 read-only spike。
 
@@ -135,7 +139,7 @@ python -m pytest -q
 - 本地 embedder 是确定性 local bridge，服务 T09 fixture 和本地优先原则；不是生产级 bge-m3 或 CLIP/SigLIP。
 - 缩略图与截图目前依赖 MCP image payload；测试使用 fake payload。
 - 种子模板 operation 已绑定 MCP tool，但尚未证明在 UE 中成功编译/产出真实资产。
-- official UE5.8 MCP backend inventory 工具已实现，但没有真实 UE 运行输出时只能算可重跑 probe 工具，不能算 E3 runtime evidence。
+- official UE5.8 MCP backend inventory 已有本机 E3 read-only probe；但只覆盖只读盘点，不覆盖写入安全、rollback、真实截图或 Sequencer/Niagara 产物。
 - 首轮 Opus 评审已经过期；其中关于 `safety.py`、`manifest.py`、CLI、driver、templates 等不存在的判断不再适用。
 - `study/` 与 `research/hard-research-mcp/` 的工作区内容不能混入 amara_local 评审提交。
 
@@ -147,7 +151,7 @@ python -m pytest -q
 4. 运行 `python -m pytest -q`，确认默认 pipeline + Study fixture 测试未回退。
 5. 重点审查 `driver.py`、`safety.py`、`mcp_client.py`、`backends/official_ue58.py`、`orchestrate/planner.py`、`templates/`、`assets/store.py`。
 6. 按 PRD G1-G8 逐条挑战，不要把“部分通过”当作签署。
-7. 如果 UE MCP 可用，先跑一次 `amara-local backend inventory --backend official_ue58_mcp`，检查 schema、tool count、network/auth/safety 字段和 probe 原始证据。
+7. 读取 `outputs/mcp-backends/official_ue58_mcp/inventory.json` 与 `read_only_probe.json`，检查 schema、tool count、network/auth/safety 字段和 probe 原始证据；必要时重跑 `amara-local backend inventory --backend official_ue58_mcp`。
 8. 如果 UE MCP 可写副本工程可用，再做一次 live `shot plan` + `shot apply --execute`，检查 manifest 与 screenshot。
 9. 新评审报告建议落到 `opus-review/amara_local/`，按 Critical / Important / Minor 分类。
 
@@ -155,10 +159,9 @@ python -m pytest -q
 
 推荐顺序：
 
-1. 在 UE5.8 副本工程运行 official backend inventory，归档 `outputs/mcp-backends/official_ue58_mcp/inventory.json` 与 `read_only_probe.json`。
-2. 连接 UE MCP，在 `/Game/AI_Drafts/` 下跑一次受控 live draft。
-3. 持久化真实 editor screenshot + manifest evidence，并喂给 `amara-local acceptance pack`。
-4. 增加 live failure injection 证据以补 G8。
-5. 在依赖和运行环境允许后，把 local embedding bridge 升级到目标本地模型/向量后端。
+1. 连接 UE MCP，在 `/Game/AI_Drafts/` 下跑一次受控 live draft。
+2. 持久化真实 editor screenshot + manifest evidence，并喂给 `amara-local acceptance pack`。
+3. 增加 live failure injection 证据以补 G8。
+4. 在依赖和运行环境允许后，把 local embedding bridge 升级到目标本地模型/向量后端。
 
 完成这些之前，目标保持 active，不宣称 V1 完成。

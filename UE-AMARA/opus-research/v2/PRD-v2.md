@@ -149,7 +149,8 @@ src/amara_local/context/
 ### 当前实现状态（2026-06-05）
 
 - `0970227 feat(amara): 增加 official UE5.8 MCP 后端盘点` 已实现 official R0 的可重跑工具路径：`src/amara_local/backends/official_ue58.py`、`MCPClient.list_tools()`、`amara-local backend inventory` CLI，并用 schema 测试覆盖输出结构。
-- 这只是 **R0 工具已实现**，不是 R0 E3 已完成。E3 仍需要在 UE5.8 副本工程真连 MCP，产出 `outputs/mcp-backends/official_ue58_mcp/inventory.json` 与 `read_only_probe.json`。
+- `outputs/mcp-backends/official_ue58_mcp/inventory.json` 与 `read_only_probe.json` 已在本机 UE5.8 副本/PoC 工程真连 MCP 8586 产出并通过 schema 校验：`mcp_tools=62`，`current_level=/Game/Levels/MetaHumanSample`，`actors_count=51`，`assets_count=728`。
+- 上述 runtime evidence 不提交到 git；Opus 在当前机器评审时可复核或重跑。它只满足 official R0 read-only probe，不满足 V1 G5 live execute proof。
 - R1 的完整 `UEBackend` 协议、router、canonical operation compile 仍未落地；现有实现不改变 V1 `shot plan` / `shot apply` 行为。
 - R2 社区后端 spike 仍未启动；VibeUE / Monolith 不得在 official R0 真实 probe 和 R1 边界清楚前接入代码。
 
