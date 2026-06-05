@@ -18,7 +18,7 @@
 | SG6 资产馈送 | ✅ 通过 | 小行星 74 条 + 全源合并 199 条；amara_local 可读 |
 | SG7 检索 API | ✅ 通过 | 严格匹配 + 本地 embedding 兜底；跨工程联调已验证 |
 | SG8 持续学习 | ✅ 通过 | 内容哈希增量；首次吸收/二次跳过/源卡刷新已验证 |
-| SG9 质量/IP | ✅ 通过 | 92 passed；91% 覆盖率；审计 pass；blocker 完整 |
+| SG9 质量/IP | ✅ 通过 | 278 passed；91% 覆盖率；审计 pass；blocker 完整 |
 
 **总体结论**：轻量路径（工程文件/文档/资产/检索/增量/质量）执行质量高，代码工程化程度好。重任务（转录/OCR/VLM）按用户指令正确暂缓，未伪造。Houdini 深度解析正确封锁于无 hython。
 
@@ -238,8 +238,8 @@
 ### 测试
 
 ```
-92 passed in 1.71s
-覆盖率：≥91%（按 TASK-BACKLOG 记录，coverage report 总覆盖率 91%）
+278 passed in 8.01s
+覆盖率：91%（expanded coverage scope：tests + study/tests + src/amara_local/tests）
 ```
 
 ### 审计系统（`quality/audit.py`）
@@ -252,9 +252,9 @@
 | runtime_paths_under_study | pass | work/outputs/store 均落在 study/ |
 | gitignore_runtime_ip_patterns | pass | 保护 study/work/, outputs/, store/ |
 | source_dirs_readable | pass | 六源目录存在 |
-| blocker_reports_complete | pass | 20 个 blocker 含 source/kind/content_hash/reason |
-| sensitive_evidence_redacted | pass | 165 JSON evidence 无不脱敏敏感值 |
-| expected_evidence_present | pass | 18 个关键 evidence artifact 存在且有效 |
+| blocker_reports_complete | pass | 21 个 blocker 含 source/kind/content_hash/reason |
+| sensitive_evidence_redacted | pass | 183 JSON evidence 无不脱敏敏感值 |
+| expected_evidence_present | pass | 22 个关键 evidence artifact 存在且有效 |
 
 ### IP/安全扫描
 
@@ -281,7 +281,7 @@
 | 函数大小（<50行） | ✅ 绝大多数符合 |
 | print 替代（logging） | ⚠️ CLI 中用 print 而非 logging——CLI 可接受 |
 
-**判决：✅ 通过。** 92 tests, 91% coverage, 审计全绿, blocker 报表完整, 无敏感泄露, IP 安全。
+**判决：✅ 通过。** 278 tests, 91% coverage, 审计全绿, blocker 报表完整, 无敏感泄露, IP 安全。
 
 ---
 
@@ -318,7 +318,7 @@ cli.py (536行, 命令路由)
 
 1. **cli.py 单文件 536 行**：随着子命令增加会继续膨胀。建议后续拆分为 `cli/doctor.py`、`cli/inventory.py` 等——**非 V1 阻塞**。
 
-2. **`lightweight_pipeline.py` 和 `incremental.py` 存在重复逻辑**：`_write_blocker` 在两个文件中独立实现（pipeline 版含 inspection_metadata，incremental 版不含）。建议提取到 `ingest/blockers.py`——**非 V1 阻塞，但下一个迭代应修**。
+2. **已修：`lightweight_pipeline.py` 和 `incremental.py` 的 blocker 写入重复逻辑已提取到 `ingest/blockers.py`**：archive 与 incremental 现在共用 `write_ingest_blocker`，保留 source/kind/content_hash、per-file blocker 命名与 inspection_metadata。
 
 3. **`local-hash` embedding 是占位方案**：64 维 BLAKE2b hash 聚合不是语义 embedding。对 `"water attack impact"` 这类含多余 token 的查询能兜底命中已是意外之喜，不应依赖。后续需替换为 bge-m3 或其他本地 embedding 模型——**已显式标记为 `vec://study/local-hash/`，消费者可识别**。
 
@@ -379,7 +379,7 @@ cli.py (536行, 命令路由)
 无。当前无 CRITICAL 缺陷。
 
 ### P1 (下一个迭代应修)
-1. 提取共享 `_write_blocker` 到 `ingest/blockers.py`，消除 `lightweight_pipeline.py` 与 `incremental.py` 的重复。
+1. 已提取共享 blocker writer 到 `ingest/blockers.py`，消除 `lightweight_pipeline.py` 与 `incremental.py` 的重复；后续继续关注真实 hython/headless UE 能力补齐。
 2. `.hip` 文件 best-effort 增加 gzip 解压+文本解析，提升无 hython 时的信息提取质量。
 3. 替换 `local-hash` embedding 为 bge-m3 或 sentence-transformers（当 GPU/向量库就绪时）。
 
