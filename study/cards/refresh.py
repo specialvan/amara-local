@@ -25,7 +25,7 @@ class CardRefreshSummary:
         return asdict(self)
 
 
-def refresh_store_cards(store_db: str | Path) -> CardRefreshSummary:
+def refresh_store_cards(store_db: str | Path, *, project_root: str | Path | None = None) -> CardRefreshSummary:
     """Rebuild derivable fields for existing lightweight cards in-place.
 
     This lets the local store benefit from newer tag/template inference rules
@@ -33,10 +33,11 @@ def refresh_store_cards(store_db: str | Path) -> CardRefreshSummary:
     """
     store = StudyStore(store_db)
     store.initialize()
+    resolved_project_root = Path(project_root).resolve() if project_root is not None else None
     refreshed_card_ids: list[str] = []
     skipped: list[dict[str, str]] = []
     for card in store.list_cards():
-        refreshed, reason = _refresh_card(card)
+        refreshed, reason = _refresh_card(card, project_root=resolved_project_root)
         if refreshed is None:
             skipped.append({"card_id": card.card_id, "reason": reason})
             continue
@@ -51,13 +52,13 @@ def refresh_store_cards(store_db: str | Path) -> CardRefreshSummary:
     )
 
 
-def _refresh_card(card: TechniqueCard) -> tuple[TechniqueCard | None, str]:
+def _refresh_card(card: TechniqueCard, *, project_root: Path | None = None) -> tuple[TechniqueCard | None, str]:
     source_path = card.source.get("path")
     source_kind = card.source.get("kind")
     if not isinstance(source_path, str) or not source_path:
         return None, "missing source path"
-    path = Path(source_path)
-    if not path.exists():
+    path = _resolve_source_path(source_path, project_root=project_root)
+    if path is None:
         return None, f"source path not found: {source_path}"
     try:
         if source_kind == "project_file":
@@ -69,6 +70,21 @@ def _refresh_card(card: TechniqueCard) -> tuple[TechniqueCard | None, str]:
     except ValueError as exc:
         return None, str(exc)
     return _preserve_stable_fields(refreshed, card), ""
+
+
+def _resolve_source_path(source_path: str, *, project_root: Path | None = None) -> Path | None:
+    path = Path(source_path)
+    candidates = [path]
+    if project_root is not None and not path.is_absolute():
+        candidates.append(project_root / path)
+        candidates.append(project_root / "study" / path)
+    if not path.is_absolute() and path.parts and path.parts[0].lower() == "study":
+        candidates.append(Path.cwd().parent / path)
+
+    for candidate in candidates:
+        if candidate.exists():
+            return candidate
+    return None
 
 
 def _preserve_stable_fields(refreshed: TechniqueCard, original: TechniqueCard) -> TechniqueCard:

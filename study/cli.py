@@ -173,6 +173,7 @@ def main(argv: Sequence[str] | None = None) -> int:
         "refresh-cards",
         help="Refresh existing lightweight TechniqueCards with current local derivation rules.",
     )
+    refresh_cards_parser.add_argument("--project-root", default="", help="Repository root containing study/.")
     refresh_cards_parser.add_argument("--store-db", default="", help="SQLite DB path. Defaults to study/store/study.sqlite.")
     refresh_cards_parser.add_argument("--json", action="store_true", help="Print JSON payload.")
 
@@ -399,7 +400,8 @@ def main(argv: Sequence[str] | None = None) -> int:
             print(f"cards_written: {summary.cards_written}")
         return 0
     if args.command == "refresh-cards":
-        summary = refresh_store_cards(_store_db_path(args.store_db))
+        project_root = Path(args.project_root) if args.project_root else find_project_root(Path.cwd())
+        summary = refresh_store_cards(_store_db_path(args.store_db), project_root=project_root)
         payload = summary.to_dict()
         if args.json:
             print(json.dumps(payload, ensure_ascii=False, indent=2))

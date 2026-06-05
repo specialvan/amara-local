@@ -40,7 +40,7 @@
 - `study/outputs/lightweight/redefinefx_template_query_water_attack.json`：`niagara water_attack` 查询命中 `project/58_Water_Attack/d8b00992a090`，`technique_tags` 含 `fx.water_attack`，`maps_to_templates` 含 `niagara.water_attack`，`embedding_ref` 为本地 `vec://study/local-hash/...`。
 - `study/outputs/lightweight/redefinefx_embedding_fallback_query.json`：`water attack impact` 在严格全 token 检索为空时走本地 `local-hash` embedding 兜底，命中 `project/58_Water_Attack/d8b00992a090`，`matched_fields` 含 `embedding`。
 - `study/outputs/lightweight/ark_pdf_template_query_vat_houdini.json`：`houdini vertex animation texture` 查询命中韩国方舟 C02 PDF 卡 `doc/C02-Vfx-艺术家-李基成7-讲课资料-Master/34a9e1a9f4a9`，`tools` 含 `Houdini`，`technique_tags` 含 `doc.houdini`/`fx.vertex_animation_texture`，`maps_to_templates` 含 `houdini.vertex_animation_texture`。
-- `study/outputs/lightweight/store_refresh_cards_summary.json`：`study refresh-cards` 对当前真实 store 做派生字段刷新，`cards_total=14/cards_refreshed=12/cards_skipped=2`；跳过项记录缺失源路径原因，不伪造结果。
+- `study/outputs/lightweight/store_refresh_cards_summary.json`：`study refresh-cards --project-root .` 对当前真实 store 做派生字段刷新，`cards_total=14/cards_refreshed=14/cards_skipped=0`；刷新路径已覆盖 repo 根相对 `study/work/...` 与 study 根相对 `work/...` 旧 source 记录，不伪造结果。
 - `study/outputs/lightweight/g_liquigen_template_query_material_lookdev.json`：`material_lookdev ray_tracing` 查询命中 `project/AzielArts_Material/be4b24c519e3`，`maps_to_templates` 含 `ue.material_lookdev`、`ue.level_map_setup`、`ue.render_ray_tracing`，payload assets 为 200 条 UE filename sample，`embedding_ref` 为本地 `vec://study/local-hash/...`。
 - `study/outputs/lightweight/redefinefx_incremental_summary_first.json` / `redefinefx_incremental_summary_second.json`：增量 ingest 首跑吸收 7 项，二跑跳过 7 项且不重算。
 - `study/outputs/lightweight/ark_incremental_summary_first.json` / `ark_incremental_summary_second.json`：韩国方舟轻量增量首跑吸收 17 项（1 张文档卡、29 个资产记录，PDF 写 blocker），二跑跳过 17 项且不重算。
@@ -51,7 +51,7 @@
 - `study/outputs/lightweight/rebelway_srt_kb_query_noise.json`：本地 KB 查询命中 `subtitle.reuse` 字幕卡 `doc/B-010-噪声控制noise controls-中文/3b7c5a887078`。
 - `study/outputs/lightweight/ark_pdf_text_layer_learning_evidence.json`：韩国方舟 2 份 PDF 通过本地文本层抽取入库；检索会归一化 `V\nA\nT` 这类 PDF 断行 token，`VAT Houdini` 可命中 C02 PDF 卡；没有启用 OCR。
 - `study/outputs/lightweight/default_source_subtitle_discovery.json`：当前默认六源未发现独立 `.srt/.vtt/.ass/.ssa/.smi/.lrc` 字幕文件；韩国方舟“原声字幕”目前是视频目录，不能当作轻量字幕复用。
-- `study/outputs/STUDY-audit.json` / `study/outputs/STUDY-audit.md`：`study audit` 质量/IP 审计为 `pass`，覆盖 local-first、外部 API/VLM 关闭、runtime 路径在 `study/`、gitignore runtime/IP 保护、六源存在、关键 evidence 存在，并确认 20 个 blocker 报表含 source/kind/content_hash/reason、126 个 JSON evidence 文件无未脱敏敏感值；本轮 `python -m pytest -q` 为 68 passed，覆盖率命令为 68 passed / total 90%。
+- `study/outputs/STUDY-audit.json` / `study/outputs/STUDY-audit.md`：`study audit` 质量/IP 审计为 `pass`，覆盖 local-first、外部 API/VLM 关闭、runtime 路径在 `study/`、gitignore runtime/IP 保护、六源存在、关键 evidence 存在，并确认 20 个 blocker 报表含 source/kind/content_hash/reason、126 个 JSON evidence 文件无未脱敏敏感值；本轮 `python -m pytest -q` 为 121 passed，覆盖率命令为 71 passed / total 90%。
 - `study/outputs/STUDY-acceptance-pack.md`：由 `study acceptance-pack` 可重复生成；按 SG1–SG9 串起轻量证据，并明确 SG3 转录、SG4 OCR、SG5 多模态卡因当前用户指令暂缓/未满足。
 - `study/outputs/lightweight/water_attack_feedback_record.json`：本地记录 RedefineFX 水攻击卡被 `niagara.water_attack` 模板使用并通过 review。
 - `study/outputs/lightweight/water_attack_feedback_query.json`：反馈后查询 `Water Attack` 命中同一卡，`feedback_score=3.5`，卡片已标为 `curated`。

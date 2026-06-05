@@ -199,6 +199,67 @@ def test_refresh_store_cards_rebuilds_document_templates_without_changing_card_i
     assert len(embedding) == 64
 
 
+def test_refresh_store_cards_resolves_repo_root_relative_source_paths(tmp_path):
+    repo_root = tmp_path / "repo"
+    document = repo_root / "study" / "work" / "vat_notes.md"
+    document.parent.mkdir(parents=True)
+    document.write_text("V\nA\nT\nHoudini\nSideFX", encoding="utf-8")
+    old_card = TechniqueCard(
+        card_id=f"doc/{document.stem}/legacy",
+        title="Old VAT Notes",
+        source={"path": "study/work/vat_notes.md", "kind": "doc"},
+        content_hash=sha256_file(document),
+        technique_tags=["doc.lightweight"],
+        executable_confidence="low",
+        embedding_ref="vec://study/local-hash/legacy",
+    )
+    db_path = repo_root / "study" / "store" / "study.sqlite"
+    store = StudyStore(db_path)
+    store.initialize()
+    store.upsert_card(old_card)
+
+    summary = refresh_store_cards(db_path, project_root=repo_root)
+
+    stored = StudyStore(db_path).get_card(old_card.card_id)
+    assert summary.cards_refreshed == 1
+    assert summary.cards_skipped == 0
+    assert stored is not None
+    assert stored.source == old_card.source
+    assert stored.tools == ["Houdini"]
+    assert "fx.vertex_animation_texture" in stored.technique_tags
+    assert stored.maps_to_templates == ["houdini.vertex_animation_texture"]
+
+
+def test_refresh_store_cards_resolves_study_root_relative_source_paths(tmp_path):
+    repo_root = tmp_path / "repo"
+    project_file = repo_root / "study" / "work" / "58_Water_Attack.liquigen"
+    project_file.parent.mkdir(parents=True)
+    project_file.write_bytes(b"\x00app_id\x00liquigen\x00app_version\x001.0.0-pre-release")
+    old_card = TechniqueCard(
+        card_id=f"project/{project_file.stem}/legacy",
+        title="Old Water Attack",
+        source={"path": "work/58_Water_Attack.liquigen", "kind": "project_file"},
+        content_hash=sha256_file(project_file),
+        technique_tags=[],
+        executable_confidence="high",
+        embedding_ref="vec://study/local-hash/legacy",
+    )
+    db_path = repo_root / "study" / "store" / "study.sqlite"
+    store = StudyStore(db_path)
+    store.initialize()
+    store.upsert_card(old_card)
+
+    summary = refresh_store_cards(db_path, project_root=repo_root)
+
+    stored = StudyStore(db_path).get_card(old_card.card_id)
+    assert summary.cards_refreshed == 1
+    assert summary.cards_skipped == 0
+    assert stored is not None
+    assert stored.source == old_card.source
+    assert "fx.water_attack" in stored.technique_tags
+    assert stored.maps_to_templates == ["niagara.water_attack"]
+
+
 def test_refresh_cards_cli_reports_refresh_summary(tmp_path, capsys):
     document = tmp_path / "vat_notes.md"
     document.write_text("V\nA\nT\nHoudini\nSideFX", encoding="utf-8")
@@ -223,3 +284,40 @@ def test_refresh_cards_cli_reports_refresh_summary(tmp_path, capsys):
     assert payload["cards_total"] == 1
     assert payload["cards_refreshed"] == 1
     assert payload["refreshed_card_ids"] == [old_card.card_id]
+
+
+def test_refresh_cards_cli_accepts_project_root_for_repo_relative_sources(tmp_path, capsys):
+    repo_root = tmp_path / "repo"
+    document = repo_root / "study" / "work" / "vat_notes.md"
+    document.parent.mkdir(parents=True)
+    document.write_text("V\nA\nT\nHoudini\nSideFX", encoding="utf-8")
+    old_card = TechniqueCard(
+        card_id=f"doc/{document.stem}/legacy",
+        title="Old VAT Notes",
+        source={"path": "study/work/vat_notes.md", "kind": "doc"},
+        content_hash=sha256_file(document),
+        technique_tags=["doc.lightweight"],
+        executable_confidence="low",
+        embedding_ref="vec://study/local-hash/legacy",
+    )
+    db_path = repo_root / "study" / "store" / "study.sqlite"
+    store = StudyStore(db_path)
+    store.initialize()
+    store.upsert_card(old_card)
+
+    exit_code = cli.main(
+        [
+            "refresh-cards",
+            "--store-db",
+            str(db_path),
+            "--project-root",
+            str(repo_root),
+            "--json",
+        ]
+    )
+
+    payload = json.loads(capsys.readouterr().out)
+    assert exit_code == 0
+    assert payload["cards_total"] == 1
+    assert payload["cards_refreshed"] == 1
+    assert payload["cards_skipped"] == 0
