@@ -5,6 +5,7 @@ from __future__ import annotations
 import json
 import re
 import shutil
+from collections import Counter
 from dataclasses import dataclass, field
 from pathlib import Path
 
@@ -72,6 +73,7 @@ def _scan_ue_project_manifest(project_dir: Path, *, limit: int = 200) -> dict[st
         {
             "relative_path": relative_path,
             "type": "map" if Path(relative_path).suffix.lower() == ".umap" else "asset",
+            "inferred_type": _infer_ue_asset_type(relative_path),
         }
         for relative_path in ue_asset_paths[:limit]
     ]
@@ -89,6 +91,7 @@ def _scan_ue_project_manifest(project_dir: Path, *, limit: int = 200) -> dict[st
         "ue_assets_limit": limit,
         "ue_assets_truncated": len(ue_asset_paths) > limit,
         "asset_summary": asset_summary,
+        "ue_asset_type_summary": _ue_asset_type_summary(ue_asset_paths),
     }
 
 
@@ -156,6 +159,44 @@ def _map_references(entries: list[dict[str, str]]) -> list[dict[str, str]]:
         if "map" in key or value.startswith("/Game/"):
             references.append(entry)
     return references
+
+
+def _ue_asset_type_summary(relative_paths: list[str]) -> dict[str, int]:
+    counts = Counter(_infer_ue_asset_type(relative_path) for relative_path in relative_paths)
+    return {asset_type: counts[asset_type] for asset_type in sorted(counts)}
+
+
+def _infer_ue_asset_type(relative_path: str) -> str:
+    path = Path(relative_path)
+    suffix = path.suffix.lower()
+    if suffix == ".umap":
+        return "map"
+
+    name = path.stem.lower()
+    normalized_path = path.as_posix().lower()
+    if name.startswith("ne_"):
+        return "niagara_emitter"
+    if name.startswith("ns_") or ("niagara" in normalized_path and "emitter" not in normalized_path):
+        return "niagara_system"
+    if name.startswith("pcg_") or "/pcg/" in normalized_path or "pcg" in name:
+        return "pcg_graph"
+    if name.startswith("mi_"):
+        return "material_instance"
+    if name.startswith("mf_"):
+        return "material_function"
+    if name.startswith("m_") or "/materials/" in normalized_path or "/material/" in normalized_path:
+        return "material"
+    if name.startswith("bp_") or "/blueprints/" in normalized_path or "/blueprint/" in normalized_path:
+        return "blueprint"
+    if name.startswith("t_") or "/textures/" in normalized_path or "/texture/" in normalized_path:
+        return "texture"
+    if name.startswith("sm_"):
+        return "static_mesh"
+    if name.startswith("sk_"):
+        return "skeletal_mesh"
+    if "/audio/" in normalized_path or "sound" in normalized_path or "wav" in normalized_path:
+        return "audio"
+    return "asset"
 
 
 def _redact_config_value(key: str, value: str) -> str:

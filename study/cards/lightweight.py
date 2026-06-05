@@ -77,16 +77,27 @@ def _project_technique_tags(inspection: ProjectFileInspection) -> list[str]:
         if "boat" in text:
             tags.append("fx.water_wake")
     if inspection.project_type == "ue_project":
-        if "niagara" in text:
+        asset_types = _ue_asset_type_counts(inspection)
+        if "niagara" in text or _has_any_asset_type(asset_types, {"niagara_system", "niagara_emitter"}):
             tags.append("ue.niagara")
-        if "material" in text or "content/materials" in text:
+        if "material" in text or _has_any_asset_type(asset_types, {"material", "material_instance", "material_function"}):
             tags.append("ue.materials")
-        if "map" in text or _map_reference_count(inspection) > 0:
+        if _asset_type_count(asset_types, "map") > 0 or _map_reference_count(inspection) > 0:
             tags.append("ue.maps")
         if "raytracing" in text or "ray tracing" in text:
             tags.append("ue.ray_tracing")
-        if "pcg" in text:
+        if "pcg" in text or _asset_type_count(asset_types, "pcg_graph") > 0:
             tags.append("ue.pcg")
+        if _asset_type_count(asset_types, "blueprint") > 0:
+            tags.append("ue.blueprints")
+        if _asset_type_count(asset_types, "texture") > 0:
+            tags.append("ue.textures")
+        if _asset_type_count(asset_types, "audio") > 0:
+            tags.append("ue.audio")
+        if _asset_type_count(asset_types, "static_mesh") > 0:
+            tags.append("ue.static_meshes")
+        if _asset_type_count(asset_types, "skeletal_mesh") > 0:
+            tags.append("ue.skeletal_meshes")
     if inspection.project_type == "usd":
         tags.append("scene.usd")
     return _dedupe(tags)
@@ -112,6 +123,14 @@ def _project_template_candidates(inspection: ProjectFileInspection, technique_ta
         candidates.append("ue.level_map_setup")
     if "ue.ray_tracing" in technique_tags:
         candidates.append("ue.render_ray_tracing")
+    if "ue.blueprints" in technique_tags:
+        candidates.append("ue.blueprint_setup")
+    if "ue.textures" in technique_tags:
+        candidates.append("ue.texture_material_pipeline")
+    if "ue.audio" in technique_tags:
+        candidates.append("ue.audio_cue_setup")
+    if "ue.pcg" in technique_tags:
+        candidates.append("ue.pcg_scatter")
     return _dedupe(candidates)
 
 
@@ -202,6 +221,25 @@ def _inspection_text(inspection: ProjectFileInspection) -> str:
 def _map_reference_count(inspection: ProjectFileInspection) -> int:
     references = inspection.metadata.get("map_references", [])
     return len(references) if isinstance(references, list) else 0
+
+
+def _ue_asset_type_counts(inspection: ProjectFileInspection) -> dict[str, int]:
+    summary = inspection.metadata.get("ue_asset_type_summary", {})
+    if not isinstance(summary, dict):
+        return {}
+    counts: dict[str, int] = {}
+    for key, value in summary.items():
+        if isinstance(key, str) and isinstance(value, int):
+            counts[key] = value
+    return counts
+
+
+def _asset_type_count(asset_types: dict[str, int], asset_type: str) -> int:
+    return asset_types.get(asset_type, 0)
+
+
+def _has_any_asset_type(asset_types: dict[str, int], asset_type_names: set[str]) -> bool:
+    return any(_asset_type_count(asset_types, asset_type) > 0 for asset_type in asset_type_names)
 
 
 def _dedupe(values: list[str]) -> list[str]:

@@ -114,6 +114,7 @@ def test_acceptance_pack_cli_generates_sg_evidence_markdown(tmp_path, capsys):
                 "metadata": {
                     "plugins_enabled": ["PCG"],
                     "ue_assets_count": 12,
+                    "ue_asset_type_summary": {"audio": 3, "blueprint": 1, "texture": 2},
                     "config_summary": {"entries_count": 4, "entries_truncated": False},
                     "map_references": [{"key": "EditorStartupMap", "value": "/Game/Maps/Startup.Startup"}],
                 }
@@ -187,6 +188,7 @@ def test_acceptance_pack_cli_generates_sg_evidence_markdown(tmp_path, capsys):
     assert "Local embedding fallback query hit: `project/Water/abc`; matched fields: `title`, `embedding`" in markdown
     assert "Derived card refresh: refreshed=2/3, skipped=1" in markdown
     assert "UE config entries: 4" in markdown
+    assert "UE asset type summary: audio=3, blueprint=1, texture=2" in markdown
     assert "map references: 1" in markdown
     assert "SG3 Transcription" in markdown
     assert "Status: deferred by user instruction." in markdown

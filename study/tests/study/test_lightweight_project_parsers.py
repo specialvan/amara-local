@@ -73,10 +73,11 @@ def test_lightweight_uproject_parser_scans_adjacent_project_manifest(tmp_path):
     assert result.metadata["config_files"] == ["Config/DefaultEngine.ini"]
     assert result.metadata["plugin_descriptors"] == ["Plugins/LocalTools/LocalTools.uplugin"]
     assert result.metadata["ue_assets"] == [
-        {"relative_path": "Content/Maps/Demo.umap", "type": "map"},
-        {"relative_path": "Content/Materials/M_Water.uasset", "type": "asset"},
+        {"relative_path": "Content/Maps/Demo.umap", "type": "map", "inferred_type": "map"},
+        {"relative_path": "Content/Materials/M_Water.uasset", "type": "asset", "inferred_type": "material"},
     ]
     assert result.metadata["asset_summary"] == {"asset": 1, "map": 1}
+    assert result.metadata["ue_asset_type_summary"] == {"map": 1, "material": 1}
     assert result.metadata["config_summary"]["files_count"] == 1
     assert result.metadata["config_summary"]["entries_count"] == 4
     assert {
@@ -122,6 +123,61 @@ def test_lightweight_uproject_manifest_reports_truncated_asset_sample_with_total
     assert result.metadata["ue_assets_count"] == 202
     assert result.metadata["ue_assets_truncated"] is True
     assert result.metadata["asset_summary"] == {"asset": 201, "map": 1}
+
+
+def test_lightweight_uproject_manifest_infers_common_ue_asset_types(tmp_path):
+    project_file = tmp_path / "TypedAssets.uproject"
+    project_file.write_text('{"FileVersion": 3}', encoding="utf-8")
+    content_dir = tmp_path / "Content"
+    for relative_path in [
+        "Audio/SoundWav/Step_Mono_01.uasset",
+        "Blueprints/BP_Footsteps.uasset",
+        "FX/NE_Splash.uasset",
+        "FX/NS_WaterSplash.uasset",
+        "Materials/M_Water.uasset",
+        "Materials/MI_Water.uasset",
+        "Meshes/SK_Character.uasset",
+        "Meshes/SM_Rock.uasset",
+        "PCG/PCG_Scatter.uasset",
+        "Textures/T_Foam.uasset",
+        "Maps/Demo.umap",
+    ]:
+        path = content_dir / relative_path
+        path.parent.mkdir(parents=True, exist_ok=True)
+        path.write_bytes(b"uasset")
+
+    result = inspect_project_file(project_file)
+
+    inferred = {
+        asset["relative_path"]: asset["inferred_type"]
+        for asset in result.metadata["ue_assets"]
+    }
+    assert inferred == {
+        "Content/Audio/SoundWav/Step_Mono_01.uasset": "audio",
+        "Content/Blueprints/BP_Footsteps.uasset": "blueprint",
+        "Content/FX/NE_Splash.uasset": "niagara_emitter",
+        "Content/FX/NS_WaterSplash.uasset": "niagara_system",
+        "Content/Maps/Demo.umap": "map",
+        "Content/Materials/M_Water.uasset": "material",
+        "Content/Materials/MI_Water.uasset": "material_instance",
+        "Content/Meshes/SK_Character.uasset": "skeletal_mesh",
+        "Content/Meshes/SM_Rock.uasset": "static_mesh",
+        "Content/PCG/PCG_Scatter.uasset": "pcg_graph",
+        "Content/Textures/T_Foam.uasset": "texture",
+    }
+    assert result.metadata["ue_asset_type_summary"] == {
+        "audio": 1,
+        "blueprint": 1,
+        "map": 1,
+        "material": 1,
+        "material_instance": 1,
+        "niagara_emitter": 1,
+        "niagara_system": 1,
+        "pcg_graph": 1,
+        "skeletal_mesh": 1,
+        "static_mesh": 1,
+        "texture": 1,
+    }
 
 
 def test_lightweight_usd_parser_reads_header_without_external_tools(tmp_path):

@@ -175,6 +175,7 @@ def _render_markdown(
     ue_assets = _number(ue_metadata, "ue_assets_count")
     if ue_assets == 0 and isinstance(ue_metadata.get("ue_assets"), list):
         ue_assets = len(ue_metadata["ue_assets"])
+    ue_asset_type_summary = _format_count_map(ue_metadata.get("ue_asset_type_summary", {}))
     plugins = ", ".join(str(item) for item in ue_metadata.get("plugins_enabled", [])) if isinstance(ue_metadata, dict) else ""
     config_summary = ue_metadata.get("config_summary", {}) if isinstance(ue_metadata, dict) else {}
     config_entries = _number(config_summary, "entries_count")
@@ -218,6 +219,7 @@ def _render_markdown(
         "Evidence:",
         f"- RedefineFX archives: {_number(redefinefx, 'archives_done')}/{_number(redefinefx, 'archives_total')} done; {_number(redefinefx, 'cards_written')} cards; {_number(redefinefx, 'assets_cataloged')} assets.",
         f"- UE manifest card: `{ue_card}`; plugins: {plugins or 'missing'}; UE asset filenames sampled/count: {ue_assets}.",
+        f"- UE asset type summary: {ue_asset_type_summary}.",
         f"- UE config entries: {config_entries}; truncated: {str(config_truncated).lower()}; map references: {map_reference_count}.",
         "",
         "Remaining:",
@@ -316,6 +318,17 @@ def _format_code_list(values: list[Any]) -> str:
     if not values:
         return "`missing`"
     return ", ".join(f"`{_string(value)}`" for value in values)
+
+
+def _format_count_map(value: Any) -> str:
+    if not isinstance(value, dict) or not value:
+        return "missing"
+    pairs: list[str] = []
+    for key in sorted(value):
+        count = value[key]
+        if isinstance(key, str) and isinstance(count, int | float):
+            pairs.append(f"{key}={int(count)}")
+    return ", ".join(pairs) if pairs else "missing"
 
 
 def _string(value: Any) -> str:

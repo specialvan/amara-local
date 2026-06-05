@@ -70,6 +70,42 @@ def test_build_project_card_infers_ue_template_candidates_from_lightweight_manif
     ]
 
 
+def test_build_project_card_infers_ue_asset_type_tags_from_lightweight_manifest(tmp_path):
+    project_file = tmp_path / "TypedAssets.uproject"
+    project_file.write_text('{"FileVersion": 3}', encoding="utf-8")
+    for relative_path in [
+        "Content/Audio/SoundWav/Step_Mono_01.uasset",
+        "Content/Blueprints/BP_Footsteps.uasset",
+        "Content/FX/NS_WaterSplash.uasset",
+        "Content/Materials/MI_Water.uasset",
+        "Content/Meshes/SM_Rock.uasset",
+        "Content/PCG/PCG_Scatter.uasset",
+        "Content/Textures/T_Foam.uasset",
+    ]:
+        path = tmp_path / relative_path
+        path.parent.mkdir(parents=True, exist_ok=True)
+        path.write_bytes(b"uasset")
+    inspection = inspect_project_file(project_file)
+
+    card = build_project_card(inspection, content_hash=sha256_file(project_file))
+
+    assert "ue.niagara" in card.technique_tags
+    assert "ue.materials" in card.technique_tags
+    assert "ue.blueprints" in card.technique_tags
+    assert "ue.textures" in card.technique_tags
+    assert "ue.audio" in card.technique_tags
+    assert "ue.static_meshes" in card.technique_tags
+    assert "ue.pcg" in card.technique_tags
+    assert card.maps_to_templates == [
+        "niagara.fx_system",
+        "ue.material_lookdev",
+        "ue.blueprint_setup",
+        "ue.texture_material_pipeline",
+        "ue.audio_cue_setup",
+        "ue.pcg_scatter",
+    ]
+
+
 def test_build_document_card_from_extracted_text(tmp_path):
     document = tmp_path / "water_notes.md"
     document.write_text("# Water Notes\nCurl noise shapes the splash.", encoding="utf-8")
