@@ -56,7 +56,7 @@
 - `study/outputs/lightweight/ark_pdf_text_layer_learning_evidence.json`：韩国方舟 2 份 PDF 通过本地文本层抽取入库；检索会归一化 `V\nA\nT` 这类 PDF 断行 token，`VAT Houdini` 可命中 C02 PDF 卡；没有启用 OCR。
 - 轻量文档抽取现支持 UTF-8/GB18030/GBK/Big5 本地解码 fallback，`.html/.htm` 会用标准库抽 visible text 并优先用 heading/title；空文档、UE `Intermediate`/`Saved/ShaderDebugInfo` 等生成物、`免责声明`/disclaimer 文档会写 blocker/跳过，不再伪装成技法卡。已用 `refresh-cards --prune-invalid` 从当前 store 移除 `doc/DDCKey-Editor/0bbcac77f392`、`doc/extra_urls/6bf2dd5ff5a5`、`doc/免责声明/bcafc5891d91`，当前 `store_refresh_cards_summary.json` 为 `cards_total=11/cards_refreshed=11/cards_skipped=0/cards_pruned=0`。
 - `study/outputs/lightweight/default_source_subtitle_discovery.json`：当前默认六源未发现独立 `.srt/.vtt/.ass/.ssa/.smi/.lrc` 字幕文件；韩国方舟“原声字幕”目前是视频目录，不能当作轻量字幕复用。
-- `study/outputs/STUDY-audit.json` / `study/outputs/STUDY-audit.md`：`study audit` 质量/IP 审计为 `pass`，覆盖 local-first、外部 API/VLM 关闭、runtime 路径在 `study/`、gitignore runtime/IP 保护、六源存在、关键 evidence 存在，并确认 20 个 blocker 报表含 source/kind/content_hash/reason、165 个 JSON evidence 文件无未脱敏敏感值；默认锁住 18 个关键 evidence artifact（覆盖 acceptance pack 非 audit 输入与 SG1 duplicate-layout 证据）；本轮 `python -m pytest -q` 为 135 passed，覆盖率命令为 85 passed / total 91%。
+- `study/outputs/STUDY-audit.json` / `study/outputs/STUDY-audit.md`：`study audit` 质量/IP 审计为 `pass`，覆盖 local-first、外部 API/VLM 关闭、runtime 路径在 `study/`、gitignore runtime/IP 保护、六源存在、关键 evidence 存在且为可解析 JSON object，并确认 20 个 blocker 报表含 source/kind/content_hash/reason、165 个 JSON evidence 文件无未脱敏敏感值；默认锁住 18 个关键 evidence artifact（覆盖 acceptance pack 非 audit 输入与 SG1 duplicate-layout 证据），会对 missing/empty/invalid/non-object evidence 给出 warn；本轮 `python -m pytest -q` 为 136 passed，覆盖率命令为 86 passed / total 91%。
 - `study/outputs/STUDY-acceptance-pack.md`：由 `study acceptance-pack` 可重复生成；按 SG1–SG9 串起轻量证据，SG2 已纳入全源轻量 archive 汇总，SG6 已纳入合并 asset catalog 查询证据；新增 `Evidence Health` 段与 JSON `evidence_issues` 字段，真实当前生成结果为 0 个 required evidence 问题；并明确 SG3 转录、SG4 OCR、SG5 多模态卡因当前用户指令暂缓/未满足。
 - `study/outputs/lightweight/water_attack_feedback_record.json`：本地记录 RedefineFX 水攻击卡被 `niagara.water_attack` 模板使用并通过 review。
 - `study/outputs/lightweight/water_attack_feedback_query.json`：反馈后查询 `Water Attack` 命中同一卡，`feedback_score=3.5`，卡片已标为 `curated`。
@@ -125,7 +125,7 @@
 - [x] 文档内容：文本层 PDF 可本地轻量抽取；普通文本支持 GB18030/GBK/HTML visible-text 轻量抽取；空文档、免责声明和 UE 生成缓存文本会 blocker/跳过；韩国方舟 2 份 PDF 已入库并可通过 `VAT Houdini` 查询命中；扫描/不可读 PDF 仍 blocker，不启用 OCR。
 - [x] S19 本地反馈回写基础路径：card/template 使用反馈可写入 SQLite，review 通过会标记 `curated`，检索会带 `feedback_score` 加权。
 - [x] 默认六源轻量 inventory/queue 证据：已输出 `all_sources_summary.json` / `all_sources_queue.json`；Houdini 重复目录已输出轻量 `relative_path_ext_size` 证据。
-- [x] S20 基础质量/IP 审计：`study audit` 可生成 JSON/Markdown 报告，真实项目审计当前为 `pass`，并覆盖 blocker 报表完整性与 JSON evidence 敏感值脱敏检查；最终 SG9 仍需纳入 Opus 验收包。
+- [x] S20 基础质量/IP 审计：`study audit` 可生成 JSON/Markdown 报告，真实项目审计当前为 `pass`，并覆盖 blocker 报表完整性、JSON evidence 敏感值脱敏检查与 expected evidence 健康检查；最终 SG9 仍需纳入 Opus 验收包。
 - [x] S21 验收包草案：`study acceptance-pack` 可重复生成 `study/outputs/STUDY-acceptance-pack.md` 并串起 SG1–SG9 当前证据；验收包会显式报告 missing/empty/invalid/non-object required evidence；重任务闸门仍按 deferred/not satisfied 标注。
 - [x] S16 轻量模板候选 + 本地 embedding：工程卡可根据文件名/插件/Config/Content 路径推断 `maps_to_templates`，文档/字幕卡可根据文本层内容推断 Houdini/VAT/noise 等轻量模板候选，可通过模板候选或资产路径检索，并写入 `vec://study/local-hash/<card_id>` 与 SQLite 64 维本地向量；完整多模态卡仍未完成。
 - [x] S18 派生卡刷新：`study refresh-cards` 可对现有 store 重新派生工程/文档卡字段与本地 embedding，保留原 `card_id`/`embedding_ref`，缺源项写入 skipped 原因。

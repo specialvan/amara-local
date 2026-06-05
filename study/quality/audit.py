@@ -288,20 +288,39 @@ def _is_unredacted_value(value: object) -> bool:
 
 def _check_expected_evidence(paths: list[str | Path] | tuple[str | Path, ...]) -> AuditCheck:
     expected = [Path(path) for path in paths]
-    missing = [str(path) for path in expected if not path.exists()]
-    if missing:
+    issues: list[str] = []
+    for path in expected:
+        issue = _expected_evidence_issue(path)
+        if issue:
+            issues.append(issue)
+    if issues:
         return AuditCheck(
             name="expected_evidence_present",
             status="warn",
-            detail="Some expected evidence artifacts are missing: " + ", ".join(missing),
+            detail="Some expected evidence artifacts are missing or unhealthy: " + "; ".join(issues),
             evidence=[str(path) for path in expected],
         )
     return AuditCheck(
         name="expected_evidence_present",
         status="pass",
-        detail=f"{len(expected)} expected evidence artifact(s) are present.",
+        detail=f"{len(expected)} expected evidence artifact(s) are present and valid JSON objects.",
         evidence=[str(path) for path in expected],
     )
+
+
+def _expected_evidence_issue(path: Path) -> str | None:
+    if not path.exists():
+        return f"missing: {path}"
+    text = path.read_text(encoding="utf-8-sig", errors="replace")
+    if not text.strip():
+        return f"empty: {path}"
+    try:
+        payload = json.loads(text)
+    except json.JSONDecodeError as exc:
+        return f"invalid_json: {path}: {exc.msg}"
+    if not isinstance(payload, dict):
+        return f"non_object: {path}"
+    return None
 
 
 def _default_expected_evidence(project_root: Path) -> list[Path]:

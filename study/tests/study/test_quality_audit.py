@@ -197,6 +197,47 @@ def test_quality_audit_default_expected_evidence_tracks_current_lightweight_acce
     assert "amara_local_all_sources_asset_query.json" in check.detail
 
 
+def test_quality_audit_warns_when_expected_evidence_is_empty_invalid_or_non_object(tmp_path):
+    source = tmp_path / "source"
+    source.mkdir()
+    (tmp_path / ".gitignore").write_text(
+        "\n".join(
+            [
+                "outputs/",
+                "study/work/",
+                "study/store/*.sqlite",
+                "study/store/*.sqlite-*",
+                "study/cache/",
+                "study/frames/",
+            ]
+        ),
+        encoding="utf-8",
+    )
+    evidence_dir = tmp_path / "study" / "outputs" / "lightweight"
+    evidence_dir.mkdir(parents=True)
+    good = evidence_dir / "good.json"
+    empty = evidence_dir / "empty.json"
+    invalid = evidence_dir / "invalid.json"
+    non_object = evidence_dir / "array.json"
+    good.write_text("{}", encoding="utf-8")
+    empty.write_text("", encoding="utf-8")
+    invalid.write_text("{", encoding="utf-8")
+    non_object.write_text("[]", encoding="utf-8")
+    settings = StudySettings.from_project_root(tmp_path, source_dirs=[source])
+
+    report = run_quality_audit(settings, expected_evidence=[good, empty, invalid, non_object])
+    check = next(item for item in report.checks if item.name == "expected_evidence_present")
+
+    assert report.status == "warn"
+    assert check.status == "warn"
+    assert "empty: " in check.detail
+    assert "empty.json" in check.detail
+    assert "invalid_json: " in check.detail
+    assert "invalid.json" in check.detail
+    assert "non_object: " in check.detail
+    assert "array.json" in check.detail
+
+
 def test_quality_audit_default_expected_evidence_covers_acceptance_pack_inputs(tmp_path):
     expected = {path.resolve() for path in _default_expected_evidence(tmp_path)}
     acceptance_inputs = {
