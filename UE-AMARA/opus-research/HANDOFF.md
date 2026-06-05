@@ -1,104 +1,143 @@
-# HANDOFF · 本地 Amara 平替（amara_local / V1）
+# HANDOFF - amara_local V1 / Opus 评审入口
 
-> 后续 Opus / Codex 接手本工程，**只读本文即可**。外部依赖 `study/` 的知识存储，本文 §8 一句交代清楚，无需跨读 study 文档。
-> 最后更新：2026-06-05 ｜ 每轮结束时更新 §2 + §9。
+> 最后更新：2026-06-05。本文件是 Opus 接手 amara_local 评审的当前入口。以当前 git 状态和验证命令为准，不要沿用旧对话或首轮过期评审结论。
 
----
+## 1. 当前定位
 
-## 1. TL;DR
+`src/amara_local/` 是本地 Amara 平替的 V1 独立子包。它定位为叠加在 UE5 MCP 之上的治理优先编排层，用于镜头作用域内的漫画动效草稿生成；它不是 Amara 全量复刻，也不是可交互世界生成器。
 
-本工程 `src/amara_local/` 是 Amara 的**本地平替插件**——叠加在 UE5.8 官方 MCP 之上，用自然语言 + 你的工艺把动漫影视的单镜头资产检索/装配/特效/相机低成本批量产出。定位：**受控「镜头作用域装配」AI 代理**——只造镜头里看得见的，不造可交互世界（见 06）。
+当前代码已经不再只是首轮评审时的只读消费桩。现在已经包含安全配置、manifest、MCP 客户端、摆放求解、受控 operation plan、种子模板绑定、dry-run/execute driver、截图记录、回滚、CLI、资产目录构建/索引/检索，以及 Study 知识查询与入库交接。
 
-外部依赖：`study/` 是知识供给侧，产出 `study/store/`；本工程 `knowledge/retrieve.py` 和 `assets/catalog.py` 只读消费。study 未就绪时用 fixture 开发。
+V1 仍未完成。缺口集中在 UE live 证据：真实连接 UE 后创建草稿资产、真实编辑器截图、以及按 PRD G1-G8 汇总的最终验收包。
 
----
+## 2. 评审范围
 
-## 2. 当前状态（事实，勿夸大）
+Opus 建议按以下顺序读：
 
-| 项 | 状态 |
-| --- | --- |
-| PRD + 任务清单 | ✅ `v1/PRD-v1.md` + `v1/TASK-BACKLOG-v1.md`，四项决策已锁定 |
-| 评审与战略（01–06） | ✅ 全部完成 |
-| 代码 | 🟡 最小消费桩：`assets/catalog.py`(101L)、`knowledge/retrieve.py`(22L)；与 study 联调通过 |
-| 编排/执行/模板/CLI | ❌ 未开工（Epic E1–E7） |
-| 测试 | 🔴 零 |
-| Opus 验收 | ✅ 2026-06-05 首轮 → `opus-review/amara_local/2026-06-05-codex-work-review.md` |
+1. `UE-AMARA/opus-research/v1/PRD-v1.md`：V1 单一事实源与 G1-G8 闸门。
+2. `UE-AMARA/opus-research/v1/TASK-BACKLOG-v1.md`：T01-T27 任务和验收映射。
+3. `src/amara_local/`：当前 Codex 实现。
+4. `src/amara_local/tests/`：当前自动化回归证据。
+5. `opus-review/amara_local/2026-06-05-codex-work-review.md`：首轮 Opus 评审，仅作为历史基线；其中多项“不存在”判断已被后续提交改变。
 
----
+不要把 `study/` 当前脏改纳入本次 amara_local 评审，除非用户明确要求评审 Study 线。`study/` 目前有独立的未提交变更。
 
-## 3. 文件地图
+## 3. 当前提交链
 
+最近 amara_local 相关提交：
+
+- `9f6b16d feat: 索引 amara_local 本地资产库`
+- `9d2c3da feat: 捕获 amara_local 资产缩略图`
+- `a76ac67 feat: 回滚 amara_local 草稿演员`
+- `986313f test: 修正 amara_local 目录覆盖统计`
+- `f864a2f feat: 增加 amara_local 知识入库交接`
+- `6479fc5 feat: 构建 amara_local 资产目录`
+- `0412d45 feat: 支持 amara_local 草稿回滚`
+- `7a346a1 feat: 加载 amara_local 执行工具集`
+- `bae969f feat: 记录 amara_local 截图证据`
+- `02150cf feat: 绑定 amara_local 种子模板操作`
+
+这些提交已按内容拆分。建议 Opus 分层评审：资产检索/目录、知识交接、规划/模板、driver 证据、回滚、本地资产库。
+
+## 4. 已实现内容
+
+治理底座：
+
+- `config.py`：本地默认配置、MCP URL、写入域 `/Game/AI_Drafts/`、actor 前缀 `AI_Draft_`。
+- `safety.py`：写入域和保护资产断言。
+- `manifest.py`：`RunManifest` JSON 往返与 mode 校验。
+- `driver.py`：dry-run/execute report、manifest 持久化、blocker report、截图持久化、recommended toolsets 加载、rollback plan 生成。
+
+MCP 与执行：
+
+- `mcp_client.py`：JSON-RPC initialize、initialized notification、tool call、SSE id 匹配、只读 inventory wrapper、截图 wrapper、recommended toolsets 加载。
+- execute 模式会先加载 recommended toolsets；加载失败会写 blocker，不继续执行写操作。
+
+资产与检索：
+
+- `assets/catalog.py`：多 catalog 读取、按 content_hash 去重、UE MCP catalog build、可选缩略图捕获。
+- `assets/embedder_local.py`：fixture 友好的确定性本地 token embedding。
+- `assets/store.py`：SQLite asset record + embedding store；`catalog index` 后可用 `retrieve --store-db` 检索。
+- `retrieval/hybrid_rank.py`：fixture 级混合排序，输出 manual/visual/text 匹配理由。
+
+知识：
+
+- `knowledge/retrieve.py`：Study store 只读查询适配器。
+- `knowledge/refs.py`：把 Study technique card 转成紧凑 technique refs。
+- `knowledge/ingest.py`：非侵入式入库交接请求，不修改 Study 或 Study store。
+
+编排：
+
+- `orchestrate/solver.py`：确定性摆放，覆盖 count、spacing、forbidden zones、snap/floor、avoid_intersect。
+- `orchestrate/planner.py`：生成 `/Game/AI_Drafts/` 下的安全 operation plan，包含 read refs、technique refs、review flags、截图 operation。
+- `templates/ink_impact.py` 与 `templates/push_in.py`：Niagara 与 Sequencer 种子模板的 MCP-bound operation builder。
+
+CLI：
+
+- `amara-local catalog build`
+- `amara-local catalog index`
+- `amara-local retrieve`
+- `amara-local kb ingest`
+- `amara-local kb query`
+- `amara-local shot plan`
+- `amara-local shot apply`
+- `amara-local shot rollback`
+
+## 5. 验证快照
+
+本 handoff 更新前最新 scoped 验证：
+
+```powershell
+python -m pytest src/amara_local/tests/ -q
+# 110 passed
+
+python -m pytest src/amara_local/tests/ --cov=src/amara_local -q
+# 110 passed, TOTAL 94%
 ```
-UE-AMARA/opus-research/
-├── HANDOFF.md                      # 本文（接手唯一入口）
-├── README.md                       # 全部文档索引
-├── 01-amara-baseline-and-scope.md  # Amara 能力基线 / 平替边界
-├── 02-opus-review.md               # 核心评审：四大硬伤 + 治理
-├── 03-codex-dev-spec.md            # 早期 Phase A-E 规格(v1/ 取代)
-├── 04-amara-deep-dive-and-ue-ai-mechanism.md
-├── 05-vision-knowledge-base-and-roadmap.md
-├── 06-film-vs-world-and-skill-mountain.md
-└── v1/
-    ├── PRD-v1.md                   # ★ V1 单一事实源
-    ├── TASK-BACKLOG-v1.md          # ★ T01-T27 + runbook
-    └── GOAL-NEXT.md                # 下一轮 /goal 精简指令
 
-src/amara_local/                    # 代码（详见 §2 状态）
-opus-review/amara_local/            # 已完成的评审报告
-```
+评审时应重新运行以上命令。`study/` 有独立脏改时，不要用全仓 pytest 替代 amara_local scoped 验证。
 
-复用基建（只引用不重写）：`research/docs/ue5-ai-mcp/{toolset-field-guide,mcp-operations,opus-production-feasibility-review}.md`。
+## 6. PRD G1-G8 闸门状态
 
----
+| 闸门 | 当前状态 | 证据 / 缺口 |
+| --- | --- | --- |
+| G1 边界 | 部分通过 | 安全测试覆盖 `/Game/AI_Drafts/` 和保护资产；仍缺 UE live 写入安全证据。 |
+| G2 证据 | 部分通过 | driver 会写 plan/report/manifest/blocker report，并能持久化 MCP 图像 payload；仍缺真实 UE 截图证据。 |
+| G3 检索 | 部分通过 | 已有 hybrid fixture 检索、visual-tag 理由、本地 SQLite embedding store、`retrieve --store-db`；尚未接入真实 bge/CLIP/SigLIP。 |
+| G4 知识库 | 部分通过 | Study 只读查询与 `kb ingest` handoff 已有；三门真实教程入库证明属于 Study 侧证据，本线未完成。 |
+| G5 端到端 | 未通过 | 尚无 connected UE 证明 NL -> plan -> execute -> draft sequence/Niagara -> screenshot。 |
+| G6 质量 | 当前包通过 | `src/amara_local/tests/` 为 110 passed，包覆盖率 94%。 |
+| G7 可复现 | 部分通过 | seeded placement 与确定性本地 embedding 路径有测试；仍缺两次 seed acceptance evidence。 |
+| G8 韧性 | 部分通过 | MCP failure、toolset load failure、unbound operation、invalid screenshot payload 都有 blocker 测试；仍缺 live UE failure injection evidence。 |
 
-## 4. 已锁定决策（勿重新讨论）
+没有 G5 live 证据和最终验收包前，不要签署 V1 完成。
 
-1. 平替 = **MCP 编排层**，不复刻 Remote Execution 平行栈。
-2. 范围 = **shot-scoped assembly**（影视镜头，非游戏世界）。
-3. 集成 = 独立子包 `src/amara_local/`。
-4. 编排 LLM = Codex 可调用的模型。
-5. 种子模板 = 墨迹攻击冲击 Niagara。
-6. UE 环境 = UE5.8 PoC 副本，端口 8586，长开。
-7. embedding = 本地优先。
+## 7. 已知风险
 
----
+- 本地 embedder 是确定性 local bridge，服务 T09 fixture 和本地优先原则；不是生产级 bge-m3 或 CLIP/SigLIP。
+- 缩略图与截图目前依赖 MCP image payload；测试使用 fake payload。
+- 种子模板 operation 已绑定 MCP tool，但尚未证明在 UE 中成功编译/产出真实资产。
+- 首轮 Opus 评审已经过期；其中关于 `safety.py`、`manifest.py`、CLI、driver、templates 等不存在的判断不再适用。
+- 根目录 `study/` 有脏改，不能混入 amara_local 评审提交。
 
-## 5. 红线（一票否决）
+## 8. 建议 Opus 评审动作
 
-- 写路径 `/Game/AI_Drafts/`，actor 前缀 `AI_Draft_`。
-- 默认 dry-run；`--execute` 才写。
-- 每轮 manifest + ≥1 截图。
-- 保护清单禁止覆盖。
-- 本地模式零资产外发。
-- 禁止：生成式 mesh、视口编辑、ControlRig 动画、机器人/数千关节、自由蓝图、PCG（V1 OUT）。
+1. 运行 `git status --short`，确认 review commit 只包含预期 handoff/doc 变更。
+2. 运行 `python -m pytest src/amara_local/tests/ -q`。
+3. 运行 `python -m pytest src/amara_local/tests/ --cov=src/amara_local -q`。
+4. 重点审查 `driver.py`、`safety.py`、`mcp_client.py`、`orchestrate/planner.py`、`templates/`、`assets/store.py`。
+5. 按 PRD G1-G8 逐条挑战，不要把“部分通过”当作签署。
+6. 如果 UE MCP 可用，做一次 live `shot plan` + `shot apply --execute`，检查 manifest 与 screenshot。
+7. 新评审报告建议落到 `opus-review/amara_local/`，按 Critical / Important / Minor 分类。
 
----
+## 9. 下一步开发建议
 
-## 6. Codex 开发
+推荐顺序：
 
-按 `v1/TASK-BACKLOG-v1.md`：Epic E0→E8 / T01→T27，TDD、治理内建、不扩范围、反黑箱（遇阻写 `outputs/blockers/<task>.md` 停而不伪造）。当前最优先：补安全底座（safety→manifest→单测→mcp_client），见 `v1/GOAL-NEXT.md`。
+1. 生成可重复的 V1 acceptance evidence pack，runtime outputs 继续不提交。
+2. 连接 UE MCP，在 `/Game/AI_Drafts/` 下跑一次受控 live draft。
+3. 持久化真实 editor screenshot + manifest evidence。
+4. 增加 live failure injection 证据以补 G8。
+5. 在依赖和运行环境允许后，把 local embedding bridge 升级到目标本地模型/向量后端。
 
----
-
-## 7. Opus 验收
-
-- **若代码未动**：读 `opus-review/amara_local/` 的最近评审报告了解现状，提示用户先让 Codex 补安全底座。
-- **若 Codex 跑过**：按 `v1/PRD-v1.md` §8 八闸门 G1–G8 逐条验收，报告落 `opus-review/amara_local/`。**无截图/无 manifest 一律判未完成。**
-
----
-
-## 8. 外部依赖
-
-`study/` 工程产物 `study/store/` 被本工程只读消费。契约详见 `study/PRD.md` §5。study 未就绪时本工程用小 fixture 开发，不互相阻塞。
-
----
-
-## 9. 下一步
-
-- [ ] Codex 补 `safety.py` → `manifest.py` → 消费侧单测 → `mcp_client.py`（见 `v1/GOAL-NEXT.md`）
-- [ ] 安全底座补完后攻编排/执行侧（E5–E7）
-- [ ] Opus 按 G1–G8 验收首轮可签闸门
-
-## 10. 记忆
-
-`.claude/projects/.../memory/`：`amara-local-replacement`、`user-profile`、`ue58-mcp-governance`。
+完成这些之前，目标保持 active，不宣称 V1 完成。
