@@ -35,6 +35,7 @@ def compute_placement(anchor_pos: Any, intent: dict[str, Any] | None, seed: Any 
     grid_index = 0
     line_index = 0
     positions: list[Vec3] = []
+    position_bounds: list[Vec3] = []
 
     for placement in placements:
         relation = _relation_for(placement)
@@ -43,6 +44,7 @@ def compute_placement(anchor_pos: Any, intent: dict[str, Any] | None, seed: Any 
 
         count = _placement_count(placement)
         spacing = _spacing_cm(placement.get("spacing_cm", DEFAULT_SPACING_CM))
+        bounds = _placement_bounds(placement)
         forbidden_zones = _forbidden_zones(placement.get("forbidden_zones", []))
         origin = _placement_origin(anchor, placement)
         placement_rng = (
@@ -66,7 +68,16 @@ def compute_placement(anchor_pos: Any, intent: dict[str, Any] | None, seed: Any 
             if placement.get("snap"):
                 candidate = snap_to_floor(candidate, floor_z=float(placement.get("floor_z", 0.0)))
             candidate = _avoid_forbidden_zones(candidate, spacing, forbidden_zones)
+            if placement.get("avoid_intersect"):
+                candidate = _avoid_overlaps(
+                    candidate,
+                    bounds,
+                    positions,
+                    position_bounds,
+                    spacing,
+                )
             positions.append(candidate)
+            position_bounds.append(bounds)
 
     return positions
 
@@ -139,6 +150,13 @@ def _spacing_cm(value: Any) -> float:
     return float(value)
 
 
+def _placement_bounds(placement: dict[str, Any]) -> Vec3:
+    for field in ("half_extents", "half_extents_cm", "bounds", "bounds_cm"):
+        if field in placement:
+            return _as_half_extents(placement[field], field)
+    return (0.0, 0.0, 0.0)
+
+
 def _forbidden_zones(value: Any) -> list[tuple[Vec3, Vec3]]:
     zones: list[tuple[Vec3, Vec3]] = []
     for index, zone in enumerate(value or []):
@@ -174,6 +192,26 @@ def _avoid_forbidden_zones(
             return adjusted
         adjusted = (adjusted[0] + step, adjusted[1], adjusted[2])
     raise ValueError("candidate could not be moved outside forbidden zones")
+
+
+def _avoid_overlaps(
+    candidate: Vec3,
+    candidate_bounds: Vec3,
+    positions: list[Vec3],
+    position_bounds: list[Vec3],
+    spacing: float,
+) -> Vec3:
+    adjusted = candidate
+    step = spacing if spacing > 0 else DEFAULT_SPACING_CM
+    max_attempts = len(positions) + 32
+    for _attempt in range(max_attempts):
+        if not any(
+            _aabb_overlap(adjusted, candidate_bounds, position, bounds)
+            for position, bounds in zip(positions, position_bounds, strict=True)
+        ):
+            return adjusted
+        adjusted = (adjusted[0] + step, adjusted[1], adjusted[2])
+    raise ValueError("candidate could not be moved outside overlaps")
 
 
 def _point_inside_aabb(point: Vec3, center: Vec3, half_extents: Vec3) -> bool:

@@ -161,6 +161,47 @@ def test_compute_placement_rejects_invalid_forbidden_zone_shape():
         compute_placement((0.0, 0.0, 0.0), intent)
 
 
+def test_compute_placement_separates_overlapping_candidates_when_requested():
+    intent = {
+        "placements": [
+            {
+                "relation": "line",
+                "count": 3,
+                "spacing_cm": 40.0,
+                "bounds": [30.0, 10.0, 10.0],
+                "avoid_intersect": True,
+            }
+        ]
+    }
+
+    positions = compute_placement((0.0, 0.0, 0.0), intent)
+
+    assert positions == [
+        (0.0, 0.0, 0.0),
+        (80.0, 0.0, 0.0),
+        (160.0, 0.0, 0.0),
+    ]
+    assert check_overlap(positions, [(30.0, 10.0, 10.0)] * 3) == []
+
+
+def test_compute_placement_keeps_overlaps_without_avoid_intersect():
+    intent = {
+        "placements": [
+            {
+                "relation": "line",
+                "count": 2,
+                "spacing_cm": 40.0,
+                "bounds": [30.0, 10.0, 10.0],
+            }
+        ]
+    }
+
+    positions = compute_placement((0.0, 0.0, 0.0), intent)
+
+    assert positions == [(0.0, 0.0, 0.0), (40.0, 0.0, 0.0)]
+    assert check_overlap(positions, [(30.0, 10.0, 10.0)] * 2) == [(0, 1)]
+
+
 def test_snap_truthy_placement_sets_z_to_floor():
     positions = compute_placement(
         (0.0, 0.0, 35.0),
