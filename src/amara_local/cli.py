@@ -12,6 +12,7 @@ from amara_local.assets.catalog import (
     build_asset_catalog_from_mcp,
     read_asset_catalogs,
 )
+from amara_local.assets.store import index_asset_catalog, query_asset_store
 from amara_local.config import MCP_URL
 from amara_local.driver import build_rollback_plan, run_operation_plan
 from amara_local.knowledge.ingest import build_ingest_request
@@ -31,6 +32,11 @@ def main(argv: list[str] | None = None) -> int:
     if args.command == "catalog" and args.catalog_command == "build":
         records = _catalog_build(args)
         print(json.dumps(records, ensure_ascii=False, indent=2))
+        return 0
+
+    if args.command == "catalog" and args.catalog_command == "index":
+        summary = _catalog_index(args)
+        print(json.dumps(summary, ensure_ascii=False, indent=2))
         return 0
 
     if args.command == "retrieve":
@@ -88,14 +94,29 @@ def _build_parser() -> argparse.ArgumentParser:
     )
     catalog_build_parser.add_argument("--mcp-url", default=MCP_URL)
 
+    catalog_index_parser = catalog_subparsers.add_parser("index")
+    catalog_index_parser.add_argument(
+        "--catalog",
+        action="append",
+        dest="catalog_paths",
+        required=True,
+    )
+    catalog_index_parser.add_argument("--store-db", required=True)
+    catalog_index_parser.add_argument(
+        "--embedding-provider",
+        choices=["local"],
+        default="local",
+    )
+
     retrieve_parser = subparsers.add_parser("retrieve")
     retrieve_parser.add_argument("--query", required=True)
     retrieve_parser.add_argument(
         "--catalog",
         action="append",
         dest="catalog_paths",
-        required=True,
+        default=[],
     )
+    retrieve_parser.add_argument("--store-db", default="")
     retrieve_parser.add_argument("--limit", type=int, default=10)
 
     kb_parser = subparsers.add_parser("kb")
@@ -175,7 +196,24 @@ def _catalog_build(args: argparse.Namespace) -> list[dict[str, Any]]:
     return records
 
 
+def _catalog_index(args: argparse.Namespace) -> dict[str, Any]:
+    records = read_asset_catalogs(Path(path) for path in args.catalog_paths)
+    return index_asset_catalog(
+        records,
+        store_db=Path(args.store_db),
+        embedding_provider=args.embedding_provider,
+    )
+
+
 def _retrieve_assets(args: argparse.Namespace) -> list[dict[str, Any]]:
+    if args.store_db:
+        return query_asset_store(
+            args.query,
+            store_db=Path(args.store_db),
+            limit=args.limit,
+        )
+    if not args.catalog_paths:
+        raise ValueError("--catalog or --store-db is required")
     records = read_asset_catalogs(Path(path) for path in args.catalog_paths)
     return hybrid_rank_assets(
         args.query,

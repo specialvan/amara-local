@@ -337,6 +337,65 @@ def test_catalog_build_can_capture_asset_thumbnails(tmp_path, monkeypatch, capsy
     }
 
 
+def test_catalog_index_enables_retrieve_from_store_db(tmp_path, capsys):
+    catalog_path = tmp_path / "catalog.json"
+    catalog_path.write_text(
+        json.dumps(
+            [
+                {
+                    "asset_path": "/Game/Props/SM_OldWoodChair",
+                    "type": "StaticMesh",
+                    "vision_tags": ["old", "wooden", "chair"],
+                    "thumbnail_path": "thumbs/chair.png",
+                },
+                {
+                    "asset_path": "/Game/Props/SM_CleanMetalTorch",
+                    "type": "StaticMesh",
+                    "vision_tags": ["metal", "torch"],
+                },
+            ]
+        ),
+        encoding="utf-8",
+    )
+    store_db = tmp_path / "assets.sqlite"
+
+    index_exit_code = cli_module.main(
+        [
+            "catalog",
+            "index",
+            "--catalog",
+            str(catalog_path),
+            "--store-db",
+            str(store_db),
+        ]
+    )
+    index_summary = json.loads(capsys.readouterr().out)
+
+    retrieve_exit_code = cli_module.main(
+        [
+            "retrieve",
+            "--query",
+            "old wooden chair",
+            "--store-db",
+            str(store_db),
+            "--limit",
+            "1",
+        ]
+    )
+    records = json.loads(capsys.readouterr().out)
+
+    assert index_exit_code == 0
+    assert index_summary == {
+        "status": "indexed",
+        "store_db": str(store_db),
+        "embedding_provider": "local",
+        "record_count": 2,
+    }
+    assert retrieve_exit_code == 0
+    assert records[0]["asset_path"] == "/Game/Props/SM_OldWoodChair"
+    assert records[0]["reason"] == "local embedding matched old, wooden, chair"
+
+
 def test_retrieve_command_outputs_matching_asset_records(tmp_path, capsys):
     catalog_path = make_catalog_file(tmp_path)
 
