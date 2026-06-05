@@ -24,7 +24,7 @@
    重点：archive 与 incremental 共用 `write_ingest_blocker`，保留 source/kind/content_hash、per-file blocker 命名、Houdini best-effort inspection metadata。
 
 4. **文档状态与 Opus 复审材料**
-   入口：`TASK-BACKLOG.md`、`opus-review/SG1-SG9-REVIEW.md`、本文。
+   入口：`TASK-BACKLOG.md`、`../opus-review/study/SG1-SG9-REVIEW.md`、本文。
    重点：SG3/SG4 deferred、SG5 not yet satisfied 是真实边界，不是遗漏；真实课程 Phase V2 复跑仍待用户授权。
 
 5. **amara_local V1 acceptance pack**
@@ -223,7 +223,7 @@ python -m study.cli video batch-acceptance-pack --summary <process_summary.json>
 
 - `PRD.md`
 - `TASK-BACKLOG.md`
-- `opus-review/SG1-SG9-REVIEW.md`
+- `../opus-review/study/SG1-SG9-REVIEW.md`
 - `codex-review/PHASE-V2-VIDEO-BATCH-GOVERNANCE.md`
 - `study/outputs/STUDY-acceptance-pack.md`
 - `study/outputs/STUDY-audit.md`
