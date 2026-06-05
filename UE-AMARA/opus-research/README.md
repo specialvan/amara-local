@@ -8,6 +8,8 @@
 
 Gemini 拆解抓对了三大支柱方向，但**整套实现路径在重复造轮子**：本项目 `research/docs/ue5-ai-mcp/` 已经验证了 UE5.8 官方 MCP 工具栈（296 个工具）和五层生产治理架构，Amara 平替应当作为**编排层叠加在现有 MCP 之上**，而不是另起一套 UE Python Remote Execution + Editor Utility Widget 的平行栈。同时拆解方案存在四个必须修正的硬伤，并漏掉了用户最看重的「绑定+动画」头牌能力。详见 [02-opus-review.md](02-opus-review.md)。
 
+> **后续 Opus 接手请先读 [HANDOFF.md](HANDOFF.md)** —— 一读即知现状、已锁决策、红线与你该干嘛，无需人工交接。
+
 ## 文档索引
 
 | 文件 | 用途 | 读者 |
