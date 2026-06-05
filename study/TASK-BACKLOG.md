@@ -24,7 +24,7 @@
 
 **每 Task 完成**：跑验收命令 → 绿 → `git commit`（中文）→ 勾选 → 下一个。
 
-**当前执行偏移（2026-06-05）**：按用户最新指令，S11 视频转录、OCR/VLM 等重任务暂缓；当前只推进轻量工程文件与文档内容学习。默认 inventory 会分类视频/音频但不完整哈希、不入轻量队列，避免误触发几百 GB 转录/处理。
+**当前执行偏移（2026-06-05）**：真实源视频转录、OCR/VLM 等重任务仍需用户显式授权；Phase V1 授权片段/fixture 闭环已开放。默认 inventory 会分类视频/音频但不完整哈希、不入轻量队列，避免误触发几百 GB 转录/处理。
 
 ---
 
@@ -82,6 +82,7 @@
   - 验收：对 1 段视频采出合理数量关键帧（非每秒全采）。依赖：S05。
 - [ ] **S13 OCR 抽屏幕文本**：`vision/ocr.py` PaddleOCR/Tesseract（中英）抽节点名/参数标签/数值。
   - 验收：**SG4**——≥1 段视频帧 OCR 出节点名+参数值。依赖：S12。
+  - 当前补充：视频 Phase V1 已支持显式 OCR JSON 证据和可选本地 tesseract；fixture 验收中 `Curl Noise Strength 200` 可进入 `screen_ocr` 并被检索。该证据证明授权片段闭环，不等同于真实课程帧 OCR SG4 完成。
 
 ## Epic S6 · VLM 与多模态对齐（Tier D）
 
@@ -89,6 +90,7 @@
   - 验收：高价值段产 vlm_notes；未开启外部时不外发。依赖：S13。
 - [ ] **S15 时间线对齐**：`align/timeline.py` 把 narration+OCR(+VLM) 按时间戳对齐成技法步骤时间线。
   - 验收：产出一条对齐的「t→旁白/节点/参数」步骤序列。依赖：S11、S13、S14。
+  - 当前补充：视频 Phase V1 fixture 已把字幕旁白与 OCR 证据对齐为 `project_graph.timeline`，VLM 仍默认关闭，真实课程扩展仍需用户授权片段。
 
 ## Epic S7 · 技法卡与检索 API
 
@@ -97,6 +99,7 @@
   - 当前证据：已补轻量工程/文档卡的 `technique_tags` 与 `maps_to_templates` 候选推断：LiquiGen 水攻击卡标记 `fx.water_attack` 并映射 `niagara.water_attack`；UE 工程卡会从插件、Config、map 引用、Content 路径与 UE 文件名前缀级资产类型推断 `ue.materials`/`ue.maps`/`ue.ray_tracing`/`ue.pcg`/`ue.blueprints`/`ue.textures`/`ue.audio`/`ue.static_meshes` 等标签，并映射 `ue.material_lookdev`/`ue.level_map_setup`/`ue.render_ray_tracing`/`ue.blueprint_setup`/`ue.texture_material_pipeline`/`ue.audio_cue_setup`/`ue.pcg_scatter` 等模板候选，同时把 UE asset filename sample 写入 `assets`；文档/字幕卡会从文本层内容推断 `Houdini`、`fx.vertex_animation_texture`、`fx.noise_controls`、`fx.water_attack` 等轻量标签与 `houdini.vertex_animation_texture`、`houdini.noise_controls`、`niagara.water_attack` 等模板候选。已接入本地确定性 `local-hash` embedding：工程/文档卡写入 `embedding_ref=vec://study/local-hash/<card_id>`，并把 64 维向量落到 SQLite `card_embeddings`；`study refresh-cards` 可在不改变已有 `card_id`/`embedding_ref` 的前提下，用最新派生规则刷新 store 内工程/文档卡。真实查询证据：`redefinefx_template_query_water_attack.json` 命中 `project/58_Water_Attack/d8b00992a090 -> niagara.water_attack` 且带 `embedding_ref`；`ark_pdf_template_query_vat_houdini.json` 命中韩国方舟 C02 PDF 卡 `doc/C02-Vfx-艺术家-李基成7-讲课资料-Master/34a9e1a9f4a9 -> houdini.vertex_animation_texture` 且 tools=`Houdini`；`g_liquigen_template_query_material_lookdev.json` 命中 `project/AzielArts_Material/be4b24c519e3 -> ue.material_lookdev/ue.level_map_setup/ue.render_ray_tracing/ue.blueprint_setup/ue.texture_material_pipeline/ue.audio_cue_setup/ue.pcg_scatter`，payload assets=200 且带 `embedding_ref`；`g_liquigen_ue_asset_type_query_blueprint_texture_audio.json` 证明 `blueprint texture audio` 可命中同一卡。完整 SG5 仍未满足：当前没有启动 OCR/VLM/视频转录，也没有生成 narration+OCR(+VLM) 时间对齐卡；`local-hash` 是本地占位 embedding，后续可替换为 bge-m3。
   - 本轮补充：UE 工程卡的 `_inspection_text()` 会纳入 Source 规则文件摘要；因此仅在 Build.cs 依赖中出现的 `Niagara` 也可被轻量规则识别为 `ue.niagara`，并映射到 `niagara.fx_system`。这仍是轻量工程/文档路径，不计入完整多模态 SG5。
   - 本轮继续补充：UE 工程卡会纳入 C++ 源码摘要；源码 API token 可驱动 `ue.niagara` / `ue.materials` 等轻量标签和 `niagara.fx_system` / `ue.material_lookdev` 模板候选，源码里的 `/Game/...` 引用会并入卡片 `assets`，方便 amara_local 只读检索消费。这仍不替代 headless UE asset registry，也不计入完整多模态 SG5。
+  - 视频 Phase V1 补充：已新增 `study video process` 授权片段闭环，能从显式字幕 + OCR JSON 生成 `executable_confidence=mid` 的视频技法卡并入库；`Strength 200` 可通过 `screen_ocr` 命中。该路径证明 VSG5，不把视频证据伪装为 high。
 - [ ] **S17 检索 API（跨工程联调）**：`cli.py kb query` + Python API，供 amara_local 只读检索 store。
   - 验收：**SG7**——amara_local 的 `knowledge/retrieve.py` 能查到本 store 技法卡（端到端联调）。依赖：S16。
   - 当前证据：已实现本地只读 `study kb query`、Python `query_cards()`、`src/amara_local/knowledge/retrieve.py`。CLI 默认返回轻量结果，可用 `--include-payload` 输出 `project_graph`/`narration`/`assets`/`maps_to_templates` 等消费端字段；amara_local `retrieve_techniques(..., include_payload=True)` 默认返回 payload，也可显式关闭。检索字段已覆盖 title/tools/tags/source/project_graph/narration/maps_to_templates/assets。严格词面匹配有结果时保持原排序；严格匹配为空时，会用已有本地 `local-hash` embedding 加部分字段命中做兜底，并在 `matched_fields` 标记 `embedding`。真实 amara_local 查询 `"Water Attack"` 命中 `project/58_Water_Attack/d8b00992a090`，证据在 `study/outputs/lightweight/amara_local_integration_evidence.json`；本地兜底查询 `"water attack impact"` 命中同一卡，证据在 `study/outputs/lightweight/redefinefx_embedding_fallback_query.json`；PDF 断行文本检索已覆盖 `VAT Houdini` 命中韩国方舟 C02 PDF 卡，证据在 `study/outputs/lightweight/ark_pdf_text_layer_learning_evidence.json`；真实 payload 查询 `"RayTracing EditorStartupMap"` 命中 `project/AzielArts_Material/be4b24c519e3`，返回 UE Config `entries_count=191`、`map_references=3`，且 `SecurityToken=<redacted>`，证据在 `study/outputs/lightweight/g_liquigen_azielarts_payload_query.json`。
@@ -120,6 +123,7 @@
   - 验收：九闸门逐条有证据。依赖：S20。
   - 本轮补充：`study acceptance-pack` 已接入 `all_sources_archive_reports/summary.json`，SG2 会列出全源轻量工程包证据：22/34 done、12 blocked、7 cards、198 assets；验收包新增 `Evidence Health` 段与 JSON `evidence_issues` 字段，显式报告 required evidence 的 missing/empty/invalid/non-object 问题，当前真实生成结果为 0 个问题。
   - 当前证据：已实现 `study acceptance-pack` 可重复生成 `study/outputs/STUDY-acceptance-pack.md`，逐条映射 SG1–SG9；轻量工程/文档/资产/检索/增量/质量 IP 有证据，SG5 会列出轻量模板候选但继续标记 not yet satisfied，SG7 会列出 amara_local 技法卡命中与 UE payload 查询命中，SG9 会列出 blocker 完整性与 sensitive evidence redaction，SG3 转录、SG4 OCR、SG5 多模态卡按用户当前指令标为 deferred/not yet satisfied，未伪装最终通过。
+  - 视频 Phase V1 补充：已新增 `study video acceptance-pack --store-db --audit-json`，可从 Phase V1 summary、Study store 反馈聚合和 audit JSON 生成 VSG1–VSG7 证据表；fixture 当前可跑到 VSG1–VSG7 全 pass。此为视频 Phase V1 验收包，不替代主 SG1–SG9 最终签署。
 
 ---
 

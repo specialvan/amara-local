@@ -16,12 +16,12 @@
 | 项 | 状态 |
 | --- | --- |
 | PRD + 任务清单 | ✅ `PRD.md` + `TASK-BACKLOG.md` |
-| 代码 | 🟡 S01–S03 骨架完整；轻量栈全通（inventory/queue/unpack/doc/project）；轻量工程卡 14 张入库；增量/反馈回路可用 |
-| 测试 | ✅ 92 tests / 94% 覆盖；审计工具核 IP 红线 |
-| 视频转录/OCR/VLM | ⏸️ 用户明确暂缓 |
+| 代码 | 🟡 S01–S03 骨架完整；轻量栈全通（inventory/queue/unpack/doc/project）；轻量工程卡入库；增量/反馈回路可用；视频 Phase V1 授权片段闭环已具备 |
+| 测试 | ✅ Phase V1 focused 20 passed；审计工具核 IP 红线 |
+| 视频转录/OCR/VLM | 🟡 fixture/授权片段路径已实现字幕/OCR/时间线/卡片/反馈/验收包；真实源视频重任务仍需用户显式授权 |
 | Opus 验收 | ✅ 首轮 SG6/SG7/SG8/SG9 轻量通过；SG1/SG2 partial；SG3/SG4 deferred；SG5 未满足 |
 
-**一句话**：轻量栈跑通六目录全量，工程卡 + 资产目录 + 增量 + 跨工程联调均已建立；多模态对齐卡待视频处理解锁。
+**一句话**：轻量栈跑通六目录全量，工程卡 + 资产目录 + 增量 + 跨工程联调均已建立；视频 Phase V1 最小多模态闭环已在 fixture/授权片段路径跑通，真实课程扩展仍受授权和成本闸门约束。
 
 ### 关键证据摘要
 
@@ -34,6 +34,7 @@
 - `study/outputs/STUDY-acceptance-pack.md`：SG1–SG9 逐条证据，由 `study acceptance-pack` 可重复生成。
 - `study/outputs/STUDY-audit.json`：质量/IP 审计 pass，21 blocker 报表完整，165 JSON evidence 无未脱敏敏感值。
 - `study/outputs/blockers/`：21 份 blocker 报告，含 source/kind/content_hash/reason，不伪造卡片。
+- `study/outputs/video/VIDEO-V1-acceptance-pack.md`：视频 Phase V1 fixture 验收包；`study video acceptance-pack --store-db --audit-json` 可吸收反馈和 audit 证据，VSG1–VSG7 可全部 pass。
 
 ---
 
@@ -76,7 +77,7 @@
 
 ## 7. Codex 开发
 
-按 `TASK-BACKLOG.md`：Epic S0→S9 / S01→S21，TDD、本地优先、反黑箱。**当前指令：视频转录/OCR/VLM 暂缓，继续轻量工程/文档路径。** 每 Task 验收→commit(中文)→下一个。
+按 `TASK-BACKLOG.md`：Epic S0→S9 / S01→S21，TDD、本地优先、反黑箱。真实源视频转录/OCR/VLM 重任务仍需用户显式授权；Phase V1 授权片段/fixture 命令已可执行。每 Task 验收→commit(中文)→下一个。
 
 ---
 
@@ -88,9 +89,9 @@ amara_local 只读消费本工程 `study/store/`（knowledge/retrieve.py + asset
 
 ## 9. 下一步
 
-- [ ] 扩大月神/方舟/G 盘工程包覆盖（轻量 archive 批处理）
-- [ ] 用户解锁后启动 S11 转录
-- [ ] 首轮验收材料 → Opus 按 SG1–SG9 签署
+- [ ] 用户授权真实 5–15 分钟片段后，按 Phase V1 命令跑真实视频证据闭环
+- [ ] 设计 Phase V2 单门课扩展：批次队列、成本统计、失败 blocker 汇总、Opus 验收包
+- [ ] 继续扩大月神/方舟/G 盘工程包覆盖（轻量 archive 批处理）
 
 ## 10. 记忆
 
