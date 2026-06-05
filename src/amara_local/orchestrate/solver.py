@@ -1,0 +1,157 @@
+"""Pure geometry placement solver for local Amara orchestration."""
+
+from __future__ import annotations
+
+import math
+import random
+from numbers import Real
+from typing import Any
+
+Vec3 = tuple[float, float, float]
+
+DEFAULT_SPACING_CM = 100.0
+CIRCLE_RELATIONS = {"around", "circle", "circle_scatter", "circle_scatter_around"}
+TARGET_RELATIONS = {"at", "target", "at_target"}
+GRID_RELATIONS = {"grid"}
+LINE_RELATIONS = {"line"}
+SUPPORTED_RELATIONS = CIRCLE_RELATIONS | TARGET_RELATIONS | GRID_RELATIONS | LINE_RELATIONS
+
+
+def compute_placement(anchor_pos: Any, intent: dict[str, Any] | None, seed: Any = None) -> list[Vec3]:
+    anchor = _as_vec3(anchor_pos, "anchor_pos")
+    placements = list((intent or {}).get("placements") or [])
+    if not placements:
+        return []
+
+    intent_seed = (intent or {}).get("seed")
+    base_seed = seed if seed is not None else (intent_seed if intent_seed is not None else 0)
+    rng = random.Random(base_seed)
+    grid_total = sum(1 for placement in placements if _relation_for(placement) in GRID_RELATIONS)
+    grid_columns = max(1, math.ceil(math.sqrt(grid_total)))
+    grid_index = 0
+    line_index = 0
+    positions: list[Vec3] = []
+
+    for placement in placements:
+        relation = _relation_for(placement)
+        if relation not in SUPPORTED_RELATIONS:
+            raise ValueError(f"Unsupported placement relation: {relation}")
+
+        spacing = float(placement.get("spacing_cm", DEFAULT_SPACING_CM))
+        origin = _placement_origin(anchor, placement)
+        if relation in CIRCLE_RELATIONS:
+            candidate = _circle_scatter(origin, spacing, placement, rng)
+        elif relation in TARGET_RELATIONS:
+            candidate = _target_position(origin, placement)
+        elif relation in GRID_RELATIONS:
+            candidate = _grid_position(origin, spacing, grid_index, grid_columns)
+            grid_index += 1
+        else:
+            candidate = _line_position(origin, spacing, line_index)
+            line_index += 1
+
+        if placement.get("snap"):
+            candidate = snap_to_floor(candidate, floor_z=float(placement.get("floor_z", 0.0)))
+        positions.append(candidate)
+
+    return positions
+
+
+def check_overlap(positions: list[Any], bounds_list: Any) -> list[tuple[int, int]]:
+    points = [_as_vec3(position, f"positions[{index}]") for index, position in enumerate(positions)]
+    bounds = _bounds_for_positions(bounds_list, len(points))
+    conflicts: list[tuple[int, int]] = []
+
+    for first_index in range(len(points)):
+        for second_index in range(first_index + 1, len(points)):
+            if _aabb_overlap(
+                points[first_index],
+                bounds[first_index],
+                points[second_index],
+                bounds[second_index],
+            ):
+                conflicts.append((first_index, second_index))
+
+    return conflicts
+
+
+def snap_to_floor(pos: Any, floor_z: float = 0.0) -> Vec3:
+    x, y, _z = _as_vec3(pos, "pos")
+    return (x, y, float(floor_z))
+
+
+def _circle_scatter(anchor: Vec3, spacing: float, placement: dict[str, Any], rng: random.Random) -> Vec3:
+    placement_rng = random.Random(placement["seed"]) if placement.get("seed") is not None else rng
+    angle = placement_rng.random() * math.tau
+    return (
+        anchor[0] + math.cos(angle) * spacing,
+        anchor[1] + math.sin(angle) * spacing,
+        anchor[2],
+    )
+
+
+def _target_position(anchor: Vec3, placement: dict[str, Any]) -> Vec3:
+    if "position" not in placement:
+        return anchor
+    return _as_vec3(placement["position"], "position")
+
+
+def _grid_position(anchor: Vec3, spacing: float, index: int, columns: int) -> Vec3:
+    row, column = divmod(index, columns)
+    return (anchor[0] + column * spacing, anchor[1] + row * spacing, anchor[2])
+
+
+def _line_position(anchor: Vec3, spacing: float, index: int) -> Vec3:
+    return (anchor[0] + index * spacing, anchor[1], anchor[2])
+
+
+def _placement_origin(anchor: Vec3, placement: dict[str, Any]) -> Vec3:
+    if "position" not in placement:
+        return anchor
+    return _as_vec3(placement["position"], "position")
+
+
+def _relation_for(placement: dict[str, Any]) -> str:
+    relation = str(placement.get("relation", "")).strip().lower()
+    return "_".join(relation.replace("-", " ").replace("_", " ").split())
+
+
+def _bounds_for_positions(bounds_list: Any, position_count: int) -> list[Vec3]:
+    if position_count == 0:
+        return []
+
+    if _is_scalar(bounds_list):
+        raw_bounds = [bounds_list] * position_count
+    else:
+        raw_bounds = list(bounds_list or [])
+        if len(raw_bounds) == 1 and position_count > 1:
+            raw_bounds *= position_count
+
+    if len(raw_bounds) != position_count:
+        raise ValueError("bounds_list must contain one bound per position")
+
+    return [_as_half_extents(bound, f"bounds_list[{index}]") for index, bound in enumerate(raw_bounds)]
+
+
+def _aabb_overlap(first_pos: Vec3, first_bounds: Vec3, second_pos: Vec3, second_bounds: Vec3) -> bool:
+    return all(
+        abs(first_pos[axis] - second_pos[axis]) <= first_bounds[axis] + second_bounds[axis]
+        for axis in range(3)
+    )
+
+
+def _as_half_extents(value: Any, name: str) -> Vec3:
+    if _is_scalar(value):
+        extent = float(value)
+        return (extent, extent, extent)
+    return _as_vec3(value, name)
+
+
+def _as_vec3(value: Any, name: str) -> Vec3:
+    if not isinstance(value, list | tuple) or len(value) != 3:
+        raise ValueError(f"{name} must be a 3-value position")
+    return (float(value[0]), float(value[1]), float(value[2]))
+
+
+def _is_scalar(value: Any) -> bool:
+    return isinstance(value, Real)
