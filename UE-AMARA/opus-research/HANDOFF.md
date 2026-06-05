@@ -6,7 +6,7 @@
 
 `src/amara_local/` 是本地 Amara 平替的 V1 独立子包。它定位为叠加在 UE5 MCP 之上的治理优先编排层，用于镜头作用域内的漫画动效草稿生成；它不是 Amara 全量复刻，也不是可交互世界生成器。
 
-当前代码已经不再只是首轮评审时的只读消费桩。现在已经包含安全配置、manifest、MCP 客户端、摆放求解、受控 operation plan、种子模板绑定、dry-run/execute driver、截图记录、回滚、CLI、资产目录构建/索引/检索、acceptance pack 生成器，以及 Study 知识查询与入库交接。
+当前代码已经不再只是首轮评审时的只读消费桩。现在已经包含安全配置、manifest、MCP 客户端、官方 UE5.8 MCP 后端只读盘点、摆放求解、受控 operation plan、种子模板绑定、dry-run/execute driver、截图记录、回滚、CLI、资产目录构建/索引/检索、acceptance pack 生成器，以及 Study 知识查询与入库交接。
 
 V1 仍未完成。缺口集中在 UE live 证据：真实连接 UE 后创建草稿资产、真实编辑器截图、以及按 PRD G1-G8 汇总的最终验收包。
 
@@ -26,6 +26,9 @@ Opus 建议按以下顺序读：
 
 最近 amara_local 相关提交：
 
+- `0970227 feat(amara): 增加 official UE5.8 MCP 后端盘点`
+- `8aa23f5 docs(amara): 补 V2 PRD 社区 MCP 落地 + 三工程边界规范`
+- `77a6bfa test(amara): 规范验收包测试文件命名`
 - `0fcc37d feat(amara): 增加 V1 验收包生成命令`
 - `9f6b16d feat: 索引 amara_local 本地资产库`
 - `9d2c3da feat: 捕获 amara_local 资产缩略图`
@@ -52,7 +55,8 @@ Opus 建议按以下顺序读：
 
 MCP 与执行：
 
-- `mcp_client.py`：JSON-RPC initialize、initialized notification、tool call、SSE id 匹配、只读 inventory wrapper、截图 wrapper、recommended toolsets 加载。
+- `mcp_client.py`：JSON-RPC initialize、initialized notification、`tools/list`、tool call、SSE id 匹配、只读 inventory wrapper、截图 wrapper、recommended toolsets 加载。
+- `backends/official_ue58.py`：生成 official UE5.8 MCP R0 read-only backend inventory 与独立 probe；符合 `research/hard-research-mcp/backend_inventory.schema.json`，但不声明 live execute 通过。
 - execute 模式会先加载 recommended toolsets；加载失败会写 blocker，不继续执行写操作。
 
 资产与检索：
@@ -79,6 +83,7 @@ CLI：
 - `amara-local acceptance pack`
 - `amara-local catalog build`
 - `amara-local catalog index`
+- `amara-local backend inventory`
 - `amara-local retrieve`
 - `amara-local kb ingest`
 - `amara-local kb query`
@@ -92,10 +97,13 @@ CLI：
 
 ```powershell
 python -m pytest src/amara_local/tests/ -q
-# 113 passed
+# 116 passed
 
 python -m pytest src/amara_local/tests/ --cov=src/amara_local -q
-# 113 passed, TOTAL 95%
+# 116 passed, TOTAL 95%
+
+python -m pytest -q
+# 168 passed
 ```
 
 评审时应重新运行以上命令。`study/` 有独立脏改时，不要用全仓 pytest 替代 amara_local scoped 验证。
@@ -109,37 +117,48 @@ python -m pytest src/amara_local/tests/ --cov=src/amara_local -q
 | G3 检索 | 部分通过 | 已有 hybrid fixture 检索、visual-tag 理由、本地 SQLite embedding store、`retrieve --store-db`；尚未接入真实 bge/CLIP/SigLIP。 |
 | G4 知识库 | 部分通过 | Study 只读查询与 `kb ingest` handoff 已有；三门真实教程入库证明属于 Study 侧证据，本线未完成。 |
 | G5 端到端 | 未通过 | 尚无 connected UE 证明 NL -> plan -> execute -> draft sequence/Niagara -> screenshot。 |
-| G6 质量 | 当前包通过 | `src/amara_local/tests/` 为 113 passed，包覆盖率 95%。 |
+| G6 质量 | 当前包通过 | `src/amara_local/tests/` 为 116 passed，包覆盖率 95%；仓库默认测试为 168 passed。 |
 | G7 可复现 | 部分通过 | seeded placement 与确定性本地 embedding 路径有测试；仍缺两次 seed acceptance evidence。 |
 | G8 韧性 | 部分通过 | MCP failure、toolset load failure、unbound operation、invalid screenshot payload 都有 blocker 测试；仍缺 live UE failure injection evidence。 |
 
 没有 G5 live 证据和最终验收包前，不要签署 V1 完成。
 
-## 7. 已知风险
+## 7. V2/R0 后端盘点状态
+
+- 已实现：`amara-local backend inventory --backend official_ue58_mcp` 可连接 MCP、加载只读推荐 toolsets、读取 `tools/list`、采集 current level / actors / assets / optional editor image，并写出 `inventory.json` 与 `read_only_probe.json`。
+- 证据等级：该代码路径在测试中按 schema 校验；真实 E3 仍必须在 UE5.8 副本工程运行后，把 `outputs/mcp-backends/official_ue58_mcp/inventory.json` 与 `read_only_probe.json` 作为 runtime evidence 归档。
+- 边界：这不是 V1 G5 live execute proof，不证明 `/Game/AI_Drafts/` 写入、Niagara/Sequencer 产物、rollback 或真实截图。
+- 社区后端：VibeUE / Monolith 仍未接代码；按 V2 PRD，必须先有 official R0 真实 probe 与后端抽象，再做副本工程 read-only spike。
+
+## 8. 已知风险
 
 - 本地 embedder 是确定性 local bridge，服务 T09 fixture 和本地优先原则；不是生产级 bge-m3 或 CLIP/SigLIP。
 - 缩略图与截图目前依赖 MCP image payload；测试使用 fake payload。
 - 种子模板 operation 已绑定 MCP tool，但尚未证明在 UE 中成功编译/产出真实资产。
+- official UE5.8 MCP backend inventory 工具已实现，但没有真实 UE 运行输出时只能算可重跑 probe 工具，不能算 E3 runtime evidence。
 - 首轮 Opus 评审已经过期；其中关于 `safety.py`、`manifest.py`、CLI、driver、templates 等不存在的判断不再适用。
 - `study/` 与 `research/hard-research-mcp/` 的工作区内容不能混入 amara_local 评审提交。
 
-## 8. 建议 Opus 评审动作
+## 9. 建议 Opus 评审动作
 
 1. 运行 `git status --short`，确认 review commit 只包含预期 handoff/doc 变更。
 2. 运行 `python -m pytest src/amara_local/tests/ -q`。
 3. 运行 `python -m pytest src/amara_local/tests/ --cov=src/amara_local -q`。
-4. 重点审查 `driver.py`、`safety.py`、`mcp_client.py`、`orchestrate/planner.py`、`templates/`、`assets/store.py`。
-5. 按 PRD G1-G8 逐条挑战，不要把“部分通过”当作签署。
-6. 如果 UE MCP 可用，做一次 live `shot plan` + `shot apply --execute`，检查 manifest 与 screenshot。
-7. 新评审报告建议落到 `opus-review/amara_local/`，按 Critical / Important / Minor 分类。
+4. 运行 `python -m pytest -q`，确认默认 pipeline + Study fixture 测试未回退。
+5. 重点审查 `driver.py`、`safety.py`、`mcp_client.py`、`backends/official_ue58.py`、`orchestrate/planner.py`、`templates/`、`assets/store.py`。
+6. 按 PRD G1-G8 逐条挑战，不要把“部分通过”当作签署。
+7. 如果 UE MCP 可用，先跑一次 `amara-local backend inventory --backend official_ue58_mcp`，检查 schema、tool count、network/auth/safety 字段和 probe 原始证据。
+8. 如果 UE MCP 可写副本工程可用，再做一次 live `shot plan` + `shot apply --execute`，检查 manifest 与 screenshot。
+9. 新评审报告建议落到 `opus-review/amara_local/`，按 Critical / Important / Minor 分类。
 
-## 9. 下一步开发建议
+## 10. 下一步开发建议
 
 推荐顺序：
 
-1. 连接 UE MCP，在 `/Game/AI_Drafts/` 下跑一次受控 live draft。
-2. 持久化真实 editor screenshot + manifest evidence，并喂给 `amara-local acceptance pack`。
-3. 增加 live failure injection 证据以补 G8。
-4. 在依赖和运行环境允许后，把 local embedding bridge 升级到目标本地模型/向量后端。
+1. 在 UE5.8 副本工程运行 official backend inventory，归档 `outputs/mcp-backends/official_ue58_mcp/inventory.json` 与 `read_only_probe.json`。
+2. 连接 UE MCP，在 `/Game/AI_Drafts/` 下跑一次受控 live draft。
+3. 持久化真实 editor screenshot + manifest evidence，并喂给 `amara-local acceptance pack`。
+4. 增加 live failure injection 证据以补 G8。
+5. 在依赖和运行环境允许后，把 local embedding bridge 升级到目标本地模型/向量后端。
 
 完成这些之前，目标保持 active，不宣称 V1 完成。

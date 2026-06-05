@@ -91,11 +91,11 @@ src/amara_local/context/
 ## 4. 功能需求与验收
 
 ### FR-V2-1 后端抽象（V2-C1/C2）
-- 定义 `UEBackend` 协议（5 方法）。把 `mcp_client.py` 包成 `official_ue58.py`，**V1 全部 113 测试不回退**。
+- 定义 `UEBackend` 协议（5 方法）。把 `mcp_client.py` 包成 `official_ue58.py`，**V1 scoped 测试不回退**。
 - **AC**：现有 `shot plan`/`shot apply` 经 router→official backend 行为与 V1 一致；测试全绿。
 
 ### FR-V2-2 backend inventory（V2-C3）
-- `probe.py` 对后端产 `outputs/mcp-backends/<id>/inventory.json`：endpoint/transport/port/UE version/tool count/action count/categories/读写分类/auth/CORS/network binding/能否 screenshot/logs/dry-run/rollback/能否落 manifest。
+- `backend inventory` 对后端产 `outputs/mcp-backends/<id>/inventory.json`：endpoint/transport/port/UE version/tool count/action count/categories/读写分类/auth/CORS/network binding/能否 screenshot/logs/dry-run/rollback/能否落 manifest。
 - **AC（SG=E3）**：official_ue58 产出真实 inventory（UE 已在跑，不需新插件）；schema 符合 `backend_inventory.schema.json`。
 
 ### FR-V2-3 safety class（V2-C4）
@@ -145,6 +145,13 @@ src/amara_local/context/
 | **R3** | PRD DoD 修订 + skill packs + context layer | G9–G11 闸门生效 | R2 有证据 |
 
 **严格顺序**：R0→R1→R2→R3。没有 R0/R1 的 E3 证据，不写社区后端代码；没有 R2 实测，不进 DoD。
+
+### 当前实现状态（2026-06-05）
+
+- `0970227 feat(amara): 增加 official UE5.8 MCP 后端盘点` 已实现 official R0 的可重跑工具路径：`src/amara_local/backends/official_ue58.py`、`MCPClient.list_tools()`、`amara-local backend inventory` CLI，并用 schema 测试覆盖输出结构。
+- 这只是 **R0 工具已实现**，不是 R0 E3 已完成。E3 仍需要在 UE5.8 副本工程真连 MCP，产出 `outputs/mcp-backends/official_ue58_mcp/inventory.json` 与 `read_only_probe.json`。
+- R1 的完整 `UEBackend` 协议、router、canonical operation compile 仍未落地；现有实现不改变 V1 `shot plan` / `shot apply` 行为。
+- R2 社区后端 spike 仍未启动；VibeUE / Monolith 不得在 official R0 真实 probe 和 R1 边界清楚前接入代码。
 
 ---
 
