@@ -33,7 +33,6 @@
 - [claim-register.schema.json](claim-register.schema.json)：把方案结论拆成可追踪 claim 的统一 schema。
 - [claim-register.seed.json](claim-register.seed.json)：本轮核心 claim 的初始登记，供 Opus 逐条复核。
 - [reviews/opus/review-template.md](reviews/opus/review-template.md)：Opus 评审本 research 包时可直接填写的模板。
-- [reviews/opus/review-template.md](reviews/opus/review-template.md)：Opus 后续审查模板。
 
 ## 对现有 PRD 的直接修正建议
 
