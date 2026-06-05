@@ -228,6 +228,57 @@ def initialized_client(monkeypatch, responses, calls=None):
     return client
 
 
+def test_list_tools_requests_tools_list_with_initialized_session(monkeypatch):
+    calls = []
+    client = initialized_client(
+        monkeypatch,
+        [
+            FakeResponse(
+                {"jsonrpc": "2.0", "id": 1, "result": {"capabilities": {}}},
+                headers={"Mcp-Session-Id": "session-tools"},
+            ),
+            FakeResponse({"jsonrpc": "2.0"}),
+            FakeResponse(
+                {
+                    "jsonrpc": "2.0",
+                    "id": 2,
+                    "result": {
+                        "tools": [
+                            {
+                                "name": "toolset_registry.toolsets.core.asset.AssetTools.find_assets",
+                                "inputSchema": {"type": "object"},
+                            }
+                        ]
+                    },
+                }
+            ),
+        ],
+        calls=calls,
+    )
+
+    tools = client.list_tools()
+
+    assert tools == [
+        {
+            "name": "toolset_registry.toolsets.core.asset.AssetTools.find_assets",
+            "inputSchema": {"type": "object"},
+        }
+    ]
+    assert calls[2]["headers"] == {
+        "content-type": "application/json",
+        "accept": "application/json, text/event-stream",
+        "connection": "keep-alive",
+        "mcp-session-id": "session-tools",
+        "mcp-protocol-version": "2025-11-25",
+    }
+    assert calls[2]["payload"] == {
+        "jsonrpc": "2.0",
+        "id": 2,
+        "method": "tools/list",
+        "params": {},
+    }
+
+
 def test_call_tool_parses_sse_by_matching_json_rpc_id(monkeypatch):
     calls = []
     client = initialized_client(

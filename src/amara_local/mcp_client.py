@@ -104,6 +104,23 @@ class MCPClient:
         _raise_json_rpc_error(response_payload)
         return response_payload.get("result", response_payload)
 
+    def list_tools(self) -> list[dict[str, Any]]:
+        request_id = self._next_json_rpc_id()
+        response_payload, _ = self._post_json(
+            {
+                "jsonrpc": "2.0",
+                "id": request_id,
+                "method": "tools/list",
+                "params": {},
+            },
+            extra_headers=self._session_headers(),
+            expected_id=request_id,
+        )
+        _raise_json_rpc_error(response_payload)
+        result = response_payload.get("result", response_payload)
+        tools = result.get("tools") if isinstance(result, dict) else None
+        return tools if isinstance(tools, list) else []
+
     def load_toolset(self, toolset_name: str) -> dict[str, Any]:
         return self.call_tool(
             "load_toolset",

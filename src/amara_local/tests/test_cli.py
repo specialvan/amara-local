@@ -775,15 +775,96 @@ class FakeMCPClient:
     def send_initialized(self):
         self.sent_initialized = True
 
-    def load_recommended_toolsets(self):
-        self.calls.append(
-            {"name": "load_toolset", "arguments": {"toolset_name": "recommended"}}
-        )
+    def load_recommended_toolsets(self, toolsets=None):
+        call = {"name": "load_toolset", "arguments": {"toolset_name": "recommended"}}
+        if toolsets is not None:
+            call["toolsets"] = list(toolsets)
+        self.calls.append(call)
         return [{"toolset": "recommended", "result": {"returnValue": True}}]
 
     def call_tool(self, name, arguments):
         self.calls.append({"name": name, "arguments": arguments})
         return {"returnValue": True}
+
+    @property
+    def session_id(self):
+        return "session-cli-backend"
+
+    def list_tools(self):
+        self.calls.append({"name": "list_tools", "arguments": {}})
+        return [
+            {
+                "name": "toolset_registry.toolsets.core.asset.AssetTools.find_assets",
+                "inputSchema": {"type": "object"},
+            }
+        ]
+
+    def collect_read_only_inventory(self, **kwargs):
+        self.calls.append({"name": "collect_read_only_inventory", "arguments": kwargs})
+        return {
+            "loaded_toolsets": [{"toolset": "ToolsetRegistry.EditorAppToolset"}],
+            "current_level": "/Game/Maps/ReviewLevel",
+            "actors": {"count": 0, "sample": []},
+            "assets": {"count": 1, "sample": ["/Game/Props/SM_Ink"]},
+            "selected_actors": [],
+            "editor_image": None,
+        }
+
+
+def test_backend_inventory_command_writes_official_read_only_probe(
+    tmp_path,
+    monkeypatch,
+    capsys,
+):
+    FakeMCPClient.instances = []
+    monkeypatch.setattr(cli_module, "MCPClient", FakeMCPClient)
+    output_path = tmp_path / "mcp-backends" / "official_ue58_mcp" / "inventory.json"
+    probe_path = tmp_path / "mcp-backends" / "official_ue58_mcp" / "read_only_probe.json"
+
+    exit_code = cli_module.main(
+        [
+            "backend",
+            "inventory",
+            "--backend",
+            "official_ue58_mcp",
+            "--output",
+            str(output_path),
+            "--probe-output",
+            str(probe_path),
+            "--mcp-url",
+            "http://127.0.0.1:8586/mcp",
+            "--uproject",
+            "D:/copy/AmaraReview.uproject",
+            "--ue-version",
+            "5.8",
+            "--project-is-copy",
+            "--captured-at",
+            "2026-06-05T12:00:00Z",
+        ]
+    )
+
+    summary = json.loads(capsys.readouterr().out)
+    inventory = json.loads(output_path.read_text(encoding="utf-8"))
+    probe = json.loads(probe_path.read_text(encoding="utf-8"))
+    client = FakeMCPClient.instances[0]
+
+    assert exit_code == 0
+    assert summary == {
+        "backend_id": "official_ue58_mcp",
+        "inventory_path": str(output_path),
+        "probe_path": str(probe_path),
+        "probe_status": "read_only_passed",
+        "mcp_tools": 1,
+        "evidence_grade": "E3_READ_ONLY_PROBE",
+    }
+    assert inventory["backend_id"] == "official_ue58_mcp"
+    assert inventory["probe"]["read_only_probe_path"] == str(probe_path)
+    assert probe["read_only_inventory"]["assets"]["count"] == 1
+    assert [call["name"] for call in client.calls] == [
+        "load_toolset",
+        "collect_read_only_inventory",
+        "list_tools",
+    ]
 
 
 def test_shot_apply_defaults_to_dry_run_and_does_not_connect_mcp(

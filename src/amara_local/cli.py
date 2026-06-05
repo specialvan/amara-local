@@ -14,6 +14,7 @@ from amara_local.assets.catalog import (
     read_asset_catalogs,
 )
 from amara_local.assets.store import index_asset_catalog, query_asset_store
+from amara_local.backends.official_ue58 import build_official_backend_inventory
 from amara_local.config import MCP_URL
 from amara_local.driver import build_rollback_plan, run_operation_plan
 from amara_local.knowledge.ingest import build_ingest_request
@@ -42,6 +43,11 @@ def main(argv: list[str] | None = None) -> int:
 
     if args.command == "catalog" and args.catalog_command == "index":
         summary = _catalog_index(args)
+        print(json.dumps(summary, ensure_ascii=False, indent=2))
+        return 0
+
+    if args.command == "backend" and args.backend_command == "inventory":
+        summary = _backend_inventory(args)
         print(json.dumps(summary, ensure_ascii=False, indent=2))
         return 0
 
@@ -140,6 +146,27 @@ def _build_parser() -> argparse.ArgumentParser:
         choices=["local"],
         default="local",
     )
+
+    backend_parser = subparsers.add_parser("backend")
+    backend_subparsers = backend_parser.add_subparsers(dest="backend_command")
+
+    backend_inventory_parser = backend_subparsers.add_parser("inventory")
+    backend_inventory_parser.add_argument(
+        "--backend",
+        choices=["official_ue58_mcp"],
+        default="official_ue58_mcp",
+    )
+    backend_inventory_parser.add_argument("--output", required=True)
+    backend_inventory_parser.add_argument("--probe-output", required=True)
+    backend_inventory_parser.add_argument("--mcp-url", default=MCP_URL)
+    backend_inventory_parser.add_argument("--uproject", default="")
+    backend_inventory_parser.add_argument("--ue-version", default="5.8")
+    backend_inventory_parser.add_argument("--project-is-copy", action="store_true")
+    backend_inventory_parser.add_argument("--captured-at", default="")
+    backend_inventory_parser.add_argument("--host-os", default="")
+    backend_inventory_parser.add_argument("--actor-limit", type=int, default=50)
+    backend_inventory_parser.add_argument("--asset-limit", type=int, default=50)
+    backend_inventory_parser.add_argument("--include-editor-image", action="store_true")
 
     retrieve_parser = subparsers.add_parser("retrieve")
     retrieve_parser.add_argument("--query", required=True)
@@ -259,6 +286,36 @@ def _catalog_index(args: argparse.Namespace) -> dict[str, Any]:
         store_db=Path(args.store_db),
         embedding_provider=args.embedding_provider,
     )
+
+
+def _backend_inventory(args: argparse.Namespace) -> dict[str, Any]:
+    if args.backend != "official_ue58_mcp":
+        raise ValueError(f"unsupported backend: {args.backend}")
+
+    mcp_client = MCPClient(args.mcp_url)
+    inventory, probe = build_official_backend_inventory(
+        mcp_client=mcp_client,
+        mcp_url=args.mcp_url,
+        uproject=args.uproject,
+        ue_version=args.ue_version,
+        project_is_copy=args.project_is_copy,
+        captured_at=args.captured_at or None,
+        host_os=args.host_os or None,
+        read_only_probe_path=str(Path(args.probe_output)),
+        actor_limit=args.actor_limit,
+        asset_limit=args.asset_limit,
+        include_editor_image=args.include_editor_image,
+    )
+    _write_json(Path(args.output), inventory)
+    _write_json(Path(args.probe_output), probe)
+    return {
+        "backend_id": inventory["backend_id"],
+        "inventory_path": str(Path(args.output)),
+        "probe_path": str(Path(args.probe_output)),
+        "probe_status": inventory["probe"]["status"],
+        "mcp_tools": inventory["counts"]["mcp_tools"],
+        "evidence_grade": inventory["evidence_grade"],
+    }
 
 
 def _retrieve_assets(args: argparse.Namespace) -> list[dict[str, Any]]:
