@@ -31,6 +31,8 @@ class VideoJob(BaseModel):
     time_range: VideoTimeRange
     enabled_tiers: list[VideoTier] = Field(default_factory=list)
     linked_project_card_id: str = ""
+    transcript_path: str = ""
+    ocr_json_path: str = ""
     status: Literal["pending", "done", "blocked", "deferred"] = "pending"
     blocker: str | None = None
 

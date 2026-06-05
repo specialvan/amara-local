@@ -25,11 +25,12 @@ from study.parse.documents import extract_document_text
 from study.parse.project_files import inspect_project_file
 from study.quality.acceptance_pack import build_acceptance_pack
 from study.quality.audit import run_quality_audit, write_audit_json, write_audit_markdown
+from study.quality.video_batch_acceptance import build_video_batch_acceptance_pack
 from study.quality.video_acceptance import build_video_acceptance_pack
 from study.store.retrieval import query_cards
 from study.store.sqlite_store import StudyStore
 from study.video.pipeline import run_phase_v1_video_job
-from study.video.batch import plan_video_batch
+from study.video.batch import plan_video_batch, process_video_batch
 from study.video.queue import build_video_job, write_video_job
 from study.watch.incremental import run_incremental_ingest
 
@@ -274,6 +275,22 @@ def main(argv: Sequence[str] | None = None) -> int:
     video_batch_parser.add_argument("--max-total-minutes", type=float, default=60.0, help="Maximum total planned video minutes.")
     video_batch_parser.add_argument("--allow-vlm", action="store_true", help="Allow manifest jobs to include the vlm tier.")
     video_batch_parser.add_argument("--json", action="store_true", help="Print JSON payload.")
+    video_batch_process_parser = video_subparsers.add_parser("batch-process", help="Process a bounded number of pending Phase V2 video jobs.")
+    video_batch_process_parser.add_argument("--queue-json", required=True, help="Input VideoJob queue JSON.")
+    video_batch_process_parser.add_argument("--queue-output", default="", help="Updated queue JSON. Defaults to overwriting --queue-json.")
+    video_batch_process_parser.add_argument("--summary-output", required=True, help="Aggregate batch process summary JSON.")
+    video_batch_process_parser.add_argument("--summaries-dir", required=True, help="Directory for per-job summary JSON files.")
+    video_batch_process_parser.add_argument("--store-db", default="", help="SQLite DB path. Defaults to study/store/study.sqlite.")
+    video_batch_process_parser.add_argument("--blockers-dir", default="", help="Blockers directory. Defaults to study/outputs/blockers.")
+    video_batch_process_parser.add_argument("--max-jobs", type=int, default=1, help="Maximum pending jobs to process in this run.")
+    video_batch_process_parser.add_argument("--max-video-minutes", type=int, default=15, help="Maximum allowed segment length.")
+    video_batch_process_parser.add_argument("--json", action="store_true", help="Print JSON payload.")
+    video_batch_acceptance_parser = video_subparsers.add_parser("batch-acceptance-pack", help="Render BVSG Phase V2 batch evidence pack.")
+    video_batch_acceptance_parser.add_argument("--summary", required=True, help="Phase V2 batch process summary JSON.")
+    video_batch_acceptance_parser.add_argument("--queue-json", required=True, help="Processed VideoJob queue JSON.")
+    video_batch_acceptance_parser.add_argument("--output", required=True, help="Markdown output path.")
+    video_batch_acceptance_parser.add_argument("--store-db", default="", help="Optional SQLite DB path for card existence evidence.")
+    video_batch_acceptance_parser.add_argument("--json", action="store_true", help="Print JSON payload.")
 
     args = parser.parse_args(argv)
     if args.command == "doctor":
@@ -597,6 +614,37 @@ def main(argv: Sequence[str] | None = None) -> int:
             print(json.dumps(summary, ensure_ascii=False, indent=2))
         else:
             print(args.summary_output)
+        return 0
+    if args.command == "video" and args.video_command == "batch-process":
+        project_root = find_project_root(Path.cwd())
+        settings = StudySettings.from_project_root(project_root)
+        summary = process_video_batch(
+            args.queue_json,
+            queue_output=Path(args.queue_output) if args.queue_output else None,
+            summary_output=args.summary_output,
+            summaries_dir=args.summaries_dir,
+            store_db=_store_db_path(args.store_db),
+            blockers_dir=Path(args.blockers_dir) if args.blockers_dir else settings.outputs_dir / "blockers",
+            max_jobs=int(args.max_jobs),
+            max_video_minutes=int(args.max_video_minutes),
+        )
+        if args.json:
+            print(json.dumps(summary, ensure_ascii=False, indent=2))
+        else:
+            print(args.summary_output)
+        return 0
+    if args.command == "video" and args.video_command == "batch-acceptance-pack":
+        pack = build_video_batch_acceptance_pack(
+            args.summary,
+            args.queue_json,
+            args.output,
+            store_db=Path(args.store_db) if args.store_db else None,
+        )
+        payload = pack.to_dict()
+        if args.json:
+            print(json.dumps(payload, ensure_ascii=False, indent=2))
+        else:
+            print(pack.output)
         return 0
     return 1
 

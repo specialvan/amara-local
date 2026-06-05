@@ -30,6 +30,8 @@ def build_video_job(
     max_video_minutes: int = 15,
     enabled_tiers: list[VideoTier] | None = None,
     linked_project_card_id: str = "",
+    transcript_path: str | Path = "",
+    ocr_json_path: str | Path = "",
 ) -> VideoJob:
     source = Path(source_path)
     if not source.exists() or not source.is_file():
@@ -51,6 +53,8 @@ def build_video_job(
         time_range=parsed_range,
         enabled_tiers=enabled_tiers or ["subtitle", "frame_sample", "ocr", "align"],
         linked_project_card_id=linked_project_card_id,
+        transcript_path=str(transcript_path) if transcript_path else "",
+        ocr_json_path=str(ocr_json_path) if ocr_json_path else "",
     )
 
 
