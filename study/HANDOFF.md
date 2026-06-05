@@ -28,17 +28,22 @@
    重点：SG3/SG4 deferred、SG5 not yet satisfied 是真实边界，不是遗漏；真实课程 Phase V2 复跑仍待用户授权。
 
 5. **amara_local V1 acceptance pack**
-   入口：`src/amara_local/acceptance.py`、`src/amara_local/cli.py`、`src/amara_local/tests/test_acceptance_pack.py`。
+   入口：`src/amara_local/acceptance.py`、`src/amara_local/cli.py`、`src/amara_local/tests/test_amara_acceptance_pack.py`。
    重点：按 G1-G8 生成保守验收包；live UE evidence 缺失时保持 not_ready，不伪装通过。
 
 本轮已按内容拆分提交：
 
 | Commit | 内容 |
 | --- | --- |
+| `c71bc14` | `docs(opus): 梳理根级评审入口与提交边界` |
+| `d40cbc5` | `docs(amara_local): 更新 Opus 评审交接状态` |
+| `654f052` | `docs(opus): 同步验收包命令与验证快照` |
 | `6ff42bc` | `feat(study): 增加视频 Phase V2 批次治理` |
 | `4686891` | `test(study): 扩充主验收包与审计证据覆盖` |
 | `861c545` | `refactor(study): 统一轻量 ingest blocker 写入` |
 | `0fcc37d` | `feat(amara): 增加 V1 验收包生成命令` |
+| `881ca9c` | `docs(study): 梳理 Opus 评审 handoff` |
+| `77a6bfa` | `test(amara): 规范验收包测试文件命名` |
 
 ---
 
@@ -73,9 +78,9 @@
 | 范围 | 结果 |
 | --- | --- |
 | Full repo default pytest | `168 passed` |
-| Expanded coverage scope | `278 passed`, total coverage `91%` |
+| Expanded coverage scope | `281 passed`, total coverage `91%` |
 | Video focused + subtitle reuse | `26 passed` |
-| `src/amara_local/tests` | `110 passed` |
+| `src/amara_local/tests` | `113 passed` |
 | `study audit` | `pass` |
 | `study acceptance-pack` | `evidence_issues=[]` |
 | `git diff --check` | clean |
@@ -88,7 +93,7 @@ python -m pytest src\amara_local\tests -q
 $files = @(Get-ChildItem study\tests\study -Filter test_video_*.py | ForEach-Object { $_.FullName }); $files += (Resolve-Path study\tests\study\test_subtitle_reuse.py).Path; python -m pytest @files -q
 coverage erase; coverage run --source=study,amara_local --omit="study/tests/*,src/amara_local/tests/*,tests/*" -m pytest tests study\tests src\amara_local\tests -q; coverage report -m
 python -m study.cli audit --project-root . --output study\outputs\STUDY-audit.json --markdown-output study\outputs\STUDY-audit.md --json
-python -m study.cli acceptance-pack --project-root . --output study\outputs\STUDY-acceptance-pack.md --pytest-result "168 passed" --coverage-result "coverage run --source=study,amara_local --omit=study/tests/*,src/amara_local/tests/*,tests/* -m pytest tests study/tests src/amara_local/tests -q: 278 passed; coverage report -m: total coverage 91%" --json
+python -m study.cli acceptance-pack --project-root . --output study\outputs\STUDY-acceptance-pack.md --pytest-result "168 passed" --coverage-result "coverage run --source=study,amara_local --omit=study/tests/*,src/amara_local/tests/*,tests/* -m pytest tests study/tests src/amara_local/tests -q: 281 passed; coverage report -m: total coverage 91%" --json
 ```
 
 ---

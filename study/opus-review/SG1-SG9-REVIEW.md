@@ -18,7 +18,7 @@
 | SG6 资产馈送 | ✅ 通过 | 小行星 74 条 + 全源合并 199 条；amara_local 可读 |
 | SG7 检索 API | ✅ 通过 | 严格匹配 + 本地 embedding 兜底；跨工程联调已验证 |
 | SG8 持续学习 | ✅ 通过 | 内容哈希增量；首次吸收/二次跳过/源卡刷新已验证 |
-| SG9 质量/IP | ✅ 通过 | 278 passed；91% 覆盖率；审计 pass；blocker 完整 |
+| SG9 质量/IP | ✅ 通过 | 281 passed；91% 覆盖率；审计 pass；blocker 完整 |
 
 **总体结论**：轻量路径（工程文件/文档/资产/检索/增量/质量）执行质量高，代码工程化程度好。重任务（转录/OCR/VLM）按用户指令正确暂缓，未伪造。Houdini 深度解析正确封锁于无 hython。
 
@@ -238,7 +238,7 @@
 ### 测试
 
 ```
-278 passed in 8.01s
+281 passed in 8.12s
 覆盖率：91%（expanded coverage scope：tests + study/tests + src/amara_local/tests）
 ```
 
@@ -281,7 +281,7 @@
 | 函数大小（<50行） | ✅ 绝大多数符合 |
 | print 替代（logging） | ⚠️ CLI 中用 print 而非 logging——CLI 可接受 |
 
-**判决：✅ 通过。** 278 tests, 91% coverage, 审计全绿, blocker 报表完整, 无敏感泄露, IP 安全。
+**判决：✅ 通过。** 281 tests, 91% coverage, 审计全绿, blocker 报表完整, 无敏感泄露, IP 安全。
 
 ---
 
