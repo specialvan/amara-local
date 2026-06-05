@@ -175,6 +175,12 @@ def main(argv: Sequence[str] | None = None) -> int:
     )
     refresh_cards_parser.add_argument("--project-root", default="", help="Repository root containing study/.")
     refresh_cards_parser.add_argument("--store-db", default="", help="SQLite DB path. Defaults to study/store/study.sqlite.")
+    refresh_cards_parser.add_argument("--output", default="", help="Optional JSON summary output path.")
+    refresh_cards_parser.add_argument(
+        "--prune-invalid",
+        action="store_true",
+        help="Delete existing cards that current lightweight rules reject as low-signal documents.",
+    )
     refresh_cards_parser.add_argument("--json", action="store_true", help="Print JSON payload.")
 
     kb_parser = subparsers.add_parser("kb", help="Read-only Study knowledge base commands.")
@@ -401,8 +407,13 @@ def main(argv: Sequence[str] | None = None) -> int:
         return 0
     if args.command == "refresh-cards":
         project_root = Path(args.project_root) if args.project_root else find_project_root(Path.cwd())
-        summary = refresh_store_cards(_store_db_path(args.store_db), project_root=project_root)
+        summary = refresh_store_cards(
+            _store_db_path(args.store_db),
+            project_root=project_root,
+            prune_invalid=bool(args.prune_invalid),
+        )
         payload = summary.to_dict()
+        _write_json_if_requested(args.output, payload)
         if args.json:
             print(json.dumps(payload, ensure_ascii=False, indent=2))
         else:

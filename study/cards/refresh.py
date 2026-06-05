@@ -18,14 +18,21 @@ class CardRefreshSummary:
     cards_total: int
     cards_refreshed: int
     cards_skipped: int
+    cards_pruned: int = 0
     refreshed_card_ids: list[str] = field(default_factory=list)
+    pruned_card_ids: list[str] = field(default_factory=list)
     skipped: list[dict[str, str]] = field(default_factory=list)
 
     def to_dict(self) -> dict[str, object]:
         return asdict(self)
 
 
-def refresh_store_cards(store_db: str | Path, *, project_root: str | Path | None = None) -> CardRefreshSummary:
+def refresh_store_cards(
+    store_db: str | Path,
+    *,
+    project_root: str | Path | None = None,
+    prune_invalid: bool = False,
+) -> CardRefreshSummary:
     """Rebuild derivable fields for existing lightweight cards in-place.
 
     This lets the local store benefit from newer tag/template inference rules
@@ -35,19 +42,26 @@ def refresh_store_cards(store_db: str | Path, *, project_root: str | Path | None
     store.initialize()
     resolved_project_root = Path(project_root).resolve() if project_root is not None else None
     refreshed_card_ids: list[str] = []
+    pruned_card_ids: list[str] = []
     skipped: list[dict[str, str]] = []
     for card in store.list_cards():
         refreshed, reason = _refresh_card(card, project_root=resolved_project_root)
         if refreshed is None:
+            if prune_invalid and _is_prunable_skip_reason(reason):
+                store.delete_card(card.card_id)
+                pruned_card_ids.append(card.card_id)
+                continue
             skipped.append({"card_id": card.card_id, "reason": reason})
             continue
         store.upsert_card(refreshed, embedding=local_card_embedding(refreshed))
         refreshed_card_ids.append(card.card_id)
     return CardRefreshSummary(
-        cards_total=len(refreshed_card_ids) + len(skipped),
+        cards_total=len(refreshed_card_ids) + len(skipped) + len(pruned_card_ids),
         cards_refreshed=len(refreshed_card_ids),
         cards_skipped=len(skipped),
+        cards_pruned=len(pruned_card_ids),
         refreshed_card_ids=refreshed_card_ids,
+        pruned_card_ids=pruned_card_ids,
         skipped=skipped,
     )
 
@@ -97,3 +111,7 @@ def _preserve_stable_fields(refreshed: TechniqueCard, original: TechniqueCard) -
             "embedding_ref": original.embedding_ref or local_embedding_ref(original.card_id),
         }
     )
+
+
+def _is_prunable_skip_reason(reason: str) -> bool:
+    return reason.startswith("document skipped:") or reason == "no lightweight document text found"

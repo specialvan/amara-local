@@ -80,6 +80,13 @@ class StudyStore:
         values = json.loads(str(row["vector_json"]))
         return [float(value) for value in values]
 
+    def delete_card(self, card_id: str) -> None:
+        with self._connect() as connection:
+            self._create_feedback_table(connection)
+            connection.execute("DELETE FROM card_feedback WHERE card_id = ?", (card_id,))
+            connection.execute("DELETE FROM card_embeddings WHERE card_id = ?", (card_id,))
+            connection.execute("DELETE FROM technique_cards WHERE card_id = ?", (card_id,))
+
     def list_cards(self) -> list[TechniqueCard]:
         with self._connect() as connection:
             rows = connection.execute("SELECT payload_json FROM technique_cards ORDER BY card_id").fetchall()

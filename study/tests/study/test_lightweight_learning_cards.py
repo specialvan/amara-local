@@ -235,6 +235,35 @@ def test_refresh_store_cards_rebuilds_document_templates_without_changing_card_i
     assert len(embedding) == 64
 
 
+def test_refresh_store_cards_can_prune_documents_rejected_by_current_rules(tmp_path):
+    document = tmp_path / "免责声明.txt"
+    document.write_text("【免责声明】资源仅用于学习和研究使用，不得用于任何商业或者非法用途。", encoding="utf-8")
+    old_card = TechniqueCard(
+        card_id=f"doc/{document.stem}/legacy",
+        title="Old Disclaimer",
+        source={"path": str(document), "kind": "doc"},
+        content_hash=sha256_file(document),
+        technique_tags=["doc.lightweight"],
+        executable_confidence="low",
+        embedding_ref="vec://study/local-hash/legacy",
+    )
+    db_path = tmp_path / "study.sqlite"
+    store = StudyStore(db_path)
+    store.initialize()
+    store.upsert_card(old_card, embedding=[0.0] * 64)
+
+    summary = refresh_store_cards(db_path, prune_invalid=True)
+
+    store = StudyStore(db_path)
+    assert summary.cards_total == 1
+    assert summary.cards_refreshed == 0
+    assert summary.cards_skipped == 0
+    assert summary.cards_pruned == 1
+    assert summary.pruned_card_ids == [old_card.card_id]
+    assert store.get_card(old_card.card_id) is None
+    assert store.get_embedding(old_card.card_id) is None
+
+
 def test_refresh_store_cards_resolves_repo_root_relative_source_paths(tmp_path):
     repo_root = tmp_path / "repo"
     document = repo_root / "study" / "work" / "vat_notes.md"
@@ -313,13 +342,17 @@ def test_refresh_cards_cli_reports_refresh_summary(tmp_path, capsys):
     store.initialize()
     store.upsert_card(old_card)
 
-    exit_code = cli.main(["refresh-cards", "--store-db", str(db_path), "--json"])
+    output = tmp_path / "refresh_summary.json"
+
+    exit_code = cli.main(["refresh-cards", "--store-db", str(db_path), "--output", str(output), "--json"])
 
     payload = json.loads(capsys.readouterr().out)
+    output_payload = json.loads(output.read_text(encoding="utf-8"))
     assert exit_code == 0
     assert payload["cards_total"] == 1
     assert payload["cards_refreshed"] == 1
     assert payload["refreshed_card_ids"] == [old_card.card_id]
+    assert output_payload == payload
 
 
 def test_refresh_cards_cli_accepts_project_root_for_repo_relative_sources(tmp_path, capsys):
@@ -357,3 +390,31 @@ def test_refresh_cards_cli_accepts_project_root_for_repo_relative_sources(tmp_pa
     assert payload["cards_total"] == 1
     assert payload["cards_refreshed"] == 1
     assert payload["cards_skipped"] == 0
+
+
+def test_refresh_cards_cli_can_prune_invalid_document_cards(tmp_path, capsys):
+    document = tmp_path / "empty_notes.txt"
+    document.write_text("", encoding="utf-8")
+    old_card = TechniqueCard(
+        card_id=f"doc/{document.stem}/legacy",
+        title="Old Empty Notes",
+        source={"path": str(document), "kind": "doc"},
+        content_hash=sha256_file(document),
+        technique_tags=["doc.lightweight"],
+        executable_confidence="low",
+        embedding_ref="vec://study/local-hash/legacy",
+    )
+    db_path = tmp_path / "study.sqlite"
+    store = StudyStore(db_path)
+    store.initialize()
+    store.upsert_card(old_card, embedding=[0.0] * 64)
+
+    exit_code = cli.main(["refresh-cards", "--store-db", str(db_path), "--prune-invalid", "--json"])
+
+    payload = json.loads(capsys.readouterr().out)
+    assert exit_code == 0
+    assert payload["cards_total"] == 1
+    assert payload["cards_refreshed"] == 0
+    assert payload["cards_pruned"] == 1
+    assert payload["pruned_card_ids"] == [old_card.card_id]
+    assert StudyStore(db_path).get_card(old_card.card_id) is None

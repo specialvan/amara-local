@@ -113,6 +113,85 @@ def test_lightweight_document_extraction_reads_text_without_media_transcription(
     assert "Curl noise controls splash direction" in extracted.text
 
 
+def test_lightweight_document_extraction_reads_gb18030_chinese_notes(tmp_path):
+    document = tmp_path / "water_attack_notes.txt"
+    document.write_bytes("# 水攻击\n\nCurl Noise 控制水花方向。\n".encode("gb18030"))
+
+    extracted = extract_document_text(document)
+
+    assert extracted.kind == "doc"
+    assert extracted.title == "水攻击"
+    assert "控制水花方向" in extracted.text
+    assert "\ufffd" not in extracted.text
+
+
+def test_lightweight_html_extraction_uses_visible_text_without_scripts_or_markup(tmp_path):
+    document = tmp_path / "water_attack.html"
+    document.write_text(
+        """
+        <!doctype html>
+        <html>
+          <head>
+            <title>Browser Title</title>
+            <style>.hidden { display: none; }</style>
+            <script>console.log("do not learn");</script>
+          </head>
+          <body>
+            <h1>Water Attack Guide</h1>
+            <p>Curl noise controls splash direction.</p>
+          </body>
+        </html>
+        """,
+        encoding="utf-8",
+    )
+
+    extracted = extract_document_text(document)
+
+    assert extracted.kind == "doc"
+    assert extracted.title == "Water Attack Guide"
+    assert "Curl noise controls splash direction." in extracted.text
+    assert "<h1>" not in extracted.text
+    assert "console.log" not in extracted.text
+    assert "display: none" not in extracted.text
+
+
+def test_lightweight_document_extraction_rejects_empty_text_documents(tmp_path):
+    document = tmp_path / "empty_notes.txt"
+    document.write_text("", encoding="utf-8")
+
+    with pytest.raises(ValueError, match="no lightweight document text"):
+        extract_document_text(document)
+
+
+def test_lightweight_document_extraction_rejects_generated_engine_artifacts(tmp_path):
+    document = (
+        tmp_path
+        / "AzielArts_Material 5.6"
+        / "Saved"
+        / "ShaderDebugInfo"
+        / "PCD3D_SM6"
+        / "WorldGridMaterial_hash"
+        / "Default"
+        / "DDCKey-Editor.txt"
+    )
+    document.parent.mkdir(parents=True)
+    document.write_text("MATSM_HASH_PCD3D_SM6_FNiagaraVertexFactoryExportCS0_0", encoding="utf-8")
+
+    with pytest.raises(ValueError, match="generated engine artifact"):
+        extract_document_text(document)
+
+
+def test_lightweight_document_extraction_rejects_disclaimer_documents(tmp_path):
+    document = tmp_path / "免责声明.txt"
+    document.write_text(
+        "【免责声明】资源仅用于学习和研究使用，不得用于任何商业或者非法用途。",
+        encoding="utf-8",
+    )
+
+    with pytest.raises(ValueError, match="non-technique disclaimer"):
+        extract_document_text(document)
+
+
 def test_lightweight_pdf_extraction_reads_text_layer_without_ocr(tmp_path):
     document = tmp_path / "water_attack_guide.pdf"
     _write_minimal_pdf(document, "Water Attack Guide", "Curl noise controls splash direction.")
