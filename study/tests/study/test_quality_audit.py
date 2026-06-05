@@ -159,7 +159,7 @@ def test_quality_audit_fails_when_evidence_contains_unredacted_sensitive_values(
     assert "evidence.json" in check.detail
 
 
-def test_quality_audit_cli_writes_json_and_markdown(tmp_path, capsys):
+def test_quality_audit_default_expected_evidence_tracks_current_lightweight_acceptance_pack(tmp_path):
     source = tmp_path / "source"
     source.mkdir()
     (tmp_path / ".gitignore").write_text(
@@ -185,6 +185,47 @@ def test_quality_audit_cli_writes_json_and_markdown(tmp_path, capsys):
         "houdini_duplicate_layout_report.json",
     ]:
         (evidence_dir / name).write_text("{}", encoding="utf-8")
+    settings = StudySettings.from_project_root(tmp_path, source_dirs=[source])
+
+    report = run_quality_audit(settings)
+    check = next(item for item in report.checks if item.name == "expected_evidence_present")
+
+    assert report.status == "warn"
+    assert check.status == "warn"
+    assert "all_sources_archive_reports" in check.detail
+    assert "amara_local_all_sources_asset_query.json" in check.detail
+
+
+def test_quality_audit_cli_writes_json_and_markdown(tmp_path, capsys):
+    source = tmp_path / "source"
+    source.mkdir()
+    (tmp_path / ".gitignore").write_text(
+        "\n".join(
+            [
+                "outputs/",
+                "study/work/",
+                "study/store/*.sqlite",
+                "study/store/*.sqlite-*",
+                "study/cache/",
+                "study/frames/",
+            ]
+        ),
+        encoding="utf-8",
+    )
+    evidence_dir = tmp_path / "study" / "outputs" / "lightweight"
+    evidence_dir.mkdir(parents=True)
+    for name in [
+        "all_sources_summary.json",
+        "amara_local_integration_evidence.json",
+        "amara_local_all_sources_asset_query.json",
+        "ark_pdf_text_layer_learning_evidence.json",
+        "g_liquigen_azielarts_uproject_learning_evidence.json",
+        "houdini_duplicate_layout_report.json",
+    ]:
+        (evidence_dir / name).write_text("{}", encoding="utf-8")
+    archive_reports = evidence_dir / "all_sources_archive_reports"
+    archive_reports.mkdir()
+    (archive_reports / "summary.json").write_text("{}", encoding="utf-8")
     output = tmp_path / "audit.json"
     markdown_output = tmp_path / "audit.md"
 

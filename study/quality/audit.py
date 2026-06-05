@@ -309,9 +309,11 @@ def _default_expected_evidence(project_root: Path) -> list[Path]:
     return [
         base / "all_sources_summary.json",
         base / "amara_local_integration_evidence.json",
+        base / "amara_local_all_sources_asset_query.json",
         base / "ark_pdf_text_layer_learning_evidence.json",
         base / "g_liquigen_azielarts_uproject_learning_evidence.json",
         base / "houdini_duplicate_layout_report.json",
+        base / "all_sources_archive_reports" / "summary.json",
     ]
 
 
