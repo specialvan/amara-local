@@ -1,0 +1,192 @@
+import json
+
+import pytest
+
+from amara_local.driver import run_operation_plan
+from amara_local.manifest import RunManifest
+
+
+def make_plan(**overrides):
+    plan = {
+        "plan_type": "amara_local.operation_plan",
+        "mode": "dry_run",
+        "shot_id": "SHOT_AI_INK_IMPACT_001",
+        "writes": [
+            {
+                "path": "/Game/AI_Drafts/Sequences/LS_SHOT_AI_INK_IMPACT_001",
+                "asserted_scope": True,
+            }
+        ],
+        "operations": [
+            {
+                "kind": "ensure_folder",
+                "tool": "toolset_registry.toolsets.core.asset.AssetTools.create_folder",
+                "arguments": {"path": "/Game/AI_Drafts/Sequences/"},
+                "write_path": "/Game/AI_Drafts/Sequences/",
+            }
+        ],
+        "rollback": {
+            "new_actors": [],
+            "assets": ["/Game/AI_Drafts/Sequences/LS_SHOT_AI_INK_IMPACT_001"],
+            "transform_snapshots": [],
+        },
+        "requires_human_review": ["composition"],
+    }
+    plan.update(overrides)
+    return plan
+
+
+class FakeMCPClient:
+    def __init__(self, failure=None):
+        self.calls = []
+        self.failure = failure
+
+    def call_tool(self, name, arguments):
+        self.calls.append({"name": name, "arguments": arguments})
+        if self.failure is not None:
+            raise self.failure
+        return {"returnValue": True}
+
+
+def read_json(path):
+    return json.loads(path.read_text(encoding="utf-8"))
+
+
+def test_run_operation_plan_dry_run_writes_evidence_without_calling_mcp(
+    tmp_path,
+):
+    client = FakeMCPClient()
+
+    report = run_operation_plan(
+        make_plan(),
+        output_root=tmp_path,
+        trace_id="trace-dry",
+        mcp_client=client,
+    )
+
+    trace_dir = tmp_path / "trace-dry"
+    assert report["status"] == "dry_run"
+    assert report["execute"] is False
+    assert report["plan_path"] == str(trace_dir / "plan.json")
+    assert report["manifest_path"] == str(trace_dir / "manifest.json")
+    assert report["blocker_path"] is None
+    assert report["planned_writes"] == [
+        {
+            "path": "/Game/AI_Drafts/Sequences/LS_SHOT_AI_INK_IMPACT_001",
+            "asserted_scope": True,
+        }
+    ]
+    assert client.calls == []
+
+    assert read_json(trace_dir / "plan.json")["shot_id"] == "SHOT_AI_INK_IMPACT_001"
+    assert read_json(trace_dir / "report.json") == report
+    manifest = RunManifest.from_json(trace_dir / "manifest.json")
+    assert manifest.mode == "dry_run"
+    assert manifest.tool_calls == []
+    assert manifest.writes == report["planned_writes"]
+    assert manifest.blockers == []
+
+
+def test_run_operation_plan_execute_calls_bound_mcp_tools(tmp_path):
+    client = FakeMCPClient()
+
+    report = run_operation_plan(
+        make_plan(mode="execute"),
+        output_root=tmp_path,
+        trace_id="trace-execute",
+        execute=True,
+        mcp_client=client,
+    )
+
+    assert report["status"] == "executed"
+    assert client.calls == [
+        {
+            "name": "toolset_registry.toolsets.core.asset.AssetTools.create_folder",
+            "arguments": {"path": "/Game/AI_Drafts/Sequences/"},
+        }
+    ]
+    assert report["tool_calls"] == [
+        {
+            "tool": "toolset_registry.toolsets.core.asset.AssetTools.create_folder",
+            "args": {"path": "/Game/AI_Drafts/Sequences/"},
+            "result": {"returnValue": True},
+            "error": None,
+        }
+    ]
+    manifest = RunManifest.from_json(tmp_path / "trace-execute" / "manifest.json")
+    assert manifest.mode == "execute"
+    assert manifest.tool_calls == report["tool_calls"]
+    assert manifest.blockers == []
+
+
+def test_run_operation_plan_execute_blocks_unbound_operations_before_writes(
+    tmp_path,
+):
+    client = FakeMCPClient()
+    plan = make_plan(
+        operations=[
+            {
+                "kind": "instantiate_niagara_template",
+                "template": "niagara.ink_impact",
+                "target_path": "/Game/AI_Drafts/Niagara/NS_SHOT_AI_INK_IMPACT_001",
+            }
+        ]
+    )
+
+    report = run_operation_plan(
+        plan,
+        output_root=tmp_path,
+        trace_id="trace-unbound",
+        execute=True,
+        mcp_client=client,
+    )
+
+    assert report["status"] == "blocked"
+    assert client.calls == []
+    assert report["blockers"] == [
+        "Operation 'instantiate_niagara_template' has no MCP tool binding"
+    ]
+    blocker_path = tmp_path / "blockers" / "trace-unbound.md"
+    assert report["blocker_path"] == str(blocker_path)
+    assert "instantiate_niagara_template" in blocker_path.read_text(
+        encoding="utf-8"
+    )
+    manifest = RunManifest.from_json(tmp_path / "trace-unbound" / "manifest.json")
+    assert manifest.blockers == report["blockers"]
+
+
+def test_run_operation_plan_execute_records_mcp_failure_as_blocker(tmp_path):
+    client = FakeMCPClient(failure=RuntimeError("connection reset"))
+
+    report = run_operation_plan(
+        make_plan(mode="execute"),
+        output_root=tmp_path,
+        trace_id="trace-failure",
+        execute=True,
+        mcp_client=client,
+    )
+
+    assert report["status"] == "blocked"
+    assert report["tool_calls"] == [
+        {
+            "tool": "toolset_registry.toolsets.core.asset.AssetTools.create_folder",
+            "args": {"path": "/Game/AI_Drafts/Sequences/"},
+            "result": None,
+            "error": "connection reset",
+        }
+    ]
+    assert report["blockers"] == [
+        "toolset_registry.toolsets.core.asset.AssetTools.create_folder failed: connection reset"
+    ]
+    assert "connection reset" in (tmp_path / "blockers" / "trace-failure.md").read_text(
+        encoding="utf-8"
+    )
+
+
+def test_run_operation_plan_rejects_unsafe_plan(tmp_path):
+    unsafe = make_plan(
+        writes=[{"path": "/Game/Production/Bad", "asserted_scope": True}]
+    )
+
+    with pytest.raises(ValueError, match="/Game/AI_Drafts/"):
+        run_operation_plan(unsafe, output_root=tmp_path, trace_id="trace-bad")
