@@ -1,6 +1,8 @@
 # Study · 持续学习知识引擎
 
-把用户几百 GB 的教学/工程/资产资料，转化为 amara_local 插件可检索、可执行、可复利的知识。本工程是 [UE-AMARA 本地平替](../UE-AMARA/opus-research/README.md) 的**知识供给侧**。
+> **接手先读**：[HANDOFF.md](HANDOFF.md)——后续 Opus/Codex 的唯一入口，包含当前状态、决策、红线、下一步。
+
+把用户几百 GB 的教学/工程/资产资料，转化为 amara_local 插件可检索、可执行、可复利的知识。
 
 ## 文档
 

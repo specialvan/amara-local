@@ -1,17 +1,17 @@
-# Opus Review · Codex 开发产出评审
+# Opus Review · 评审报告
 
 评审日期：2026-06-05
-覆盖工程：`src/amara_local/`（V1 插件本体）
 
-> study/ 持续学习知识引擎的评审在另一条线进行，本目录不再重复。
+两个工程的评审**独立进行**，各自进入对应的子目录。接手某工程时，先读该工程的 HANDOFF 再读对应评审报告。
 
-## 文档
+## amara_local（V1 插件本体）
 
-| 文件 | 对象 | 状态 |
-| --- | --- | --- |
-| [amara_local/2026-06-05-codex-work-review.md](amara_local/2026-06-05-codex-work-review.md) | amara_local V1 Codex 首轮产出 | ✅ 完成 |
-| study/（另一条评审线） | study 持续学习知识引擎 | ✅ 独立评审已完成（另一 commit） |
+- **HANDOFF**：`UE-AMARA/opus-research/HANDOFF.md`
+- **评审**：[amara_local/2026-06-05-codex-work-review.md](amara_local/2026-06-05-codex-work-review.md)
+- **结论**：消费桩联调通过，编排/执行/模板/CLI 未开工，零测试，八闸门全未开。优先补安全底座。
 
-## 快速结论
+## study（持续学习知识引擎）
 
-- **amara_local**：本质仍是消费侧接口桩。2 个模块（catalog/retrieve）与 study 联调通过，但**编排/执行/模板/CLI 全部未开工、零测试、零安全断言**。八闸门一个未开。优先补 `safety.py` + `manifest.py` + 消费侧单测。
+- **HANDOFF**：`study/HANDOFF.md`
+- **评审**：独立评审线已完成（另一 commit）
+- **结论**：轻量栈跑通，SG6/SG7/SG8/SG9 轻量通过；视频处理暂缓。
