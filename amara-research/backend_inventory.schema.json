@@ -172,7 +172,7 @@
           "type": "array",
           "items": {
             "type": "string",
-            "enum": ["execute_python", "console", "filesystem", "project_settings", "raw_cpp", "unknown"]
+            "enum": ["execute_python", "console", "filesystem", "project_settings", "raw_cpp", "slate_ui_automation", "unknown"]
           }
         }
       }
