@@ -8,6 +8,14 @@
 
 ## 评审总览
 
+### 2026-06-07 复审补充
+
+- `3e9ad6c fix(study): 拆分 Houdini 可用性与轻量置信度` 已关闭下文 SG2 中指出的 Houdini metadata 语义风险：当前 parser 与 acceptance-pack summary 显式区分 `hython_status`、`trusted_node_graph_available`、`trusted_node_graph_blocker` 与 `best_effort_confidence`。
+- 当前 Study 包级复验：`python -m pytest amara-study\study\tests\study -q` 为 `123 passed`。
+- 当前仓库级复验：`python -m pytest -q` 为 `467 passed`。
+- 当前审计/验收包复验：`study audit` 为 `status=pass`，`study acceptance-pack` 为 `evidence_issues=[]`。
+- 本文原始 Opus 评审日期仍保留为 2026-06-05；本节只记录后续 closure delta。
+
 | 维度 | 评级 | 说明 |
 | --- | --- | --- |
 | SG1 盘点 | ✅ 轻量通过 | 1109 文件全量盘点+分类+重复识别 |
@@ -18,7 +26,7 @@
 | SG6 资产馈送 | ✅ 通过 | 小行星 74 条 + 全源合并 199 条；amara_local 可读 |
 | SG7 检索 API | ✅ 通过 | 严格匹配 + 本地 embedding 兜底；跨工程联调已验证 |
 | SG8 持续学习 | ✅ 通过 | 内容哈希增量；首次吸收/二次跳过/源卡刷新已验证 |
-| SG9 质量/IP | ✅ 通过 | 281 passed；91% 覆盖率；审计 pass；blocker 完整 |
+| SG9 质量/IP | ✅ 通过 | Study tests 123 passed；full repo 467 passed；审计 pass；blocker 完整 |
 
 **总体结论**：轻量路径（工程文件/文档/资产/检索/增量/质量）执行质量高，代码工程化程度好。重任务（转录/OCR/VLM）按用户指令正确暂缓，未伪造。Houdini 深度解析正确封锁于无 hython。
 
@@ -82,7 +90,7 @@
 
 ### 发现的问题
 
-1. **`_inspect_houdini` 的双重 blocker 逻辑不一致** (project_files.py:421-440)：`has_hython=True` 时 `metadata` 中的 `hython_available=True` 但 `inspection_confidence` 仍为 `"low"`——因为实际的 hython 集成未实现。这是正确行为，但 `inspection_confidence` 值应与 `hython_available` 解耦语义更清晰（当前 confidence 指 best-effort 字符串扫描质量，不是指 hython 节点的置信度）。
+1. **已关闭：`_inspect_houdini` 的双重 blocker 逻辑不一致** (project_files.py:421-440)：`3e9ad6c` 已将 hython 可用性与 best-effort 轻量置信度拆开；当前 metadata 使用 `hython_status`、`trusted_node_graph_available`、`trusted_node_graph_blocker` 和 `best_effort_confidence`，避免把 hython 可用性误读为可信节点图或 best-effort 置信度。
 
 2. **UE Content 资产采样上限**：`ue_assets_limit=200` 对大型工程可能截断关键资产。当前 `AzielArts_Material` 有 227 个资产，仅前 200 被采样。可接受——已标注 truncated。
 
@@ -238,8 +246,13 @@
 ### 测试
 
 ```
-281 passed in 8.12s
-覆盖率：91%（expanded coverage scope：tests + study/tests + src/amara_local/tests）
+python -m pytest amara-study\study\tests\study -q
+123 passed
+
+python -m pytest -q
+467 passed
+
+历史 expanded coverage snapshot：281 passed，覆盖率 91%
 ```
 
 ### 审计系统（`quality/audit.py`）

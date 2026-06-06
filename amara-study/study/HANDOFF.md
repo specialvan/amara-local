@@ -2,7 +2,7 @@
 
 > Opus / Codex 接手入口。本文按“评审先读什么、当前事实、证据在哪里、哪些事不能碰、下一步怎么推进”组织。除非要深挖实现细节，先读本文即可。
 
-最后更新：2026-06-06
+最后更新：2026-06-07
 当前原则：工程/文档/资产轻量路径优先；真实视频转录、OCR、VLM 重任务仍需用户显式授权。
 
 ---
@@ -31,6 +31,7 @@
 
 | Commit | 内容 |
 | --- | --- |
+| `3e9ad6c` | `fix(study): 拆分 Houdini 可用性与轻量置信度` |
 | `c71bc14` | `docs(opus): 梳理根级评审入口与提交边界` |
 | `d40cbc5` | `docs(amara_local): 更新 Opus 评审交接状态` |
 | `654f052` | `docs(opus): 同步验收包命令与验证快照` |
@@ -73,10 +74,10 @@
 
 | 范围 | 结果 |
 | --- | --- |
-| Full repo default pytest | `168 passed` |
-| Expanded coverage scope | `281 passed`, total coverage `91%` |
+| Full repo default pytest | `467 passed` |
+| `amara-study/study/tests/study` | `123 passed` |
+| Expanded coverage scope | historical snapshot: `281 passed`, total coverage `91%` |
 | Video focused + subtitle reuse | `26 passed` |
-| `amara-local/src/amara_local/tests` | `113 passed` |
 | `study audit` | `pass` |
 | `study acceptance-pack` | `evidence_issues=[]` |
 | `git diff --check` | clean |
@@ -85,11 +86,11 @@
 
 ```powershell
 python -m pytest -q
-python -m pytest amara-local\src\amara_local\tests -q
+python -m pytest amara-study\study\tests\study -q
 $files = @(Get-ChildItem amara-study\study\tests\study -Filter test_video_*.py | ForEach-Object { $_.FullName }); $files += (Resolve-Path amara-study\study\tests\study\test_subtitle_reuse.py).Path; python -m pytest @files -q
 coverage erase; coverage run --source=study,amara_local --omit="amara-study/study/tests/*,amara-local/src/amara_local/tests/*,tests/*" -m pytest tests amara-study\study\tests amara-local\src\amara_local\tests -q; coverage report -m
 python -m study.cli audit --project-root . --output amara-study\study\outputs\STUDY-audit.json --markdown-output amara-study\study\outputs\STUDY-audit.md --json
-python -m study.cli acceptance-pack --project-root . --output amara-study\study\outputs\STUDY-acceptance-pack.md --pytest-result "168 passed" --coverage-result "coverage run --source=study,amara_local --omit=amara-study/study/tests/*,amara-local/src/amara_local/tests/*,tests/* -m pytest tests amara-study/study/tests amara-local/src/amara_local/tests -q: 281 passed; coverage report -m: total coverage 91%" --json
+python -m study.cli acceptance-pack --project-root . --output amara-study\study\outputs\STUDY-acceptance-pack.md --pytest-result "123 passed" --coverage-result "full repo pytest: 467 passed; study package pytest: 123 passed" --json
 ```
 
 ---
