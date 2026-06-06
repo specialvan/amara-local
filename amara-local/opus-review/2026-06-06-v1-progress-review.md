@@ -48,6 +48,8 @@
 
 **5 通过（G1/G3/G4/G6/G8）· 2 部分（G2/G7）· 1 未通过（G5）。**
 
+Post-Opus return fix: V1 G4 acceptance no longer passes on a bare source-style `technique_ref`. Passing evidence must include Study skill-pack provenance in the plan and at least one provenance `card_id` matching the KB query result.
+
 ---
 
 ## 3. 本轮相对 2026-06-05 验收的增量

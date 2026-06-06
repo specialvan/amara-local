@@ -9,6 +9,33 @@ import pytest
 import amara_local.cli as cli_module
 
 
+def write_plan_with_technique_provenance(path):
+    path.write_text(
+        json.dumps(
+            {
+                "plan_type": "amara_local.operation_plan",
+                "technique_refs": ["fx.ink_burst@tutorial_03#00:12:40"],
+                "skill_packs": [
+                    {
+                        "card_id": "tutorial/ink",
+                        "technique_ref": "fx.ink_burst@tutorial_03#00:12:40",
+                        "provenance": {
+                            "kind": "study.technique_card",
+                            "card_id": "tutorial/ink",
+                            "source": {
+                                "path": "tutorials/ink.mp4",
+                                "kind": "video",
+                                "time_range": "00:12:40-00:14:05",
+                            },
+                        },
+                    }
+                ],
+            }
+        ),
+        encoding="utf-8",
+    )
+
+
 def make_shot_spec_file(tmp_path, **overrides):
     shot_spec = {
         "shot_id": "SHOT_AI_INK_IMPACT_001",
@@ -1023,15 +1050,7 @@ def test_acceptance_pack_command_accepts_plan_evidence_for_g4(tmp_path, capsys):
     kb_path = tmp_path / "kb.json"
     plan_path = tmp_path / "plan.json"
     kb_path.write_text('[{"card_id":"tutorial/ink"}]', encoding="utf-8")
-    plan_path.write_text(
-        json.dumps(
-            {
-                "plan_type": "amara_local.operation_plan",
-                "technique_refs": ["fx.ink_burst@tutorial_03#00:12:40"],
-            }
-        ),
-        encoding="utf-8",
-    )
+    write_plan_with_technique_provenance(plan_path)
 
     exit_code = cli_module.main(
         [
@@ -1108,15 +1127,7 @@ def test_acceptance_pack_command_accepts_dry_run_report_for_g2(tmp_path, capsys)
         encoding="utf-8",
     )
     kb_path.write_text('[{"card_id":"tutorial/ink"}]', encoding="utf-8")
-    plan_path.write_text(
-        json.dumps(
-            {
-                "plan_type": "amara_local.operation_plan",
-                "technique_refs": ["fx.ink_burst@tutorial_03#00:12:40"],
-            }
-        ),
-        encoding="utf-8",
-    )
+    write_plan_with_technique_provenance(plan_path)
     write_dry_run_report(dry_run_report_path, plan_path)
     write_seed_comparison_passed(seed_path)
     write_safety_checklist_passed(safety_checklist_path)
@@ -1250,15 +1261,7 @@ def test_acceptance_pack_can_discover_v1_evidence_root(
         encoding="utf-8",
     )
     kb_path.write_text('[{"card_id":"tutorial/ink"}]', encoding="utf-8")
-    plan_path.write_text(
-        json.dumps(
-            {
-                "plan_type": "amara_local.operation_plan",
-                "technique_refs": ["fx.ink_burst@tutorial_03#00:12:40"],
-            }
-        ),
-        encoding="utf-8",
-    )
+    write_plan_with_technique_provenance(plan_path)
     write_seed_comparison_passed(seed_path)
     write_safety_checklist_passed(safety_checklist_path)
     write_dry_run_report(dry_run_report_path, plan_path)

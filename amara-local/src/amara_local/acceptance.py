@@ -490,6 +490,10 @@ def _gates(
     kb_passed = _kb_query_passed(evidence["kb_query"])
     plan_exists = evidence["plan"]["exists"]
     plan_passed = _plan_technique_provenance_passed(evidence["plan"])
+    knowledge_link_passed = _knowledge_card_link_passed(
+        evidence["kb_query"],
+        evidence["plan"],
+    )
     plan_boundary_passed = _plan_boundary_passed(evidence["plan"])
     unsafe_plan = plan_exists and not plan_boundary_passed
     dry_run_report_exists = evidence["dry_run_report"]["exists"]
@@ -607,7 +611,7 @@ def _gates(
             "gate": "G4 Knowledge",
             "status": (
                 PASS
-                if kb_passed and plan_passed
+                if kb_passed and plan_passed and knowledge_link_passed
                 else MISSING
                 if kb_passed and not plan_exists
                 else NOT_PASSED
@@ -617,10 +621,12 @@ def _gates(
             "evidence": _paths([evidence["kb_query"], evidence["plan"]]),
             "gap": (
                 ""
-                if kb_passed and plan_passed
+                if kb_passed and plan_passed and knowledge_link_passed
                 else "plan technique provenance evidence is required"
                 if kb_passed and not plan_exists
                 else "plan technique provenance evidence did not pass"
+                if kb_passed and plan_exists and not plan_passed
+                else "plan technique provenance did not match KB query evidence"
                 if kb_passed and plan_exists
                 else "KB query evidence did not include technique cards"
                 if kb_exists
@@ -842,26 +848,88 @@ def _is_positive_number(value: Any) -> bool:
 
 
 def _kb_query_passed(evidence: dict[str, Any]) -> bool:
-    return _json_list_has_any_field(evidence, {"card_id", "technique_ref"})
+    return bool(_kb_query_card_ids(evidence))
+
+
+def _kb_query_card_ids(evidence: dict[str, Any]) -> list[str]:
+    if not evidence.get("exists"):
+        return []
+    payload = _load_json(Path(str(evidence.get("path") or "")))
+    if not isinstance(payload, list):
+        return []
+    return _dedupe_strings(
+        str(item.get("card_id") or "")
+        for item in payload
+        if isinstance(item, dict)
+    )
 
 
 def _plan_technique_provenance_passed(evidence: dict[str, Any]) -> bool:
+    return bool(_plan_technique_provenance_card_ids(evidence))
+
+
+def _plan_technique_provenance_card_ids(evidence: dict[str, Any]) -> list[str]:
     if not evidence.get("exists"):
-        return False
+        return []
 
     payload = _load_json(Path(str(evidence.get("path") or "")))
     if not isinstance(payload, dict):
-        return False
+        return []
 
     technique_refs = _string_list(payload.get("technique_refs"))
     skill_packs = payload.get("skill_packs")
     if not isinstance(skill_packs, list):
         skill_packs = []
 
-    return any(_technique_ref_has_provenance(ref) for ref in technique_refs) or any(
-        isinstance(pack, dict)
-        and _technique_ref_has_provenance(str(pack.get("technique_ref") or ""))
+    return _dedupe_strings(
+        _plan_skill_pack_provenance_card_id(pack, technique_refs)
         for pack in skill_packs
+        if isinstance(pack, dict)
+    )
+
+
+def _plan_skill_pack_provenance_card_id(
+    pack: dict[str, Any],
+    operation_plan_technique_refs: list[str],
+) -> str:
+    card_id = str(pack.get("card_id") or "")
+    technique_ref = str(pack.get("technique_ref") or "")
+    provenance = pack.get("provenance")
+    if (
+        not card_id
+        or not _technique_ref_has_provenance(technique_ref)
+        or technique_ref not in operation_plan_technique_refs
+        or not isinstance(provenance, dict)
+        or provenance.get("kind") != "study.technique_card"
+        or str(provenance.get("card_id") or "") != card_id
+        or not _plan_skill_pack_source_passed(provenance.get("source"))
+    ):
+        return ""
+    return card_id
+
+
+def _plan_skill_pack_source_passed(source: Any) -> bool:
+    if not isinstance(source, dict):
+        return False
+    return bool(
+        str(source.get("path") or "").strip()
+        and (
+            str(source.get("time_range") or "").strip()
+            or str(source.get("kind") or "").strip()
+        )
+    )
+
+
+def _knowledge_card_link_passed(
+    kb_evidence: dict[str, Any],
+    plan_evidence: dict[str, Any],
+) -> bool:
+    kb_card_ids = set(_kb_query_card_ids(kb_evidence))
+    plan_card_ids = set(_plan_technique_provenance_card_ids(plan_evidence))
+    return bool(
+        kb_card_ids
+        and plan_card_ids
+        and kb_card_ids.intersection(plan_card_ids)
     )
 
 

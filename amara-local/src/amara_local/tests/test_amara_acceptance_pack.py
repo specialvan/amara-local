@@ -18,8 +18,11 @@ def write_plan_with_technique_provenance(path):
                         "card_id": "tutorial/ink",
                         "technique_ref": "fx.ink_burst@tutorial_03#00:12:40",
                         "provenance": {
+                            "kind": "study.technique_card",
+                            "card_id": "tutorial/ink",
                             "source": {
                                 "path": "tutorials/ink.mp4",
+                                "kind": "video",
                                 "time_range": "00:12:40-00:14:05",
                             },
                         },
@@ -1023,6 +1026,78 @@ def test_build_acceptance_pack_requires_plan_with_technique_provenance_for_g4(
     g4 = next(gate for gate in pack["gates"] if gate["gate"] == "G4 Knowledge")
     assert g4["status"] == "missing"
     assert g4["gap"] == "plan technique provenance evidence is required"
+    assert pack["summary"]["overall_status"] == "not_ready"
+
+
+def test_build_acceptance_pack_rejects_bare_technique_ref_plan_for_g4(
+    tmp_path,
+):
+    kb_path = tmp_path / "kb.json"
+    plan_path = tmp_path / "plan.json"
+    kb_path.write_text('[{"card_id":"tutorial/ink"}]', encoding="utf-8")
+    plan_path.write_text(
+        json.dumps(
+            {
+                "plan_type": "amara_local.operation_plan",
+                "technique_refs": ["fx.ink_burst@tutorial_03#00:12:40"],
+            }
+        ),
+        encoding="utf-8",
+    )
+
+    pack = build_acceptance_pack(
+        pytest_result="110 passed",
+        coverage_result="TOTAL 94%",
+        kb_query_path=kb_path,
+        plan_path=plan_path,
+    )
+
+    g4 = next(gate for gate in pack["gates"] if gate["gate"] == "G4 Knowledge")
+    assert g4["status"] == "not_passed"
+    assert g4["gap"] == "plan technique provenance evidence did not pass"
+    assert pack["summary"]["overall_status"] == "not_ready"
+
+
+def test_build_acceptance_pack_rejects_plan_provenance_unmatched_to_kb_card(
+    tmp_path,
+):
+    kb_path = tmp_path / "kb.json"
+    plan_path = tmp_path / "plan.json"
+    kb_path.write_text('[{"card_id":"tutorial/ink"}]', encoding="utf-8")
+    plan_path.write_text(
+        json.dumps(
+            {
+                "plan_type": "amara_local.operation_plan",
+                "technique_refs": ["fx.spark@tutorial_04#00:01:00"],
+                "skill_packs": [
+                    {
+                        "card_id": "tutorial/spark",
+                        "technique_ref": "fx.spark@tutorial_04#00:01:00",
+                        "provenance": {
+                            "kind": "study.technique_card",
+                            "card_id": "tutorial/spark",
+                            "source": {
+                                "path": "tutorials/spark.mp4",
+                                "time_range": "00:01:00-00:02:00",
+                            },
+                        },
+                    }
+                ],
+            }
+        ),
+        encoding="utf-8",
+    )
+
+    pack = build_acceptance_pack(
+        pytest_result="110 passed",
+        coverage_result="TOTAL 94%",
+        kb_query_path=kb_path,
+        plan_path=plan_path,
+    )
+
+    g4 = next(gate for gate in pack["gates"] if gate["gate"] == "G4 Knowledge")
+    assert g4["status"] == "not_passed"
+    assert g4["gap"] == "plan technique provenance did not match KB query evidence"
     assert pack["summary"]["overall_status"] == "not_ready"
 
 
