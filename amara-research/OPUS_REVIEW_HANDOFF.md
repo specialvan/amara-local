@@ -36,4 +36,5 @@ python -m json.tool amara-research/backend_inventory.schema.json
 python -m json.tool amara-research/claim-register.schema.json
 python -m json.tool amara-research/claim-register.seed.json
 python amara-research/toon/validate_toon_package.py
+python -m pytest amara-research/toon/test_validate_toon_package.py -q
 ```

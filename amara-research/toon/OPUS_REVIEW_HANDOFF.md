@@ -26,6 +26,7 @@ This is the review entry for `amara-research/toon/`. It is separate from the roo
 
 ```bash
 python toon/validate_toon_package.py
+python -m pytest toon/test_validate_toon_package.py -q
 python -m json.tool toon/claim-register.seed.json
 python -m json.tool toon/vfx_candidate_registry.seed.json
 ```

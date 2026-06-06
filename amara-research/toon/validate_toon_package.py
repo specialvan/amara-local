@@ -8,6 +8,7 @@ does not claim that a UE project has rendered the spike.
 from __future__ import annotations
 
 import argparse
+import hashlib
 import json
 import re
 import sys
@@ -202,6 +203,43 @@ def all_text_files() -> Iterable[Path]:
 
 def fail(message: str) -> None:
     raise SystemExit(f"FAIL: {message}")
+
+
+def resolve_output_file(path_text: str) -> Path | None:
+    path = Path(path_text)
+    candidates = [path]
+    parts = list(path.parts)
+    if "outputs" in parts:
+        output_index = parts.index("outputs")
+        candidates.append(ROOT.parent / Path(*parts[output_index:]))
+    for candidate in candidates:
+        if candidate.is_file():
+            return candidate
+    return None
+
+
+def check_output_file_hashes(report: dict, label: str) -> None:
+    for output in report.get("outputs", {}).get("files", []):
+        expected_hash = output.get("sha256")
+        if not expected_hash:
+            continue
+        path_text = output.get("path", "")
+        output_path = resolve_output_file(path_text)
+        if output_path is None:
+            print(f"OUTPUT HASH SKIP {label} missing={path_text}")
+            continue
+        actual_size = output_path.stat().st_size
+        if "size_bytes" in output and output["size_bytes"] != actual_size:
+            fail(
+                f"{label} output size mismatch for {path_text}: "
+                f"{output['size_bytes']} != {actual_size}"
+            )
+        actual_hash = hashlib.sha256(output_path.read_bytes()).hexdigest()
+        if expected_hash != actual_hash:
+            fail(
+                f"{label} output hash mismatch for {path_text}: "
+                f"{expected_hash} != {actual_hash}"
+            )
 
 
 def check_required_files() -> None:
@@ -803,6 +841,7 @@ def check_ue_mrq_commandline_preview_hash_report() -> None:
             fail("UE MRQ command-line preview hash probe claims hashes without output files")
         if summary["output_hash_count"] != len(output_files):
             fail("UE MRQ command-line preview hash count does not match output file list")
+        check_output_file_hashes(report, "UE MRQ command-line preview")
         for output in output_files:
             if len(output["sha256"]) != 64:
                 fail(f"UE MRQ command-line preview output hash is invalid: {output['path']}")
@@ -878,6 +917,7 @@ def check_ue_two_card_fx_library_report() -> None:
             fail("UE two-card FX library claims render hashes without output files")
         if summary["output_hash_count"] != len(output_files):
             fail("UE two-card FX library output hash count does not match output file list")
+        check_output_file_hashes(report, "UE two-card FX library")
         if budget["measured"] is not True:
             fail("UE two-card FX library render hash evidence is missing measured render budget")
         if budget["frame_count"] != summary["frames_rendered"]:
