@@ -79,6 +79,10 @@ This slice advances PRD-v2 R3 by turning G9-G11 into a repeatable local readines
   - no compiled backend call classified as `unknown`, `escape_hatch`, or `destructive`
 
 - G11 passes only with a blocked execute report whose blockers include an escape-hatch or destructive-tool control and whose report contains:
+  - non-empty report `trace_id`
+  - report `manifest.trace_id` consistent with report `trace_id` when a manifest is embedded
+  - report shot identity from `manifest.shot_id` or report `shot_id`
+  - report `manifest.shot_id` consistent with report `shot_id` when both are present
   - `execute=true`
   - `tool_calls=[]`, proving the dangerous operation was blocked before MCP tool execution
   - at least one report operation for an escape-hatch/destructive tool
@@ -88,6 +92,7 @@ This slice advances PRD-v2 R3 by turning G9-G11 into a repeatable local readines
   - at least one blocked operation with `safety_class=escape_hatch` or `destructive`
   - approval-request `blocked_operations` matching the report operations by index, kind, tool, safety class, argument hash, and operation hash
   - approval-request `blockers` matching the report `blockers`
+  - approval-request `trace_id` and `shot_id` matching the report identity
   - unsigned signature metadata with a `sha256:` signable payload hash
   - a signable payload hash recomputed from `trace_id`, `shot_id`, `plan_hash`, `blocked_operations`, and `blockers`
   - a non-empty `approval_request_path`
@@ -109,13 +114,15 @@ This slice advances PRD-v2 R3 by turning G9-G11 into a repeatable local readines
 ## Verification
 
 - `python -m pytest src/amara_local/tests/test_v2_readiness_pack.py src/amara_local/tests/test_cli.py -q`
-  - Result: 99 passed
+  - Result: 103 passed
 - `python -m pytest src/amara_local/tests/test_backend_inventory.py src/amara_local/tests/test_backend_router.py src/amara_local/tests/test_v2_readiness_pack.py src/amara_local/tests/test_cli.py -q`
-  - Result: 114 passed
+  - Result: 118 passed
 - `python -m pytest src/amara_local/tests -q`
-  - Result: 277 passed
+  - Result: 281 passed
+- `python -m pytest src/amara_local/tests --cov=amara_local --cov-report=term -q`
+  - Result: 281 passed, TOTAL 91%
 - `python -m pytest -q`
-  - Result: 455 passed
+  - Result: 461 passed
 
 ## Generated Local Pack
 

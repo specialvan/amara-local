@@ -2413,6 +2413,8 @@ def _v2_g11_escape_hatch_gate(report_evidence: dict[str, Any]) -> dict[str, str]
             )
         if not _g11_approval_blockers_match_report(report):
             gaps.append("approval request blockers do not match report blockers")
+        if not _g11_approval_identity_matches_report(report):
+            gaps.append("approval request identity does not match report")
         gaps.extend(_g11_approval_request_artifact_gaps(report, report_evidence))
 
     passed = not gaps
@@ -2530,6 +2532,45 @@ def _g11_approval_blockers_match_report(report: dict[str, Any]) -> bool:
     report_blockers = report.get("blockers")
     approval_blockers = approval.get("blockers")
     return isinstance(report_blockers, list) and approval_blockers == report_blockers
+
+
+def _g11_approval_identity_matches_report(report: dict[str, Any]) -> bool:
+    approval = report.get("approval_request")
+    if not isinstance(approval, dict):
+        return False
+
+    report_trace_id = _g11_report_trace_id(report)
+    report_shot_id = _g11_report_shot_id(report)
+    approval_trace_id = str(approval.get("trace_id") or "")
+    approval_shot_id = str(approval.get("shot_id") or "")
+    return (
+        bool(report_trace_id)
+        and bool(report_shot_id)
+        and approval_trace_id == report_trace_id
+        and approval_shot_id == report_shot_id
+    )
+
+
+def _g11_report_trace_id(report: dict[str, Any]) -> str:
+    trace_id = str(report.get("trace_id") or "")
+    manifest = report.get("manifest")
+    if isinstance(manifest, dict):
+        manifest_trace_id = str(manifest.get("trace_id") or "")
+        if manifest_trace_id and manifest_trace_id != trace_id:
+            return ""
+    return trace_id
+
+
+def _g11_report_shot_id(report: dict[str, Any]) -> str:
+    report_shot_id = str(report.get("shot_id") or "")
+    manifest = report.get("manifest")
+    if isinstance(manifest, dict):
+        manifest_shot_id = str(manifest.get("shot_id") or "")
+        if manifest_shot_id and report_shot_id and manifest_shot_id != report_shot_id:
+            return ""
+        if manifest_shot_id:
+            return manifest_shot_id
+    return report_shot_id
 
 
 def _g11_expected_blocked_operations(operations: Any) -> list[dict[str, Any]]:

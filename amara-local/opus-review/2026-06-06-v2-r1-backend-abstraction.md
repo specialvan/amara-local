@@ -48,13 +48,13 @@ Artifact: `outputs/v2-g10-backend-dryrun/official-backend-dryrun-20260606/report
 
 ```bash
 python -m pytest src\amara_local\tests -q
-# 277 passed in 1.87s
+# 281 passed in 2.21s
 
 python -m pytest src\amara_local\tests --cov=amara_local --cov-report=term -q
-# 277 passed in 5.49s, TOTAL 91%
+# 281 passed in 4.59s, TOTAL 91%
 
 python -m pytest -q
-# 455 passed in 4.94s
+# 461 passed in 4.34s
 
 git diff --check
 # exit code 0, no output
@@ -65,4 +65,4 @@ git diff --check
 - VibeUE is not implemented in R1; `get_backend("vibeue")` raises `ValueError`.
 - Monolith is not implemented in R1.
 - Backend inventory classification remains read-only/probe-oriented and is not promoted to write/execute evidence in this slice.
-- Full G11 audit UX remains open: blocked calls are prevented, but there is not yet an approval workflow or signed human-review record for intentionally dangerous tools.
+- Full G11 manual approval execution remains open by policy: blocked calls are prevented and signable approval-request audit artifacts are recorded, but no approval artifact bypasses automatic execute blocking.

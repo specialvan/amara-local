@@ -183,11 +183,18 @@ def make_escape_hatch_report(
     ]
     approval_request = approval_request or make_approval_request(blocker, operations)
     return {
+        "trace_id": str(approval_request.get("trace_id") or "trace"),
         "status": "blocked",
         "execute": True,
         "operations": operations,
         "tool_calls": [],
         "blockers": [blocker],
+        "manifest": {
+            "trace_id": str(approval_request.get("trace_id") or "trace"),
+            "shot_id": str(
+                approval_request.get("shot_id") or "SHOT_AI_INK_IMPACT_001"
+            ),
+        },
         "approval_request": approval_request,
         "approval_request_path": approval_request_path,
         "approval_request_markdown_path": approval_request_markdown_path,

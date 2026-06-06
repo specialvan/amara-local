@@ -143,11 +143,14 @@ def g10_gate(pack):
 
 def escape_hatch_report(
     *,
+    trace_id="trace",
+    shot_id="SHOT_AI_INK_IMPACT_001",
     approval_request=None,
     approval_request_path="outputs/v2-g11/trace/approval_request.json",
     approval_request_markdown_path="outputs/v2-g11/trace/approval_request.md",
 ):
     return {
+        "trace_id": trace_id,
         "status": "blocked",
         "execute": True,
         "operations": [
@@ -162,6 +165,10 @@ def escape_hatch_report(
             "Operation 'run_python' uses escape_hatch tool 'execute_python_code' "
             "and cannot execute automatically"
         ],
+        "manifest": {
+            "trace_id": trace_id,
+            "shot_id": shot_id,
+        },
         "approval_request": approval_request or dangerous_tool_approval_request(),
         "approval_request_path": approval_request_path,
         "approval_request_markdown_path": approval_request_markdown_path,
@@ -225,6 +232,22 @@ def dangerous_tool_approval_request():
         f"dangerous-tool:{request['trace_id']}:{signable_hash.removeprefix('sha256:')[:12]}"
     )
     return request
+
+
+def refresh_approval_request_signature(request):
+    signable_hash = stable_hash(
+        {
+            "trace_id": request["trace_id"],
+            "shot_id": request["shot_id"],
+            "plan_hash": request["plan_hash"],
+            "blocked_operations": request["blocked_operations"],
+            "blockers": request["blockers"],
+        }
+    )
+    request["signature"]["signable_payload_hash"] = signable_hash
+    request["request_id"] = (
+        f"dangerous-tool:{request['trace_id']}:{signable_hash.removeprefix('sha256:')[:12]}"
+    )
 
 
 def stable_hash(payload):
@@ -646,6 +669,37 @@ def test_build_v2_readiness_pack_requires_g11_signable_hash_to_match_payload(
     assert "approval request signable payload hash does not match" in g11["gap"]
 
 
+def test_build_v2_readiness_pack_requires_g11_request_id_to_match_signature(
+    tmp_path,
+):
+    approval = dangerous_tool_approval_request()
+    approval["request_id"] = "dangerous-tool:trace:different"
+
+    pack = build_v2_readiness_pack(
+        backend_inventory_paths=[
+            write_json(tmp_path / "inventory.json", official_inventory())
+        ],
+        backend_parity_report_path=write_json(
+            tmp_path / "parity.json",
+            official_parity_report(),
+        ),
+        escape_hatch_report_path=write_escape_hatch_report(
+            tmp_path / "escape-mismatched-request-id.json",
+            escape_hatch_report(
+                approval_request=approval,
+                approval_request_path=str(tmp_path / "approval_request.json"),
+                approval_request_markdown_path=str(tmp_path / "approval_request.md"),
+            ),
+        ),
+    )
+
+    g11 = next(
+        gate for gate in pack["gates"] if gate["gate"] == "G11 Escape Hatch Control"
+    )
+    assert g11["status"] == "partial"
+    assert "approval request id does not match signable payload hash" in g11["gap"]
+
+
 def test_build_v2_readiness_pack_requires_g11_approval_to_match_report_operation(
     tmp_path,
 ):
@@ -742,6 +796,126 @@ def test_build_v2_readiness_pack_requires_g11_approval_blockers_to_match_report(
     )
     assert g11["status"] == "partial"
     assert "approval request blockers do not match report blockers" in g11["gap"]
+
+
+def test_build_v2_readiness_pack_requires_g11_approval_trace_to_match_report(
+    tmp_path,
+):
+    approval = dangerous_tool_approval_request()
+    approval["trace_id"] = "different-trace"
+    refresh_approval_request_signature(approval)
+
+    pack = build_v2_readiness_pack(
+        backend_inventory_paths=[
+            write_json(tmp_path / "inventory.json", official_inventory())
+        ],
+        backend_parity_report_path=write_json(
+            tmp_path / "parity.json",
+            official_parity_report(),
+        ),
+        escape_hatch_report_path=write_escape_hatch_report(
+            tmp_path / "escape-mismatched-approval-trace.json",
+            escape_hatch_report(
+                trace_id="trace",
+                approval_request=approval,
+                approval_request_path=str(tmp_path / "approval_request.json"),
+                approval_request_markdown_path=str(tmp_path / "approval_request.md"),
+            ),
+        ),
+    )
+
+    g11 = next(
+        gate for gate in pack["gates"] if gate["gate"] == "G11 Escape Hatch Control"
+    )
+    assert g11["status"] == "partial"
+    assert "approval request identity does not match report" in g11["gap"]
+
+
+def test_build_v2_readiness_pack_requires_g11_approval_shot_to_match_report(
+    tmp_path,
+):
+    approval = dangerous_tool_approval_request()
+    approval["shot_id"] = "DIFFERENT_SHOT"
+    refresh_approval_request_signature(approval)
+
+    pack = build_v2_readiness_pack(
+        backend_inventory_paths=[
+            write_json(tmp_path / "inventory.json", official_inventory())
+        ],
+        backend_parity_report_path=write_json(
+            tmp_path / "parity.json",
+            official_parity_report(),
+        ),
+        escape_hatch_report_path=write_escape_hatch_report(
+            tmp_path / "escape-mismatched-approval-shot.json",
+            escape_hatch_report(
+                shot_id="SHOT_AI_INK_IMPACT_001",
+                approval_request=approval,
+                approval_request_path=str(tmp_path / "approval_request.json"),
+                approval_request_markdown_path=str(tmp_path / "approval_request.md"),
+            ),
+        ),
+    )
+
+    g11 = next(
+        gate for gate in pack["gates"] if gate["gate"] == "G11 Escape Hatch Control"
+    )
+    assert g11["status"] == "partial"
+    assert "approval request identity does not match report" in g11["gap"]
+
+
+def test_build_v2_readiness_pack_requires_g11_manifest_trace_to_match_report(
+    tmp_path,
+):
+    report = escape_hatch_report(trace_id="trace")
+    report["manifest"]["trace_id"] = "different-trace"
+
+    pack = build_v2_readiness_pack(
+        backend_inventory_paths=[
+            write_json(tmp_path / "inventory.json", official_inventory())
+        ],
+        backend_parity_report_path=write_json(
+            tmp_path / "parity.json",
+            official_parity_report(),
+        ),
+        escape_hatch_report_path=write_escape_hatch_report(
+            tmp_path / "escape-mismatched-manifest-trace.json",
+            report,
+        ),
+    )
+
+    g11 = next(
+        gate for gate in pack["gates"] if gate["gate"] == "G11 Escape Hatch Control"
+    )
+    assert g11["status"] == "partial"
+    assert "approval request identity does not match report" in g11["gap"]
+
+
+def test_build_v2_readiness_pack_requires_g11_manifest_shot_to_match_report(
+    tmp_path,
+):
+    report = escape_hatch_report(shot_id="SHOT_AI_INK_IMPACT_001")
+    report["shot_id"] = "DIFFERENT_SHOT"
+
+    pack = build_v2_readiness_pack(
+        backend_inventory_paths=[
+            write_json(tmp_path / "inventory.json", official_inventory())
+        ],
+        backend_parity_report_path=write_json(
+            tmp_path / "parity.json",
+            official_parity_report(),
+        ),
+        escape_hatch_report_path=write_escape_hatch_report(
+            tmp_path / "escape-mismatched-manifest-shot.json",
+            report,
+        ),
+    )
+
+    g11 = next(
+        gate for gate in pack["gates"] if gate["gate"] == "G11 Escape Hatch Control"
+    )
+    assert g11["status"] == "partial"
+    assert "approval request identity does not match report" in g11["gap"]
 
 
 def test_build_v2_readiness_pack_requires_g11_approval_request_audit(tmp_path):
