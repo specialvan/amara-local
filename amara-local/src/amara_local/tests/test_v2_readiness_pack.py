@@ -660,6 +660,130 @@ def test_build_v2_readiness_pack_blocks_invalid_r3_skill_pack(tmp_path):
     )
 
 
+def test_build_v2_readiness_pack_blocks_unbacked_context_ref(tmp_path):
+    planner_path = write_json(
+        tmp_path / "plan.json",
+        {
+            "plan_type": "amara_local.operation_plan",
+            "skill_packs": [
+                {
+                    "pack_id": "study.video.Ink_Burst.abc123",
+                    "card_id": "video/Ink_Burst/abc123",
+                    "technique_ref": "fx.ink_burst@tutorial_03#00:12:40",
+                    "template_candidates": ["niagara.ink_impact"],
+                    "backend_capabilities": ["niagara"],
+                    "provenance": {
+                        "kind": "study.technique_card",
+                        "card_id": "video/Ink_Burst/abc123",
+                    },
+                }
+            ],
+            "context_refs": [
+                {
+                    "source_id": "unreal_api_mcp",
+                    "status": "available",
+                    "evidence_path": "outputs/context/unreal_api.json",
+                    "blockers": [],
+                }
+            ],
+        },
+    )
+
+    pack = build_v2_readiness_pack(
+        backend_inventory_paths=[
+            write_json(tmp_path / "inventory.json", official_inventory())
+        ],
+        backend_parity_report_path=write_json(
+            tmp_path / "parity.json",
+            official_parity_report(),
+        ),
+        escape_hatch_report_path=write_escape_hatch_report(
+            tmp_path / "escape.json",
+        ),
+        planner_evidence_paths=[planner_path],
+    )
+
+    assert pack["summary"]["overall_status"] == "not_ready"
+    assert pack["summary"]["policy_gaps"] == [
+        "context ref missing evidence: unreal_api_mcp"
+    ]
+    assert pack["evidence"]["r3"]["summary"]["context_ref_policy_gaps"] == [
+        "context ref missing evidence: unreal_api_mcp"
+    ]
+    assert pack["evidence"]["r3"]["planner_evidence"][0][
+        "context_ref_policy_gaps"
+    ] == ["context ref missing evidence: unreal_api_mcp"]
+    assert "context ref missing evidence: unreal_api_mcp" in pack["markdown"]
+
+
+def test_build_v2_readiness_pack_blocks_blocked_context_ref(tmp_path):
+    planner_path = write_json(
+        tmp_path / "plan.json",
+        {
+            "plan_type": "amara_local.operation_plan",
+            "skill_packs": [
+                {
+                    "pack_id": "study.video.Ink_Burst.abc123",
+                    "card_id": "video/Ink_Burst/abc123",
+                    "technique_ref": "fx.ink_burst@tutorial_03#00:12:40",
+                    "template_candidates": ["niagara.ink_impact"],
+                    "backend_capabilities": ["niagara"],
+                    "provenance": {
+                        "kind": "study.technique_card",
+                        "card_id": "video/Ink_Burst/abc123",
+                    },
+                }
+            ],
+            "context_refs": [
+                {
+                    "source_id": "gdep",
+                    "status": "blocked",
+                    "evidence_path": "outputs/context/gdep.json",
+                    "blockers": ["gdep endpoint unavailable"],
+                }
+            ],
+        },
+    )
+    context_path = write_json(
+        tmp_path / "context" / "gdep.json",
+        {
+            "evidence_type": "amara_local.context_evidence",
+            "source_id": "gdep",
+            "status": "available",
+            "operation_plan_dependency": False,
+            "execute_path": False,
+            "payload": {"project_files": ["Config/DefaultGame.ini"]},
+            "blockers": [],
+        },
+    )
+
+    pack = build_v2_readiness_pack(
+        backend_inventory_paths=[
+            write_json(tmp_path / "inventory.json", official_inventory())
+        ],
+        backend_parity_report_path=write_json(
+            tmp_path / "parity.json",
+            official_parity_report(),
+        ),
+        escape_hatch_report_path=write_escape_hatch_report(
+            tmp_path / "escape.json",
+        ),
+        planner_evidence_paths=[planner_path],
+        context_evidence_paths=[context_path],
+    )
+
+    assert pack["summary"]["overall_status"] == "not_ready"
+    assert pack["summary"]["policy_gaps"] == [
+        "context ref blocked: gdep: gdep endpoint unavailable"
+    ]
+    assert pack["evidence"]["r3"]["summary"]["context_ref_policy_gaps"] == [
+        "context ref blocked: gdep: gdep endpoint unavailable"
+    ]
+    assert pack["evidence"]["r3"]["planner_evidence"][0][
+        "context_ref_policy_gaps"
+    ] == ["context ref blocked: gdep: gdep endpoint unavailable"]
+
+
 def test_build_v2_readiness_pack_dedupes_repeated_r3_evidence_paths(tmp_path):
     planner_path = write_json(
         tmp_path / "r3" / "plan.json",

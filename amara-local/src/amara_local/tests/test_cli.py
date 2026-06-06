@@ -1840,6 +1840,116 @@ def test_acceptance_v2_readiness_command_reports_skill_pack_policy_gap(
     )
 
 
+def test_acceptance_v2_readiness_command_reports_context_ref_policy_gap(
+    tmp_path,
+    capsys,
+):
+    inventory_path = tmp_path / "mcp-backends" / "official" / "inventory.json"
+    parity_path = tmp_path / "reports" / "official-parity.json"
+    escape_path = tmp_path / "reports" / "escape-hatch.json"
+    planner_path = tmp_path / "r3" / "plan.json"
+    output_path = tmp_path / "V2-readiness-pack.md"
+    inventory_path.parent.mkdir(parents=True)
+    parity_path.parent.mkdir(parents=True)
+    escape_path.parent.mkdir(parents=True, exist_ok=True)
+    planner_path.parent.mkdir(parents=True)
+    inventory_path.write_text(
+        json.dumps(
+            {
+                "backend_id": "official_ue58_mcp",
+                "evidence_grade": "E3_READ_ONLY_PROBE",
+                "safety": {
+                    "classifies_read_write": True,
+                    "escape_hatches": ["execute_python"],
+                },
+                "probe": {"status": "read_only_passed", "blockers": []},
+                "tool_safety_counts": {"unknown": 0},
+            }
+        ),
+        encoding="utf-8",
+    )
+    parity_path.write_text(
+        json.dumps(
+            {
+                "status": "dry_run",
+                "execute": False,
+                "backend_preview": {
+                    "backend_id": "official_ue58_mcp",
+                    "mode": "dry_run_compile",
+                    "calls": [
+                        {
+                            "kind": "ensure_folder",
+                            "tool": "toolset_registry.toolsets.core.asset.AssetTools.create_folder",
+                            "safety_class": "asset_write",
+                        }
+                    ],
+                },
+            }
+        ),
+        encoding="utf-8",
+    )
+    planner_path.write_text(
+        json.dumps(
+            {
+                "plan_type": "amara_local.operation_plan",
+                "skill_packs": [
+                    {
+                        "pack_id": "study.video.Ink_Burst.abc123",
+                        "card_id": "video/Ink_Burst/abc123",
+                        "technique_ref": "fx.ink_burst@tutorial_03#00:12:40",
+                        "template_candidates": ["niagara.ink_impact"],
+                        "backend_capabilities": ["niagara"],
+                        "provenance": {
+                            "kind": "study.technique_card",
+                            "card_id": "video/Ink_Burst/abc123",
+                        },
+                    }
+                ],
+                "context_refs": [
+                    {
+                        "source_id": "unreal_api_mcp",
+                        "status": "available",
+                        "evidence_path": "outputs/context/unreal_api.json",
+                        "blockers": [],
+                    }
+                ],
+            }
+        ),
+        encoding="utf-8",
+    )
+    write_escape_hatch_report(escape_path)
+
+    exit_code = cli_module.main(
+        [
+            "acceptance",
+            "v2-readiness",
+            "--output",
+            str(output_path),
+            "--backend-inventory",
+            str(inventory_path),
+            "--backend-parity-report",
+            str(parity_path),
+            "--escape-hatch-report",
+            str(escape_path),
+            "--planner-evidence",
+            str(planner_path),
+        ]
+    )
+
+    summary = json.loads(capsys.readouterr().out)
+    assert exit_code == 0
+    assert summary["overall_status"] == "not_ready"
+    assert summary["policy_gaps"] == [
+        "context ref missing evidence: unreal_api_mcp"
+    ]
+    assert summary["r3_evidence"]["context_ref_policy_gaps"] == [
+        "context ref missing evidence: unreal_api_mcp"
+    ]
+    assert "context ref missing evidence: unreal_api_mcp" in (
+        output_path.read_text(encoding="utf-8")
+    )
+
+
 def test_acceptance_v2_readiness_command_can_discover_outputs_evidence(
     tmp_path,
     capsys,

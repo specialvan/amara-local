@@ -1221,6 +1221,13 @@ def _r3_planner_evidence(path: str | Path) -> dict[str, Any]:
     )
     if skill_pack_policy_gaps:
         r3_planner_summary["skill_pack_policy_gaps"] = skill_pack_policy_gaps
+    context_ref_policy_gaps = _dedupe_strings(
+        gap
+        for ref in context_refs
+        for gap in _context_ref_policy_gaps(ref)
+    )
+    if context_ref_policy_gaps:
+        r3_planner_summary["context_ref_policy_gaps"] = context_ref_policy_gaps
     evidence.update(r3_planner_summary)
     return evidence
 
@@ -1293,6 +1300,12 @@ def _r3_evidence_summary(
     )
     if skill_pack_policy_gaps:
         summary["skill_pack_policy_gaps"] = skill_pack_policy_gaps
+    context_ref_policy_gaps = _r3_context_ref_policy_gaps(
+        planner_items,
+        context_items,
+    )
+    if context_ref_policy_gaps:
+        summary["context_ref_policy_gaps"] = context_ref_policy_gaps
     return summary
 
 
@@ -1338,6 +1351,47 @@ def _skill_pack_label(pack: dict[str, Any]) -> str:
         or str(pack.get("technique_ref") or "")
         or "unknown"
     )
+
+
+def _r3_context_ref_policy_gaps(
+    planner_items: list[dict[str, Any]],
+    context_items: list[dict[str, Any]],
+) -> list[str]:
+    evidence_sources = {
+        str(item.get("source_id") or "")
+        for item in context_items
+        if str(item.get("source_id") or "")
+    }
+    all_gaps: list[str] = []
+    for planner_item in planner_items:
+        item_gaps = _dedupe_strings(
+            [
+                *_string_list(planner_item.get("context_ref_policy_gaps")),
+                *[
+                    f"context ref missing evidence: {source}"
+                    for source in _string_list(
+                        planner_item.get("context_ref_sources")
+                    )
+                    if source not in evidence_sources
+                ],
+            ]
+        )
+        if item_gaps:
+            planner_item["context_ref_policy_gaps"] = item_gaps
+            all_gaps.extend(item_gaps)
+    return _dedupe_strings(all_gaps)
+
+
+def _context_ref_policy_gaps(ref: Any) -> list[str]:
+    if not isinstance(ref, dict):
+        return ["context ref has invalid shape: unknown"]
+    if ref.get("status") != "blocked":
+        return []
+    source = str(ref.get("source_id") or "unknown")
+    blockers = _string_list(ref.get("blockers"))
+    if not blockers:
+        return [f"context ref blocked: {source}"]
+    return [f"context ref blocked: {source}: {blocker}" for blocker in blockers]
 
 
 def _string_list(value: Any) -> list[str]:
@@ -1400,6 +1454,7 @@ def _v2_policy_gaps(evidence: dict[str, Any]) -> list[str]:
     )
     return [
         *_string_list(r3_summary.get("skill_pack_policy_gaps")),
+        *_string_list(r3_summary.get("context_ref_policy_gaps")),
         *[
             gap
             for item in context_items
