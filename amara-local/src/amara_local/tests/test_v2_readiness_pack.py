@@ -1017,6 +1017,44 @@ def test_build_v2_readiness_pack_blocks_enabled_risk_only_backend(tmp_path):
     assert pack["summary"]["overall_status"] == "not_ready"
 
 
+def test_build_v2_readiness_pack_blocks_builtin_risk_only_backend_without_register(
+    tmp_path,
+):
+    official_path = write_json(
+        tmp_path / "official" / "inventory.json",
+        official_inventory(),
+    )
+
+    pack = build_v2_readiness_pack(
+        backend_inventory_paths=[official_path],
+        backend_parity_report_path=write_json(
+            tmp_path / "parity.json",
+            official_parity_report(),
+        ),
+        escape_hatch_report_path=write_escape_hatch_report(
+            tmp_path / "escape.json",
+        ),
+        enabled_backend_ids=["official_ue58_mcp", "strayspark"],
+    )
+
+    g9 = pack["gates"][0]
+    assert g9["status"] == "partial"
+    assert "strayspark is risk_only and cannot be enabled" in g9["gap"]
+    assert [
+        (
+            item["backend_id"],
+            item["enabled"],
+            item["exists"],
+            item["risk_only"],
+        )
+        for item in pack["evidence"]["backend_inventories"]
+    ] == [
+        ("official_ue58_mcp", True, True, False),
+        ("strayspark", True, False, True),
+    ]
+    assert pack["summary"]["overall_status"] == "not_ready"
+
+
 def test_build_v2_readiness_pack_reports_missing_enabled_backend_inventory(tmp_path):
     official_path = write_json(
         tmp_path / "official" / "inventory.json",

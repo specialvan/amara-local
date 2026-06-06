@@ -27,7 +27,7 @@ Scope: Current `amara-local` V1/V2 engineering handoff for Opus review.
 
 ```text
 python -m pytest -q
-231 passed
+233 passed
 ```
 
 ## Explicit Exclusions

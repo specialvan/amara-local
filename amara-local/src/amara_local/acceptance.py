@@ -9,6 +9,7 @@ from pathlib import Path
 from typing import Any, Iterable
 
 from amara_local.backends.risk_registry import (
+    DEFAULT_RISK_ONLY_BACKEND_IDS,
     risk_only_backend_ids,
     validate_backend_risk_register,
 )
@@ -938,7 +939,10 @@ def _v2_evidence(
         for path in risk_paths
     ]
     risk_summary = _risk_evidence_summary(risk_registers)
-    risk_only_ids = set(risk_summary["risk_only_backend_ids"])
+    risk_only_ids = {
+        *DEFAULT_RISK_ONLY_BACKEND_IDS,
+        *risk_summary["risk_only_backend_ids"],
+    }
     inventories = [
         _backend_inventory_evidence(path)
         for path in inventory_paths

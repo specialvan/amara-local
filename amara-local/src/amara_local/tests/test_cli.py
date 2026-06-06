@@ -1477,6 +1477,81 @@ def test_acceptance_v2_readiness_command_marks_invalid_risk_register_not_ready(
     ]
 
 
+def test_acceptance_v2_readiness_command_blocks_builtin_risk_only_backend(
+    tmp_path,
+    capsys,
+):
+    inventory_path = tmp_path / "mcp-backends" / "official" / "inventory.json"
+    parity_path = tmp_path / "reports" / "official-parity.json"
+    escape_path = tmp_path / "reports" / "escape-hatch.json"
+    output_path = tmp_path / "V2-readiness-pack.md"
+    inventory_path.parent.mkdir(parents=True)
+    parity_path.parent.mkdir(parents=True)
+    inventory_path.write_text(
+        json.dumps(
+            {
+                "backend_id": "official_ue58_mcp",
+                "evidence_grade": "E3_READ_ONLY_PROBE",
+                "safety": {
+                    "classifies_read_write": True,
+                    "escape_hatches": ["execute_python"],
+                },
+                "probe": {"status": "read_only_passed", "blockers": []},
+                "tool_safety_counts": {"unknown": 0},
+            }
+        ),
+        encoding="utf-8",
+    )
+    parity_path.write_text(
+        json.dumps(
+            {
+                "status": "dry_run",
+                "execute": False,
+                "backend_preview": {
+                    "backend_id": "official_ue58_mcp",
+                    "mode": "dry_run_compile",
+                    "calls": [
+                        {
+                            "kind": "ensure_folder",
+                            "tool": "toolset_registry.toolsets.core.asset.AssetTools.create_folder",
+                            "safety_class": "asset_write",
+                        }
+                    ],
+                },
+            }
+        ),
+        encoding="utf-8",
+    )
+    write_escape_hatch_report(escape_path)
+
+    exit_code = cli_module.main(
+        [
+            "acceptance",
+            "v2-readiness",
+            "--output",
+            str(output_path),
+            "--backend-inventory",
+            str(inventory_path),
+            "--backend-parity-report",
+            str(parity_path),
+            "--escape-hatch-report",
+            str(escape_path),
+            "--enabled-backend",
+            "official_ue58_mcp",
+            "--enabled-backend",
+            "strayspark",
+        ]
+    )
+
+    summary = json.loads(capsys.readouterr().out)
+    assert exit_code == 0
+    assert summary["overall_status"] == "not_ready"
+    assert summary["gate_statuses"]["G9 Backend Inventory"] == "partial"
+    assert "strayspark is risk_only and cannot be enabled" in (
+        summary["gate_gaps"]["G9 Backend Inventory"]
+    )
+
+
 def test_acceptance_v2_readiness_command_can_discover_outputs_evidence(
     tmp_path,
     capsys,

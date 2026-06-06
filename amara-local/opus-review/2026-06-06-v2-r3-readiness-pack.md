@@ -56,7 +56,8 @@ This slice advances PRD-v2 R3 by turning G9-G11 into a repeatable local readines
   - `safety.classifies_read_write=true`
   - `tool_safety_counts.unknown=0`
   - every requested `--enabled-backend` id has a matching inventory file; otherwise G9 is `partial` with `<missing:<backend_id>>` evidence.
-  - any backend listed as `risk_only` by a supplied backend risk register cannot be enabled; if requested, G9 is `partial`.
+  - built-in risk-only backend ids (`strayspark`, `ue-mcp`) cannot be enabled even when no risk register file is supplied; if requested, G9 is `partial`.
+  - any backend listed as `risk_only` by a supplied backend risk register also cannot be enabled; if requested, G9 is `partial`.
   - any supplied backend risk register must validate as risk-only governance evidence; invalid register entries make G9 `partial`.
   - blocked enabled backend inventories surface their `probe.blockers` in the G9 gap as `backend_id probe blockers: ...`.
 
@@ -90,9 +91,9 @@ This slice advances PRD-v2 R3 by turning G9-G11 into a repeatable local readines
 - `python -m pytest src/amara_local/tests/test_backend_inventory.py src/amara_local/tests/test_backend_router.py src/amara_local/tests/test_v2_readiness_pack.py src/amara_local/tests/test_cli.py -q`
   - Result: 83 passed
 - `python -m pytest src/amara_local/tests -q`
-  - Result: 231 passed
+  - Result: 233 passed
 - `python -m pytest -q`
-  - Result: 231 passed
+  - Result: 233 passed
 
 ## Generated Local Pack
 

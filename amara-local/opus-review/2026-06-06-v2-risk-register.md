@@ -12,7 +12,7 @@ Scope: PRD-v2 license and policy exclusion handling for community backends that 
 - `ue-mcp` is recorded as `risk_only` because the package is BUSL / commercial-license gated.
 - Both may be used only for concept and policy review.
 - Neither can be selected through the backend router.
-- If either is passed as an enabled backend to V2 readiness with a supplied risk register, G9 becomes `partial`.
+- If either is passed as an enabled backend to V2 readiness, G9 becomes `partial` even when no risk register file is supplied.
 - `acceptance v2-readiness --evidence-root <outputs>` now discovers backend risk registers automatically when a JSON file declares `register_type=amara_local.backend_risk_register`.
 - If a supplied risk register violates the risk-only policy, V2 readiness marks G9 `partial` and keeps the pack `not_ready`.
 
@@ -46,6 +46,17 @@ Expected behavior:
 - G9 is `partial`.
 - Gap includes `strayspark is risk_only and cannot be enabled`.
 - The pack includes a `## V2 Backend Risk Register` section.
+
+Built-in risk-only behavior:
+
+```bash
+python -m amara_local.cli acceptance v2-readiness --output outputs/V2-readiness-pack-built-in-risk-smoke.md --enabled-backend strayspark
+```
+
+Expected behavior:
+
+- G9 is `partial`.
+- Gap includes `strayspark is risk_only and cannot be enabled` even without a risk register file.
 
 Invalid-register behavior:
 
@@ -86,8 +97,12 @@ Expected behavior:
   - Result: `1 passed`
 - `python -m pytest src/amara_local/tests/test_cli.py::test_acceptance_v2_readiness_command_marks_invalid_risk_register_not_ready -q`
   - Result: `1 passed`
+- `python -m pytest src/amara_local/tests/test_v2_readiness_pack.py::test_build_v2_readiness_pack_blocks_builtin_risk_only_backend_without_register -q`
+  - Result: `1 passed`
+- `python -m pytest src/amara_local/tests/test_cli.py::test_acceptance_v2_readiness_command_blocks_builtin_risk_only_backend -q`
+  - Result: `1 passed`
 - `python -m pytest -q`
-  - Result: `231 passed`
+  - Result: `233 passed`
 
 ## Non-Scope
 
