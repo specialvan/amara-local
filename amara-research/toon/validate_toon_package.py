@@ -26,6 +26,7 @@ ROOT = Path(__file__).resolve().parent
 REQUIRED_FILES = [
     "README.md",
     "OPUS_REVIEW_HANDOFF.md",
+    "test_validate_toon_package.py",
     "01-cn-ue5-anime-production-lines.md",
     "02-production-npr-toolchain.md",
     "03-pipeline-plugins-skills.md",
@@ -191,6 +192,29 @@ COVERAGE_PATTERNS = {
 PLACEHOLDER_PATTERN = re.compile(r"TBD|TODO|FIXME|<placeholder>|搜索关键词|N/A")
 SOURCE_ID_PATTERN = re.compile(r"^\| ([A-Z0-9][A-Z0-9-]+) \|")
 
+DOCUMENTED_OUTPUT_HASH_REQUIREMENTS = [
+    {
+        "report": "ue_mrq_commandline_preview_hash.latest.json",
+        "references": {
+            "README.md": 1,
+            "12-local-environment-probe.md": 1,
+            "15-production-vfx-landing-priority-stack.md": 1,
+            "17-2026-market-pipeline-addendum.md": 1,
+            "source-registry.md": 1,
+        },
+    },
+    {
+        "report": "ue_two_card_fx_library.latest.json",
+        "references": {
+            "README.md": 2,
+            "12-local-environment-probe.md": 2,
+            "15-production-vfx-landing-priority-stack.md": 1,
+            "17-2026-market-pipeline-addendum.md": 1,
+            "source-registry.md": 1,
+        },
+    },
+]
+
 
 def load_json(relative_path: str) -> object:
     return json.loads((ROOT / relative_path).read_text(encoding="utf-8"))
@@ -240,6 +264,33 @@ def check_output_file_hashes(report: dict, label: str) -> None:
                 f"{label} output hash mismatch for {path_text}: "
                 f"{expected_hash} != {actual_hash}"
             )
+
+
+def check_documented_output_hashes(
+    requirements: list[dict] | None = None,
+    root: Path = ROOT,
+) -> None:
+    requirements = DOCUMENTED_OUTPUT_HASH_REQUIREMENTS if requirements is None else requirements
+    for requirement in requirements:
+        report_path = requirement["report"]
+        report = json.loads((root / report_path).read_text(encoding="utf-8"))
+        output_hashes = [
+            output["sha256"]
+            for output in report.get("outputs", {}).get("files", [])
+            if output.get("sha256")
+        ]
+        if not output_hashes:
+            continue
+        expected_hash = output_hashes[0]
+        for relative_path, minimum_count in requirement["references"].items():
+            text = (root / relative_path).read_text(encoding="utf-8")
+            actual_count = text.count(expected_hash)
+            if actual_count < minimum_count:
+                fail(
+                    f"documented output hash missing for {report_path} in {relative_path}: "
+                    f"{actual_count} < {minimum_count}"
+                )
+    print(f"DOCUMENTED OUTPUT HASHES OK count={len(requirements)}")
 
 
 def check_required_files() -> None:
@@ -1216,6 +1267,7 @@ def main() -> int:
     ids = source_ids()
     check_claim_evidence_ids(ids)
     check_candidate_source_ids(ids)
+    check_documented_output_hashes()
     check_coverage()
     check_placeholders()
     print("TOON PACKAGE VALID")

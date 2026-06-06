@@ -1,6 +1,7 @@
 from __future__ import annotations
 
 import hashlib
+import json
 from pathlib import Path
 
 import pytest
@@ -37,3 +38,33 @@ def test_output_file_hash_check_rejects_mismatched_sha256(tmp_path: Path) -> Non
 
     with pytest.raises(SystemExit, match="hash mismatch"):
         validator.check_output_file_hashes(report, "test gate")
+
+
+def test_documented_output_hash_check_accepts_current_hash(tmp_path: Path) -> None:
+    digest = hashlib.sha256(b"render").hexdigest()
+    (tmp_path / "report.json").write_text(
+        json.dumps({"outputs": {"files": [{"sha256": digest}]}}),
+        encoding="utf-8",
+    )
+    (tmp_path / "README.md").write_text(f"S19 hash {digest}\n", encoding="utf-8")
+
+    validator.check_documented_output_hashes(
+        [{"report": "report.json", "references": {"README.md": 1}}],
+        root=tmp_path,
+    )
+
+
+def test_documented_output_hash_check_rejects_stale_hash(tmp_path: Path) -> None:
+    current_digest = hashlib.sha256(b"current-render").hexdigest()
+    stale_digest = hashlib.sha256(b"stale-render").hexdigest()
+    (tmp_path / "report.json").write_text(
+        json.dumps({"outputs": {"files": [{"sha256": current_digest}]}}),
+        encoding="utf-8",
+    )
+    (tmp_path / "README.md").write_text(f"S19 hash {stale_digest}\n", encoding="utf-8")
+
+    with pytest.raises(SystemExit, match="documented output hash missing"):
+        validator.check_documented_output_hashes(
+            [{"report": "report.json", "references": {"README.md": 1}}],
+            root=tmp_path,
+        )
