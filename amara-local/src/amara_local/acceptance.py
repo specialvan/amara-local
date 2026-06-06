@@ -815,6 +815,7 @@ def _dry_run_report_payload_passed(payload: Any) -> bool:
     planned_writes = payload.get("planned_writes")
     operations = payload.get("operations")
     manifest = payload.get("manifest")
+    blockers = payload.get("blockers")
     if "manifest" in payload and manifest is not None and not isinstance(manifest, dict):
         return False
     if isinstance(manifest, dict) and manifest.get("mode") != "dry_run":
@@ -828,6 +829,8 @@ def _dry_run_report_payload_passed(payload: Any) -> bool:
         and _planned_writes_safe(planned_writes)
         and isinstance(operations, list)
         and len(operations) > 0
+        and isinstance(blockers, list)
+        and len(blockers) == 0
     )
 
 

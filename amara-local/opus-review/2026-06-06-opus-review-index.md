@@ -16,7 +16,7 @@ Scope: Current `amara-local` V1/V2 engineering handoff for Opus review.
 
 ## Review Questions
 
-- Does V1 G1-G8 live acceptance now require enough real evidence to prevent unsafe-boundary, stale, blocked, malformed, text-only retrieval, missing-thumbnail retrieval, invalid-bounds retrieval, bare technique-ref knowledge, stale KB/plan discovery, KB/plan card mismatches, thin quality, or thin blocker artifacts from passing?
+- Does V1 G1-G8 live acceptance now require enough real evidence to prevent unsafe-boundary, stale, blocked dry-run/live traces, malformed, text-only retrieval, missing-thumbnail retrieval, invalid-bounds retrieval, bare technique-ref knowledge, stale KB/plan discovery, KB/plan card mismatches, thin quality, or thin blocker artifacts from passing?
 - Does V2 R1 keep the official UE5.8 MCP backend compatible while adding explicit routing and safety classification?
 - Does V2 R2 keep VibeUE/Monolith constrained to read-only preflight evidence without enabling execute routing?
 - Does V2 R3 preserve context evidence as planner side-channel metadata while requiring planner context refs to be backed by matching ContextEvidence artifacts, requiring skill-pack `technique_ref` values to be linked through OperationPlan top-level `technique_refs`, and treating blocked/invalid adjunct evidence as readiness policy gaps?
@@ -28,7 +28,7 @@ Scope: Current `amara-local` V1/V2 engineering handoff for Opus review.
 
 ```text
 python -m pytest -q
-265 passed
+266 passed
 ```
 
 Post-Opus return note: `claude-review/docs/v2/2026-06-06-opus-deep-review.md` is preserved as the rejection snapshot. Current review should use the closure evidence in `OPUS_REVIEW_HANDOFF.md`, including G1/G2 boundary-evidence hardening, G2/G5 blocker-free manifest hardening, G3 visual retrieval hardening, G4 KB-to-plan provenance hardening, G6 safety-checklist hardening, G7 seed evidence hardening, and G8 blocker-detail hardening, plus the updated R2/R3 notes below.

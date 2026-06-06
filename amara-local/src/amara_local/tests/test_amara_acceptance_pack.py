@@ -63,7 +63,7 @@ def write_retrieval_result(path):
     )
 
 
-def write_dry_run_report(path, plan_path):
+def write_dry_run_report(path, plan_path, *, blockers=None):
     path.parent.mkdir(parents=True, exist_ok=True)
     path.write_text(
         json.dumps(
@@ -86,7 +86,7 @@ def write_dry_run_report(path, plan_path):
                     }
                 ],
                 "tool_calls": [],
-                "blockers": [],
+                "blockers": list(blockers or []),
                 "manifest": {"mode": "dry_run"},
             }
         ),
@@ -370,6 +370,65 @@ def test_build_acceptance_pack_rejects_unsafe_dry_run_planned_writes_for_g2(
     kb_path.write_text('[{"card_id":"tutorial/ink"}]', encoding="utf-8")
     write_plan_with_technique_provenance(plan_path)
     write_unsafe_dry_run_report(dry_run_report_path, plan_path)
+    write_seed_comparison_passed(seed_path)
+    write_safety_checklist_passed(safety_checklist_path)
+
+    pack = build_acceptance_pack(
+        pytest_result="110 passed",
+        coverage_result="TOTAL 94%",
+        manifest_path=manifest_path,
+        screenshot_paths=[screenshot_path],
+        blocker_report_paths=[blocker_path],
+        retrieval_demo_path=retrieval_path,
+        kb_query_path=kb_path,
+        plan_path=plan_path,
+        dry_run_report_path=dry_run_report_path,
+        seed_comparison_path=seed_path,
+        safety_checklist_path=safety_checklist_path,
+        live_execution=True,
+    )
+
+    g2 = next(gate for gate in pack["gates"] if gate["gate"] == "G2 Evidence")
+    assert g2["status"] == "not_passed"
+    assert g2["gap"] == "dry-run report evidence did not pass"
+    assert pack["summary"]["overall_status"] == "not_ready"
+
+
+def test_build_acceptance_pack_rejects_blocked_dry_run_report_for_g2(
+    tmp_path,
+):
+    manifest_path = tmp_path / "manifest.json"
+    screenshot_path = tmp_path / "screenshots" / "shot-001.png"
+    blocker_path = tmp_path / "blockers" / "trace-failure.md"
+    retrieval_path = tmp_path / "retrieval.json"
+    kb_path = tmp_path / "kb.json"
+    plan_path = tmp_path / "plan.json"
+    dry_run_report_path = tmp_path / "dry-run-report.json"
+    seed_path = tmp_path / "seed_compare.json"
+    safety_checklist_path = tmp_path / "safety_checklist.json"
+    screenshot_path.parent.mkdir()
+    blocker_path.parent.mkdir()
+    manifest_path.write_text(
+        json.dumps(
+            {
+                "trace_id": "trace-live",
+                "mode": "execute",
+                "screenshots": [str(screenshot_path)],
+                "blockers": [],
+            }
+        ),
+        encoding="utf-8",
+    )
+    screenshot_path.write_bytes(b"png")
+    write_structured_blocker_report(blocker_path)
+    write_retrieval_result(retrieval_path)
+    kb_path.write_text('[{"card_id":"tutorial/ink"}]', encoding="utf-8")
+    write_plan_with_technique_provenance(plan_path)
+    write_dry_run_report(
+        dry_run_report_path,
+        plan_path,
+        blockers=["recommended toolset unavailable"],
+    )
     write_seed_comparison_passed(seed_path)
     write_safety_checklist_passed(safety_checklist_path)
 

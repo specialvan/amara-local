@@ -80,7 +80,7 @@ Post-Opus return fix: V1 acceptance now rejects bare `{"status":"passed"}` seed 
 
 Post-Opus return fix: V1 G6 no longer passes on pytest and coverage text alone. It now also requires `amara_local.v1_safety_checklist` JSON with write-scope, protected-asset, dry-run-default, local-embedding, no-hardcoded-secret, and no-external-egress checks all passing.
 
-Post-Opus return fix: V1 G2/G5 live evidence now requires a blocker-free execute manifest (`blockers: []`). Evidence-root discovery prefers blocker-free execute manifests and binds screenshot evidence to the selected manifest, so blocked or stale execute traces cannot shadow the live proof.
+Post-Opus return fix: V1 G2/G5 live evidence now requires blocker-free dry-run reports and blocker-free execute manifests (`blockers: []`). Evidence-root discovery prefers blocker-free execute manifests and binds screenshot evidence to the selected manifest, so blocked or stale traces cannot shadow the live proof.
 
 Post-Opus return fix: V1 G1 validates supplied plan write boundaries, and V1 G2 validates dry-run `planned_writes` with the same `/Game/AI_Drafts/` plus `asserted_scope=True` guard. Unsafe plan or dry-run write evidence remains `not_passed` even when pytest/coverage and live manifest evidence are otherwise green.
 
