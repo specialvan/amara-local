@@ -265,6 +265,21 @@ def write_seed_comparison_passed(path):
     )
 
 
+def write_structured_blocker_report(path, *, error="connection reset"):
+    path.write_text(
+        "\n".join(
+            [
+                "# Blocker",
+                "",
+                "Tool: toolset_registry.toolsets.core.asset.AssetTools.create_folder",
+                'Arguments: {"path": "/Game/AI_Drafts/Reports/SHOT"}',
+                f"Error: {error}",
+            ]
+        ),
+        encoding="utf-8",
+    )
+
+
 def make_catalog_file(tmp_path):
     catalog = [
         {
@@ -952,7 +967,7 @@ def test_acceptance_pack_command_writes_gate_summary(tmp_path, capsys):
     output_path = tmp_path / "V1-acceptance-pack.md"
     blocker_path = tmp_path / "blockers" / "trace-failure.md"
     blocker_path.parent.mkdir()
-    blocker_path.write_text("# Blocker\n\nconnection reset", encoding="utf-8")
+    write_structured_blocker_report(blocker_path)
 
     exit_code = cli_module.main(
         [
@@ -1045,7 +1060,7 @@ def test_acceptance_pack_command_accepts_dry_run_report_for_g2(tmp_path, capsys)
         encoding="utf-8",
     )
     screenshot_path.write_bytes(b"png")
-    blocker_path.write_text("# Blocker\n\nconnection reset", encoding="utf-8")
+    write_structured_blocker_report(blocker_path)
     retrieval_path.write_text(
         json.dumps(
             [
@@ -1173,7 +1188,7 @@ def test_acceptance_pack_can_discover_v1_evidence_root(
         ),
         encoding="utf-8",
     )
-    blocker_path.write_text("# Blocker\n\nmissing optional tool", encoding="utf-8")
+    write_structured_blocker_report(blocker_path, error="missing optional tool")
     retrieval_path.write_text(
         json.dumps(
             [

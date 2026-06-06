@@ -44,7 +44,7 @@
 | **G5 端到端** | 🔴 **未通过** | **零真实 execute**。`outputs/amara-live-g5/live-g5-dry-20260605/` 为 `mode:dry_run`、`execute:false`、`tool_calls:[]`、`screenshots:[]`。`acceptance.py` 自判 `live_ready=False → G5 not_passed`。**V1 唯一硬阻塞** |
 | **G6 质量** | 🟢 通过 | repo 根目录 **117 passed / 94% 覆盖**（Opus 实跑确认，非自述） |
 | **G7 可复现** | 🟡 部分 | `solver.py` seeded 确定性有单测；**缺两次 seed 对比 acceptance 证据文件** |
-| **G8 韧性** | 🟢 通过 | MCP 断连 / toolset 加载失败 / 未绑定操作 / 坏截图 payload 均有 blocker 测试 |
+| **G8 韧性** | 🟢 通过 | MCP 断连 / toolset 加载失败 / 未绑定操作 / 坏截图 payload 均有 blocker 测试；post-return 已收紧 blocker 报告，裸 `connection reset` 或缺参数上下文不再通过 |
 
 **5 通过（G1/G3/G4/G6/G8）· 2 部分（G2/G7）· 1 未通过（G5）。**
 
@@ -74,6 +74,8 @@
 solver 确定性有单测，但未生成「同 seed 两次 run 输出一致」的 acceptance 产物文件。
 
 Post-Opus return fix: V1 acceptance now rejects bare `{"status":"passed"}` seed JSON. G7 only passes structured `amara_local.v1_seed_comparison` evidence with at least two runs, true operation-plan/placement matching flags, and identical operation-plan plus placement hashes across runs.
+
+Post-Opus return fix: V1 G8 blocker reports now require blocker status, concrete failure reason, tool or operation context, and argument/parameter context. Generic failure text such as `# Blocker` plus `connection reset` remains `not_passed`.
 
 ### 缺口 3（🟡）：G3 检索为 fixture 级 embedding
 `embedder_local.py` 是确定性 local-hash 桥接，非真实 bge-m3/CLIP。形容词/风格查询真实命中质量未验证。V1 可接受（PRD 标注本地优先），标注为 V1.x 待升级。

@@ -1,5 +1,7 @@
 # HANDOFF - amara_local V1 / Opus 评审入口
 
+> 2026-06-06 post-Opus update: this file is a historical V1 handoff. Current review should start from `../../OPUS_REVIEW_HANDOFF.md`, then the `opus-review/2026-06-06-*` evidence set. Latest local full-suite evidence is `python -m pytest -q` -> `252 passed`; V1 G7 requires structured seed-comparison evidence, and V1 G8 requires blocker status, concrete failure reason, tool/operation context, and argument/parameter context.
+
 > 最后更新：2026-06-05。本文件是 Opus 接手 amara_local 评审的当前入口。以当前 git 状态和验证命令为准，不要沿用旧对话或首轮过期评审结论。
 
 ## 1. 当前定位

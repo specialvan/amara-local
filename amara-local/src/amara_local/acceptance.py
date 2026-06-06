@@ -799,22 +799,85 @@ def _blocker_report_passed(evidence: dict[str, Any]) -> bool:
         text = path.read_text(encoding="utf-8").lower()
     except OSError:
         return False
-    if "blocker" not in text and "blocked" not in text:
-        return False
+    return (
+        _has_blocker_status_context(text)
+        and _has_blocker_failure_context(text)
+        and _has_blocker_tool_context(text)
+        and _has_blocker_argument_context(text)
+    )
+
+
+def _has_blocker_status_context(text: str) -> bool:
+    return "blocker" in text or "blocked" in text
+
+
+def _has_blocker_failure_context(text: str) -> bool:
     return any(token in text for token in _BLOCKER_FAILURE_TOKENS)
 
 
+def _has_blocker_tool_context(text: str) -> bool:
+    return any(token in text for token in _BLOCKER_TOOL_CONTEXT_TOKENS)
+
+
+def _has_blocker_argument_context(text: str) -> bool:
+    if any(token in text for token in _BLOCKER_ARGUMENT_CONTEXT_TOKENS):
+        return True
+    return "operation '" in text and any(
+        token in text for token in _BLOCKER_PREFLIGHT_CONTEXT_TOKENS
+    )
+
+
 _BLOCKER_FAILURE_TOKENS = {
+    "cannot execute automatically",
     "error",
     "failed",
     "failure",
+    "has no mcp tool binding",
+    "invalid",
     "missing",
+    "no mcp tool binding",
     "unreachable",
     "connection reset",
     "blocked",
     "exception",
     "timeout",
-    "tool",
+}
+
+
+_BLOCKER_TOOL_CONTEXT_TOKENS = {
+    '"tool"',
+    "'tool'",
+    " tool ",
+    "tool:",
+    "toolset_registry.",
+    "load_toolset",
+    "mcp tool",
+    "operation '",
+}
+
+
+_BLOCKER_ARGUMENT_CONTEXT_TOKENS = {
+    '"args"',
+    '"arguments"',
+    '"path"',
+    "args:",
+    "argument hash",
+    "arguments hash",
+    "arguments:",
+    "parameters:",
+    "params:",
+    "path:",
+    "payload:",
+}
+
+
+_BLOCKER_PREFLIGHT_CONTEXT_TOKENS = {
+    "cannot execute automatically",
+    "has no mcp tool binding",
+    "no mcp tool binding",
+    "uses destructive tool",
+    "uses escape_hatch tool",
+    "uses unknown safety class",
 }
 
 

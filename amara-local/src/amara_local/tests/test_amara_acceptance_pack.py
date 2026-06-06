@@ -115,6 +115,21 @@ def write_seed_comparison_passed(path):
     )
 
 
+def write_structured_blocker_report(path, *, error="connection reset"):
+    path.write_text(
+        "\n".join(
+            [
+                "# Blocker",
+                "",
+                "Tool: toolset_registry.toolsets.core.asset.AssetTools.create_folder",
+                'Arguments: {"path": "/Game/AI_Drafts/Reports/SHOT"}',
+                f"Error: {error}",
+            ]
+        ),
+        encoding="utf-8",
+    )
+
+
 def test_build_acceptance_pack_marks_live_gates_missing_without_live_evidence(tmp_path):
     manifest_path = tmp_path / "manifest.json"
     screenshot_path = tmp_path / "screenshots" / "shot-001.png"
@@ -137,7 +152,7 @@ def test_build_acceptance_pack_marks_live_gates_missing_without_live_evidence(tm
         encoding="utf-8",
     )
     screenshot_path.write_bytes(b"png")
-    blocker_path.write_text("# Blocker\n\nconnection reset", encoding="utf-8")
+    write_structured_blocker_report(blocker_path)
     write_retrieval_result(retrieval_path)
     kb_path.write_text('[{"card_id":"tutorial/ink"}]', encoding="utf-8")
     write_plan_with_technique_provenance(plan_path)
@@ -194,7 +209,7 @@ def test_build_acceptance_pack_marks_evidence_passed_with_live_screenshot(tmp_pa
         encoding="utf-8",
     )
     screenshot_path.write_bytes(b"png")
-    blocker_path.write_text("# Blocker\n\nconnection reset", encoding="utf-8")
+    write_structured_blocker_report(blocker_path)
     write_retrieval_result(retrieval_path)
     kb_path.write_text('[{"card_id":"tutorial/ink"}]', encoding="utf-8")
     write_plan_with_technique_provenance(plan_path)
@@ -243,7 +258,7 @@ def test_build_acceptance_pack_requires_dry_run_report_for_g2(tmp_path):
         encoding="utf-8",
     )
     screenshot_path.write_bytes(b"png")
-    blocker_path.write_text("# Blocker\n\nconnection reset", encoding="utf-8")
+    write_structured_blocker_report(blocker_path)
     write_retrieval_result(retrieval_path)
     kb_path.write_text('[{"card_id":"tutorial/ink"}]', encoding="utf-8")
     write_plan_with_technique_provenance(plan_path)
@@ -291,7 +306,7 @@ def test_build_acceptance_pack_rejects_invalid_dry_run_report_for_g2(tmp_path):
         encoding="utf-8",
     )
     screenshot_path.write_bytes(b"png")
-    blocker_path.write_text("# Blocker\n\nconnection reset", encoding="utf-8")
+    write_structured_blocker_report(blocker_path)
     write_retrieval_result(retrieval_path)
     kb_path.write_text('[{"card_id":"tutorial/ink"}]', encoding="utf-8")
     write_plan_with_technique_provenance(plan_path)
@@ -356,7 +371,7 @@ def test_build_acceptance_pack_rejects_preview_manifest_as_live_evidence(tmp_pat
         encoding="utf-8",
     )
     screenshot_path.write_bytes(b"png")
-    blocker_path.write_text("# Blocker\n\nconnection reset", encoding="utf-8")
+    write_structured_blocker_report(blocker_path)
     write_retrieval_result(retrieval_path)
     kb_path.write_text('[{"card_id":"tutorial/ink"}]', encoding="utf-8")
     write_seed_comparison_passed(seed_path)
@@ -405,7 +420,7 @@ def test_build_acceptance_pack_rejects_live_manifest_without_screenshot_record(
         encoding="utf-8",
     )
     screenshot_path.write_bytes(b"png")
-    blocker_path.write_text("# Blocker\n\nconnection reset", encoding="utf-8")
+    write_structured_blocker_report(blocker_path)
     write_retrieval_result(retrieval_path)
     kb_path.write_text('[{"card_id":"tutorial/ink"}]', encoding="utf-8")
     write_seed_comparison_passed(seed_path)
@@ -452,7 +467,7 @@ def test_build_acceptance_pack_rejects_failed_seed_comparison(tmp_path):
         encoding="utf-8",
     )
     screenshot_path.write_bytes(b"png")
-    blocker_path.write_text("# Blocker\n\nconnection reset", encoding="utf-8")
+    write_structured_blocker_report(blocker_path)
     write_retrieval_result(retrieval_path)
     kb_path.write_text('[{"card_id":"tutorial/ink"}]', encoding="utf-8")
     seed_path.write_text(
@@ -557,7 +572,7 @@ def test_build_acceptance_pack_rejects_retrieval_evidence_without_asset_results(
         encoding="utf-8",
     )
     screenshot_path.write_bytes(b"png")
-    blocker_path.write_text("# Blocker\n\nconnection reset", encoding="utf-8")
+    write_structured_blocker_report(blocker_path)
     retrieval_path.write_text("[]", encoding="utf-8")
     kb_path.write_text('[{"card_id":"tutorial/ink"}]', encoding="utf-8")
     write_seed_comparison_passed(seed_path)
@@ -621,7 +636,7 @@ def test_build_acceptance_pack_rejects_kb_evidence_without_technique_cards(
         encoding="utf-8",
     )
     screenshot_path.write_bytes(b"png")
-    blocker_path.write_text("# Blocker\n\nconnection reset", encoding="utf-8")
+    write_structured_blocker_report(blocker_path)
     write_retrieval_result(retrieval_path)
     kb_path.write_text('[{"title":"Ink technique"}]', encoding="utf-8")
     write_seed_comparison_passed(seed_path)
@@ -690,6 +705,52 @@ def test_build_acceptance_pack_rejects_blocker_report_without_failure_context(tm
     blocker_path = tmp_path / "blockers" / "trace-failure.md"
     blocker_path.parent.mkdir()
     blocker_path.write_text("# Blocker\n\nall good", encoding="utf-8")
+
+    pack = build_acceptance_pack(
+        pytest_result="110 passed",
+        coverage_result="TOTAL 94%",
+        blocker_report_paths=[blocker_path],
+    )
+
+    g8 = next(gate for gate in pack["gates"] if gate["gate"] == "G8 Resilience")
+    assert g8["status"] == "not_passed"
+    assert g8["gap"] == "blocker report evidence did not describe failure handling"
+    assert pack["summary"]["overall_status"] == "not_ready"
+
+
+def test_build_acceptance_pack_rejects_blocker_report_without_tool_context(tmp_path):
+    blocker_path = tmp_path / "blockers" / "trace-failure.md"
+    blocker_path.parent.mkdir()
+    blocker_path.write_text("# Blocker\n\nconnection reset", encoding="utf-8")
+
+    pack = build_acceptance_pack(
+        pytest_result="110 passed",
+        coverage_result="TOTAL 94%",
+        blocker_report_paths=[blocker_path],
+    )
+
+    g8 = next(gate for gate in pack["gates"] if gate["gate"] == "G8 Resilience")
+    assert g8["status"] == "not_passed"
+    assert g8["gap"] == "blocker report evidence did not describe failure handling"
+    assert pack["summary"]["overall_status"] == "not_ready"
+
+
+def test_build_acceptance_pack_rejects_blocker_report_without_argument_context(
+    tmp_path,
+):
+    blocker_path = tmp_path / "blockers" / "trace-failure.md"
+    blocker_path.parent.mkdir()
+    blocker_path.write_text(
+        "\n".join(
+            [
+                "# Blocker",
+                "",
+                "Tool: toolset_registry.toolsets.core.asset.AssetTools.create_folder",
+                "Error: connection reset",
+            ]
+        ),
+        encoding="utf-8",
+    )
 
     pack = build_acceptance_pack(
         pytest_result="110 passed",
