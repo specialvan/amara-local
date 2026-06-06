@@ -23,12 +23,18 @@ def test_technique_refs_from_cards_dedupes_and_falls_back_to_card_id():
     cards = [
         {
             "card_id": "project/water",
-            "source": {"path": "study/work/58_Water_Attack.liquigen"},
+            "source": {
+                "path": "study/work/58_Water_Attack.liquigen",
+                "kind": "project_file",
+            },
             "technique_tags": ["project.liquigen", "fx.water_attack"],
         },
         {
             "card_id": "project/water",
-            "source": {"path": "study/work/58_Water_Attack.liquigen"},
+            "source": {
+                "path": "study/work/58_Water_Attack.liquigen",
+                "kind": "project_file",
+            },
             "technique_tags": ["fx.water_attack"],
         },
         {
@@ -41,6 +47,6 @@ def test_technique_refs_from_cards_dedupes_and_falls_back_to_card_id():
     refs = technique_refs_from_cards(cards)
 
     assert refs == [
-        "fx.water_attack@58_Water_Attack",
+        "fx.water_attack@58_Water_Attack#project_file",
         "doc/no-tags",
     ]

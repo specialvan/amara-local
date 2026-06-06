@@ -29,9 +29,8 @@ def _technique_ref(card: dict[str, Any]) -> str:
     if not label:
         return str(card.get("card_id", tag))
 
-    time_range = source.get("time_range", "") if isinstance(source, dict) else ""
-    suffix = f"#{time_range}" if time_range else ""
-    return f"{tag}@{label}{suffix}"
+    fragment = _source_fragment(source)
+    return f"{tag}@{label}#{fragment}"
 
 
 def _primary_fx_tag(card: dict[str, Any]) -> str:
@@ -50,3 +49,13 @@ def _source_stem(path: str) -> str:
         return ""
     normalized = path.replace("\\", "/")
     return PureWindowsPath(path).stem if "\\" in path else PurePosixPath(normalized).stem
+
+
+def _source_fragment(source: Any) -> str:
+    if not isinstance(source, dict):
+        return "source"
+    time_range = str(source.get("time_range") or "")
+    if time_range:
+        return time_range
+    kind = str(source.get("kind") or "")
+    return kind or "source"

@@ -32,8 +32,25 @@ def make_shot_spec(**overrides):
 
 
 def test_build_operation_plan_returns_safe_dry_run_plan():
+    skill_packs = [
+        {
+            "pack_id": "study.video.Ink_Burst.abc123",
+            "card_id": "video/Ink_Burst/abc123",
+            "technique_ref": "fx.ink_burst@tutorial_03#12:40",
+            "template_candidates": ["niagara.ink_impact"],
+            "backend_capabilities": ["niagara"],
+        }
+    ]
+    context_refs = [
+        {
+            "source_id": "unreal_api_mcp",
+            "status": "available",
+            "query": "Niagara CreateNiagaraSystem signature",
+            "evidence_path": "outputs/context/unreal_api.json",
+        }
+    ]
     plan = build_operation_plan(
-        make_shot_spec(),
+        make_shot_spec(skill_packs=skill_packs, context_refs=context_refs),
         placement_positions=[(100.0, 200.0, 0.0)],
     )
 
@@ -92,6 +109,8 @@ def test_build_operation_plan_returns_safe_dry_run_plan():
         isinstance(operation.get("arguments"), dict)
         for operation in plan["operations"]
     )
+    assert plan["skill_packs"] == skill_packs
+    assert plan["context_refs"] == context_refs
     assert [operation["kind"] for operation in plan["operations"][3:]] == [
         "inspect_niagara_system_schema",
         "create_niagara_system",

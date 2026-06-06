@@ -47,6 +47,8 @@ def build_operation_plan(
         ],
         "placements": _planned_placements(placements, placement_positions),
         "technique_refs": list(shot_spec.get("technique_refs") or []),
+        "skill_packs": list(shot_spec.get("skill_packs") or []),
+        "context_refs": list(shot_spec.get("context_refs") or []),
         "operations": [
             _ensure_folder_operation(f"{write_scope}Sequences/"),
             _ensure_folder_operation(f"{write_scope}Niagara/"),
