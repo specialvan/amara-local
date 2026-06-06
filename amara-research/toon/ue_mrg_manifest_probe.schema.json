@@ -1,0 +1,268 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://amara.local/schemas/ue_mrg_manifest_probe.schema.json",
+  "title": "UE Toon Movie Render Graph Manifest Probe",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "generated_at",
+    "inside_unreal",
+    "engine_version",
+    "project",
+    "mode",
+    "plan_trace_id",
+    "styleboard_id",
+    "render_policy",
+    "api_surface",
+    "manifest_contract",
+    "attempts",
+    "summary",
+    "remaining_gates"
+  ],
+  "properties": {
+    "generated_at": { "type": "string", "minLength": 1 },
+    "inside_unreal": { "type": "boolean" },
+    "engine_version": { "type": "string", "minLength": 1 },
+    "project": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["project_dir", "project_content_dir", "project_saved_dir"],
+      "properties": {
+        "project_dir": { "type": "string", "minLength": 1 },
+        "project_content_dir": { "type": "string", "minLength": 1 },
+        "project_saved_dir": { "type": "string", "minLength": 1 }
+      }
+    },
+    "mode": { "const": "mrg_manifest_probe" },
+    "plan_trace_id": { "type": "string", "minLength": 1 },
+    "styleboard_id": { "type": "string", "minLength": 1 },
+    "render_policy": {
+      "type": "object",
+      "additionalProperties": true,
+      "required": ["mrq_preset", "quality", "outputs"],
+      "properties": {
+        "mrq_preset": { "type": "string", "minLength": 1 },
+        "quality": { "type": "string", "minLength": 1 },
+        "outputs": {
+          "type": "array",
+          "minItems": 1,
+          "items": { "type": "string", "minLength": 1 }
+        }
+      }
+    },
+    "api_surface": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["classes", "mrg_callback_candidates", "mrq_fallback_candidates"],
+      "properties": {
+        "classes": {
+          "type": "object",
+          "additionalProperties": { "$ref": "#/$defs/class_info" },
+          "required": ["MoviePipelineQueue"]
+        },
+        "mrg_callback_candidates": {
+          "type": "array",
+          "items": { "type": "string", "minLength": 1 }
+        },
+        "mrq_fallback_candidates": {
+          "type": "array",
+          "items": { "type": "string", "minLength": 1 }
+        }
+      }
+    },
+    "manifest_contract": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "contract_version",
+        "episode_sequence",
+        "episode_sequence_exists",
+        "shot_manifests",
+        "operation_manifests",
+        "expected_outputs",
+        "manifest_output_root",
+        "callback_payload_fields"
+      ],
+      "properties": {
+        "contract_version": { "type": "string", "minLength": 1 },
+        "episode_sequence": { "type": "string", "minLength": 1 },
+        "episode_sequence_exists": { "type": "boolean" },
+        "shot_manifests": {
+          "type": "array",
+          "minItems": 1,
+          "items": { "$ref": "#/$defs/shot_manifest" }
+        },
+        "operation_manifests": {
+          "type": "array",
+          "items": { "$ref": "#/$defs/operation_manifest" }
+        },
+        "expected_outputs": {
+          "type": "array",
+          "minItems": 1,
+          "items": { "type": "string", "minLength": 1 }
+        },
+        "manifest_output_root": { "type": "string", "minLength": 1 },
+        "callback_payload_fields": {
+          "type": "array",
+          "minItems": 1,
+          "items": { "type": "string", "minLength": 1 }
+        }
+      }
+    },
+    "attempts": {
+      "type": "array",
+      "minItems": 1,
+      "items": { "$ref": "#/$defs/attempt" }
+    },
+    "summary": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "highest_evidence_level",
+        "manifest_shot_count",
+        "primitive_ids",
+        "movie_pipeline_queue_detected",
+        "mrg_callback_surface_detected",
+        "episode_sequence_exists",
+        "render_job_created",
+        "frames_rendered",
+        "conclusion",
+        "boundary",
+        "primary_blocker"
+      ],
+      "properties": {
+        "highest_evidence_level": {
+          "enum": [
+            "mrg_callback_surface_detected",
+            "mrq_manifest_contract_ready",
+            "mrg_manifest_blocked"
+          ]
+        },
+        "manifest_shot_count": { "type": "integer", "minimum": 0 },
+        "primitive_ids": {
+          "type": "array",
+          "items": { "type": "string", "minLength": 1 }
+        },
+        "movie_pipeline_queue_detected": { "type": "boolean" },
+        "mrg_callback_surface_detected": { "type": "boolean" },
+        "episode_sequence_exists": { "type": "boolean" },
+        "render_job_created": { "type": "boolean" },
+        "frames_rendered": { "type": "integer", "minimum": 0 },
+        "conclusion": { "type": "string", "minLength": 1 },
+        "boundary": { "type": "string", "minLength": 1 },
+        "primary_blocker": { "type": ["string", "null"] }
+      }
+    },
+    "remaining_gates": {
+      "type": "array",
+      "items": { "type": "string", "minLength": 1 }
+    }
+  },
+  "$defs": {
+    "class_info": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["exists", "methods", "properties"],
+      "properties": {
+        "exists": { "type": "boolean" },
+        "methods": {
+          "type": "array",
+          "items": { "type": "string" }
+        },
+        "properties": {
+          "type": "array",
+          "items": { "type": "string" }
+        }
+      }
+    },
+    "shot_manifest": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "shot_id",
+        "sequence",
+        "sequence_exists",
+        "frame_start",
+        "frame_end",
+        "camera_actor",
+        "expected_output_stems",
+        "primitive_ids"
+      ],
+      "properties": {
+        "shot_id": { "type": "string", "minLength": 1 },
+        "sequence": { "type": "string", "minLength": 1 },
+        "sequence_exists": { "type": "boolean" },
+        "frame_start": { "type": "integer", "minimum": 0 },
+        "frame_end": { "type": "integer", "minimum": 0 },
+        "camera_actor": { "type": "string", "minLength": 1 },
+        "expected_output_stems": {
+          "type": "array",
+          "items": { "type": "string", "minLength": 1 }
+        },
+        "primitive_ids": {
+          "type": "array",
+          "items": { "type": "string", "minLength": 1 }
+        }
+      }
+    },
+    "operation_manifest": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "operation_id",
+        "capability",
+        "shot_id",
+        "primitive_id",
+        "frame_start",
+        "duration_frames",
+        "source_policy"
+      ],
+      "properties": {
+        "operation_id": { "type": "string", "minLength": 1 },
+        "capability": { "type": "string", "minLength": 1 },
+        "shot_id": { "type": "string", "minLength": 1 },
+        "primitive_id": { "type": ["string", "null"] },
+        "frame_start": { "type": "integer", "minimum": 0 },
+        "duration_frames": { "type": "integer", "minimum": 0 },
+        "source_policy": { "type": "string", "minLength": 1 }
+      }
+    },
+    "attempt": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "operation_id",
+        "capability",
+        "status",
+        "api_surface_used",
+        "target_asset_path",
+        "target_asset_exists",
+        "details",
+        "blocker"
+      ],
+      "properties": {
+        "operation_id": { "type": "string", "minLength": 1 },
+        "capability": { "type": "string", "minLength": 1 },
+        "status": {
+          "enum": [
+            "succeeded",
+            "fallback_ready",
+            "skipped_not_rendered",
+            "failed"
+          ]
+        },
+        "api_surface_used": {
+          "type": "array",
+          "items": { "type": "string", "minLength": 1 }
+        },
+        "target_asset_path": { "type": ["string", "null"] },
+        "target_asset_exists": { "type": ["boolean", "null"] },
+        "details": {
+          "type": "object",
+          "additionalProperties": true
+        },
+        "blocker": { "type": ["string", "null"] }
+      }
+    }
+  }
+}

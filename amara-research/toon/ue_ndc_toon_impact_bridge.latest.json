@@ -1,0 +1,607 @@
+{
+  "generated_at": "2026-06-06T02:54:17+00:00",
+  "inside_unreal": true,
+  "engine_version": "5.8.0-53629095+++UE5+Release-5.8",
+  "project": {
+    "project_dir": "D:/workspace/ue5-niagara/amara-research/UE58McpProbe/",
+    "project_content_dir": "D:/workspace/ue5-niagara/amara-research/UE58McpProbe/Content/",
+    "project_saved_dir": "D:/workspace/ue5-niagara/amara-research/UE58McpProbe/Saved/"
+  },
+  "mode": "ndc_toon_impact_bridge_probe",
+  "plan_trace_id": "toonfx-20260606-three-shot",
+  "styleboard_id": "toon_xuanhuan_v1",
+  "target": {
+    "primitive_id": "ndc_toon_impact_v1",
+    "operation_id": "op_ndc_impact",
+    "shot_id": "shot_020",
+    "sequence": "/Game/Amara/Toon/Sequencer/LS_Shot_020_Impact",
+    "sequence_exists": true,
+    "capability": "niagara_data_channel_bridge",
+    "bind_mode": "data_channel",
+    "world_point": {
+      "x": 0.0,
+      "y": 0.0,
+      "z": 120.0
+    },
+    "normal": {
+      "x": 0.0,
+      "y": 0.0,
+      "z": 1.0
+    }
+  },
+  "listener_asset": {
+    "asset_path": "/Game/Amara/Toon/FX/Niagara/NDC_ToonImpact",
+    "exists": true,
+    "asset_class": "NiagaraDataChannelAsset",
+    "created_or_loaded": "created",
+    "factory_class": "NiagaraDataChannelAssetFactoryNew",
+    "blocker": null
+  },
+  "api_surface": {
+    "classes": {
+      "NiagaraDataChannelAsset": true,
+      "NiagaraDataChannel": true,
+      "NiagaraDataChannelHandler": true,
+      "NiagaraDataInterfaceDataChannelRead": false,
+      "NiagaraDataInterfaceDataChannelWrite": false
+    },
+    "factories": {
+      "NiagaraDataChannelAssetFactory": false,
+      "NiagaraDataChannelAssetFactoryNew": true,
+      "NiagaraDataChannelFactoryNew": false
+    },
+    "libraries": {
+      "NiagaraDataChannelLibrary": true,
+      "NiagaraDataChannelFunctionLibrary": false,
+      "NiagaraDataChannelWriter": true
+    },
+    "methods": {
+      "EditorAssetLibrary.does_asset_exist": true,
+      "EditorAssetLibrary.make_directory": true,
+      "AssetTools.create_asset": true
+    },
+    "detected_class_count": 3,
+    "detected_factory_count": 1,
+    "detected_library_count": 2
+  },
+  "payload_contract": {
+    "primitive_id": "ndc_toon_impact_v1",
+    "expected_event_count": 20,
+    "frame_range": {
+      "start": 96,
+      "end": 102
+    },
+    "channel_name": "NDC_ToonImpact",
+    "payload_schema": {
+      "payload_id": "string",
+      "event_index": "integer",
+      "frame": "integer",
+      "position": "Vector3",
+      "normal": "Vector3",
+      "hit_class": "enum",
+      "palette": "enum",
+      "intensity": "float",
+      "source_operation_id": "string"
+    },
+    "payloads": [
+      {
+        "payload_id": "ndc_toon_impact_v1_hit_000",
+        "event_index": 0,
+        "frame": 96,
+        "position": {
+          "x": 18.0,
+          "y": 0.0,
+          "z": 120.0
+        },
+        "normal": {
+          "x": 0.0,
+          "y": 0.0,
+          "z": 1.0
+        },
+        "hit_class": "heavy",
+        "palette": "cyan_gold",
+        "intensity": 1.0,
+        "source_operation_id": "op_ndc_impact"
+      },
+      {
+        "payload_id": "ndc_toon_impact_v1_hit_001",
+        "event_index": 1,
+        "frame": 96,
+        "position": {
+          "x": 20.923,
+          "y": 6.798,
+          "z": 122.5
+        },
+        "normal": {
+          "x": 0.0,
+          "y": 0.0,
+          "z": 1.0
+        },
+        "hit_class": "heavy",
+        "palette": "cyan_gold",
+        "intensity": 1.15,
+        "source_operation_id": "op_ndc_impact"
+      },
+      {
+        "payload_id": "ndc_toon_impact_v1_hit_002",
+        "event_index": 2,
+        "frame": 96,
+        "position": {
+          "x": 21.034,
+          "y": 15.282,
+          "z": 125.0
+        },
+        "normal": {
+          "x": 0.0,
+          "y": 0.0,
+          "z": 1.0
+        },
+        "hit_class": "heavy",
+        "palette": "cyan_gold",
+        "intensity": 1.3,
+        "source_operation_id": "op_ndc_impact"
+      },
+      {
+        "payload_id": "ndc_toon_impact_v1_hit_003",
+        "event_index": 3,
+        "frame": 96,
+        "position": {
+          "x": 10.58,
+          "y": 14.562,
+          "z": 127.5
+        },
+        "normal": {
+          "x": 0.0,
+          "y": 0.0,
+          "z": 1.0
+        },
+        "hit_class": "heavy",
+        "palette": "cyan_gold",
+        "intensity": 1.45,
+        "source_operation_id": "op_ndc_impact"
+      },
+      {
+        "payload_id": "ndc_toon_impact_v1_hit_004",
+        "event_index": 4,
+        "frame": 97,
+        "position": {
+          "x": 6.798,
+          "y": 20.923,
+          "z": 130.0
+        },
+        "normal": {
+          "x": 0.0,
+          "y": 0.0,
+          "z": 1.0
+        },
+        "hit_class": "heavy",
+        "palette": "cyan_gold",
+        "intensity": 1.0,
+        "source_operation_id": "op_ndc_impact"
+      },
+      {
+        "payload_id": "ndc_toon_impact_v1_hit_005",
+        "event_index": 5,
+        "frame": 97,
+        "position": {
+          "x": 0.0,
+          "y": 26.0,
+          "z": 120.0
+        },
+        "normal": {
+          "x": 0.0,
+          "y": 0.0,
+          "z": 1.0
+        },
+        "hit_class": "heavy",
+        "palette": "cyan_gold",
+        "intensity": 1.15,
+        "source_operation_id": "op_ndc_impact"
+      },
+      {
+        "payload_id": "ndc_toon_impact_v1_hit_006",
+        "event_index": 6,
+        "frame": 97,
+        "position": {
+          "x": -5.562,
+          "y": 17.119,
+          "z": 122.5
+        },
+        "normal": {
+          "x": 0.0,
+          "y": 0.0,
+          "z": 1.0
+        },
+        "hit_class": "heavy",
+        "palette": "cyan_gold",
+        "intensity": 1.3,
+        "source_operation_id": "op_ndc_impact"
+      },
+      {
+        "payload_id": "ndc_toon_impact_v1_hit_007",
+        "event_index": 7,
+        "frame": 98,
+        "position": {
+          "x": -12.931,
+          "y": 17.798,
+          "z": 125.0
+        },
+        "normal": {
+          "x": 0.0,
+          "y": 0.0,
+          "z": 1.0
+        },
+        "hit_class": "heavy",
+        "palette": "cyan_gold",
+        "intensity": 1.45,
+        "source_operation_id": "op_ndc_impact"
+      },
+      {
+        "payload_id": "ndc_toon_impact_v1_hit_008",
+        "event_index": 8,
+        "frame": 98,
+        "position": {
+          "x": -21.034,
+          "y": 15.282,
+          "z": 127.5
+        },
+        "normal": {
+          "x": 0.0,
+          "y": 0.0,
+          "z": 1.0
+        },
+        "hit_class": "heavy",
+        "palette": "cyan_gold",
+        "intensity": 1.0,
+        "source_operation_id": "op_ndc_impact"
+      },
+      {
+        "payload_id": "ndc_toon_impact_v1_hit_009",
+        "event_index": 9,
+        "frame": 98,
+        "position": {
+          "x": -17.119,
+          "y": 5.562,
+          "z": 130.0
+        },
+        "normal": {
+          "x": 0.0,
+          "y": 0.0,
+          "z": 1.0
+        },
+        "hit_class": "heavy",
+        "palette": "cyan_gold",
+        "intensity": 1.15,
+        "source_operation_id": "op_ndc_impact"
+      },
+      {
+        "payload_id": "ndc_toon_impact_v1_hit_010",
+        "event_index": 10,
+        "frame": 99,
+        "position": {
+          "x": -22.0,
+          "y": 0.0,
+          "z": 120.0
+        },
+        "normal": {
+          "x": 0.0,
+          "y": 0.0,
+          "z": 1.0
+        },
+        "hit_class": "heavy",
+        "palette": "cyan_gold",
+        "intensity": 1.3,
+        "source_operation_id": "op_ndc_impact"
+      },
+      {
+        "payload_id": "ndc_toon_impact_v1_hit_011",
+        "event_index": 11,
+        "frame": 99,
+        "position": {
+          "x": -24.727,
+          "y": -8.034,
+          "z": 122.5
+        },
+        "normal": {
+          "x": 0.0,
+          "y": 0.0,
+          "z": 1.0
+        },
+        "hit_class": "heavy",
+        "palette": "cyan_gold",
+        "intensity": 1.45,
+        "source_operation_id": "op_ndc_impact"
+      },
+      {
+        "payload_id": "ndc_toon_impact_v1_hit_012",
+        "event_index": 12,
+        "frame": 99,
+        "position": {
+          "x": -14.562,
+          "y": -10.58,
+          "z": 125.0
+        },
+        "normal": {
+          "x": 0.0,
+          "y": 0.0,
+          "z": 1.0
+        },
+        "hit_class": "heavy",
+        "palette": "cyan_gold",
+        "intensity": 1.0,
+        "source_operation_id": "op_ndc_impact"
+      },
+      {
+        "payload_id": "ndc_toon_impact_v1_hit_013",
+        "event_index": 13,
+        "frame": 99,
+        "position": {
+          "x": -12.931,
+          "y": -17.798,
+          "z": 127.5
+        },
+        "normal": {
+          "x": 0.0,
+          "y": 0.0,
+          "z": 1.0
+        },
+        "hit_class": "heavy",
+        "palette": "cyan_gold",
+        "intensity": 1.15,
+        "source_operation_id": "op_ndc_impact"
+      },
+      {
+        "payload_id": "ndc_toon_impact_v1_hit_014",
+        "event_index": 14,
+        "frame": 100,
+        "position": {
+          "x": -8.034,
+          "y": -24.727,
+          "z": 130.0
+        },
+        "normal": {
+          "x": 0.0,
+          "y": 0.0,
+          "z": 1.0
+        },
+        "hit_class": "heavy",
+        "palette": "cyan_gold",
+        "intensity": 1.3,
+        "source_operation_id": "op_ndc_impact"
+      },
+      {
+        "payload_id": "ndc_toon_impact_v1_hit_015",
+        "event_index": 15,
+        "frame": 100,
+        "position": {
+          "x": -0.0,
+          "y": -18.0,
+          "z": 120.0
+        },
+        "normal": {
+          "x": 0.0,
+          "y": 0.0,
+          "z": 1.0
+        },
+        "hit_class": "heavy",
+        "palette": "cyan_gold",
+        "intensity": 1.45,
+        "source_operation_id": "op_ndc_impact"
+      },
+      {
+        "payload_id": "ndc_toon_impact_v1_hit_016",
+        "event_index": 16,
+        "frame": 100,
+        "position": {
+          "x": 6.798,
+          "y": -20.923,
+          "z": 122.5
+        },
+        "normal": {
+          "x": 0.0,
+          "y": 0.0,
+          "z": 1.0
+        },
+        "hit_class": "heavy",
+        "palette": "cyan_gold",
+        "intensity": 1.0,
+        "source_operation_id": "op_ndc_impact"
+      },
+      {
+        "payload_id": "ndc_toon_impact_v1_hit_017",
+        "event_index": 17,
+        "frame": 101,
+        "position": {
+          "x": 15.282,
+          "y": -21.034,
+          "z": 125.0
+        },
+        "normal": {
+          "x": 0.0,
+          "y": 0.0,
+          "z": 1.0
+        },
+        "hit_class": "heavy",
+        "palette": "cyan_gold",
+        "intensity": 1.15,
+        "source_operation_id": "op_ndc_impact"
+      },
+      {
+        "payload_id": "ndc_toon_impact_v1_hit_018",
+        "event_index": 18,
+        "frame": 101,
+        "position": {
+          "x": 14.562,
+          "y": -10.58,
+          "z": 127.5
+        },
+        "normal": {
+          "x": 0.0,
+          "y": 0.0,
+          "z": 1.0
+        },
+        "hit_class": "heavy",
+        "palette": "cyan_gold",
+        "intensity": 1.3,
+        "source_operation_id": "op_ndc_impact"
+      },
+      {
+        "payload_id": "ndc_toon_impact_v1_hit_019",
+        "event_index": 19,
+        "frame": 101,
+        "position": {
+          "x": 20.923,
+          "y": -6.798,
+          "z": 130.0
+        },
+        "normal": {
+          "x": 0.0,
+          "y": 0.0,
+          "z": 1.0
+        },
+        "hit_class": "heavy",
+        "palette": "cyan_gold",
+        "intensity": 1.45,
+        "source_operation_id": "op_ndc_impact"
+      }
+    ]
+  },
+  "binding_manifest": {
+    "path": "D:/workspace/ue5-niagara/amara-research/outputs/toon/ndc/S18_ndc_toon_impact_binding_manifest.json",
+    "written": true,
+    "target_sequence": "/Game/Amara/Toon/Sequencer/LS_Shot_020_Impact",
+    "target_sequence_exists": true,
+    "payload_count": 20,
+    "rollback_entries": [
+      "Delete listener asset /Game/Amara/Toon/FX/Niagara/NDC_ToonImpact only if S18 created it and no downstream gate references it.",
+      "Remove payload binding manifest D:/workspace/ue5-niagara/amara-research/outputs/toon/ndc/S18_ndc_toon_impact_binding_manifest.json if the OperationPlan trace changes."
+    ]
+  },
+  "attempts": [
+    {
+      "operation_id": "op_ndc_impact",
+      "capability": "ndc_api_surface_probe",
+      "status": "succeeded",
+      "evidence_level": "ndc_api_surface_detected",
+      "api_surface_used": [
+        "hasattr(unreal, candidate)"
+      ],
+      "target_asset_path": null,
+      "target_asset_exists": null,
+      "details": {
+        "classes": {
+          "NiagaraDataChannelAsset": true,
+          "NiagaraDataChannel": true,
+          "NiagaraDataChannelHandler": true,
+          "NiagaraDataInterfaceDataChannelRead": false,
+          "NiagaraDataInterfaceDataChannelWrite": false
+        },
+        "factories": {
+          "NiagaraDataChannelAssetFactory": false,
+          "NiagaraDataChannelAssetFactoryNew": true,
+          "NiagaraDataChannelFactoryNew": false
+        },
+        "libraries": {
+          "NiagaraDataChannelLibrary": true,
+          "NiagaraDataChannelFunctionLibrary": false,
+          "NiagaraDataChannelWriter": true
+        },
+        "methods": {
+          "EditorAssetLibrary.does_asset_exist": true,
+          "EditorAssetLibrary.make_directory": true,
+          "AssetTools.create_asset": true
+        },
+        "detected_class_count": 3,
+        "detected_factory_count": 1,
+        "detected_library_count": 2
+      },
+      "blocker": null
+    },
+    {
+      "operation_id": "op_ndc_impact",
+      "capability": "ndc_payload_contract",
+      "status": "succeeded",
+      "evidence_level": "ndc_payload_contract",
+      "api_surface_used": [
+        "OperationPlan",
+        "AssetPrimitive fixture"
+      ],
+      "target_asset_path": null,
+      "target_asset_exists": null,
+      "details": {
+        "primitive_id": "ndc_toon_impact_v1",
+        "expected_event_count": 20,
+        "payload_count": 20,
+        "frame_range": {
+          "start": 96,
+          "end": 102
+        }
+      },
+      "blocker": null
+    },
+    {
+      "operation_id": "op_ndc_impact",
+      "capability": "ndc_listener_asset_create_or_blocker",
+      "status": "succeeded",
+      "evidence_level": "ndc_listener_asset_written",
+      "api_surface_used": [
+        "AssetTools.create_asset",
+        "NiagaraDataChannelAssetFactoryNew",
+        "NiagaraDataChannelAsset"
+      ],
+      "target_asset_path": "/Game/Amara/Toon/FX/Niagara/NDC_ToonImpact",
+      "target_asset_exists": true,
+      "details": {
+        "asset_path": "/Game/Amara/Toon/FX/Niagara/NDC_ToonImpact",
+        "exists": true,
+        "asset_class": "NiagaraDataChannelAsset",
+        "created_or_loaded": "created",
+        "factory_class": "NiagaraDataChannelAssetFactoryNew",
+        "blocker": null
+      },
+      "blocker": null
+    },
+    {
+      "operation_id": "op_ndc_impact",
+      "capability": "shot_sequence_payload_binding_manifest",
+      "status": "succeeded",
+      "evidence_level": "ndc_payload_binding_manifest",
+      "api_surface_used": [
+        "OperationPlan",
+        "binding_manifest_json"
+      ],
+      "target_asset_path": "/Game/Amara/Toon/Sequencer/LS_Shot_020_Impact",
+      "target_asset_exists": true,
+      "details": {
+        "path": "D:/workspace/ue5-niagara/amara-research/outputs/toon/ndc/S18_ndc_toon_impact_binding_manifest.json",
+        "written": true,
+        "target_sequence": "/Game/Amara/Toon/Sequencer/LS_Shot_020_Impact",
+        "target_sequence_exists": true,
+        "payload_count": 20,
+        "rollback_entries": [
+          "Delete listener asset /Game/Amara/Toon/FX/Niagara/NDC_ToonImpact only if S18 created it and no downstream gate references it.",
+          "Remove payload binding manifest D:/workspace/ue5-niagara/amara-research/outputs/toon/ndc/S18_ndc_toon_impact_binding_manifest.json if the OperationPlan trace changes."
+        ]
+      },
+      "blocker": null
+    }
+  ],
+  "summary": {
+    "highest_evidence_level": "ndc_listener_asset_written",
+    "payload_count": 20,
+    "expected_event_count": 20,
+    "api_detected": true,
+    "listener_asset_exists": true,
+    "binding_manifest_written": true,
+    "frames_rendered": 0,
+    "conclusion": "S18 wrote or loaded a Niagara Data Channel listener asset and generated the 20-hit payload binding manifest.",
+    "boundary": "This probe concerns the project-owned NDC toon impact payload contract, local UE Python Data Channel surface, and shot binding manifest. It does not prove runtime Data Channel writes, a populated visible Niagara listener, Sim Cache playback, MRQ output, final toon quality, or final-frame production readiness.",
+    "primary_blocker": null
+  },
+  "remaining_gates": [
+    "Create or enable a real Niagara Data Channel listener asset if UE Python exposes a supported authoring path or after S11 C++ tooling is available.",
+    "Drive the 20 payloads through runtime or Sequencer evaluation and verify listener receipt counters.",
+    "Render the impact frame through the S17/S19 command-line MRQ hash gate.",
+    "Promote debug payload colors to project-owned texture/flipbook and visible Niagara outputs only after listener receipt is proven."
+  ]
+}

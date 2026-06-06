@@ -1,0 +1,242 @@
+{
+  "generated_at": "2026-06-06T01:44:17+00:00",
+  "inside_unreal": true,
+  "engine_version": "5.8.0-53629095+++UE5+Release-5.8",
+  "project": {
+    "project_dir": "D:/workspace/ue5-niagara/amara-research/UE58McpProbe/",
+    "project_content_dir": "D:/workspace/ue5-niagara/amara-research/UE58McpProbe/Content/",
+    "project_saved_dir": "D:/workspace/ue5-niagara/amara-research/UE58McpProbe/Saved/"
+  },
+  "mode": "image_plate_2d_fx_probe",
+  "plan_trace_id": "toonfx-20260606-three-shot",
+  "styleboard_id": "toon_xuanhuan_v1",
+  "target_primitive_id": "fx_manga_focus_burst_v1",
+  "target_operation_id": "op_dash_focus_lines",
+  "target_shot": {
+    "shot_id": "shot_010",
+    "sequence": "/Game/Amara/Toon/Sequencer/LS_Shot_010_Dash",
+    "sequence_exists": true,
+    "frame_start": 18,
+    "frame_end": 42,
+    "camera_actor": "CineCam_Dash_010",
+    "bind_mode": "camera_space"
+  },
+  "preview_world": {
+    "asset_path": "/Game/Amara/Toon/Preview/LV_ImagePlate2DFXProbe",
+    "exists": true,
+    "status": "loaded_existing",
+    "actor_count_after_setup": 3,
+    "error": null
+  },
+  "layer_assets": {
+    "layer_id": "image_plate_2d_fx_focus_burst_v1",
+    "material_asset": {
+      "asset_path": "/Game/Amara/Toon/Materials/FX2D/M_MangaFocusBurst2D_Debug",
+      "exists": true,
+      "asset_class": "Material"
+    },
+    "proxy_actor_label": "Amara_Toon_S13_FocusBurst2D_Proxy",
+    "proxy_actor_class": "StaticMeshActor",
+    "proxy_actor_path": "/Game/Amara/Toon/Preview/LV_ImagePlate2DFXProbe.LV_ImagePlate2DFXProbe:PersistentLevel.StaticMeshActor_0",
+    "proxy_actor_spawned": true,
+    "proxy_mesh_source": {
+      "asset_path": "/Engine/BasicShapes/Plane",
+      "exists": true,
+      "source_class": "StaticMesh",
+      "source_policy": "ue_engine_basic_shape_proxy_not_project_owned_art"
+    },
+    "source_policy": {
+      "type": "internal_debug_proxy",
+      "license": "project-owned-material-plus-ue-engine-basic-shape",
+      "registry_id": "AMARA-INTERNAL-UE-IMAGE-PLATE-2D-FX",
+      "redistribution_boundary": "Only the generated material/probe contract is project-owned; the UE engine basic plane is referenced as engine content."
+    }
+  },
+  "api_surface": {
+    "classes": {
+      "EditorLevelLibrary": true,
+      "EditorAssetLibrary": true,
+      "AssetToolsHelpers": true,
+      "MaterialFactoryNew": true,
+      "Material": true,
+      "StaticMeshActor": true,
+      "StaticMeshComponent": true,
+      "MovieScene3DTransformTrack": true,
+      "LevelSequence": true
+    },
+    "methods": {
+      "EditorLevelLibrary.new_level": true,
+      "EditorLevelLibrary.spawn_actor_from_class": true,
+      "EditorLevelLibrary.save_current_level": true,
+      "LevelSequence.add_possessable": true
+    }
+  },
+  "sequence_binding": {
+    "target_sequence": "/Game/Amara/Toon/Sequencer/LS_Shot_010_Dash",
+    "target_sequence_exists": true,
+    "binding_created": true,
+    "binding_id": "<Struct 'Guid' (0x000001C8CD96F4A0) {}>",
+    "binding_display_name": "Amara_Toon_S13_FocusBurst2D_Proxy",
+    "track_created": true,
+    "section_frame_start": 18,
+    "section_frame_end": 42,
+    "binding_strategy": "LevelSequence.add_possessable(proxy_actor)+MovieScene3DTransformTrack",
+    "error": null
+  },
+  "debug_output_policy": {
+    "render_authority": "ue_preview_without_mrq_render",
+    "expected_outputs": [
+      "2d_layer_debug_png",
+      "manifest"
+    ],
+    "manifest_fields": [
+      "trace_id",
+      "styleboard_id",
+      "shot_id",
+      "primitive_id",
+      "layer_id",
+      "material_asset",
+      "proxy_actor_label",
+      "frame_start",
+      "frame_end",
+      "camera_actor",
+      "source_policy"
+    ]
+  },
+  "attempts": [
+    {
+      "operation_id": "image2d_001_preview_world",
+      "capability": "preview_world_create_or_load",
+      "status": "loaded_existing",
+      "evidence_level": "preview_world_asset",
+      "api_surface_used": [
+        "EditorAssetLibrary.make_directory",
+        "EditorLevelLibrary.new_level",
+        "EditorLevelLibrary.load_level",
+        "EditorLevelLibrary.save_current_level"
+      ],
+      "target_asset_path": "/Game/Amara/Toon/Preview/LV_ImagePlate2DFXProbe",
+      "target_asset_exists": true,
+      "details": {
+        "actor_count_after_setup": 3
+      },
+      "blocker": null
+    },
+    {
+      "operation_id": "image2d_002_material",
+      "capability": "project_owned_2d_material_asset",
+      "status": "loaded_existing",
+      "evidence_level": "project_owned_material_asset",
+      "api_surface_used": [
+        "EditorAssetLibrary.make_directory",
+        "AssetTools.create_asset",
+        "MaterialFactoryNew"
+      ],
+      "target_asset_path": "/Game/Amara/Toon/Materials/FX2D/M_MangaFocusBurst2D_Debug",
+      "target_asset_exists": true,
+      "details": {
+        "asset_class": "Material",
+        "setup_notes": [
+          "blend_mode_translucent",
+          "shading_model_unlit",
+          "blend_mode_opaque",
+          "shading_model_unlit",
+          "two_sided_true",
+          "emissive_and_base_color_connected",
+          "opacity_parameter_created",
+          "material_recompiled"
+        ]
+      },
+      "blocker": null
+    },
+    {
+      "operation_id": "image2d_003_proxy_actor",
+      "capability": "image_plate_proxy_actor_spawn",
+      "status": "succeeded",
+      "evidence_level": "project_owned_2d_proxy_actor_spawned",
+      "api_surface_used": [
+        "EditorLevelLibrary.spawn_actor_from_class",
+        "StaticMeshActor",
+        "StaticMeshComponent.set_static_mesh",
+        "StaticMeshComponent.set_material"
+      ],
+      "target_asset_path": "/Game/Amara/Toon/Preview/LV_ImagePlate2DFXProbe",
+      "target_asset_exists": true,
+      "details": {
+        "actor_label": "Amara_Toon_S13_FocusBurst2D_Proxy",
+        "actor_path": "/Game/Amara/Toon/Preview/LV_ImagePlate2DFXProbe.LV_ImagePlate2DFXProbe:PersistentLevel.StaticMeshActor_0",
+        "mesh_path": "/Engine/BasicShapes/Plane",
+        "material_path": "/Game/Amara/Toon/Materials/FX2D/M_MangaFocusBurst2D_Debug"
+      },
+      "blocker": null
+    },
+    {
+      "operation_id": "image2d_004_sequence_binding",
+      "capability": "shot_sequence_layer_binding",
+      "status": "succeeded",
+      "evidence_level": "sequence_binding_created",
+      "api_surface_used": [
+        "LevelSequence.add_possessable",
+        "MovieSceneBindingProxy.add_track(MovieScene3DTransformTrack)",
+        "MovieScene3DTransformTrack.add_section",
+        "MovieSceneSection.set_range"
+      ],
+      "target_asset_path": "/Game/Amara/Toon/Sequencer/LS_Shot_010_Dash",
+      "target_asset_exists": true,
+      "details": {
+        "binding_id": "<Struct 'Guid' (0x000001C8CD96F4A0) {}>",
+        "binding_display_name": "Amara_Toon_S13_FocusBurst2D_Proxy",
+        "track_created": true,
+        "frame_start": 18,
+        "frame_end": 42
+      },
+      "blocker": null
+    },
+    {
+      "operation_id": "image2d_005_debug_manifest_contract",
+      "capability": "debug_manifest_contract",
+      "status": "succeeded",
+      "evidence_level": "debug_manifest_contract_ready",
+      "api_surface_used": [
+        "OperationPlan",
+        "ToonStyleBoard",
+        "AssetPrimitive source policy"
+      ],
+      "target_asset_path": "/Game/Amara/Toon/Sequencer/LS_Shot_010_Dash",
+      "target_asset_exists": true,
+      "details": {
+        "primitive_id": "fx_manga_focus_burst_v1",
+        "operation_id": "op_dash_focus_lines",
+        "layer_id": "image_plate_2d_fx_focus_burst_v1",
+        "expected_outputs": [
+          "2d_layer_debug_png",
+          "manifest"
+        ],
+        "source_policy": {
+          "type": "internal_debug_proxy",
+          "license": "project-owned-material-plus-ue-engine-basic-shape",
+          "registry_id": "AMARA-INTERNAL-UE-IMAGE-PLATE-2D-FX",
+          "redistribution_boundary": "Only the generated material/probe contract is project-owned; the UE engine basic plane is referenced as engine content."
+        }
+      },
+      "blocker": null
+    }
+  ],
+  "summary": {
+    "highest_evidence_level": "project_owned_2d_layer_sequence_bound",
+    "preview_world_exists": true,
+    "material_asset_exists": true,
+    "proxy_actor_spawned": true,
+    "sequence_binding_created": true,
+    "frames_rendered": 0,
+    "conclusion": "S13 created a project-owned 2D FX proxy material, spawned a preview-layer actor, and bound it to the target shot sequence as a manifestable 2D FX layer.",
+    "boundary": "This probe proves a project-owned debug 2D FX layer and sequence binding only. It does not prove Odyssey parity, Image Plate plugin dependency, MRQ output, output hashes, final compositing quality, project-owned Niagara visibility, Sim Cache, Data Channel payloads, or final-frame quality.",
+    "primary_blocker": null
+  },
+  "remaining_gates": [
+    "Render the 2D layer through MRQ/MRG and record output hashes.",
+    "Replace the debug material with a project-owned texture/flipbook or Image Plate source.",
+    "Add layer compositing policy for holdout/stencil/depth behavior.",
+    "Extend the same pattern to sword slash smear and impact flash layers."
+  ]
+}

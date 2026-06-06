@@ -1,0 +1,100 @@
+{
+  "generated_at": "2026-06-05T20:47:14+00:00",
+  "project": {
+    "path": "D:\\workspace\\ue5-niagara\\amara-research\\UE58McpProbe\\UE58McpProbe.uproject",
+    "exists": true,
+    "engine_association": "5.8",
+    "enabled_plugins": [
+      "ModelContextProtocol",
+      "AllToolsets",
+      "SequencerAnimMixerToolset",
+      "MovieRenderPipeline",
+      "NiagaraMRQ"
+    ]
+  },
+  "engine": {
+    "association": "5.8",
+    "installed_directory": "G:\\SteamLibrary\\UE_5.8",
+    "build_version": {
+      "MajorVersion": 5,
+      "MinorVersion": 8,
+      "PatchVersion": 0,
+      "Changelist": 53629095,
+      "CompatibleChangelist": 0,
+      "IsLicenseeVersion": 0,
+      "IsPromotedBuild": 1,
+      "BranchName": "++UE5+Release-5.8"
+    },
+    "unreal_editor": {
+      "path": "G:\\SteamLibrary\\UE_5.8\\Engine\\Binaries\\Win64\\UnrealEditor.exe",
+      "exists": true
+    },
+    "unreal_editor_cmd": {
+      "path": "G:\\SteamLibrary\\UE_5.8\\Engine\\Binaries\\Win64\\UnrealEditor-Cmd.exe",
+      "exists": true
+    }
+  },
+  "engine_plugins": [
+    {
+      "name": "ModelContextProtocol",
+      "enabled_in_project": true,
+      "uplugin_path": "G:\\SteamLibrary\\UE_5.8\\Engine\\Plugins\\Experimental\\ModelContextProtocol\\ModelContextProtocol.uplugin",
+      "exists": true
+    },
+    {
+      "name": "AllToolsets",
+      "enabled_in_project": true,
+      "uplugin_path": "G:\\SteamLibrary\\UE_5.8\\Engine\\Plugins\\Experimental\\Toolsets\\AllToolsets\\AllToolsets.uplugin",
+      "exists": true
+    },
+    {
+      "name": "SequencerAnimMixerToolset",
+      "enabled_in_project": true,
+      "uplugin_path": "G:\\SteamLibrary\\UE_5.8\\Engine\\Plugins\\Experimental\\Toolsets\\SequencerAnimMixerToolset\\SequencerAnimMixerToolset.uplugin",
+      "exists": true
+    },
+    {
+      "name": "MovieRenderPipeline",
+      "enabled_in_project": true,
+      "uplugin_path": "G:\\SteamLibrary\\UE_5.8\\Engine\\Plugins\\MovieScene\\MovieRenderPipeline\\MovieRenderPipeline.uplugin",
+      "exists": true
+    },
+    {
+      "name": "NiagaraMRQ",
+      "enabled_in_project": true,
+      "uplugin_path": "G:\\SteamLibrary\\UE_5.8\\Engine\\Plugins\\FX\\NiagaraMRQ\\NiagaraMRQ.uplugin",
+      "exists": true
+    }
+  ],
+  "latest_log": {
+    "path": "D:\\workspace\\ue5-niagara\\amara-research\\UE58McpProbe\\Saved\\Logs\\UE58McpProbe.log",
+    "exists": true,
+    "last_write_time": "2026-06-06T04:46:11",
+    "signals": {
+      "engine_initialization": false,
+      "model_context_protocol": true,
+      "toolset_registry": true,
+      "movie_render_pipeline_python": true,
+      "cmd_quit": false,
+      "clean_exit": true,
+      "python_script_success": true,
+      "smoke_probe_output": false,
+      "sandbox_apply_output": false,
+      "niagara_placeholder_output": true,
+      "commandlet_result_zero": true
+    },
+    "toolset_registry_count": 45,
+    "error_summary": {
+      "failure_error_count": 0,
+      "game_feature_data_error": false
+    }
+  },
+  "smoke_status": "niagara_placeholders_created",
+  "next_required_gates": [
+    "author_niagara_emitters_and_materials",
+    "bind_primitives_to_sequences",
+    "verify_timeline_presence",
+    "render_mrq_preview",
+    "write_render_manifest_hashes"
+  ]
+}

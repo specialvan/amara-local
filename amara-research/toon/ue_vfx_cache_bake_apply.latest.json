@@ -1,0 +1,100 @@
+{
+  "generated_at": "2026-06-05T21:35:55+00:00",
+  "inside_unreal": true,
+  "engine_version": "5.8.0-53629095+++UE5+Release-5.8",
+  "project": {
+    "project_dir": "D:/workspace/ue5-niagara/amara-research/UE58McpProbe/",
+    "project_content_dir": "D:/workspace/ue5-niagara/amara-research/UE58McpProbe/Content/",
+    "project_saved_dir": "D:/workspace/ue5-niagara/amara-research/UE58McpProbe/Saved/"
+  },
+  "mode": "vfx_cache_bake_apply_report",
+  "plan_trace_id": "toonfx-20260606-three-shot",
+  "source_assets": [
+    {
+      "asset_path": "/Game/Amara/Toon/FX/Niagara/NS_SwordSlashArc_Placeholder",
+      "asset_class": "NiagaraSystem",
+      "exists": true,
+      "role": "placeholder_niagara_system_for_cache_bake_probe"
+    }
+  ],
+  "attempts": [
+    {
+      "operation_id": "cache_bake_001_sim_cache_asset_shell",
+      "capability": "niagara_sim_cache_asset_create",
+      "source_asset_path": "/Game/Amara/Toon/FX/Niagara/NS_SwordSlashArc_Placeholder",
+      "target_asset_path": "/Game/Amara/Toon/FX/CacheBake/NSC_SwordSlashArc_Probe",
+      "target_asset_exists": true,
+      "asset_class": "NiagaraSimCache",
+      "status": "asset_shell_created",
+      "evidence_level": "write_asset_shell",
+      "api_surface_used": [
+        "unreal.NiagaraSimCache",
+        "unreal.NiagaraSimCacheFactoryNew",
+        "unreal.AssetToolsHelpers.get_asset_tools().create_asset"
+      ],
+      "error": null,
+      "notes": [
+        "Creates or loads a NiagaraSimCache asset shell only; it does not record simulation frames."
+      ]
+    },
+    {
+      "operation_id": "cache_bake_002_flipbook_static_mesh_capture",
+      "capability": "niagara_flipbook_static_mesh_capture",
+      "source_asset_path": "/Game/Amara/Toon/FX/Niagara/NS_SwordSlashArc_Placeholder",
+      "target_asset_path": "/Game/Amara/Toon/FX/CacheBake/SM_SwordSlashArc_BakerProbe",
+      "target_asset_exists": false,
+      "asset_class": null,
+      "status": "skipped_runtime_capture_not_attempted",
+      "evidence_level": "api_surface_only",
+      "api_surface_used": [
+        "unreal.NiagaraBakerFunctionLibrary.capture_niagara_to_static_mesh"
+      ],
+      "error": null,
+      "notes": [
+        "The baker capture API is callable, but this commandlet does not create a render world or configured NiagaraComponent.",
+        "Next gate is a controlled preview map with an instantiated component and acceptance image output."
+      ]
+    },
+    {
+      "operation_id": "cache_bake_003_stateless_template_asset",
+      "capability": "lightweight_or_stateless_emitter_template",
+      "source_asset_path": "",
+      "target_asset_path": "/Game/Amara/Toon/FX/CacheBake/NSET_ToonProbe_Template",
+      "target_asset_exists": true,
+      "asset_class": "NiagaraStatelessEmitterTemplate",
+      "status": "asset_shell_created",
+      "evidence_level": "write_asset_shell",
+      "api_surface_used": [
+        "unreal.NiagaraStatelessEmitterTemplateFactoryNew",
+        "unreal.AssetToolsHelpers.get_asset_tools().create_asset"
+      ],
+      "error": null,
+      "notes": [
+        "Tests whether the local UE build can create a stateless/lightweight Niagara template asset shell."
+      ]
+    }
+  ],
+  "summary": {
+    "total_attempts": 3,
+    "asset_shell_or_loaded_assets": 2,
+    "failed_attempts": 0,
+    "skipped_attempts": 1,
+    "highest_evidence_level": "write_asset_shell",
+    "limitations": [
+      "This report proves contained asset-write/API-call behavior only.",
+      "It does not prove populated Sim Cache frames, flipbook textures, visual Niagara emitters, or MRQ render output."
+    ]
+  },
+  "paths": {
+    "report_output": "D:\\workspace\\ue5-niagara\\amara-research\\toon\\ue_vfx_cache_bake_apply.latest.json",
+    "amara_toon_mount": "/Game/Amara/Toon",
+    "target_content_dir": "/Game/Amara/Toon/FX/CacheBake"
+  },
+  "remaining_gates": [
+    "populate_sim_cache_with_recorded_frames",
+    "instantiate_preview_map_niagara_component",
+    "run_flipbook_or_texture_baker_to_output_asset",
+    "bind_cache_or_baked_asset into Sequencer",
+    "render_mrq_acceptance_preview_and_hash_outputs"
+  ]
+}

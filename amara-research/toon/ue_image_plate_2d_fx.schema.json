@@ -1,0 +1,279 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://amara.local/schemas/ue_image_plate_2d_fx.schema.json",
+  "title": "UE Toon 2D FX Layer Probe",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "generated_at",
+    "inside_unreal",
+    "engine_version",
+    "project",
+    "mode",
+    "plan_trace_id",
+    "styleboard_id",
+    "target_primitive_id",
+    "target_operation_id",
+    "target_shot",
+    "preview_world",
+    "layer_assets",
+    "api_surface",
+    "sequence_binding",
+    "debug_output_policy",
+    "attempts",
+    "summary",
+    "remaining_gates"
+  ],
+  "properties": {
+    "generated_at": { "type": "string", "minLength": 1 },
+    "inside_unreal": { "type": "boolean" },
+    "engine_version": { "type": "string", "minLength": 1 },
+    "project": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["project_dir", "project_content_dir", "project_saved_dir"],
+      "properties": {
+        "project_dir": { "type": "string", "minLength": 1 },
+        "project_content_dir": { "type": "string", "minLength": 1 },
+        "project_saved_dir": { "type": "string", "minLength": 1 }
+      }
+    },
+    "mode": { "const": "image_plate_2d_fx_probe" },
+    "plan_trace_id": { "type": "string", "minLength": 1 },
+    "styleboard_id": { "type": "string", "minLength": 1 },
+    "target_primitive_id": { "type": "string", "minLength": 1 },
+    "target_operation_id": { "type": "string", "minLength": 1 },
+    "target_shot": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "shot_id",
+        "sequence",
+        "sequence_exists",
+        "frame_start",
+        "frame_end",
+        "camera_actor",
+        "bind_mode"
+      ],
+      "properties": {
+        "shot_id": { "type": "string", "minLength": 1 },
+        "sequence": { "type": "string", "minLength": 1 },
+        "sequence_exists": { "type": "boolean" },
+        "frame_start": { "type": "integer", "minimum": 0 },
+        "frame_end": { "type": "integer", "minimum": 0 },
+        "camera_actor": { "type": "string", "minLength": 1 },
+        "bind_mode": { "type": "string", "minLength": 1 }
+      }
+    },
+    "preview_world": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["asset_path", "exists", "status", "actor_count_after_setup", "error"],
+      "properties": {
+        "asset_path": { "type": "string", "minLength": 1 },
+        "exists": { "type": "boolean" },
+        "status": { "type": "string", "minLength": 1 },
+        "actor_count_after_setup": { "type": "integer", "minimum": 0 },
+        "error": { "type": ["string", "null"] }
+      }
+    },
+    "layer_assets": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "layer_id",
+        "material_asset",
+        "proxy_actor_label",
+        "proxy_actor_class",
+        "proxy_actor_path",
+        "proxy_actor_spawned",
+        "proxy_mesh_source",
+        "source_policy"
+      ],
+      "properties": {
+        "layer_id": { "type": "string", "minLength": 1 },
+        "material_asset": { "$ref": "#/$defs/asset_ref" },
+        "proxy_actor_label": { "type": "string", "minLength": 1 },
+        "proxy_actor_class": { "type": ["string", "null"] },
+        "proxy_actor_path": { "type": ["string", "null"] },
+        "proxy_actor_spawned": { "type": "boolean" },
+        "proxy_mesh_source": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": ["asset_path", "exists", "source_class", "source_policy"],
+          "properties": {
+            "asset_path": { "type": "string", "minLength": 1 },
+            "exists": { "type": "boolean" },
+            "source_class": { "type": ["string", "null"] },
+            "source_policy": { "type": "string", "minLength": 1 }
+          }
+        },
+        "source_policy": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": ["type", "license", "registry_id", "redistribution_boundary"],
+          "properties": {
+            "type": { "type": "string", "minLength": 1 },
+            "license": { "type": "string", "minLength": 1 },
+            "registry_id": { "type": "string", "minLength": 1 },
+            "redistribution_boundary": { "type": "string", "minLength": 1 }
+          }
+        }
+      }
+    },
+    "api_surface": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["classes", "methods"],
+      "properties": {
+        "classes": {
+          "type": "object",
+          "additionalProperties": { "type": "boolean" }
+        },
+        "methods": {
+          "type": "object",
+          "additionalProperties": { "type": "boolean" }
+        }
+      }
+    },
+    "sequence_binding": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "target_sequence",
+        "target_sequence_exists",
+        "binding_created",
+        "binding_id",
+        "binding_display_name",
+        "track_created",
+        "section_frame_start",
+        "section_frame_end",
+        "binding_strategy",
+        "error"
+      ],
+      "properties": {
+        "target_sequence": { "type": "string", "minLength": 1 },
+        "target_sequence_exists": { "type": "boolean" },
+        "binding_created": { "type": "boolean" },
+        "binding_id": { "type": ["string", "null"] },
+        "binding_display_name": { "type": ["string", "null"] },
+        "track_created": { "type": "boolean" },
+        "section_frame_start": { "type": "integer", "minimum": 0 },
+        "section_frame_end": { "type": "integer", "minimum": 0 },
+        "binding_strategy": { "type": "string", "minLength": 1 },
+        "error": { "type": ["string", "null"] }
+      }
+    },
+    "debug_output_policy": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["render_authority", "expected_outputs", "manifest_fields"],
+      "properties": {
+        "render_authority": { "type": "string", "minLength": 1 },
+        "expected_outputs": {
+          "type": "array",
+          "minItems": 1,
+          "items": { "type": "string", "minLength": 1 }
+        },
+        "manifest_fields": {
+          "type": "array",
+          "minItems": 1,
+          "items": { "type": "string", "minLength": 1 }
+        }
+      }
+    },
+    "attempts": {
+      "type": "array",
+      "minItems": 1,
+      "items": { "$ref": "#/$defs/attempt" }
+    },
+    "summary": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "highest_evidence_level",
+        "preview_world_exists",
+        "material_asset_exists",
+        "proxy_actor_spawned",
+        "sequence_binding_created",
+        "frames_rendered",
+        "conclusion",
+        "boundary",
+        "primary_blocker"
+      ],
+      "properties": {
+        "highest_evidence_level": {
+          "enum": [
+            "project_owned_2d_layer_sequence_bound",
+            "project_owned_2d_layer_actor_spawned",
+            "image_plate_2d_fx_blocked"
+          ]
+        },
+        "preview_world_exists": { "type": "boolean" },
+        "material_asset_exists": { "type": "boolean" },
+        "proxy_actor_spawned": { "type": "boolean" },
+        "sequence_binding_created": { "type": "boolean" },
+        "frames_rendered": { "type": "integer", "minimum": 0 },
+        "conclusion": { "type": "string", "minLength": 1 },
+        "boundary": { "type": "string", "minLength": 1 },
+        "primary_blocker": { "type": ["string", "null"] }
+      }
+    },
+    "remaining_gates": {
+      "type": "array",
+      "items": { "type": "string", "minLength": 1 }
+    }
+  },
+  "$defs": {
+    "asset_ref": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["asset_path", "exists", "asset_class"],
+      "properties": {
+        "asset_path": { "type": "string", "minLength": 1 },
+        "exists": { "type": "boolean" },
+        "asset_class": { "type": ["string", "null"] }
+      }
+    },
+    "attempt": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "operation_id",
+        "capability",
+        "status",
+        "evidence_level",
+        "api_surface_used",
+        "target_asset_path",
+        "target_asset_exists",
+        "details",
+        "blocker"
+      ],
+      "properties": {
+        "operation_id": { "type": "string", "minLength": 1 },
+        "capability": { "type": "string", "minLength": 1 },
+        "status": {
+          "enum": [
+            "created",
+            "loaded_existing",
+            "succeeded",
+            "skipped_precondition_missing",
+            "failed"
+          ]
+        },
+        "evidence_level": { "type": "string", "minLength": 1 },
+        "api_surface_used": {
+          "type": "array",
+          "items": { "type": "string", "minLength": 1 }
+        },
+        "target_asset_path": { "type": ["string", "null"] },
+        "target_asset_exists": { "type": ["boolean", "null"] },
+        "details": {
+          "type": "object",
+          "additionalProperties": true
+        },
+        "blocker": { "type": ["string", "null"] }
+      }
+    }
+  }
+}

@@ -1,0 +1,201 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://amara.local/schemas/ue_vfx_preview_capture.schema.json",
+  "title": "UE Toon VFX Preview Capture Report",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "generated_at",
+    "inside_unreal",
+    "engine_version",
+    "project",
+    "mode",
+    "plan_trace_id",
+    "preview_world",
+    "source_assets",
+    "attempts",
+    "summary",
+    "paths",
+    "remaining_gates"
+  ],
+  "properties": {
+    "generated_at": { "type": "string" },
+    "inside_unreal": { "const": true },
+    "engine_version": { "type": "string" },
+    "project": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["project_dir", "project_content_dir", "project_saved_dir"],
+      "properties": {
+        "project_dir": { "type": "string" },
+        "project_content_dir": { "type": "string" },
+        "project_saved_dir": { "type": "string" }
+      }
+    },
+    "mode": { "const": "vfx_preview_capture_report" },
+    "plan_trace_id": { "type": "string", "minLength": 1 },
+    "preview_world": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["asset_path", "exists", "status", "actor_count_after_setup", "error"],
+      "properties": {
+        "asset_path": { "type": "string", "minLength": 1 },
+        "exists": { "type": "boolean" },
+        "status": { "enum": ["created", "loaded_existing", "failed"] },
+        "actor_count_after_setup": { "type": "integer", "minimum": 0 },
+        "error": { "type": ["string", "null"] }
+      }
+    },
+    "source_assets": {
+      "type": "array",
+      "minItems": 1,
+      "items": { "$ref": "#/$defs/source_asset" }
+    },
+    "attempts": {
+      "type": "array",
+      "minItems": 4,
+      "items": { "$ref": "#/$defs/attempt" }
+    },
+    "summary": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "total_attempts",
+        "preview_world_exists",
+        "component_spawned",
+        "cache_frame_count",
+        "failed_attempts",
+        "skipped_attempts",
+        "highest_evidence_level",
+        "limitations"
+      ],
+      "properties": {
+        "total_attempts": { "type": "integer", "minimum": 0 },
+        "preview_world_exists": { "type": "boolean" },
+        "component_spawned": { "type": "boolean" },
+        "cache_frame_count": { "type": ["integer", "null"], "minimum": 0 },
+        "failed_attempts": { "type": "integer", "minimum": 0 },
+        "skipped_attempts": { "type": "integer", "minimum": 0 },
+        "highest_evidence_level": {
+          "enum": [
+            "populated_cache_frames",
+            "cache_capture_attempted",
+            "simulation_advanced",
+            "component_spawned",
+            "preview_world_asset",
+            "api_call_failed",
+            "precondition_missing"
+          ]
+        },
+        "limitations": {
+          "type": "array",
+          "items": { "type": "string", "minLength": 1 }
+        }
+      }
+    },
+    "paths": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["report_output", "amara_toon_mount", "preview_world", "target_content_dir"],
+      "properties": {
+        "report_output": { "type": "string" },
+        "amara_toon_mount": { "type": "string" },
+        "preview_world": { "type": "string" },
+        "target_content_dir": { "type": "string" }
+      }
+    },
+    "remaining_gates": {
+      "type": "array",
+      "items": { "type": "string", "minLength": 1 }
+    }
+  },
+  "$defs": {
+    "source_asset": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["asset_path", "asset_class", "exists", "role"],
+      "properties": {
+        "asset_path": { "type": "string", "minLength": 1 },
+        "asset_class": { "type": ["string", "null"] },
+        "exists": { "type": "boolean" },
+        "role": { "type": "string", "minLength": 1 }
+      }
+    },
+    "attempt": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "operation_id",
+        "capability",
+        "source_asset_path",
+        "target_asset_path",
+        "target_asset_exists",
+        "asset_class",
+        "status",
+        "evidence_level",
+        "api_surface_used",
+        "actor_label",
+        "component_path",
+        "frame_count_before",
+        "frame_count_after",
+        "cache_valid",
+        "error",
+        "notes"
+      ],
+      "properties": {
+        "operation_id": { "type": "string", "minLength": 1 },
+        "capability": {
+          "enum": [
+            "preview_world_create_or_load",
+            "niagara_component_spawn_and_tick",
+            "niagara_sim_cache_populate_attempt",
+            "niagara_flipbook_capture_attempt"
+          ]
+        },
+        "source_asset_path": { "type": "string" },
+        "target_asset_path": { "type": "string" },
+        "target_asset_exists": { "type": "boolean" },
+        "asset_class": { "type": ["string", "null"] },
+        "status": {
+          "enum": [
+            "created",
+            "loaded_existing",
+            "spawned_component",
+            "advanced_simulation",
+            "captured_frames",
+            "capture_returned_false",
+            "capture_requested",
+            "failed_with_error",
+            "skipped_api_missing",
+            "skipped_precondition_missing"
+          ]
+        },
+        "evidence_level": {
+          "enum": [
+            "populated_cache_frames",
+            "cache_capture_attempted",
+            "simulation_advanced",
+            "component_spawned",
+            "preview_world_asset",
+            "api_call_failed",
+            "precondition_missing"
+          ]
+        },
+        "api_surface_used": {
+          "type": "array",
+          "items": { "type": "string", "minLength": 1 }
+        },
+        "actor_label": { "type": ["string", "null"] },
+        "component_path": { "type": ["string", "null"] },
+        "frame_count_before": { "type": ["integer", "null"], "minimum": 0 },
+        "frame_count_after": { "type": ["integer", "null"], "minimum": 0 },
+        "cache_valid": { "type": ["boolean", "null"] },
+        "error": { "type": ["string", "null"] },
+        "notes": {
+          "type": "array",
+          "items": { "type": "string", "minLength": 1 }
+        }
+      }
+    }
+  }
+}

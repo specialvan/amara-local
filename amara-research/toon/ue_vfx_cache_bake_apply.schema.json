@@ -1,0 +1,152 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://amara.local/schemas/ue_vfx_cache_bake_apply.schema.json",
+  "title": "UE Toon VFX Cache/Bake Apply Report",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "generated_at",
+    "inside_unreal",
+    "engine_version",
+    "project",
+    "mode",
+    "plan_trace_id",
+    "source_assets",
+    "attempts",
+    "summary",
+    "paths",
+    "remaining_gates"
+  ],
+  "properties": {
+    "generated_at": { "type": "string" },
+    "inside_unreal": { "const": true },
+    "engine_version": { "type": "string" },
+    "project": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["project_dir", "project_content_dir", "project_saved_dir"],
+      "properties": {
+        "project_dir": { "type": "string" },
+        "project_content_dir": { "type": "string" },
+        "project_saved_dir": { "type": "string" }
+      }
+    },
+    "mode": { "const": "vfx_cache_bake_apply_report" },
+    "plan_trace_id": { "type": "string", "minLength": 1 },
+    "source_assets": {
+      "type": "array",
+      "minItems": 1,
+      "items": { "$ref": "#/$defs/source_asset" }
+    },
+    "attempts": {
+      "type": "array",
+      "minItems": 3,
+      "items": { "$ref": "#/$defs/attempt" }
+    },
+    "summary": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "total_attempts",
+        "asset_shell_or_loaded_assets",
+        "failed_attempts",
+        "skipped_attempts",
+        "highest_evidence_level",
+        "limitations"
+      ],
+      "properties": {
+        "total_attempts": { "type": "integer", "minimum": 0 },
+        "asset_shell_or_loaded_assets": { "type": "integer", "minimum": 0 },
+        "failed_attempts": { "type": "integer", "minimum": 0 },
+        "skipped_attempts": { "type": "integer", "minimum": 0 },
+        "highest_evidence_level": {
+          "enum": ["write_asset_shell", "api_call_failed", "api_surface_only", "precondition_missing"]
+        },
+        "limitations": {
+          "type": "array",
+          "items": { "type": "string", "minLength": 1 }
+        }
+      }
+    },
+    "paths": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["report_output", "amara_toon_mount", "target_content_dir"],
+      "properties": {
+        "report_output": { "type": "string" },
+        "amara_toon_mount": { "type": "string" },
+        "target_content_dir": { "type": "string" }
+      }
+    },
+    "remaining_gates": {
+      "type": "array",
+      "items": { "type": "string", "minLength": 1 }
+    }
+  },
+  "$defs": {
+    "source_asset": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["asset_path", "asset_class", "exists", "role"],
+      "properties": {
+        "asset_path": { "type": "string", "minLength": 1 },
+        "asset_class": { "type": ["string", "null"] },
+        "exists": { "type": "boolean" },
+        "role": { "type": "string", "minLength": 1 }
+      }
+    },
+    "attempt": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "operation_id",
+        "capability",
+        "source_asset_path",
+        "target_asset_path",
+        "target_asset_exists",
+        "asset_class",
+        "status",
+        "evidence_level",
+        "api_surface_used",
+        "error",
+        "notes"
+      ],
+      "properties": {
+        "operation_id": { "type": "string", "minLength": 1 },
+        "capability": {
+          "enum": [
+            "niagara_sim_cache_asset_create",
+            "niagara_flipbook_static_mesh_capture",
+            "lightweight_or_stateless_emitter_template"
+          ]
+        },
+        "source_asset_path": { "type": "string" },
+        "target_asset_path": { "type": "string" },
+        "target_asset_exists": { "type": "boolean" },
+        "asset_class": { "type": ["string", "null"] },
+        "status": {
+          "enum": [
+            "asset_shell_created",
+            "loaded_existing_asset",
+            "failed_with_error",
+            "skipped_api_missing",
+            "skipped_precondition_missing",
+            "skipped_runtime_capture_not_attempted"
+          ]
+        },
+        "evidence_level": {
+          "enum": ["write_asset_shell", "api_call_failed", "api_surface_only", "precondition_missing"]
+        },
+        "api_surface_used": {
+          "type": "array",
+          "items": { "type": "string", "minLength": 1 }
+        },
+        "error": { "type": ["string", "null"] },
+        "notes": {
+          "type": "array",
+          "items": { "type": "string", "minLength": 1 }
+        }
+      }
+    }
+  }
+}

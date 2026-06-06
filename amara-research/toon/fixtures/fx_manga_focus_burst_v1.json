@@ -1,0 +1,43 @@
+{
+  "primitive_id": "fx_manga_focus_burst_v1",
+  "kind": "niagara_fx",
+  "version": "0.1.0",
+  "reproduction_level": "R0",
+  "ue_asset_path": "/Game/Amara/Toon/FX/Niagara/NS_MangaFocusBurst",
+  "description": "Project-owned camera-space manga focus burst primitive for speed-line emphasis shots.",
+  "inputs": {
+    "palette": {
+      "type": "enum",
+      "required": true,
+      "default": "white_blue",
+      "enum": ["cyan_gold", "crimson_black", "white_blue"],
+      "description": "Style palette applied to line cards and flash material."
+    },
+    "line_count": {
+      "type": "integer",
+      "required": true,
+      "default": 64,
+      "description": "Number of radial focus lines."
+    },
+    "focus_bias": {
+      "type": "number",
+      "required": true,
+      "default": 0.35,
+      "description": "Normalized screen-space focus bias away from center."
+    }
+  },
+  "source": {
+    "source_type": "internal",
+    "license_class": "project_owned",
+    "evidence_id": "AMARA-INTERNAL-FX-MANGA-FOCUS-BURST",
+    "live_apply_allowed": true,
+    "redistribution_allowed": true,
+    "notes": "Original project primitive for validating camera-space toon VFX composition."
+  },
+  "acceptance": {
+    "preview_level": "/Game/Amara/Toon/FX/Preview/LV_FXPrimitivePreview",
+    "mrq_preset": "/Game/Amara/Toon/Render/MRQ_ToonPreview",
+    "expected_outputs": ["preview_png", "manifest", "rollback_entry", "thumbnail"],
+    "max_preview_seconds": 30
+  }
+}

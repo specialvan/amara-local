@@ -1,0 +1,136 @@
+{
+  "generated_at": "2026-06-05T23:03:24Z",
+  "inside_unreal": false,
+  "engine_version": "UE 5.8",
+  "project": {
+    "project_dir": "D:/workspace/ue5-niagara/amara-research/UE58McpProbe/",
+    "project_content_dir": "D:/workspace/ue5-niagara/amara-research/UE58McpProbe/Content/",
+    "project_saved_dir": "D:/workspace/ue5-niagara/amara-research/UE58McpProbe/Saved/"
+  },
+  "mode": "niagara_project_system_wrapper_probe",
+  "plan_trace_id": "toonfx-20260606-three-shot",
+  "plugin": {
+    "name": "AmaraToonNiagaraAuthoring",
+    "project_plugin_path": "UE58McpProbe/Plugins/AmaraToonNiagaraAuthoring",
+    "module_name": "AmaraToonNiagaraAuthoring",
+    "python_class_available": false,
+    "python_function_available": false,
+    "python_class_names": []
+  },
+  "target_paths": {
+    "asset_directory": "/Game/Amara/Toon/FX/NiagaraAuthoring",
+    "emitter_asset": "/Game/Amara/Toon/FX/NiagaraAuthoring/NE_SwordSlashArc_ProjectOwnedProbe",
+    "system_asset": "/Game/Amara/Toon/FX/NiagaraAuthoring/NS_SwordSlashArc_ProjectSystemWrapperProbe"
+  },
+  "api_surface": {
+    "classes": {
+      "AmaraToonNiagaraAuthoringBPLibrary": {
+        "exists": false,
+        "methods": [],
+        "properties": []
+      },
+      "NiagaraEmitter": {
+        "exists": false,
+        "methods": [],
+        "properties": []
+      },
+      "NiagaraSystem": {
+        "exists": false,
+        "methods": [],
+        "properties": []
+      }
+    },
+    "wrapper_result_raw": null,
+    "source_code_reference": {
+      "plugin_uplugin": "UE58McpProbe/Plugins/AmaraToonNiagaraAuthoring/AmaraToonNiagaraAuthoring.uplugin",
+      "plugin_build_cs": "UE58McpProbe/Plugins/AmaraToonNiagaraAuthoring/Source/AmaraToonNiagaraAuthoring/AmaraToonNiagaraAuthoring.Build.cs",
+      "plugin_library_cpp": "UE58McpProbe/Plugins/AmaraToonNiagaraAuthoring/Source/AmaraToonNiagaraAuthoring/Private/AmaraToonNiagaraAuthoringBPLibrary.cpp",
+      "niagara_editor_utility_header": "Engine/Plugins/FX/Niagara/Source/NiagaraEditor/Public/NiagaraEditorUtilities.h",
+      "important_cxx_paths": [
+        "FNiagaraEditorUtilities::AddEmitterToSystem is callable from an editor module with NiagaraEditor dependency.",
+        "UNiagaraSystem::GetNumEmitters is public C++ but not exposed to Python in S10.",
+        "UNiagaraSystem::RequestCompile and WaitForCompilationComplete are public C++ but not exposed to Python in S10.",
+        "The local UE 5.8 build cannot compile the wrapper until a non-banned MSVC or clang-cl toolchain is installed."
+      ]
+    }
+  },
+  "attempts": [
+    {
+      "operation_id": "wrapper_004_plugin_available",
+      "capability": "project_authoring_plugin_available",
+      "status": "failed",
+      "api_surface_used": [
+        "UnrealBuildTool"
+      ],
+      "target_asset_path": null,
+      "target_asset_exists": null,
+      "details": {
+        "build_command": "G:/SteamLibrary/UE_5.8/Engine/Build/BatchFiles/Build.bat UE58McpProbeEditor Win64 Development -Project=D:/workspace/ue5-niagara/amara-research/UE58McpProbe/UE58McpProbe.uproject -WaitMutex",
+        "exit_code": 1,
+        "toolchain_scan": {
+          "vswhere_paths": [
+            "C:/Program Files (x86)/Microsoft Visual Studio/2019/BuildTools",
+            "D:/vs2022"
+          ],
+          "installed_msvc_versions": [
+            "D:/vs2022/VC/Tools/MSVC/14.43.34808"
+          ],
+          "clang_cl_found": false
+        },
+        "ubt_log_excerpt": [
+          "Visual Studio is installed, but is out of date or missing a valid C++ toolchain (minimum version 14.38.33130, preferred version 14.50.35717).",
+          "UnrealBuildTool has banned the MSVC 14.40.0-14.43.99999 toolchains due to compiler issues.",
+          "Please install a different toolchain such as 14.50.35717."
+        ]
+      },
+      "blocker": "UnrealBuildTool rejected the installed MSVC 14.43.34808 toolchain; UE 5.8 requires a non-banned C++ toolchain such as MSVC 14.50.35717 or a usable clang-cl setup before the S11 editor wrapper can compile."
+    },
+    {
+      "operation_id": "wrapper_005_add_emitter",
+      "capability": "wrapper_add_emitter_to_system",
+      "status": "skipped_api_not_exposed",
+      "api_surface_used": [],
+      "target_asset_path": "/Game/Amara/Toon/FX/NiagaraAuthoring/NS_SwordSlashArc_ProjectSystemWrapperProbe",
+      "target_asset_exists": false,
+      "details": {
+        "reason": "The project editor plugin did not compile, so Unreal Python could not expose the wrapper function."
+      },
+      "blocker": "Wrapper function is unavailable because the local C++ plugin build is blocked by the MSVC toolchain."
+    },
+    {
+      "operation_id": "wrapper_006_compile_readiness",
+      "capability": "wrapper_compile_readiness",
+      "status": "skipped_api_not_exposed",
+      "api_surface_used": [],
+      "target_asset_path": "/Game/Amara/Toon/FX/NiagaraAuthoring/NS_SwordSlashArc_ProjectSystemWrapperProbe",
+      "target_asset_exists": false,
+      "details": {
+        "reason": "No wrapper result was available for compile/readiness evidence."
+      },
+      "blocker": "No wrapper result was available because the local C++ plugin build is blocked by the MSVC toolchain."
+    }
+  ],
+  "summary": {
+    "project_owned_emitter_asset_exists": true,
+    "project_owned_system_asset_exists": false,
+    "system_emitter_count_before": null,
+    "system_emitter_count_after": null,
+    "system_contains_project_owned_emitter": null,
+    "added_handle_guid": null,
+    "emitter_version_guid": null,
+    "compile_requested": null,
+    "compile_waited": null,
+    "is_ready_to_run_after": null,
+    "highest_evidence_level": "wrapper_build_blocked",
+    "conclusion": "S11 source wrapper was authored, but local verification is blocked before editor startup because UnrealBuildTool rejects the installed MSVC 14.43 toolchain.",
+    "boundary": "This report does not prove a compiled wrapper, a project-owned populated NiagaraSystem, visible toon FX, Sim Cache frames, Baker output, Sequencer binding, Data Channel payload, rollback manifest, or MRQ render.",
+    "primary_blocker": "UnrealBuildTool rejected the installed MSVC 14.43.34808 toolchain; UE 5.8 requires a non-banned C++ toolchain such as MSVC 14.50.35717 or a usable clang-cl setup before the S11 editor wrapper can compile."
+  },
+  "remaining_gates": [
+    "Install or point UBT at a UE 5.8-supported C++ toolchain, then enable and build AmaraToonNiagaraAuthoring.",
+    "Run toon/ue_scripts/toon_probe_project_system_wrapper.py inside Unreal and replace this blocker report with inside_unreal=true evidence.",
+    "Upgrade the project-owned system from default emitter handle to visible toon slash graph.",
+    "Verify editor-environment/D3D12 Sim Cache frames for the project-owned system.",
+    "Bind the project-owned system/cache into Sequencer and record MRQ preview manifest."
+  ]
+}

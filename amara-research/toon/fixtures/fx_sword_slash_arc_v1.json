@@ -1,0 +1,61 @@
+{
+  "primitive_id": "fx_sword_slash_arc_v1",
+  "kind": "niagara_fx",
+  "version": "0.1.0",
+  "reproduction_level": "R0",
+  "ue_asset_path": "/Game/Amara/Toon/FX/Niagara/NS_SwordSlashArc",
+  "description": "Project-owned Niagara sword slash arc primitive for socket-bound anime action shots.",
+  "inputs": {
+    "socket": {
+      "type": "socket",
+      "required": true,
+      "default": "weapon_tip_r",
+      "description": "Socket used as the slash origin."
+    },
+    "palette": {
+      "type": "enum",
+      "required": true,
+      "default": "cyan_gold",
+      "enum": ["cyan_gold", "crimson_black", "white_blue"],
+      "description": "Style palette applied to slash material and sparks."
+    },
+    "arc_angle": {
+      "type": "number",
+      "required": true,
+      "default": 130,
+      "description": "Slash arc angle in degrees."
+    },
+    "width": {
+      "type": "number",
+      "required": true,
+      "default": 36,
+      "description": "Visual ribbon width in Unreal units."
+    },
+    "emissive": {
+      "type": "number",
+      "required": true,
+      "default": 8,
+      "description": "Emissive multiplier before MRQ bloom clamp."
+    },
+    "spawn_hit": {
+      "type": "boolean",
+      "required": false,
+      "default": true,
+      "description": "Whether this primitive should trigger a linked impact primitive."
+    }
+  },
+  "source": {
+    "source_type": "internal",
+    "license_class": "project_owned",
+    "evidence_id": "AMARA-INTERNAL-FX-SWORD-SLASH-ARC",
+    "live_apply_allowed": true,
+    "redistribution_allowed": true,
+    "notes": "Original project primitive; may use public technique references but no copied third-party source assets."
+  },
+  "acceptance": {
+    "preview_level": "/Game/Amara/Toon/FX/Preview/LV_FXPrimitivePreview",
+    "mrq_preset": "/Game/Amara/Toon/Render/MRQ_ToonPreview",
+    "expected_outputs": ["preview_png", "manifest", "rollback_entry", "thumbnail"],
+    "max_preview_seconds": 30
+  }
+}

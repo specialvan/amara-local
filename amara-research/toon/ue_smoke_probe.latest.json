@@ -1,0 +1,27 @@
+{
+  "generated_at": "2026-06-05T20:32:14+00:00",
+  "inside_unreal": true,
+  "engine_version": {
+    "ok": true,
+    "value": "5.8.0-53629095+++UE5+Release-5.8"
+  },
+  "project": {
+    "project_dir": "D:/workspace/ue5-niagara/amara-research/UE58McpProbe/",
+    "project_content_dir": "D:/workspace/ue5-niagara/amara-research/UE58McpProbe/Content/",
+    "project_saved_dir": "D:/workspace/ue5-niagara/amara-research/UE58McpProbe/Saved/"
+  },
+  "python_surfaces": {
+    "LevelSequence": true,
+    "MoviePipelineQueue": true,
+    "MoviePipelineQueueEngineSubsystem": true,
+    "NiagaraSystem": true,
+    "NiagaraComponent": true,
+    "AssetToolsHelpers": true,
+    "EditorAssetLibrary": true,
+    "EditorLevelLibrary": true
+  },
+  "paths": {
+    "amara_toon_mount": "/Game/Amara/Toon",
+    "probe_output": "D:\\workspace\\ue5-niagara\\amara-research\\toon\\ue_smoke_probe.latest.json"
+  }
+}

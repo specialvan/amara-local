@@ -1,0 +1,160 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "urn:amara:schemas:toon:toon_reproduction_manifest",
+  "title": "Toon Reproduction Manifest",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "trace_id",
+    "mode",
+    "created_at",
+    "ue_project",
+    "operation_plan",
+    "primitives",
+    "gates",
+    "outputs",
+    "rollback"
+  ],
+  "properties": {
+    "trace_id": {
+      "type": "string",
+      "minLength": 8
+    },
+    "mode": {
+      "type": "string",
+      "enum": ["dry_run", "live_apply", "render_preview"]
+    },
+    "created_at": {
+      "type": "string",
+      "format": "date-time"
+    },
+    "ue_project": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["project_path", "engine_version"],
+      "properties": {
+        "project_path": {
+          "type": "string",
+          "minLength": 1
+        },
+        "engine_version": {
+          "type": "string",
+          "minLength": 1
+        },
+        "backend": {
+          "type": "string"
+        }
+      }
+    },
+    "operation_plan": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["path", "hash"],
+      "properties": {
+        "path": {
+          "type": "string"
+        },
+        "hash": {
+          "type": "string",
+          "minLength": 8
+        }
+      }
+    },
+    "primitives": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": ["primitive_id", "kind", "ue_asset_path", "license_class", "live_apply_allowed"],
+        "properties": {
+          "primitive_id": {
+            "type": "string"
+          },
+          "kind": {
+            "type": "string"
+          },
+          "ue_asset_path": {
+            "type": "string"
+          },
+          "license_class": {
+            "type": "string"
+          },
+          "live_apply_allowed": {
+            "type": "boolean"
+          },
+          "source_evidence_id": {
+            "type": "string"
+          }
+        }
+      },
+      "minItems": 1
+    },
+    "gates": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": ["gate_id", "status"],
+        "properties": {
+          "gate_id": {
+            "type": "string"
+          },
+          "status": {
+            "type": "string",
+            "enum": ["pass", "fail", "warn", "skipped"]
+          },
+          "message": {
+            "type": "string"
+          }
+        }
+      },
+      "minItems": 1
+    },
+    "outputs": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": ["output_type", "path"],
+        "properties": {
+          "output_type": {
+            "type": "string",
+            "enum": ["level_sequence", "niagara_system", "material_instance", "mrq_render", "manifest", "report"]
+          },
+          "path": {
+            "type": "string"
+          },
+          "hash": {
+            "type": "string"
+          },
+          "frame_start": {
+            "type": "integer"
+          },
+          "frame_end": {
+            "type": "integer"
+          }
+        }
+      }
+    },
+    "rollback": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": ["action", "path"],
+        "properties": {
+          "action": {
+            "type": "string",
+            "enum": ["delete_asset", "restore_asset", "restore_setting", "remove_sequence_track"]
+          },
+          "path": {
+            "type": "string"
+          },
+          "previous_hash": {
+            "type": "string"
+          }
+        }
+      }
+    }
+  }
+}

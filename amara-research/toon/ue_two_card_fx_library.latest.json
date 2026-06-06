@@ -1,0 +1,749 @@
+{
+  "generated_at": "2026-06-06T03:24:21+00:00",
+  "inside_unreal": true,
+  "engine_version": "5.8.0-53629095+++UE5+Release-5.8",
+  "mode": "two_card_fx_library_probe",
+  "plan_trace_id": "toonfx-20260606-three-shot",
+  "styleboard_id": "toon_xuanhuan_v1",
+  "target_primitive_ids": [
+    "fx_manga_focus_burst_v1",
+    "fx_sword_slash_arc_v1"
+  ],
+  "source_reports": {
+    "s17_mrq_commandline": {
+      "path": "D:/workspace/ue5-niagara/amara-research/toon/ue_mrq_commandline_preview_hash.latest.json",
+      "exists": true,
+      "evidence_level": "mrq_commandline_preview_render_hashes"
+    }
+  },
+  "render_level": {
+    "asset_path": "/Game/Amara/Toon/Preview/LV_TwoCardFXLibraryProbe",
+    "exists": true,
+    "status": "loaded_existing",
+    "actor_count_after_load": 3
+  },
+  "render_sequence": {
+    "asset_path": "/Game/Amara/Toon/Sequencer/LS_S19_TwoCardFXLibraryProbe",
+    "exists": true,
+    "created_or_loaded": "recreated",
+    "frame_start": 0,
+    "frame_end": 1,
+    "camera_actor_label": "Amara_Toon_S19_RenderCam",
+    "camera_cut_created": true,
+    "card_binding_count": 2
+  },
+  "camera": {
+    "label": "Amara_Toon_S19_RenderCam",
+    "path": "/Game/Amara/Toon/Preview/LV_TwoCardFXLibraryProbe.LV_TwoCardFXLibraryProbe:PersistentLevel.CineCameraActor_0",
+    "class": "CineCameraActor",
+    "location": {
+      "x": 0.0,
+      "y": 0.0,
+      "z": 920.0
+    },
+    "rotation": {
+      "pitch": -90.0,
+      "yaw": 0.0,
+      "roll": 0.0
+    },
+    "spawned": true
+  },
+  "cards": [
+    {
+      "primitive_id": "fx_manga_focus_burst_v1",
+      "operation_id": "op_dash_focus_lines",
+      "requested_operation_id": "op_dash_focus_lines",
+      "card_id": "focus_burst_card",
+      "color_region": "cyan_focus",
+      "frame_range": {
+        "start": 18,
+        "end": 42
+      },
+      "material_asset": {
+        "asset_path": "/Game/Amara/Toon/Materials/FX2D/M_MangaFocusBurst2D_Debug",
+        "exists": true,
+        "asset_class": "Material",
+        "status": "loaded_existing",
+        "setup_notes": [
+          "blend_mode_opaque",
+          "shading_model_unlit",
+          "two_sided_true",
+          "emissive_and_base_color_connected",
+          "material_recompiled"
+        ]
+      },
+      "actor": {
+        "label": "Amara_Toon_S19_FocusBurst_Card",
+        "path": "/Game/Amara/Toon/Preview/LV_TwoCardFXLibraryProbe.LV_TwoCardFXLibraryProbe:PersistentLevel.StaticMeshActor_0",
+        "class": "StaticMeshActor",
+        "spawned": true,
+        "location": {
+          "x": 0.0,
+          "y": -135.0,
+          "z": 180.0
+        },
+        "rotation": {
+          "pitch": 0.0,
+          "yaw": 0.0,
+          "roll": 0.0
+        },
+        "scale": {
+          "x": 2.6,
+          "y": 1.35,
+          "z": 1.0
+        },
+        "mesh_path": "/Engine/BasicShapes/Plane"
+      },
+      "sequence_binding": {
+        "binding_created": true,
+        "binding_id": "<Struct 'Guid' (0x000001FE69FEB390) {}>"
+      }
+    },
+    {
+      "primitive_id": "fx_sword_slash_arc_v1",
+      "operation_id": "op_slash_arc",
+      "requested_operation_id": "op_impact_slash_arc",
+      "card_id": "sword_slash_card",
+      "color_region": "magenta_slash",
+      "frame_range": {
+        "start": 84,
+        "end": 102
+      },
+      "material_asset": {
+        "asset_path": "/Game/Amara/Toon/Materials/FX2D/M_SwordSlashCard2D_Debug",
+        "exists": true,
+        "asset_class": "Material",
+        "status": "loaded_existing",
+        "setup_notes": [
+          "blend_mode_opaque",
+          "shading_model_unlit",
+          "two_sided_true",
+          "emissive_and_base_color_connected",
+          "material_recompiled"
+        ]
+      },
+      "actor": {
+        "label": "Amara_Toon_S19_SwordSlash_Card",
+        "path": "/Game/Amara/Toon/Preview/LV_TwoCardFXLibraryProbe.LV_TwoCardFXLibraryProbe:PersistentLevel.StaticMeshActor_1",
+        "class": "StaticMeshActor",
+        "spawned": true,
+        "location": {
+          "x": 0.0,
+          "y": 135.0,
+          "z": 180.0
+        },
+        "rotation": {
+          "pitch": 0.0,
+          "yaw": -34.0,
+          "roll": 0.0
+        },
+        "scale": {
+          "x": 3.15,
+          "y": 0.42,
+          "z": 1.0
+        },
+        "mesh_path": "/Engine/BasicShapes/Plane"
+      },
+      "sequence_binding": {
+        "binding_created": true,
+        "binding_id": "<Struct 'Guid' (0x000001FE69FEF200) {}>"
+      }
+    }
+  ],
+  "api_surface": {
+    "classes": {
+      "EditorLevelLibrary": true,
+      "EditorAssetLibrary": true,
+      "MaterialFactoryNew": true,
+      "MaterialEditingLibrary": true,
+      "StaticMeshActor": true,
+      "CineCameraActor": true,
+      "LevelSequence": true,
+      "MovieSceneCameraCutTrack": true,
+      "MovieScene3DTransformTrack": true
+    },
+    "methods": {
+      "EditorLevelLibrary.new_level": true,
+      "EditorLevelLibrary.spawn_actor_from_class": true,
+      "LevelSequence.add_possessable": true
+    }
+  },
+  "commandline_job": {
+    "executor_class": "AmaraToonS19TwoCardMRQExecutor",
+    "map": "/Game/Amara/Toon/Preview/LV_TwoCardFXLibraryProbe",
+    "sequence": "/Game/Amara/Toon/Sequencer/LS_S19_TwoCardFXLibraryProbe.LS_S19_TwoCardFXLibraryProbe",
+    "output_directory": "D:/workspace/ue5-niagara/amara-research/outputs/toon/mrq/s19",
+    "file_name_format": "s19_{sequence_name}_{frame_number}",
+    "output_resolution": {
+      "x": 640,
+      "y": 360
+    },
+    "settings": [
+      "MoviePipelineOutputSetting",
+      "MoviePipelineDeferredPassBase",
+      "MoviePipelineImageSequenceOutput_PNG"
+    ],
+    "job_created": true,
+    "render_requested": true,
+    "executor_finished": true,
+    "executor_success": true,
+    "error": null
+  },
+  "render_budget": {
+    "gate_id": "S20_render_budget_manifest",
+    "status": "within_advisory_budget",
+    "measured": true,
+    "started_at": "2026-06-06T03:24:21+00:00",
+    "finished_at": "2026-06-06T03:24:21+00:00",
+    "elapsed_seconds": 0.57,
+    "frame_count": 1,
+    "seconds_per_frame": 0.57,
+    "output_file_count": 1,
+    "output_total_bytes": 79291,
+    "advisory_thresholds": {
+      "max_seconds_per_frame": 120.0,
+      "max_bytes_per_frame": 5000000
+    },
+    "budget_verdict": "1 frame(s) rendered in 0.570s (0.570s/frame), 79291 output bytes."
+  },
+  "outputs": {
+    "output_root": "D:/workspace/ue5-niagara/amara-research/outputs/toon/mrq/s19",
+    "manifest_path": "D:/workspace/ue5-niagara/amara-research/outputs/toon/mrq/s19/s19_two_card_render_manifest.json",
+    "files": [
+      {
+        "path": "D:/workspace/ue5-niagara/amara-research/outputs/toon/mrq/s19/s19_LS_S19_TwoCardFXLibraryProbe_0000.png",
+        "size_bytes": 79291,
+        "sha256": "d00e67734fa3792c78abfeff05a09d7a7dd74b7bfe0b877b24877008fbfc3cda",
+        "pixel_analysis": {
+          "decode_status": "decoded",
+          "width": 640,
+          "height": 360,
+          "pixel_count": 230400,
+          "non_black_pixels": 78575,
+          "unique_color_count": 607,
+          "visual_evidence_level": "nonblack_render_frame",
+          "color_region_counts": {
+            "cyan_focus": 57104,
+            "magenta_slash": 21471,
+            "other_nonblack": 0
+          },
+          "visible_color_regions": [
+            "cyan_focus",
+            "magenta_slash"
+          ],
+          "reason": null
+        }
+      }
+    ]
+  },
+  "attempts": [
+    {
+      "operation_id": "s19_001_preview_world",
+      "capability": "preview_world_create_or_load",
+      "status": "loaded_existing",
+      "evidence_level": "preview_world_asset",
+      "api_surface_used": [
+        "EditorLevelLibrary.new_level",
+        "EditorLevelLibrary.load_level",
+        "EditorLevelLibrary.save_current_level"
+      ],
+      "target_asset_path": "/Game/Amara/Toon/Preview/LV_TwoCardFXLibraryProbe",
+      "target_asset_exists": true,
+      "details": {
+        "status": "loaded_existing"
+      },
+      "blocker": null
+    },
+    {
+      "operation_id": "s19_002_materials",
+      "capability": "project_owned_two_card_materials",
+      "status": "succeeded",
+      "evidence_level": "two_project_owned_materials",
+      "api_surface_used": [
+        "MaterialFactoryNew",
+        "MaterialEditingLibrary",
+        "EditorAssetLibrary.save_loaded_asset"
+      ],
+      "target_asset_path": "/Game/Amara/Toon/Materials/FX2D",
+      "target_asset_exists": false,
+      "details": {
+        "materials": [
+          {
+            "primitive_id": "fx_manga_focus_burst_v1",
+            "operation_resolution": {
+              "requested_operation_id": "op_dash_focus_lines",
+              "resolved_operation_id": "op_dash_focus_lines",
+              "primitive_id": "fx_manga_focus_burst_v1",
+              "resolution": "operation_id"
+            },
+            "material_asset": {
+              "asset_path": "/Game/Amara/Toon/Materials/FX2D/M_MangaFocusBurst2D_Debug",
+              "exists": true,
+              "asset_class": "Material",
+              "status": "loaded_existing",
+              "setup_notes": [
+                "blend_mode_opaque",
+                "shading_model_unlit",
+                "two_sided_true",
+                "emissive_and_base_color_connected",
+                "material_recompiled"
+              ]
+            }
+          },
+          {
+            "primitive_id": "fx_sword_slash_arc_v1",
+            "operation_resolution": {
+              "requested_operation_id": "op_impact_slash_arc",
+              "resolved_operation_id": "op_slash_arc",
+              "primitive_id": "fx_sword_slash_arc_v1",
+              "resolution": "primitive_id_fallback"
+            },
+            "material_asset": {
+              "asset_path": "/Game/Amara/Toon/Materials/FX2D/M_SwordSlashCard2D_Debug",
+              "exists": true,
+              "asset_class": "Material",
+              "status": "loaded_existing",
+              "setup_notes": [
+                "blend_mode_opaque",
+                "shading_model_unlit",
+                "two_sided_true",
+                "emissive_and_base_color_connected",
+                "material_recompiled"
+              ]
+            }
+          }
+        ],
+        "operation_resolutions": [
+          {
+            "requested_operation_id": "op_dash_focus_lines",
+            "resolved_operation_id": "op_dash_focus_lines",
+            "primitive_id": "fx_manga_focus_burst_v1",
+            "resolution": "operation_id"
+          },
+          {
+            "requested_operation_id": "op_impact_slash_arc",
+            "resolved_operation_id": "op_slash_arc",
+            "primitive_id": "fx_sword_slash_arc_v1",
+            "resolution": "primitive_id_fallback"
+          }
+        ]
+      },
+      "blocker": null
+    },
+    {
+      "operation_id": "s19_003_card_actors",
+      "capability": "two_card_actor_spawn",
+      "status": "succeeded",
+      "evidence_level": "two_card_actors_spawned",
+      "api_surface_used": [
+        "EditorLevelLibrary.spawn_actor_from_class",
+        "StaticMeshActor",
+        "StaticMeshComponent.set_material"
+      ],
+      "target_asset_path": "/Game/Amara/Toon/Preview/LV_TwoCardFXLibraryProbe",
+      "target_asset_exists": true,
+      "details": {
+        "mesh_path": "/Engine/BasicShapes/Plane",
+        "cards": [
+          {
+            "primitive_id": "fx_manga_focus_burst_v1",
+            "operation_id": "op_dash_focus_lines",
+            "requested_operation_id": "op_dash_focus_lines",
+            "card_id": "focus_burst_card",
+            "color_region": "cyan_focus",
+            "frame_range": {
+              "start": 18,
+              "end": 42
+            },
+            "material_asset": {
+              "asset_path": "/Game/Amara/Toon/Materials/FX2D/M_MangaFocusBurst2D_Debug",
+              "exists": true,
+              "asset_class": "Material",
+              "status": "loaded_existing",
+              "setup_notes": [
+                "blend_mode_opaque",
+                "shading_model_unlit",
+                "two_sided_true",
+                "emissive_and_base_color_connected",
+                "material_recompiled"
+              ]
+            },
+            "actor": {
+              "label": "Amara_Toon_S19_FocusBurst_Card",
+              "path": "/Game/Amara/Toon/Preview/LV_TwoCardFXLibraryProbe.LV_TwoCardFXLibraryProbe:PersistentLevel.StaticMeshActor_0",
+              "class": "StaticMeshActor",
+              "spawned": true,
+              "location": {
+                "x": 0.0,
+                "y": -135.0,
+                "z": 180.0
+              },
+              "rotation": {
+                "pitch": 0.0,
+                "yaw": 0.0,
+                "roll": 0.0
+              },
+              "scale": {
+                "x": 2.6,
+                "y": 1.35,
+                "z": 1.0
+              },
+              "mesh_path": "/Engine/BasicShapes/Plane"
+            },
+            "sequence_binding": {
+              "binding_created": true,
+              "binding_id": "<Struct 'Guid' (0x000001FE69FEB390) {}>"
+            }
+          },
+          {
+            "primitive_id": "fx_sword_slash_arc_v1",
+            "operation_id": "op_slash_arc",
+            "requested_operation_id": "op_impact_slash_arc",
+            "card_id": "sword_slash_card",
+            "color_region": "magenta_slash",
+            "frame_range": {
+              "start": 84,
+              "end": 102
+            },
+            "material_asset": {
+              "asset_path": "/Game/Amara/Toon/Materials/FX2D/M_SwordSlashCard2D_Debug",
+              "exists": true,
+              "asset_class": "Material",
+              "status": "loaded_existing",
+              "setup_notes": [
+                "blend_mode_opaque",
+                "shading_model_unlit",
+                "two_sided_true",
+                "emissive_and_base_color_connected",
+                "material_recompiled"
+              ]
+            },
+            "actor": {
+              "label": "Amara_Toon_S19_SwordSlash_Card",
+              "path": "/Game/Amara/Toon/Preview/LV_TwoCardFXLibraryProbe.LV_TwoCardFXLibraryProbe:PersistentLevel.StaticMeshActor_1",
+              "class": "StaticMeshActor",
+              "spawned": true,
+              "location": {
+                "x": 0.0,
+                "y": 135.0,
+                "z": 180.0
+              },
+              "rotation": {
+                "pitch": 0.0,
+                "yaw": -34.0,
+                "roll": 0.0
+              },
+              "scale": {
+                "x": 3.15,
+                "y": 0.42,
+                "z": 1.0
+              },
+              "mesh_path": "/Engine/BasicShapes/Plane"
+            },
+            "sequence_binding": {
+              "binding_created": true,
+              "binding_id": "<Struct 'Guid' (0x000001FE69FEF200) {}>"
+            }
+          }
+        ]
+      },
+      "blocker": null
+    },
+    {
+      "operation_id": "s19_004_render_sequence",
+      "capability": "two_card_render_sequence_build",
+      "status": "succeeded",
+      "evidence_level": "two_card_sequence_with_camera_cut",
+      "api_surface_used": [
+        "EditorAssetLibrary.delete_asset",
+        "AssetTools.create_asset",
+        "LevelSequence.add_possessable",
+        "MovieSceneCameraCutTrack"
+      ],
+      "target_asset_path": "/Game/Amara/Toon/Sequencer/LS_S19_TwoCardFXLibraryProbe",
+      "target_asset_exists": true,
+      "details": {
+        "asset_path": "/Game/Amara/Toon/Sequencer/LS_S19_TwoCardFXLibraryProbe",
+        "exists": true,
+        "created_or_loaded": "recreated",
+        "frame_start": 0,
+        "frame_end": 1,
+        "camera_actor_label": "Amara_Toon_S19_RenderCam",
+        "camera_cut_created": true,
+        "card_binding_count": 2
+      },
+      "blocker": null
+    }
+  ],
+  "summary": {
+    "highest_evidence_level": "two_card_nonblack_render_frame",
+    "card_count": 2,
+    "cards_ready": 2,
+    "visible_card_count": 2,
+    "render_job_created": true,
+    "render_requested": true,
+    "executor_finished": true,
+    "executor_success": true,
+    "output_file_count": 1,
+    "output_hash_count": 1,
+    "frames_rendered": 1,
+    "conclusion": "S19 command-line MRQ rendered both project-owned debug 2D cards and recorded PNG/hash/pixel evidence.",
+    "boundary": "This probe concerns project-owned debug 2D card FX and command-line MRQ visibility. It does not prove final toon art, Odyssey parity, commercial asset clearance, project-owned Niagara visibility, Sim Cache playback, Data Channel payloads, or final-frame production readiness.",
+    "primary_blocker": null
+  },
+  "remaining_gates": [
+    "Replace debug flat materials with project-owned texture/flipbook art.",
+    "Add beauty/debug render-layer separation before claiming production quality.",
+    "After S18, bind impact payloads to the sword slash card timing.",
+    "After S11/S15, repeat this render with project-owned visible Niagara included."
+  ],
+  "command_line": "/Game/Amara/Toon/Preview/LV_TwoCardFXLibraryProbe -game -MoviePipelineLocalExecutorClass=/Script/MovieRenderPipelineCore.MoviePipelinePythonHostExecutor -AmaraToonExecutor=S19TwoCard -LevelSequence=/Game/Amara/Toon/Sequencer/LS_S19_TwoCardFXLibraryProbe.LS_S19_TwoCardFXLibraryProbe -AmaraToonMap=/Game/Amara/Toon/Preview/LV_TwoCardFXLibraryProbe -windowed -resx=640 -resy=360 -unattended -nop4 -nosplash -stdout -FullStdOutLogOutput",
+  "runtime_diagnostics": {
+    "before_initialize": {
+      "world_name": "LV_TwoCardFXLibraryProbe",
+      "world_path": "/Game/Amara/Toon/Preview/LV_TwoCardFXLibraryProbe.LV_TwoCardFXLibraryProbe",
+      "sequence": "/Game/Amara/Toon/Sequencer/LS_S19_TwoCardFXLibraryProbe.LS_S19_TwoCardFXLibraryProbe",
+      "map": "/Game/Amara/Toon/Preview/LV_TwoCardFXLibraryProbe",
+      "actor_count": 20,
+      "card_actor_count": 2,
+      "camera_found": true,
+      "interesting_actors": [
+        {
+          "name": "StaticMeshActor_0",
+          "label": "Amara_Toon_S19_FocusBurst_Card",
+          "path": "/Game/Amara/Toon/Preview/LV_TwoCardFXLibraryProbe.LV_TwoCardFXLibraryProbe:PersistentLevel.StaticMeshActor_0",
+          "class": "StaticMeshActor",
+          "location": {
+            "x": 0.0,
+            "y": -135.0,
+            "z": 180.0
+          },
+          "rotation": {
+            "pitch": 0.0,
+            "yaw": 0.0,
+            "roll": 0.0
+          },
+          "scale": {
+            "x": 2.6,
+            "y": 1.35,
+            "z": 1.0
+          },
+          "static_mesh_component": {
+            "component_name": "StaticMeshComponent0",
+            "component_path": "/Game/Amara/Toon/Preview/LV_TwoCardFXLibraryProbe.LV_TwoCardFXLibraryProbe:PersistentLevel.StaticMeshActor_0.StaticMeshComponent0",
+            "mesh_name": null,
+            "mesh_path": null,
+            "materials": [
+              {
+                "slot": 0,
+                "name": "M_MangaFocusBurst2D_Debug",
+                "path": "/Game/Amara/Toon/Materials/FX2D/M_MangaFocusBurst2D_Debug.M_MangaFocusBurst2D_Debug",
+                "class": "Material"
+              }
+            ]
+          }
+        },
+        {
+          "name": "StaticMeshActor_1",
+          "label": "Amara_Toon_S19_SwordSlash_Card",
+          "path": "/Game/Amara/Toon/Preview/LV_TwoCardFXLibraryProbe.LV_TwoCardFXLibraryProbe:PersistentLevel.StaticMeshActor_1",
+          "class": "StaticMeshActor",
+          "location": {
+            "x": 0.0,
+            "y": 135.0,
+            "z": 180.0
+          },
+          "rotation": {
+            "pitch": 0.0,
+            "yaw": -34.00000000000001,
+            "roll": 0.0
+          },
+          "scale": {
+            "x": 3.15,
+            "y": 0.42,
+            "z": 1.0
+          },
+          "static_mesh_component": {
+            "component_name": "StaticMeshComponent0",
+            "component_path": "/Game/Amara/Toon/Preview/LV_TwoCardFXLibraryProbe.LV_TwoCardFXLibraryProbe:PersistentLevel.StaticMeshActor_1.StaticMeshComponent0",
+            "mesh_name": null,
+            "mesh_path": null,
+            "materials": [
+              {
+                "slot": 0,
+                "name": "M_SwordSlashCard2D_Debug",
+                "path": "/Game/Amara/Toon/Materials/FX2D/M_SwordSlashCard2D_Debug.M_SwordSlashCard2D_Debug",
+                "class": "Material"
+              }
+            ]
+          }
+        },
+        {
+          "name": "CineCameraActor_0",
+          "label": "Amara_Toon_S19_RenderCam",
+          "path": "/Game/Amara/Toon/Preview/LV_TwoCardFXLibraryProbe.LV_TwoCardFXLibraryProbe:PersistentLevel.CineCameraActor_0",
+          "class": "CineCameraActor",
+          "location": {
+            "x": 0.0,
+            "y": 0.0,
+            "z": 920.0
+          },
+          "rotation": {
+            "pitch": -90.0,
+            "yaw": 0.0,
+            "roll": 0.0
+          },
+          "scale": {
+            "x": 1.0,
+            "y": 1.0,
+            "z": 1.0
+          },
+          "static_mesh_component": {
+            "component_name": "CameraProxyMeshComponent_0",
+            "component_path": "/Game/Amara/Toon/Preview/LV_TwoCardFXLibraryProbe.LV_TwoCardFXLibraryProbe:PersistentLevel.CineCameraActor_0.CameraProxyMeshComponent_0",
+            "mesh_name": null,
+            "mesh_path": null,
+            "materials": [
+              {
+                "slot": 0,
+                "name": "MI_CineMat_CameraBody",
+                "path": "/Engine/EditorMaterials/Camera/MI_CineMat_CameraBody.MI_CineMat_CameraBody",
+                "class": "MaterialInstanceConstant"
+              },
+              {
+                "slot": 1,
+                "name": "MI_CineMat_CamViewFinder",
+                "path": "/Engine/EditorMaterials/Camera/MI_CineMat_CamViewFinder.MI_CineMat_CamViewFinder",
+                "class": "MaterialInstanceConstant"
+              }
+            ]
+          }
+        }
+      ],
+      "errors": []
+    },
+    "after_finish": {
+      "world_name": "LV_TwoCardFXLibraryProbe",
+      "world_path": "/Game/Amara/Toon/Preview/LV_TwoCardFXLibraryProbe.LV_TwoCardFXLibraryProbe",
+      "sequence": "/Game/Amara/Toon/Sequencer/LS_S19_TwoCardFXLibraryProbe.LS_S19_TwoCardFXLibraryProbe",
+      "map": "/Game/Amara/Toon/Preview/LV_TwoCardFXLibraryProbe",
+      "actor_count": 21,
+      "card_actor_count": 2,
+      "camera_found": true,
+      "interesting_actors": [
+        {
+          "name": "StaticMeshActor_0",
+          "label": "Amara_Toon_S19_FocusBurst_Card",
+          "path": "/Game/Amara/Toon/Preview/LV_TwoCardFXLibraryProbe.LV_TwoCardFXLibraryProbe:PersistentLevel.StaticMeshActor_0",
+          "class": "StaticMeshActor",
+          "location": {
+            "x": 0.0,
+            "y": -135.0,
+            "z": 180.0
+          },
+          "rotation": {
+            "pitch": 0.0,
+            "yaw": 0.0,
+            "roll": 0.0
+          },
+          "scale": {
+            "x": 2.6,
+            "y": 1.35,
+            "z": 1.0
+          },
+          "static_mesh_component": {
+            "component_name": "StaticMeshComponent0",
+            "component_path": "/Game/Amara/Toon/Preview/LV_TwoCardFXLibraryProbe.LV_TwoCardFXLibraryProbe:PersistentLevel.StaticMeshActor_0.StaticMeshComponent0",
+            "mesh_name": null,
+            "mesh_path": null,
+            "materials": [
+              {
+                "slot": 0,
+                "name": "M_MangaFocusBurst2D_Debug",
+                "path": "/Game/Amara/Toon/Materials/FX2D/M_MangaFocusBurst2D_Debug.M_MangaFocusBurst2D_Debug",
+                "class": "Material"
+              }
+            ]
+          }
+        },
+        {
+          "name": "StaticMeshActor_1",
+          "label": "Amara_Toon_S19_SwordSlash_Card",
+          "path": "/Game/Amara/Toon/Preview/LV_TwoCardFXLibraryProbe.LV_TwoCardFXLibraryProbe:PersistentLevel.StaticMeshActor_1",
+          "class": "StaticMeshActor",
+          "location": {
+            "x": 0.0,
+            "y": 135.0,
+            "z": 180.0
+          },
+          "rotation": {
+            "pitch": 0.0,
+            "yaw": -34.00000000000001,
+            "roll": 0.0
+          },
+          "scale": {
+            "x": 3.15,
+            "y": 0.42,
+            "z": 1.0
+          },
+          "static_mesh_component": {
+            "component_name": "StaticMeshComponent0",
+            "component_path": "/Game/Amara/Toon/Preview/LV_TwoCardFXLibraryProbe.LV_TwoCardFXLibraryProbe:PersistentLevel.StaticMeshActor_1.StaticMeshComponent0",
+            "mesh_name": null,
+            "mesh_path": null,
+            "materials": [
+              {
+                "slot": 0,
+                "name": "M_SwordSlashCard2D_Debug",
+                "path": "/Game/Amara/Toon/Materials/FX2D/M_SwordSlashCard2D_Debug.M_SwordSlashCard2D_Debug",
+                "class": "Material"
+              }
+            ]
+          }
+        },
+        {
+          "name": "CineCameraActor_0",
+          "label": "Amara_Toon_S19_RenderCam",
+          "path": "/Game/Amara/Toon/Preview/LV_TwoCardFXLibraryProbe.LV_TwoCardFXLibraryProbe:PersistentLevel.CineCameraActor_0",
+          "class": "CineCameraActor",
+          "location": {
+            "x": 0.0,
+            "y": 0.0,
+            "z": 920.0
+          },
+          "rotation": {
+            "pitch": -90.0,
+            "yaw": 0.0,
+            "roll": 0.0
+          },
+          "scale": {
+            "x": 1.0,
+            "y": 1.0,
+            "z": 1.0
+          },
+          "static_mesh_component": {
+            "component_name": "CameraProxyMeshComponent_0",
+            "component_path": "/Game/Amara/Toon/Preview/LV_TwoCardFXLibraryProbe.LV_TwoCardFXLibraryProbe:PersistentLevel.CineCameraActor_0.CameraProxyMeshComponent_0",
+            "mesh_name": null,
+            "mesh_path": null,
+            "materials": [
+              {
+                "slot": 0,
+                "name": "MI_CineMat_CameraBody",
+                "path": "/Engine/EditorMaterials/Camera/MI_CineMat_CameraBody.MI_CineMat_CameraBody",
+                "class": "MaterialInstanceConstant"
+              },
+              {
+                "slot": 1,
+                "name": "MI_CineMat_CamViewFinder",
+                "path": "/Engine/EditorMaterials/Camera/MI_CineMat_CamViewFinder.MI_CineMat_CamViewFinder",
+                "class": "MaterialInstanceConstant"
+              }
+            ]
+          }
+        }
+      ],
+      "errors": []
+    }
+  }
+}

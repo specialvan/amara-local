@@ -1,0 +1,137 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "urn:amara:schemas:toon:vfx_candidate_registry",
+  "title": "Toon VFX Candidate Registry",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["generated_at", "scoring_version", "candidates"],
+  "properties": {
+    "generated_at": {
+      "type": "string",
+      "format": "date-time"
+    },
+    "scoring_version": {
+      "type": "string",
+      "pattern": "^[0-9]+\\.[0-9]+\\.[0-9]+$"
+    },
+    "candidates": {
+      "type": "array",
+      "minItems": 1,
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "candidate_id",
+          "name",
+          "category",
+          "reproduction_level",
+          "adoption_decision",
+          "score",
+          "source_ids",
+          "license_class",
+          "local_use",
+          "candidate_primitives",
+          "gates"
+        ],
+        "properties": {
+          "candidate_id": {
+            "type": "string",
+            "pattern": "^[a-z0-9]+(_[a-z0-9]+)*$"
+          },
+          "name": {
+            "type": "string",
+            "minLength": 1
+          },
+          "category": {
+            "type": "string",
+            "enum": [
+              "official_sample_pack",
+              "ue_builtin",
+              "commercial_toon_shader",
+              "commercial_vfx_pack",
+              "commercial_single_fx",
+              "open_source_study",
+              "dcc_bridge",
+              "hair_groom"
+            ]
+          },
+          "reproduction_level": {
+            "type": "string",
+            "enum": ["R0", "R1", "R2", "R3", "R4"]
+          },
+          "adoption_decision": {
+            "type": "string",
+            "enum": ["implement_now", "adopt_private", "benchmark_only", "technique_only", "phase2_spike", "reject"]
+          },
+          "score": {
+            "type": "integer",
+            "minimum": 0,
+            "maximum": 100
+          },
+          "source_ids": {
+            "type": "array",
+            "items": {
+              "type": "string",
+              "minLength": 2
+            },
+            "minItems": 1,
+            "uniqueItems": true
+          },
+          "license_class": {
+            "type": "string",
+            "enum": [
+              "project_owned",
+              "ue_builtin",
+              "epic_content",
+              "fab_standard",
+              "marketplace_commercial",
+              "open_source_noassertion",
+              "commercial_private"
+            ]
+          },
+          "local_use": {
+            "type": "string",
+            "minLength": 1
+          },
+          "candidate_primitives": {
+            "type": "array",
+            "items": {
+              "type": "string",
+              "pattern": "^[a-z0-9]+(_[a-z0-9]+)*_v[0-9]+$"
+            },
+            "uniqueItems": true
+          },
+          "scriptable_surfaces": {
+            "type": "array",
+            "items": {
+              "type": "string",
+              "enum": ["sequencer", "niagara_user_params", "niagara_data_channel", "material_instance", "postprocess", "mrq", "asset_registry"]
+            },
+            "uniqueItems": true
+          },
+          "gates": {
+            "type": "array",
+            "items": {
+              "type": "string",
+              "enum": [
+                "schema_valid",
+                "source_registered",
+                "license_live_allowed",
+                "private_asset_path",
+                "ue_version_supported",
+                "parameter_extractable",
+                "preview_rendered",
+                "rollback_ready"
+              ]
+            },
+            "minItems": 1,
+            "uniqueItems": true
+          },
+          "notes": {
+            "type": "string"
+          }
+        }
+      }
+    }
+  }
+}

@@ -1,0 +1,398 @@
+{
+  "generated_at": "2026-06-06T01:56:06+00:00",
+  "inside_unreal": true,
+  "engine_version": "5.8.0-53629095+++UE5+Release-5.8",
+  "mode": "mrq_commandline_preview_hash_probe",
+  "command_line": "/Game/Amara/Toon/Preview/LV_ImagePlate2DFXProbe -game -MoviePipelineLocalExecutorClass=/Script/MovieRenderPipelineCore.MoviePipelinePythonHostExecutor -LevelSequence=/Game/Amara/Toon/Sequencer/LS_S16_ImagePlate2D_RenderProbe.LS_S16_ImagePlate2D_RenderProbe -AmaraToonMap=/Game/Amara/Toon/Preview/LV_ImagePlate2DFXProbe -windowed -resx=640 -resy=360 -unattended -nop4 -nosplash -stdout -FullStdOutLogOutput",
+  "plan_trace_id": "toonfx-20260606-three-shot",
+  "styleboard_id": "toon_xuanhuan_v1",
+  "target_primitive_id": "fx_manga_focus_burst_v1",
+  "target_operation_id": "op_dash_focus_lines",
+  "source_reports": {
+    "s16_mrq_preview": {
+      "path": "D:/workspace/ue5-niagara/amara-research/toon/ue_mrq_preview_render_hash.latest.json",
+      "exists": true,
+      "evidence_level": "mrq_render_requested_no_completion"
+    }
+  },
+  "runtime_diagnostics": {
+    "before_initialize": {
+      "world_name": "LV_ImagePlate2DFXProbe",
+      "world_path": "/Game/Amara/Toon/Preview/LV_ImagePlate2DFXProbe.LV_ImagePlate2DFXProbe",
+      "world_class": "World",
+      "sequence": "/Game/Amara/Toon/Sequencer/LS_S16_ImagePlate2D_RenderProbe.LS_S16_ImagePlate2D_RenderProbe",
+      "map": "/Game/Amara/Toon/Preview/LV_ImagePlate2DFXProbe",
+      "actor_count": 20,
+      "interesting_actor_count": 3,
+      "amara_proxy_found": true,
+      "amara_camera_found": true,
+      "s16_expected": {
+        "exists": true,
+        "proxy_actor_path": "/Game/Amara/Toon/Preview/LV_ImagePlate2DFXProbe.LV_ImagePlate2DFXProbe:PersistentLevel.StaticMeshActor_2",
+        "camera_actor_path": "/Game/Amara/Toon/Preview/LV_ImagePlate2DFXProbe.LV_ImagePlate2DFXProbe:PersistentLevel.CineCameraActor_1",
+        "material_path": "/Game/Amara/Toon/Materials/FX2D/M_MangaFocusBurst2D_Debug",
+        "material_setup_notes": [
+          "blend_mode_opaque",
+          "shading_model_unlit",
+          "two_sided_true",
+          "emissive_and_base_color_connected",
+          "opacity_parameter_created",
+          "material_recompiled"
+        ]
+      },
+      "interesting_actors": [
+        {
+          "name": "StaticMeshActor_0",
+          "label": "Amara_Toon_S13_FocusBurst2D_Proxy",
+          "path": "/Game/Amara/Toon/Preview/LV_ImagePlate2DFXProbe.LV_ImagePlate2DFXProbe:PersistentLevel.StaticMeshActor_0",
+          "class": "StaticMeshActor",
+          "location": {
+            "x": 0.0,
+            "y": 0.0,
+            "z": 180.0
+          },
+          "rotation": {
+            "pitch": 0.0,
+            "yaw": 0.0,
+            "roll": 0.0
+          },
+          "scale": {
+            "x": 3.2,
+            "y": 1.8,
+            "z": 1.0
+          },
+          "hidden": null,
+          "hidden_in_game": null,
+          "matches_proxy": false,
+          "matches_camera": false,
+          "static_mesh_component": {
+            "component_name": "StaticMeshComponent0",
+            "component_path": "/Game/Amara/Toon/Preview/LV_ImagePlate2DFXProbe.LV_ImagePlate2DFXProbe:PersistentLevel.StaticMeshActor_0.StaticMeshComponent0",
+            "mesh_name": "Plane",
+            "mesh_path": "/Engine/BasicShapes/Plane.Plane",
+            "visible": true,
+            "hidden_in_game": false,
+            "materials": [
+              {
+                "slot": 0,
+                "name": "M_MangaFocusBurst2D_Debug",
+                "path": "/Game/Amara/Toon/Materials/FX2D/M_MangaFocusBurst2D_Debug.M_MangaFocusBurst2D_Debug",
+                "class": "Material"
+              }
+            ]
+          }
+        },
+        {
+          "name": "StaticMeshActor_2",
+          "label": "Amara_Toon_S16_FocusBurst2D_RenderProxy",
+          "path": "/Game/Amara/Toon/Preview/LV_ImagePlate2DFXProbe.LV_ImagePlate2DFXProbe:PersistentLevel.StaticMeshActor_2",
+          "class": "StaticMeshActor",
+          "location": {
+            "x": 0.0,
+            "y": 0.0,
+            "z": 180.0
+          },
+          "rotation": {
+            "pitch": 0.0,
+            "yaw": 0.0,
+            "roll": 0.0
+          },
+          "scale": {
+            "x": 3.2,
+            "y": 1.8,
+            "z": 1.0
+          },
+          "hidden": null,
+          "hidden_in_game": null,
+          "matches_proxy": true,
+          "matches_camera": false,
+          "static_mesh_component": {
+            "component_name": "StaticMeshComponent0",
+            "component_path": "/Game/Amara/Toon/Preview/LV_ImagePlate2DFXProbe.LV_ImagePlate2DFXProbe:PersistentLevel.StaticMeshActor_2.StaticMeshComponent0",
+            "mesh_name": "Plane",
+            "mesh_path": "/Engine/BasicShapes/Plane.Plane",
+            "visible": true,
+            "hidden_in_game": false,
+            "materials": [
+              {
+                "slot": 0,
+                "name": "M_MangaFocusBurst2D_Debug",
+                "path": "/Game/Amara/Toon/Materials/FX2D/M_MangaFocusBurst2D_Debug.M_MangaFocusBurst2D_Debug",
+                "class": "Material"
+              }
+            ]
+          }
+        },
+        {
+          "name": "CineCameraActor_1",
+          "label": "Amara_Toon_S16_RenderCam",
+          "path": "/Game/Amara/Toon/Preview/LV_ImagePlate2DFXProbe.LV_ImagePlate2DFXProbe:PersistentLevel.CineCameraActor_1",
+          "class": "CineCameraActor",
+          "location": {
+            "x": 0.0,
+            "y": 0.0,
+            "z": 700.0
+          },
+          "rotation": {
+            "pitch": -90.0,
+            "yaw": 0.0,
+            "roll": 0.0
+          },
+          "scale": {
+            "x": 1.0,
+            "y": 1.0,
+            "z": 1.0
+          },
+          "hidden": null,
+          "hidden_in_game": null,
+          "matches_proxy": false,
+          "matches_camera": true,
+          "static_mesh_component": {
+            "component_name": "CameraProxyMeshComponent_0",
+            "component_path": "/Game/Amara/Toon/Preview/LV_ImagePlate2DFXProbe.LV_ImagePlate2DFXProbe:PersistentLevel.CineCameraActor_1.CameraProxyMeshComponent_0",
+            "mesh_name": "SM_CineCam",
+            "mesh_path": "/Engine/EditorMeshes/Camera/SM_CineCam.SM_CineCam",
+            "visible": false,
+            "hidden_in_game": true,
+            "materials": [
+              {
+                "slot": 0,
+                "name": "MI_CineMat_CameraBody",
+                "path": "/Engine/EditorMaterials/Camera/MI_CineMat_CameraBody.MI_CineMat_CameraBody",
+                "class": "MaterialInstanceConstant"
+              },
+              {
+                "slot": 1,
+                "name": "MI_CineMat_CamViewFinder",
+                "path": "/Engine/EditorMaterials/Camera/MI_CineMat_CamViewFinder.MI_CineMat_CamViewFinder",
+                "class": "MaterialInstanceConstant"
+              }
+            ]
+          }
+        }
+      ],
+      "errors": [
+        "current_level_actor_scan_failed:AttributeError: 'World' object has no attribute 'get_current_level'"
+      ]
+    },
+    "after_finish": {
+      "world_name": "LV_ImagePlate2DFXProbe",
+      "world_path": "/Game/Amara/Toon/Preview/LV_ImagePlate2DFXProbe.LV_ImagePlate2DFXProbe",
+      "world_class": "World",
+      "sequence": "/Game/Amara/Toon/Sequencer/LS_S16_ImagePlate2D_RenderProbe.LS_S16_ImagePlate2D_RenderProbe",
+      "map": "/Game/Amara/Toon/Preview/LV_ImagePlate2DFXProbe",
+      "actor_count": 21,
+      "interesting_actor_count": 3,
+      "amara_proxy_found": true,
+      "amara_camera_found": true,
+      "s16_expected": {
+        "exists": true,
+        "proxy_actor_path": "/Game/Amara/Toon/Preview/LV_ImagePlate2DFXProbe.LV_ImagePlate2DFXProbe:PersistentLevel.StaticMeshActor_2",
+        "camera_actor_path": "/Game/Amara/Toon/Preview/LV_ImagePlate2DFXProbe.LV_ImagePlate2DFXProbe:PersistentLevel.CineCameraActor_1",
+        "material_path": "/Game/Amara/Toon/Materials/FX2D/M_MangaFocusBurst2D_Debug",
+        "material_setup_notes": [
+          "blend_mode_opaque",
+          "shading_model_unlit",
+          "two_sided_true",
+          "emissive_and_base_color_connected",
+          "opacity_parameter_created",
+          "material_recompiled"
+        ]
+      },
+      "interesting_actors": [
+        {
+          "name": "StaticMeshActor_0",
+          "label": "Amara_Toon_S13_FocusBurst2D_Proxy",
+          "path": "/Game/Amara/Toon/Preview/LV_ImagePlate2DFXProbe.LV_ImagePlate2DFXProbe:PersistentLevel.StaticMeshActor_0",
+          "class": "StaticMeshActor",
+          "location": {
+            "x": 0.0,
+            "y": 0.0,
+            "z": 180.0
+          },
+          "rotation": {
+            "pitch": 0.0,
+            "yaw": 0.0,
+            "roll": 0.0
+          },
+          "scale": {
+            "x": 3.2,
+            "y": 1.8,
+            "z": 1.0
+          },
+          "hidden": null,
+          "hidden_in_game": null,
+          "matches_proxy": false,
+          "matches_camera": false,
+          "static_mesh_component": {
+            "component_name": "StaticMeshComponent0",
+            "component_path": "/Game/Amara/Toon/Preview/LV_ImagePlate2DFXProbe.LV_ImagePlate2DFXProbe:PersistentLevel.StaticMeshActor_0.StaticMeshComponent0",
+            "mesh_name": "Plane",
+            "mesh_path": "/Engine/BasicShapes/Plane.Plane",
+            "visible": true,
+            "hidden_in_game": false,
+            "materials": [
+              {
+                "slot": 0,
+                "name": "M_MangaFocusBurst2D_Debug",
+                "path": "/Game/Amara/Toon/Materials/FX2D/M_MangaFocusBurst2D_Debug.M_MangaFocusBurst2D_Debug",
+                "class": "Material"
+              }
+            ]
+          }
+        },
+        {
+          "name": "StaticMeshActor_2",
+          "label": "Amara_Toon_S16_FocusBurst2D_RenderProxy",
+          "path": "/Game/Amara/Toon/Preview/LV_ImagePlate2DFXProbe.LV_ImagePlate2DFXProbe:PersistentLevel.StaticMeshActor_2",
+          "class": "StaticMeshActor",
+          "location": {
+            "x": 0.0,
+            "y": 0.0,
+            "z": 180.0
+          },
+          "rotation": {
+            "pitch": 0.0,
+            "yaw": 0.0,
+            "roll": 0.0
+          },
+          "scale": {
+            "x": 3.2,
+            "y": 1.8,
+            "z": 1.0
+          },
+          "hidden": null,
+          "hidden_in_game": null,
+          "matches_proxy": true,
+          "matches_camera": false,
+          "static_mesh_component": {
+            "component_name": "StaticMeshComponent0",
+            "component_path": "/Game/Amara/Toon/Preview/LV_ImagePlate2DFXProbe.LV_ImagePlate2DFXProbe:PersistentLevel.StaticMeshActor_2.StaticMeshComponent0",
+            "mesh_name": "Plane",
+            "mesh_path": "/Engine/BasicShapes/Plane.Plane",
+            "visible": true,
+            "hidden_in_game": false,
+            "materials": [
+              {
+                "slot": 0,
+                "name": "M_MangaFocusBurst2D_Debug",
+                "path": "/Game/Amara/Toon/Materials/FX2D/M_MangaFocusBurst2D_Debug.M_MangaFocusBurst2D_Debug",
+                "class": "Material"
+              }
+            ]
+          }
+        },
+        {
+          "name": "CineCameraActor_1",
+          "label": "Amara_Toon_S16_RenderCam",
+          "path": "/Game/Amara/Toon/Preview/LV_ImagePlate2DFXProbe.LV_ImagePlate2DFXProbe:PersistentLevel.CineCameraActor_1",
+          "class": "CineCameraActor",
+          "location": {
+            "x": 0.0,
+            "y": 0.0,
+            "z": 700.0
+          },
+          "rotation": {
+            "pitch": -90.0,
+            "yaw": 0.0,
+            "roll": 0.0
+          },
+          "scale": {
+            "x": 1.0,
+            "y": 1.0,
+            "z": 1.0
+          },
+          "hidden": null,
+          "hidden_in_game": null,
+          "matches_proxy": false,
+          "matches_camera": true,
+          "static_mesh_component": {
+            "component_name": "CameraProxyMeshComponent_0",
+            "component_path": "/Game/Amara/Toon/Preview/LV_ImagePlate2DFXProbe.LV_ImagePlate2DFXProbe:PersistentLevel.CineCameraActor_1.CameraProxyMeshComponent_0",
+            "mesh_name": "SM_CineCam",
+            "mesh_path": "/Engine/EditorMeshes/Camera/SM_CineCam.SM_CineCam",
+            "visible": false,
+            "hidden_in_game": true,
+            "materials": [
+              {
+                "slot": 0,
+                "name": "MI_CineMat_CameraBody",
+                "path": "/Engine/EditorMaterials/Camera/MI_CineMat_CameraBody.MI_CineMat_CameraBody",
+                "class": "MaterialInstanceConstant"
+              },
+              {
+                "slot": 1,
+                "name": "MI_CineMat_CamViewFinder",
+                "path": "/Engine/EditorMaterials/Camera/MI_CineMat_CamViewFinder.MI_CineMat_CamViewFinder",
+                "class": "MaterialInstanceConstant"
+              }
+            ]
+          }
+        }
+      ],
+      "errors": [
+        "current_level_actor_scan_failed:AttributeError: 'World' object has no attribute 'get_current_level'"
+      ]
+    }
+  },
+  "commandline_job": {
+    "executor_class": "AmaraToonMRQCommandlineExecutor",
+    "map": "/Game/Amara/Toon/Preview/LV_ImagePlate2DFXProbe",
+    "sequence": "/Game/Amara/Toon/Sequencer/LS_S16_ImagePlate2D_RenderProbe.LS_S16_ImagePlate2D_RenderProbe",
+    "output_directory": "D:/workspace/ue5-niagara/amara-research/outputs/toon/mrq/s17",
+    "file_name_format": "s17_{sequence_name}_{frame_number}",
+    "output_resolution": {
+      "x": 640,
+      "y": 360
+    },
+    "settings": [
+      "MoviePipelineOutputSetting",
+      "MoviePipelineDeferredPassBase",
+      "MoviePipelineImageSequenceOutput_PNG"
+    ],
+    "job_created": true,
+    "render_requested": true,
+    "executor_finished": true,
+    "executor_success": true,
+    "error": null
+  },
+  "outputs": {
+    "output_root": "D:/workspace/ue5-niagara/amara-research/outputs/toon/mrq/s17",
+    "manifest_path": "D:/workspace/ue5-niagara/amara-research/outputs/toon/mrq/s17/s17_commandline_render_manifest.json",
+    "files": [
+      {
+        "path": "D:/workspace/ue5-niagara/amara-research/outputs/toon/mrq/s17/s17_LS_S16_ImagePlate2D_RenderProbe_0000.png",
+        "size_bytes": 16750,
+        "sha256": "10c5db30edf82601ef68176995728eed0a70d6091c2aa850b696155e9343e7c1",
+        "pixel_analysis": {
+          "decode_status": "decoded",
+          "width": 640,
+          "height": 360,
+          "pixel_count": 230400,
+          "non_black_pixels": 11040,
+          "unique_color_count": 35,
+          "visual_evidence_level": "nonblack_render_frame",
+          "reason": null
+        }
+      }
+    ]
+  },
+  "summary": {
+    "highest_evidence_level": "mrq_commandline_preview_render_hashes",
+    "render_job_created": true,
+    "render_requested": true,
+    "executor_finished": true,
+    "executor_success": true,
+    "output_file_count": 1,
+    "output_hash_count": 1,
+    "frames_rendered": 1,
+    "conclusion": "S17 command-line MRQ produced preview output files and recorded SHA-256 hashes.",
+    "boundary": "This probe only concerns command-line MRQ preview output for the S13/S16 debug 2D layer. It does not prove final toon quality, visible project-owned Niagara, Sim Cache playback, Data Channel payloads, commercial license clearance, or final-frame production readiness.",
+    "primary_blocker": null
+  },
+  "remaining_gates": [
+    "If no hashes were produced, inspect the command-line MRQ log and test a saved MoviePipelinePrimaryConfig or MRG graph asset.",
+    "After command-line PNG/hash output works, add separate beauty/debug-layer outputs.",
+    "After S11/S15, repeat this probe with project-owned visible Niagara included."
+  ]
+}

@@ -1,0 +1,223 @@
+{
+  "generated_at": "2026-06-05T22:02:42+00:00",
+  "inside_unreal": true,
+  "engine_version": "5.8.0-53629095+++UE5+Release-5.8",
+  "project": {
+    "project_dir": "D:/workspace/ue5-niagara/amara-research/UE58McpProbe/",
+    "project_content_dir": "D:/workspace/ue5-niagara/amara-research/UE58McpProbe/Content/",
+    "project_saved_dir": "D:/workspace/ue5-niagara/amara-research/UE58McpProbe/Saved/"
+  },
+  "mode": "niagara_template_source_report",
+  "plan_trace_id": "toonfx-20260606-three-shot",
+  "template_source": {
+    "candidate_asset_paths": [
+      "/Niagara/DefaultAssets/Templates/Systems/SimpleExplosion",
+      "/Niagara/DefaultAssets/Templates/Systems/RadialBurst",
+      "/Niagara/DefaultAssets/Templates/Systems/DirectionalBurst",
+      "/Niagara/DefaultAssets/Templates/Systems/FountainLightweight",
+      "/Niagara/DefaultAssets/Templates/Systems/MinimalLightweight"
+    ],
+    "selected_asset_path": "/Niagara/DefaultAssets/Templates/Systems/SimpleExplosion",
+    "selected_asset_class": "NiagaraSystem",
+    "selected_asset_exists": true,
+    "derived_asset_path": "/Game/Amara/Toon/FX/Niagara/NS_SwordSlashArc_TemplateDerived",
+    "derived_asset_class": "NiagaraSystem",
+    "derived_asset_exists": true,
+    "status": "duplicated_to_project",
+    "license_boundary": "Epic engine/plugin template content is allowed only as local evidence/reference here; re-author project-owned toon FX before treating it as an Amara primitive.",
+    "error": null
+  },
+  "source_assets": [
+    {
+      "asset_path": "/Niagara/DefaultAssets/Templates/Systems/SimpleExplosion",
+      "asset_class": "NiagaraSystem",
+      "exists": true,
+      "role": "engine_or_plugin_template_source"
+    },
+    {
+      "asset_path": "/Game/Amara/Toon/FX/Niagara/NS_SwordSlashArc_TemplateDerived",
+      "asset_class": "NiagaraSystem",
+      "exists": true,
+      "role": "project_local_template_derived_niagara_system"
+    },
+    {
+      "asset_path": "/Game/Amara/Toon/FX/CacheBake/NSC_SwordSlashArc_TemplateDerived",
+      "asset_class": "NiagaraSimCache",
+      "exists": true,
+      "role": "target_template_derived_sim_cache_asset"
+    }
+  ],
+  "attempts": [
+    {
+      "operation_id": "template_source_001_load",
+      "capability": "engine_template_source_load",
+      "source_asset_path": "/Niagara/DefaultAssets/Templates/Systems/SimpleExplosion",
+      "target_asset_path": "/Niagara/DefaultAssets/Templates/Systems/SimpleExplosion",
+      "target_asset_exists": true,
+      "asset_class": "NiagaraSystem",
+      "status": "loaded",
+      "evidence_level": "engine_template_loaded",
+      "api_surface_used": [
+        "unreal.EditorAssetLibrary.does_asset_exist",
+        "unreal.EditorAssetLibrary.load_asset"
+      ],
+      "actor_label": null,
+      "component_path": null,
+      "frame_count_before": null,
+      "frame_count_after": null,
+      "cache_valid": null,
+      "error": null,
+      "notes": [
+        "Engine/plugin Niagara template loaded as a private local source baseline."
+      ]
+    },
+    {
+      "operation_id": "template_source_002_duplicate",
+      "capability": "project_template_system_duplicate",
+      "source_asset_path": "/Niagara/DefaultAssets/Templates/Systems/SimpleExplosion",
+      "target_asset_path": "/Game/Amara/Toon/FX/Niagara/NS_SwordSlashArc_TemplateDerived",
+      "target_asset_exists": true,
+      "asset_class": "NiagaraSystem",
+      "status": "duplicated_to_project",
+      "evidence_level": "project_niagara_system",
+      "api_surface_used": [
+        "unreal.EditorAssetLibrary.duplicate_asset",
+        "unreal.AssetToolsHelpers.get_asset_tools().duplicate_asset",
+        "unreal.EditorAssetLibrary.save_loaded_asset"
+      ],
+      "actor_label": null,
+      "component_path": null,
+      "frame_count_before": null,
+      "frame_count_after": null,
+      "cache_valid": null,
+      "error": null,
+      "notes": [
+        "This asset is template-derived Epic engine content for local evidence only, not a project-owned final FX primitive."
+      ]
+    },
+    {
+      "operation_id": "template_source_003_world",
+      "capability": "preview_world_create_or_load",
+      "source_asset_path": "",
+      "target_asset_path": "/Game/Amara/Toon/Preview/LV_VFXTemplateSourceProbe",
+      "target_asset_exists": true,
+      "asset_class": "World",
+      "status": "loaded_existing",
+      "evidence_level": "preview_world_asset",
+      "api_surface_used": [
+        "unreal.EditorAssetLibrary.make_directory",
+        "unreal.EditorLevelLibrary.new_level",
+        "unreal.EditorLevelLibrary.load_level",
+        "unreal.EditorLevelLibrary.save_current_level"
+      ],
+      "actor_label": null,
+      "component_path": null,
+      "frame_count_before": null,
+      "frame_count_after": null,
+      "cache_valid": null,
+      "error": null,
+      "notes": []
+    },
+    {
+      "operation_id": "template_source_004_spawn_tick",
+      "capability": "template_component_spawn_and_tick",
+      "source_asset_path": "/Game/Amara/Toon/FX/Niagara/NS_SwordSlashArc_TemplateDerived",
+      "target_asset_path": "/Game/Amara/Toon/Preview/LV_VFXTemplateSourceProbe",
+      "target_asset_exists": true,
+      "asset_class": "NiagaraActor",
+      "status": "advanced_simulation",
+      "evidence_level": "simulation_advanced",
+      "api_surface_used": [
+        "unreal.EditorLevelLibrary.spawn_actor_from_class",
+        "unreal.NiagaraActor",
+        "unreal.NiagaraComponent.set_asset",
+        "unreal.NiagaraComponent.advance_simulation",
+        "NiagaraComponent.set_asset",
+        "NiagaraComponent.activate",
+        "NiagaraComponent.advance_simulation"
+      ],
+      "actor_label": "Amara_Toon_S7_TemplateSourceProbe",
+      "component_path": "/Game/Amara/Toon/Preview/LV_VFXTemplateSourceProbe.LV_VFXTemplateSourceProbe:PersistentLevel.NiagaraActor_0.NiagaraComponent0",
+      "frame_count_before": null,
+      "frame_count_after": null,
+      "cache_valid": null,
+      "error": null,
+      "notes": []
+    },
+    {
+      "operation_id": "template_source_005_sim_cache",
+      "capability": "template_sim_cache_populate_attempt",
+      "source_asset_path": "/Game/Amara/Toon/FX/Niagara/NS_SwordSlashArc_TemplateDerived",
+      "target_asset_path": "/Game/Amara/Toon/FX/CacheBake/NSC_SwordSlashArc_TemplateDerived",
+      "target_asset_exists": true,
+      "asset_class": "NiagaraSimCache",
+      "status": "capture_returned_false",
+      "evidence_level": "cache_capture_attempted",
+      "api_surface_used": [
+        "unreal.NiagaraSimCacheFactoryNew",
+        "unreal.NiagaraSimCacheFunctionLibrary.capture_niagara_sim_cache_immediate",
+        "unreal.NiagaraSimCacheCreateParameters",
+        "NiagaraComponent.advance_simulation"
+      ],
+      "actor_label": "Amara_Toon_S7_TemplateSourceProbe",
+      "component_path": "/Game/Amara/Toon/Preview/LV_VFXTemplateSourceProbe.LV_VFXTemplateSourceProbe:PersistentLevel.NiagaraActor_0.NiagaraComponent0",
+      "frame_count_before": 0,
+      "frame_count_after": 0,
+      "cache_valid": false,
+      "error": "capture_niagara_sim_cache_immediate returned false or no captured frames.",
+      "notes": [
+        "This tests a template-derived NiagaraSystem, not final project-owned toon FX authoring."
+      ]
+    },
+    {
+      "operation_id": "template_source_006_baker_static_mesh",
+      "capability": "template_baker_static_mesh_capture_attempt",
+      "source_asset_path": "/Game/Amara/Toon/FX/Niagara/NS_SwordSlashArc_TemplateDerived",
+      "target_asset_path": "/Game/Amara/Toon/FX/CacheBake/SM_SwordSlashArc_TemplateDerived_BakerProbe",
+      "target_asset_exists": true,
+      "asset_class": "StaticMesh",
+      "status": "capture_requested",
+      "evidence_level": "cache_capture_attempted",
+      "api_surface_used": [
+        "unreal.NiagaraBakerFunctionLibrary.capture_niagara_to_static_mesh",
+        "unreal.NiagaraBakerStaticMeshFactoryNew",
+        "unreal.StaticMesh"
+      ],
+      "actor_label": "Amara_Toon_S7_TemplateSourceProbe",
+      "component_path": "/Game/Amara/Toon/Preview/LV_VFXTemplateSourceProbe.LV_VFXTemplateSourceProbe:PersistentLevel.NiagaraActor_0.NiagaraComponent0",
+      "frame_count_before": null,
+      "frame_count_after": null,
+      "cache_valid": null,
+      "error": null,
+      "notes": [
+        "Baker readback is queued; NullRHI or sprite-only systems can still leave the StaticMesh without useful geometry."
+      ]
+    }
+  ],
+  "summary": {
+    "total_attempts": 6,
+    "derived_asset_exists": true,
+    "component_spawned": true,
+    "cache_frame_count": 0,
+    "failed_attempts": 0,
+    "skipped_attempts": 0,
+    "highest_evidence_level": "cache_capture_attempted",
+    "limitations": [
+      "This report tests a local copy of Epic engine/plugin Niagara template content.",
+      "It does not prove project-owned toon FX authoring, final art quality, Sequencer binding, or MRQ render output."
+    ]
+  },
+  "paths": {
+    "report_output": "D:\\workspace\\ue5-niagara\\amara-research\\toon\\ue_niagara_template_source.latest.json",
+    "amara_toon_mount": "/Game/Amara/Toon",
+    "preview_world": "/Game/Amara/Toon/Preview/LV_VFXTemplateSourceProbe",
+    "target_content_dir": "/Game/Amara/Toon/FX/CacheBake"
+  },
+  "remaining_gates": [
+    "replace_template_source_with_project_owned_toon_emitter_graph",
+    "verify_positive_sim_cache_frames_or_record_template_capture_blocker",
+    "verify_baker_static_mesh_or_texture_contains readable geometry/pixels",
+    "bind template-derived source or cache into Sequencer as a controlled reference",
+    "render_mrq_acceptance_preview_and_hash_outputs"
+  ]
+}

@@ -1,0 +1,221 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "urn:amara:schemas:toon:toon_styleboard",
+  "title": "Toon StyleBoard",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "styleboard_id",
+    "version",
+    "description",
+    "lighting",
+    "materials",
+    "outline",
+    "animation",
+    "vfx",
+    "render"
+  ],
+  "properties": {
+    "styleboard_id": {
+      "type": "string",
+      "pattern": "^toon_[a-z0-9_]+_v[0-9]+$"
+    },
+    "version": {
+      "type": "string",
+      "pattern": "^[0-9]+\\.[0-9]+\\.[0-9]+$"
+    },
+    "description": {
+      "type": "string",
+      "minLength": 1
+    },
+    "lighting": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["key_contrast", "rim_policy", "bloom_clamp"],
+      "properties": {
+        "key_contrast": {
+          "type": "number",
+          "minimum": 0,
+          "maximum": 1
+        },
+        "rim_policy": {
+          "type": "string",
+          "enum": ["none", "character_only", "character_and_fx", "all_subjects"]
+        },
+        "bloom_clamp": {
+          "type": "number",
+          "minimum": 0
+        },
+        "color_temperature": {
+          "type": "number",
+          "minimum": 1000,
+          "maximum": 20000
+        }
+      }
+    },
+    "materials": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["shadow_steps", "face_shadow_mode", "hair_highlight_mode"],
+      "properties": {
+        "shadow_steps": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 5
+        },
+        "face_shadow_mode": {
+          "type": "string",
+          "enum": ["none", "sdf_mask", "texture_mask", "custom_hlsl"]
+        },
+        "hair_highlight_mode": {
+          "type": "string",
+          "enum": ["none", "ramp", "matcap", "anisotropic_mask"]
+        },
+        "skin_ramp": {
+          "type": "string"
+        },
+        "cloth_ramp": {
+          "type": "string"
+        }
+      }
+    },
+    "outline": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["mode", "width_px", "stencil_policy"],
+      "properties": {
+        "mode": {
+          "type": "string",
+          "enum": ["postprocess", "inverted_hull", "hybrid"]
+        },
+        "width_px": {
+          "type": "number",
+          "exclusiveMinimum": 0
+        },
+        "stencil_policy": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": ["character", "environment", "fx", "debug"],
+          "properties": {
+            "character": {
+              "type": "array",
+              "items": {
+                "type": "integer",
+                "minimum": 0,
+                "maximum": 255
+              },
+              "minItems": 2,
+              "maxItems": 2
+            },
+            "environment": {
+              "type": "array",
+              "items": {
+                "type": "integer",
+                "minimum": 0,
+                "maximum": 255
+              },
+              "minItems": 2,
+              "maxItems": 2
+            },
+            "fx": {
+              "type": "array",
+              "items": {
+                "type": "integer",
+                "minimum": 0,
+                "maximum": 255
+              },
+              "minItems": 2,
+              "maxItems": 2
+            },
+            "debug": {
+              "type": "array",
+              "items": {
+                "type": "integer",
+                "minimum": 0,
+                "maximum": 255
+              },
+              "minItems": 2,
+              "maxItems": 2
+            }
+          }
+        }
+      }
+    },
+    "animation": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["hold_policy", "smear_frames"],
+      "properties": {
+        "hold_policy": {
+          "type": "string",
+          "enum": ["ones", "twos", "ones_for_action_twos_for_comedy", "mixed_by_shot"]
+        },
+        "smear_frames": {
+          "type": "boolean"
+        },
+        "camera_shake_policy": {
+          "type": "string",
+          "enum": ["none", "impact_only", "action_only", "all_fx"]
+        }
+      }
+    },
+    "vfx": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["emissive_ceiling", "fx_outline_policy", "allowed_palettes"],
+      "properties": {
+        "emissive_ceiling": {
+          "type": "number",
+          "exclusiveMinimum": 0
+        },
+        "fx_outline_policy": {
+          "type": "string",
+          "enum": ["none", "no_outer_outline", "postprocess_only", "match_character"]
+        },
+        "allowed_palettes": {
+          "type": "array",
+          "items": {
+            "type": "string",
+            "pattern": "^[a-z0-9_]+$"
+          },
+          "minItems": 1,
+          "uniqueItems": true
+        },
+        "screen_flash_max": {
+          "type": "number",
+          "minimum": 0,
+          "maximum": 1
+        }
+      }
+    },
+    "render": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["mrq_preset", "debug_outputs"],
+      "properties": {
+        "mrq_preset": {
+          "type": "string",
+          "pattern": "^/Game/Amara/Toon/.+"
+        },
+        "debug_outputs": {
+          "type": "array",
+          "items": {
+            "type": "string",
+            "enum": ["beauty", "outline_debug", "stencil_debug", "fx_emissive_debug"]
+          },
+          "minItems": 1,
+          "uniqueItems": true
+        },
+        "preview_resolution": {
+          "type": "array",
+          "items": {
+            "type": "integer",
+            "minimum": 1
+          },
+          "minItems": 2,
+          "maxItems": 2
+        }
+      }
+    }
+  }
+}

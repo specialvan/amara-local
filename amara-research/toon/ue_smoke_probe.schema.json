@@ -1,0 +1,72 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://amara.local/schemas/ue_smoke_probe.schema.json",
+  "title": "UE Smoke Probe Output",
+  "type": "object",
+  "required": [
+    "generated_at",
+    "inside_unreal",
+    "engine_version",
+    "project",
+    "python_surfaces",
+    "paths"
+  ],
+  "additionalProperties": false,
+  "properties": {
+    "generated_at": { "type": "string" },
+    "inside_unreal": { "const": true },
+    "engine_version": {
+      "type": "object",
+      "required": ["ok"],
+      "additionalProperties": true,
+      "properties": {
+        "ok": { "type": "boolean" },
+        "value": { "type": "string" },
+        "error": { "type": "string" }
+      }
+    },
+    "project": {
+      "type": "object",
+      "required": ["project_dir", "project_content_dir", "project_saved_dir"],
+      "additionalProperties": false,
+      "properties": {
+        "project_dir": { "type": "string" },
+        "project_content_dir": { "type": "string" },
+        "project_saved_dir": { "type": "string" }
+      }
+    },
+    "python_surfaces": {
+      "type": "object",
+      "required": [
+        "LevelSequence",
+        "MoviePipelineQueue",
+        "MoviePipelineQueueEngineSubsystem",
+        "NiagaraSystem",
+        "NiagaraComponent",
+        "AssetToolsHelpers",
+        "EditorAssetLibrary",
+        "EditorLevelLibrary"
+      ],
+      "additionalProperties": false,
+      "properties": {
+        "LevelSequence": { "type": "boolean" },
+        "MoviePipelineQueue": { "type": "boolean" },
+        "MoviePipelineQueueEngineSubsystem": { "type": "boolean" },
+        "NiagaraSystem": { "type": "boolean" },
+        "NiagaraComponent": { "type": "boolean" },
+        "AssetToolsHelpers": { "type": "boolean" },
+        "EditorAssetLibrary": { "type": "boolean" },
+        "EditorLevelLibrary": { "type": "boolean" }
+      }
+    },
+    "paths": {
+      "type": "object",
+      "required": ["amara_toon_mount", "probe_output"],
+      "additionalProperties": false,
+      "properties": {
+        "amara_toon_mount": { "type": "string" },
+        "probe_output": { "type": "string" }
+      }
+    }
+  }
+}

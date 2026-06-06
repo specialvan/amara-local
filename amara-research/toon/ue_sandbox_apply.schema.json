@@ -1,0 +1,104 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://amara.local/schemas/ue_sandbox_apply.schema.json",
+  "title": "UE Toon Sandbox Apply Report",
+  "type": "object",
+  "required": [
+    "generated_at",
+    "inside_unreal",
+    "mode",
+    "plan_trace_id",
+    "styleboard_id",
+    "project",
+    "sandbox",
+    "sequence_assets",
+    "episode_shot_sections",
+    "status",
+    "remaining_gates"
+  ],
+  "additionalProperties": false,
+  "properties": {
+    "generated_at": { "type": "string" },
+    "inside_unreal": { "const": true },
+    "mode": { "enum": ["create_sequence_sandbox", "verify_sequence_sandbox"] },
+    "plan_trace_id": { "type": "string", "minLength": 1 },
+    "styleboard_id": { "type": "string", "minLength": 1 },
+    "project": {
+      "type": "object",
+      "required": ["project_dir", "project_content_dir"],
+      "additionalProperties": false,
+      "properties": {
+        "project_dir": { "type": "string" },
+        "project_content_dir": { "type": "string" }
+      }
+    },
+    "sandbox": {
+      "type": "object",
+      "required": ["root_path", "sequencer_path", "directories_created"],
+      "additionalProperties": false,
+      "properties": {
+        "root_path": { "type": "string" },
+        "sequencer_path": { "type": "string" },
+        "directories_created": {
+          "type": "array",
+          "items": { "type": "string" }
+        }
+      }
+    },
+    "sequence_assets": {
+      "type": "array",
+      "minItems": 4,
+      "items": {
+        "type": "object",
+        "required": [
+          "sequence_role",
+          "shot_id",
+          "asset_path",
+          "exists",
+          "created_or_loaded",
+          "frame_start",
+          "frame_end",
+          "display_rate"
+        ],
+        "additionalProperties": false,
+        "properties": {
+          "sequence_role": { "enum": ["episode", "shot"] },
+          "shot_id": { "type": ["string", "null"] },
+          "asset_path": { "type": "string" },
+          "exists": { "type": "boolean" },
+          "created_or_loaded": { "enum": ["created", "loaded", "failed"] },
+          "frame_start": { "type": "integer", "minimum": 0 },
+          "frame_end": { "type": "integer", "minimum": 1 },
+          "display_rate": { "type": "string" }
+        }
+      }
+    },
+    "episode_shot_sections": {
+      "type": "array",
+      "minItems": 3,
+      "items": {
+        "type": "object",
+        "required": [
+          "shot_id",
+          "shot_sequence",
+          "episode_start_frame",
+          "episode_end_frame",
+          "created"
+        ],
+        "additionalProperties": false,
+        "properties": {
+          "shot_id": { "type": "string" },
+          "shot_sequence": { "type": "string" },
+          "episode_start_frame": { "type": "integer", "minimum": 0 },
+          "episode_end_frame": { "type": "integer", "minimum": 1 },
+          "created": { "type": "boolean" }
+        }
+      }
+    },
+    "status": { "enum": ["applied_sequence_sandbox", "partial", "failed"] },
+    "remaining_gates": {
+      "type": "array",
+      "items": { "type": "string" }
+    }
+  }
+}

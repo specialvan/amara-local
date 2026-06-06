@@ -1,0 +1,187 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "urn:amara:schemas:toon:asset_primitive",
+  "title": "Toon AssetPrimitive",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "primitive_id",
+    "kind",
+    "version",
+    "reproduction_level",
+    "ue_asset_path",
+    "inputs",
+    "source",
+    "acceptance"
+  ],
+  "properties": {
+    "primitive_id": {
+      "type": "string",
+      "pattern": "^[a-z0-9]+(_[a-z0-9]+)*_v[0-9]+$"
+    },
+    "kind": {
+      "type": "string",
+      "enum": [
+        "niagara_fx",
+        "toon_material",
+        "outline_policy",
+        "postprocess_preset",
+        "mrq_preset",
+        "sequencer_template"
+      ]
+    },
+    "version": {
+      "type": "string",
+      "pattern": "^[0-9]+\\.[0-9]+\\.[0-9]+$"
+    },
+    "reproduction_level": {
+      "type": "string",
+      "enum": ["R0", "R1", "R2", "R3", "R4"]
+    },
+    "ue_asset_path": {
+      "type": "string",
+      "pattern": "^/Game/Amara/Toon/.+"
+    },
+    "description": {
+      "type": "string",
+      "minLength": 1
+    },
+    "inputs": {
+      "type": "object",
+      "minProperties": 1,
+      "additionalProperties": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": ["type", "required"],
+        "properties": {
+          "type": {
+            "type": "string",
+            "enum": [
+              "string",
+              "integer",
+              "number",
+              "boolean",
+              "frame",
+              "ue_path",
+              "socket",
+              "color",
+              "vector3",
+              "enum"
+            ]
+          },
+          "required": {
+            "type": "boolean"
+          },
+          "default": {},
+          "enum": {
+            "type": "array",
+            "items": {
+              "type": ["string", "number", "integer", "boolean"]
+            },
+            "minItems": 1
+          },
+          "description": {
+            "type": "string"
+          }
+        }
+      }
+    },
+    "source": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["source_type", "license_class", "evidence_id", "live_apply_allowed"],
+      "properties": {
+        "source_type": {
+          "type": "string",
+          "enum": ["internal", "epic", "fab", "marketplace", "open_source", "tutorial", "commercial_private"]
+        },
+        "license_class": {
+          "type": "string",
+          "enum": [
+            "project_owned",
+            "epic_content",
+            "fab_standard",
+            "marketplace_commercial",
+            "open_source_permissive",
+            "technique_only"
+          ]
+        },
+        "evidence_id": {
+          "type": "string",
+          "minLength": 2
+        },
+        "url": {
+          "type": "string",
+          "format": "uri"
+        },
+        "live_apply_allowed": {
+          "type": "boolean"
+        },
+        "redistribution_allowed": {
+          "type": "boolean",
+          "default": false
+        },
+        "notes": {
+          "type": "string"
+        }
+      }
+    },
+    "acceptance": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["preview_level", "mrq_preset", "expected_outputs"],
+      "properties": {
+        "preview_level": {
+          "type": "string",
+          "pattern": "^/Game/Amara/Toon/.+"
+        },
+        "mrq_preset": {
+          "type": "string",
+          "pattern": "^/Game/Amara/Toon/.+"
+        },
+        "expected_outputs": {
+          "type": "array",
+          "items": {
+            "type": "string",
+            "enum": ["preview_png", "preview_exr", "manifest", "rollback_entry", "thumbnail"]
+          },
+          "minItems": 1,
+          "uniqueItems": true
+        },
+        "max_preview_seconds": {
+          "type": "number",
+          "exclusiveMinimum": 0
+        }
+      }
+    }
+  },
+  "allOf": [
+    {
+      "if": {
+        "properties": {
+          "source": {
+            "properties": {
+              "license_class": {
+                "const": "technique_only"
+              }
+            }
+          }
+        }
+      },
+      "then": {
+        "properties": {
+          "source": {
+            "properties": {
+              "live_apply_allowed": {
+                "const": false
+              },
+              "redistribution_allowed": {
+                "const": false
+              }
+            }
+          }
+        }
+      }
+    }
+  ]
+}

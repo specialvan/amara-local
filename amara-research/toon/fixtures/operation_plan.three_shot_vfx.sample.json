@@ -1,0 +1,207 @@
+{
+  "trace_id": "toonfx-20260606-three-shot",
+  "created_at": "2026-06-06T00:00:00Z",
+  "styleboard_id": "toon_xuanhuan_v1",
+  "styleboard_path": "toon/fixtures/toon_styleboard_xuanhuan_v1.json",
+  "episode_sequence": "/Game/Amara/Toon/Sequencer/LS_EpisodePreview",
+  "shots": [
+    {
+      "shot_id": "shot_010",
+      "sequence": "/Game/Amara/Toon/Sequencer/LS_Shot_010_Dash",
+      "frame_start": 0,
+      "frame_end": 72,
+      "camera": {
+        "actor": "CineCam_Dash_010",
+        "lens_mm": 35,
+        "notes": "Wide dash setup for speed-line and afterimage validation."
+      }
+    },
+    {
+      "shot_id": "shot_020",
+      "sequence": "/Game/Amara/Toon/Sequencer/LS_Shot_020_Impact",
+      "frame_start": 73,
+      "frame_end": 144,
+      "camera": {
+        "actor": "CineCam_Impact_020",
+        "lens_mm": 55,
+        "notes": "Medium hit frame for slash and impact flash validation."
+      }
+    },
+    {
+      "shot_id": "shot_030",
+      "sequence": "/Game/Amara/Toon/Sequencer/LS_Shot_030_Aura",
+      "frame_start": 145,
+      "frame_end": 240,
+      "camera": {
+        "actor": "CineCam_Aura_030",
+        "lens_mm": 70,
+        "notes": "Hero aura loop and magic circle validation shot."
+      }
+    }
+  ],
+  "operations": [
+    {
+      "operation_id": "op_build_shot_010",
+      "capability": "sequencer_shot_build",
+      "shot_id": "shot_010",
+      "timeline": {
+        "start_frame": 0,
+        "duration_frames": 72
+      },
+      "params": {
+        "stand_in_actor": "HeroA",
+        "camera_rail": "dash_left_to_right"
+      }
+    },
+    {
+      "operation_id": "op_dash_focus_lines",
+      "capability": "niagara_fx_attach",
+      "shot_id": "shot_010",
+      "primitive_id": "fx_manga_focus_burst_v1",
+      "target": {
+        "actor": "HeroA",
+        "bind_mode": "camera_space"
+      },
+      "timeline": {
+        "start_frame": 18,
+        "duration_frames": 24,
+        "prewarm_frames": 0
+      },
+      "params": {
+        "palette": "white_blue",
+        "line_count": 64,
+        "focus_bias": 0.35
+      }
+    },
+    {
+      "operation_id": "op_build_shot_020",
+      "capability": "sequencer_shot_build",
+      "shot_id": "shot_020",
+      "timeline": {
+        "start_frame": 73,
+        "duration_frames": 72
+      },
+      "params": {
+        "stand_in_actor": "HeroA",
+        "target_actor": "EnemyA"
+      }
+    },
+    {
+      "operation_id": "op_slash_arc",
+      "capability": "niagara_fx_attach",
+      "shot_id": "shot_020",
+      "primitive_id": "fx_sword_slash_arc_v1",
+      "target": {
+        "actor": "HeroA",
+        "socket": "weapon_tip_r",
+        "bind_mode": "socket"
+      },
+      "timeline": {
+        "start_frame": 84,
+        "duration_frames": 18,
+        "prewarm_frames": 0
+      },
+      "params": {
+        "palette": "cyan_gold",
+        "arc_angle": 130,
+        "width": 36,
+        "emissive": 8,
+        "spawn_hit": true
+      }
+    },
+    {
+      "operation_id": "op_ndc_impact",
+      "capability": "niagara_data_channel_bridge",
+      "shot_id": "shot_020",
+      "primitive_id": "ndc_toon_impact_v1",
+      "target": {
+        "bind_mode": "data_channel",
+        "world_point": [0, 0, 120],
+        "normal": [0, 0, 1]
+      },
+      "timeline": {
+        "start_frame": 96,
+        "duration_frames": 6,
+        "prewarm_frames": 0
+      },
+      "params": {
+        "event_count": 20,
+        "hit_class": "heavy",
+        "palette": "cyan_gold"
+      }
+    },
+    {
+      "operation_id": "op_build_shot_030",
+      "capability": "sequencer_shot_build",
+      "shot_id": "shot_030",
+      "timeline": {
+        "start_frame": 145,
+        "duration_frames": 96
+      },
+      "params": {
+        "stand_in_actor": "HeroA",
+        "camera_mode": "hero_orbit"
+      }
+    },
+    {
+      "operation_id": "op_aura_loop",
+      "capability": "niagara_fx_attach",
+      "shot_id": "shot_030",
+      "primitive_id": "fx_aura_loop_v1",
+      "target": {
+        "actor": "HeroA",
+        "bind_mode": "actor"
+      },
+      "timeline": {
+        "start_frame": 150,
+        "duration_frames": 84,
+        "prewarm_frames": 12
+      },
+      "params": {
+        "palette": "crimson_black",
+        "intensity_curve": "slow_rise_hold",
+        "emissive": 10
+      }
+    },
+    {
+      "operation_id": "op_magic_circle",
+      "capability": "niagara_fx_attach",
+      "shot_id": "shot_030",
+      "primitive_id": "fx_magic_circle_ground_v1",
+      "target": {
+        "actor": "HeroA",
+        "bind_mode": "world_point",
+        "world_point": [0, 0, 0],
+        "normal": [0, 0, 1]
+      },
+      "timeline": {
+        "start_frame": 162,
+        "duration_frames": 60,
+        "prewarm_frames": 0
+      },
+      "params": {
+        "radius": 220,
+        "ring_count": 3,
+        "palette": "crimson_black"
+      }
+    },
+    {
+      "operation_id": "op_render_episode_preview",
+      "capability": "mrq_toon_render",
+      "shot_id": "shot_030",
+      "timeline": {
+        "start_frame": 0,
+        "duration_frames": 240
+      },
+      "params": {
+        "sequence": "/Game/Amara/Toon/Sequencer/LS_EpisodePreview",
+        "render_scope": "episode_cutdown"
+      }
+    }
+  ],
+  "render_policy": {
+    "mrq_preset": "/Game/Amara/Toon/Render/MRQ_ToonPreview",
+    "quality": "preview",
+    "outputs": ["beauty_png", "outline_debug_png", "manifest"]
+  }
+}

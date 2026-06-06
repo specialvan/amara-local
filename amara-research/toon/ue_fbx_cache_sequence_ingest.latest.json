@@ -1,0 +1,303 @@
+{
+  "generated_at": "2026-06-06T00:55:49+00:00",
+  "inside_unreal": true,
+  "engine_version": "5.8.0-53629095+++UE5+Release-5.8",
+  "project": {
+    "project_dir": "D:/workspace/ue5-niagara/amara-research/UE58McpProbe/",
+    "project_content_dir": "D:/workspace/ue5-niagara/amara-research/UE58McpProbe/Content/",
+    "project_saved_dir": "D:/workspace/ue5-niagara/amara-research/UE58McpProbe/Saved/"
+  },
+  "mode": "fbx_cache_sequence_ingest_probe",
+  "plan_trace_id": "toonfx-20260606-three-shot",
+  "styleboard_id": "toon_xuanhuan_v1",
+  "source_cache": {
+    "cache_id": "classic_cg_proxy_cache_shot_010_v1",
+    "source_type": "project_owned_proxy_cache",
+    "fixture_path": "D:\\workspace\\ue5-niagara\\amara-research\\toon\\fixtures\\fbx_cache_sequence_ingest.sample.json",
+    "fixture_exists": true,
+    "sha256": "53ceedb199309c397f8257906919f8f6c3fabc41c340f6e18ebb13425da10ae5",
+    "license": "project-owned-fixture",
+    "frame_range": [
+      0,
+      72
+    ],
+    "frame_rate": 24,
+    "source_boundary": "This fixture is a clean-room JSON cache contract that stands in for private FBX/cache input. It proves ingest governance only, not real character animation quality."
+  },
+  "target_shot": {
+    "shot_id": "shot_010",
+    "sequence": "/Game/Amara/Toon/Sequencer/LS_Shot_010_Dash",
+    "sequence_exists": true,
+    "frame_start": 0,
+    "frame_end": 72,
+    "camera_actor": "CineCam_Dash_010"
+  },
+  "preview_world": {
+    "asset_path": "/Game/Amara/Toon/Preview/LV_FbxCacheIngestProbe",
+    "exists": true,
+    "status": "created",
+    "actor_count_after_setup": 0,
+    "error": null
+  },
+  "ingested_actors": {
+    "character_proxy": {
+      "actor_label": "HeroA_DCCProxy_S18A",
+      "actor_class": "StaticMeshActor",
+      "actor_path": "/Game/Amara/Toon/Preview/LV_FbxCacheIngestProbe.LV_FbxCacheIngestProbe:PersistentLevel.StaticMeshActor_0",
+      "spawned": true,
+      "source_policy": "engine_basic_shape_proxy_not_project_owned_art",
+      "transform_key_count_requested": 3,
+      "transform_section_created": true,
+      "error": null
+    },
+    "camera_proxy": {
+      "actor_label": "CineCam_Dash_010_S18A",
+      "actor_class": "CineCameraActor",
+      "actor_path": "/Game/Amara/Toon/Preview/LV_FbxCacheIngestProbe.LV_FbxCacheIngestProbe:PersistentLevel.CineCameraActor_0",
+      "spawned": true,
+      "source_policy": "project_owned_camera_cache_proxy",
+      "transform_key_count_requested": 2,
+      "transform_section_created": true,
+      "error": null
+    },
+    "fx_attach_points": [
+      {
+        "name": "weapon_tip_r",
+        "owner_actor": "HeroA_DCCProxy_S18A",
+        "bind_mode": "socket_placeholder",
+        "note": "Proxy-only attach marker for later slash timing validation; no skeletal socket is claimed."
+      },
+      {
+        "name": "camera_focus_center",
+        "owner_actor": "CineCam_Dash_010_S18A",
+        "bind_mode": "camera_space",
+        "note": "Used by focus-line and speed-line 2D layers."
+      }
+    ]
+  },
+  "sequence_binding": {
+    "target_sequence": "/Game/Amara/Toon/Sequencer/LS_Shot_010_Dash",
+    "target_sequence_exists": true,
+    "bindings_created": true,
+    "binding_count": 2,
+    "binding_details": [
+      {
+        "actor_label": "HeroA_DCCProxy_S18A",
+        "binding_created": true,
+        "binding_id": "<Struct 'Guid' (0x000001F01A54BE20) {}>",
+        "track_created": true,
+        "section_created": true,
+        "transform_key_count_requested": 3,
+        "transform_key_count_written": 0,
+        "error": null
+      },
+      {
+        "actor_label": "CineCam_Dash_010_S18A",
+        "binding_created": true,
+        "binding_id": "<Struct 'Guid' (0x000001F01A54C860) {}>",
+        "track_created": true,
+        "section_created": true,
+        "transform_key_count_requested": 2,
+        "transform_key_count_written": 0,
+        "error": null
+      }
+    ],
+    "frame_start": 0,
+    "frame_end": 72,
+    "source_hash_written": true,
+    "rollback_entries": [
+      "Remove actor binding for HeroA_DCCProxy_S18A from /Game/Amara/Toon/Sequencer/LS_Shot_010_Dash",
+      "Remove actor binding for CineCam_Dash_010_S18A from /Game/Amara/Toon/Sequencer/LS_Shot_010_Dash",
+      "Delete preview world /Game/Amara/Toon/Preview/LV_FbxCacheIngestProbe only if created exclusively for S18A"
+    ],
+    "error": null
+  },
+  "api_surface": {
+    "classes": {
+      "EditorLevelLibrary": true,
+      "EditorAssetLibrary": true,
+      "StaticMeshActor": true,
+      "StaticMeshComponent": true,
+      "CineCameraActor": true,
+      "CameraActor": true,
+      "LevelSequence": true,
+      "MovieScene3DTransformTrack": true,
+      "FrameNumber": true
+    },
+    "methods": {
+      "EditorLevelLibrary.new_level": true,
+      "EditorLevelLibrary.spawn_actor_from_class": true,
+      "LevelSequence.add_possessable": true,
+      "MovieSceneSection.get_channels": false
+    }
+  },
+  "attempts": [
+    {
+      "operation_id": "fbx_ingest_001_source_cache_hash",
+      "capability": "source_cache_hash",
+      "status": "succeeded",
+      "evidence_level": "project_owned_proxy_cache_hashed",
+      "api_surface_used": [
+        "hashlib.sha256",
+        "json.load"
+      ],
+      "target_asset_path": "D:\\workspace\\ue5-niagara\\amara-research\\toon\\fixtures\\fbx_cache_sequence_ingest.sample.json",
+      "target_asset_exists": false,
+      "details": {
+        "cache_id": "classic_cg_proxy_cache_shot_010_v1",
+        "source_type": "project_owned_proxy_cache",
+        "sha256": "53ceedb199309c397f8257906919f8f6c3fabc41c340f6e18ebb13425da10ae5",
+        "frame_range": [
+          0,
+          72
+        ],
+        "frame_rate": 24
+      },
+      "blocker": null
+    },
+    {
+      "operation_id": "fbx_ingest_002_preview_world",
+      "capability": "preview_world_create_or_load",
+      "status": "created",
+      "evidence_level": "preview_world_asset",
+      "api_surface_used": [
+        "EditorAssetLibrary.make_directory",
+        "EditorLevelLibrary.new_level",
+        "EditorLevelLibrary.load_level",
+        "EditorLevelLibrary.save_current_level"
+      ],
+      "target_asset_path": "/Game/Amara/Toon/Preview/LV_FbxCacheIngestProbe",
+      "target_asset_exists": true,
+      "details": {
+        "actor_count_after_setup": 0
+      },
+      "blocker": null
+    },
+    {
+      "operation_id": "fbx_ingest_003_character_proxy",
+      "capability": "character_proxy_actor_spawn",
+      "status": "succeeded",
+      "evidence_level": "character_proxy_actor_spawned",
+      "api_surface_used": [
+        "EditorLevelLibrary.spawn_actor_from_class",
+        "StaticMeshActor",
+        "StaticMeshComponent.set_static_mesh"
+      ],
+      "target_asset_path": "/Game/Amara/Toon/Preview/LV_FbxCacheIngestProbe",
+      "target_asset_exists": true,
+      "details": {
+        "actor_label": "HeroA_DCCProxy_S18A",
+        "actor_path": "/Game/Amara/Toon/Preview/LV_FbxCacheIngestProbe.LV_FbxCacheIngestProbe:PersistentLevel.StaticMeshActor_0",
+        "mesh_path": "/Engine/BasicShapes/Cube",
+        "requested_transform_keys": 3
+      },
+      "blocker": null
+    },
+    {
+      "operation_id": "fbx_ingest_004_camera_proxy",
+      "capability": "camera_cache_actor_spawn",
+      "status": "succeeded",
+      "evidence_level": "camera_cache_actor_spawned",
+      "api_surface_used": [
+        "EditorLevelLibrary.spawn_actor_from_class",
+        "CineCameraActor"
+      ],
+      "target_asset_path": "/Game/Amara/Toon/Preview/LV_FbxCacheIngestProbe",
+      "target_asset_exists": true,
+      "details": {
+        "actor_label": "CineCam_Dash_010_S18A",
+        "actor_path": "/Game/Amara/Toon/Preview/LV_FbxCacheIngestProbe.LV_FbxCacheIngestProbe:PersistentLevel.CineCameraActor_0",
+        "lens_mm": 35,
+        "lens_notes": [
+          "set_editor_property_current_focal_length"
+        ],
+        "requested_transform_keys": 2
+      },
+      "blocker": null
+    },
+    {
+      "operation_id": "fbx_ingest_005_sequence_binding",
+      "capability": "shot_sequence_ingest_binding",
+      "status": "succeeded",
+      "evidence_level": "proxy_cache_sequence_bound",
+      "api_surface_used": [
+        "LevelSequence.add_possessable",
+        "MovieScene3DTransformTrack",
+        "MovieSceneSection.set_range",
+        "EditorAssetLibrary.save_loaded_asset"
+      ],
+      "target_asset_path": "/Game/Amara/Toon/Sequencer/LS_Shot_010_Dash",
+      "target_asset_exists": true,
+      "details": {
+        "binding_count": 2,
+        "source_hash_written": true,
+        "ingest_manifest_path": "D:\\workspace\\ue5-niagara\\amara-research\\outputs\\toon\\ingest\\S18A_fbx_cache_sequence_ingest_manifest.json",
+        "bindings": [
+          {
+            "actor_label": "HeroA_DCCProxy_S18A",
+            "binding_created": true,
+            "binding_id": "<Struct 'Guid' (0x000001F01A54BE20) {}>",
+            "track_created": true,
+            "section_created": true,
+            "transform_key_count_requested": 3,
+            "transform_key_count_written": 0,
+            "error": null
+          },
+          {
+            "actor_label": "CineCam_Dash_010_S18A",
+            "binding_created": true,
+            "binding_id": "<Struct 'Guid' (0x000001F01A54C860) {}>",
+            "track_created": true,
+            "section_created": true,
+            "transform_key_count_requested": 2,
+            "transform_key_count_written": 0,
+            "error": null
+          }
+        ]
+      },
+      "blocker": null
+    },
+    {
+      "operation_id": "fbx_ingest_006_manifest_contract",
+      "capability": "ingest_manifest_contract",
+      "status": "succeeded",
+      "evidence_level": "ingest_manifest_contract_ready",
+      "api_surface_used": [
+        "OperationPlan",
+        "source_cache_sha256",
+        "rollback_entries"
+      ],
+      "target_asset_path": "/Game/Amara/Toon/Sequencer/LS_Shot_010_Dash",
+      "target_asset_exists": true,
+      "details": {
+        "cache_id": "classic_cg_proxy_cache_shot_010_v1",
+        "shot_id": "shot_010",
+        "sequence": "/Game/Amara/Toon/Sequencer/LS_Shot_010_Dash",
+        "rollback_entries": [
+          "Remove actor binding for HeroA_DCCProxy_S18A from /Game/Amara/Toon/Sequencer/LS_Shot_010_Dash",
+          "Remove actor binding for CineCam_Dash_010_S18A from /Game/Amara/Toon/Sequencer/LS_Shot_010_Dash",
+          "Delete preview world /Game/Amara/Toon/Preview/LV_FbxCacheIngestProbe only if created exclusively for S18A"
+        ]
+      },
+      "blocker": null
+    }
+  ],
+  "summary": {
+    "highest_evidence_level": "proxy_cache_sequence_bound",
+    "source_cache_hashed": true,
+    "preview_world_exists": true,
+    "character_proxy_spawned": true,
+    "camera_proxy_spawned": true,
+    "sequence_bindings_created": true,
+    "frames_rendered": 0,
+    "conclusion": "S18A hashed a project-owned proxy cache fixture, spawned character/camera proxy actors, bound both to the target shot sequence, and wrote an ingest manifest with rollback entries.",
+    "boundary": "This probe proves clean-room proxy/cache governance, Sequencer binding, source hashing, and rollback manifest only. It does not prove real FBX import, real skeletal animation, ShotGrid integration, MRQ output, VFX visibility, or final-frame quality.",
+    "primary_blocker": null
+  },
+  "remaining_gates": [
+    "Replace the project-owned JSON proxy cache with a private-authorized FBX or Alembic cache and keep the same source-hash manifest contract.",
+    "Materialize transform keys if the current UE Python channel API exposes stable channels for this section type.",
+    "Attach S13/S19 2D FX and S18 Data Channel events to the ingested proxy/camera bindings.",
+    "Run S17 MRQ/MRG output hash after the ingest binding is present."
+  ]
+}

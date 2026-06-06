@@ -1,0 +1,224 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://amara.local/schemas/ue_niagara_capture_diagnostics.schema.json",
+  "title": "UE Toon Niagara Capture Diagnostics Report",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "generated_at",
+    "inside_unreal",
+    "engine_version",
+    "project",
+    "mode",
+    "plan_trace_id",
+    "source_system_path",
+    "target_paths",
+    "diagnostics",
+    "attempts",
+    "summary",
+    "remaining_gates"
+  ],
+  "properties": {
+    "generated_at": { "type": "string" },
+    "inside_unreal": { "const": true },
+    "engine_version": { "type": "string" },
+    "project": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["project_dir", "project_content_dir", "project_saved_dir"],
+      "properties": {
+        "project_dir": { "type": "string" },
+        "project_content_dir": { "type": "string" },
+        "project_saved_dir": { "type": "string" }
+      }
+    },
+    "mode": { "const": "niagara_capture_diagnostics_report" },
+    "plan_trace_id": { "type": "string", "minLength": 1 },
+    "source_system_path": { "type": "string", "minLength": 1 },
+    "target_paths": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["preview_world", "default_sim_cache", "debug_sim_cache", "multiframe_sim_cache"],
+      "properties": {
+        "preview_world": { "type": "string", "minLength": 1 },
+        "default_sim_cache": { "type": "string", "minLength": 1 },
+        "debug_sim_cache": { "type": "string", "minLength": 1 },
+        "multiframe_sim_cache": { "type": "string", "minLength": 1 }
+      }
+    },
+    "diagnostics": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "component_methods",
+        "component_properties",
+        "capture_function_methods",
+        "enum_surfaces",
+        "state_snapshots"
+      ],
+      "properties": {
+        "component_methods": {
+          "type": "object",
+          "additionalProperties": { "type": "boolean" }
+        },
+        "component_properties": {
+          "type": "object",
+          "additionalProperties": { "type": "boolean" }
+        },
+        "capture_function_methods": {
+          "type": "object",
+          "additionalProperties": { "type": "boolean" }
+        },
+        "enum_surfaces": {
+          "type": "object",
+          "additionalProperties": {
+            "type": "array",
+            "items": { "type": "string" }
+          }
+        },
+        "state_snapshots": {
+          "type": "array",
+          "items": { "$ref": "#/$defs/state_snapshot" }
+        }
+      }
+    },
+    "attempts": {
+      "type": "array",
+      "minItems": 5,
+      "items": { "$ref": "#/$defs/attempt" }
+    },
+    "summary": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "total_attempts",
+        "component_spawned",
+        "component_active_after_configure",
+        "max_cache_frame_count",
+        "populated_cache_attempts",
+        "failed_attempts",
+        "skipped_attempts",
+        "highest_evidence_level",
+        "blocker"
+      ],
+      "properties": {
+        "total_attempts": { "type": "integer", "minimum": 0 },
+        "component_spawned": { "type": "boolean" },
+        "component_active_after_configure": { "type": ["boolean", "null"] },
+        "max_cache_frame_count": { "type": ["integer", "null"], "minimum": 0 },
+        "populated_cache_attempts": { "type": "integer", "minimum": 0 },
+        "failed_attempts": { "type": "integer", "minimum": 0 },
+        "skipped_attempts": { "type": "integer", "minimum": 0 },
+        "highest_evidence_level": {
+          "enum": [
+            "populated_cache_frames",
+            "multiframe_capture_attempted",
+            "cache_capture_attempted",
+            "component_state_diagnosed",
+            "component_configured",
+            "simulation_advanced",
+            "preview_world_asset",
+            "api_call_failed",
+            "precondition_missing"
+          ]
+        },
+        "blocker": { "type": ["string", "null"] }
+      }
+    },
+    "remaining_gates": {
+      "type": "array",
+      "items": { "type": "string", "minLength": 1 }
+    }
+  },
+  "$defs": {
+    "state_snapshot": {
+      "type": "object",
+      "additionalProperties": true,
+      "required": ["label"],
+      "properties": {
+        "label": { "type": "string", "minLength": 1 }
+      }
+    },
+    "attempt": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "operation_id",
+        "capability",
+        "source_asset_path",
+        "target_asset_path",
+        "target_asset_exists",
+        "asset_class",
+        "status",
+        "evidence_level",
+        "api_surface_used",
+        "frame_count_before",
+        "frame_count_after",
+        "cache_valid",
+        "return_type",
+        "error",
+        "notes"
+      ],
+      "properties": {
+        "operation_id": { "type": "string", "minLength": 1 },
+        "capability": {
+          "enum": [
+            "preview_world_create_or_load",
+            "component_spawn_and_set_asset",
+            "component_lifecycle_configure",
+            "component_state_snapshot",
+            "immediate_default_capture_attempt",
+            "immediate_debug_capture_attempt",
+            "multiframe_manual_advance_capture_attempt"
+          ]
+        },
+        "source_asset_path": { "type": "string" },
+        "target_asset_path": { "type": "string" },
+        "target_asset_exists": { "type": "boolean" },
+        "asset_class": { "type": ["string", "null"] },
+        "status": {
+          "enum": [
+            "created",
+            "loaded_existing",
+            "spawned_component",
+            "configured",
+            "state_recorded",
+            "advanced_simulation",
+            "captured_frames",
+            "capture_returned_false",
+            "async_capture_started",
+            "failed_with_error",
+            "skipped_api_missing",
+            "skipped_precondition_missing"
+          ]
+        },
+        "evidence_level": {
+          "enum": [
+            "populated_cache_frames",
+            "multiframe_capture_attempted",
+            "cache_capture_attempted",
+            "component_state_diagnosed",
+            "component_configured",
+            "simulation_advanced",
+            "preview_world_asset",
+            "api_call_failed",
+            "precondition_missing"
+          ]
+        },
+        "api_surface_used": {
+          "type": "array",
+          "items": { "type": "string", "minLength": 1 }
+        },
+        "frame_count_before": { "type": ["integer", "null"], "minimum": 0 },
+        "frame_count_after": { "type": ["integer", "null"], "minimum": 0 },
+        "cache_valid": { "type": ["boolean", "null"] },
+        "return_type": { "type": ["string", "null"] },
+        "error": { "type": ["string", "null"] },
+        "notes": {
+          "type": "array",
+          "items": { "type": "string", "minLength": 1 }
+        }
+      }
+    }
+  }
+}

@@ -1,0 +1,44 @@
+{
+  "primitive_id": "ndc_toon_impact_v1",
+  "kind": "niagara_fx",
+  "version": "0.1.0",
+  "reproduction_level": "R0",
+  "ue_asset_path": "/Game/Amara/Toon/FX/Niagara/NDC_ToonImpact",
+  "description": "Project-owned Niagara Data Channel listener for aggregating repeated toon impact events.",
+  "inputs": {
+    "event_count": {
+      "type": "integer",
+      "required": true,
+      "default": 20,
+      "description": "Expected number of hit payloads emitted during the validation window."
+    },
+    "hit_class": {
+      "type": "enum",
+      "required": true,
+      "default": "heavy",
+      "enum": ["light", "heavy", "ultimate"],
+      "description": "Impact visual class."
+    },
+    "palette": {
+      "type": "enum",
+      "required": true,
+      "default": "cyan_gold",
+      "enum": ["cyan_gold", "crimson_black", "white_blue"],
+      "description": "Style palette applied to hit flash, sparks, and shock ring."
+    }
+  },
+  "source": {
+    "source_type": "internal",
+    "license_class": "project_owned",
+    "evidence_id": "AMARA-INTERNAL-NDC-TOON-IMPACT",
+    "live_apply_allowed": true,
+    "redistribution_allowed": true,
+    "notes": "Original listener primitive using UE Niagara Data Channels as the intended implementation surface."
+  },
+  "acceptance": {
+    "preview_level": "/Game/Amara/Toon/FX/Preview/LV_FXPrimitivePreview",
+    "mrq_preset": "/Game/Amara/Toon/Render/MRQ_ToonPreview",
+    "expected_outputs": ["preview_png", "manifest", "rollback_entry", "thumbnail"],
+    "max_preview_seconds": 30
+  }
+}

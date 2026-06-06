@@ -1,0 +1,309 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://amara.local/schemas/ue_fbx_cache_sequence_ingest.schema.json",
+  "title": "UE Toon FBX/Cache Sequence Ingest Probe",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "generated_at",
+    "inside_unreal",
+    "engine_version",
+    "project",
+    "mode",
+    "plan_trace_id",
+    "styleboard_id",
+    "source_cache",
+    "target_shot",
+    "preview_world",
+    "ingested_actors",
+    "sequence_binding",
+    "api_surface",
+    "attempts",
+    "summary",
+    "remaining_gates"
+  ],
+  "properties": {
+    "generated_at": { "type": "string", "minLength": 1 },
+    "inside_unreal": { "type": "boolean" },
+    "engine_version": { "type": "string", "minLength": 1 },
+    "project": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["project_dir", "project_content_dir", "project_saved_dir"],
+      "properties": {
+        "project_dir": { "type": "string", "minLength": 1 },
+        "project_content_dir": { "type": "string", "minLength": 1 },
+        "project_saved_dir": { "type": "string", "minLength": 1 }
+      }
+    },
+    "mode": { "const": "fbx_cache_sequence_ingest_probe" },
+    "plan_trace_id": { "type": "string", "minLength": 1 },
+    "styleboard_id": { "type": "string", "minLength": 1 },
+    "source_cache": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "cache_id",
+        "source_type",
+        "fixture_path",
+        "fixture_exists",
+        "sha256",
+        "license",
+        "frame_range",
+        "frame_rate",
+        "source_boundary"
+      ],
+      "properties": {
+        "cache_id": { "type": "string", "minLength": 1 },
+        "source_type": { "type": "string", "minLength": 1 },
+        "fixture_path": { "type": "string", "minLength": 1 },
+        "fixture_exists": { "type": "boolean" },
+        "sha256": { "type": "string", "pattern": "^[0-9a-f]{64}$" },
+        "license": { "type": "string", "minLength": 1 },
+        "frame_range": {
+          "type": "array",
+          "prefixItems": [
+            { "type": "integer", "minimum": 0 },
+            { "type": "integer", "minimum": 0 }
+          ],
+          "items": false,
+          "minItems": 2,
+          "maxItems": 2
+        },
+        "frame_rate": { "type": "integer", "minimum": 1 },
+        "source_boundary": { "type": "string", "minLength": 1 }
+      }
+    },
+    "target_shot": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["shot_id", "sequence", "sequence_exists", "frame_start", "frame_end", "camera_actor"],
+      "properties": {
+        "shot_id": { "type": "string", "minLength": 1 },
+        "sequence": { "type": "string", "minLength": 1 },
+        "sequence_exists": { "type": "boolean" },
+        "frame_start": { "type": "integer", "minimum": 0 },
+        "frame_end": { "type": "integer", "minimum": 0 },
+        "camera_actor": { "type": "string", "minLength": 1 }
+      }
+    },
+    "preview_world": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["asset_path", "exists", "status", "actor_count_after_setup", "error"],
+      "properties": {
+        "asset_path": { "type": "string", "minLength": 1 },
+        "exists": { "type": "boolean" },
+        "status": { "type": "string", "minLength": 1 },
+        "actor_count_after_setup": { "type": "integer", "minimum": 0 },
+        "error": { "type": ["string", "null"] }
+      }
+    },
+    "ingested_actors": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["character_proxy", "camera_proxy", "fx_attach_points"],
+      "properties": {
+        "character_proxy": { "$ref": "#/$defs/actor_ingest" },
+        "camera_proxy": { "$ref": "#/$defs/actor_ingest" },
+        "fx_attach_points": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": ["name", "owner_actor", "bind_mode", "note"],
+            "properties": {
+              "name": { "type": "string", "minLength": 1 },
+              "owner_actor": { "type": "string", "minLength": 1 },
+              "bind_mode": { "type": "string", "minLength": 1 },
+              "note": { "type": "string", "minLength": 1 }
+            }
+          }
+        }
+      }
+    },
+    "sequence_binding": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "target_sequence",
+        "target_sequence_exists",
+        "bindings_created",
+        "binding_count",
+        "binding_details",
+        "frame_start",
+        "frame_end",
+        "source_hash_written",
+        "rollback_entries",
+        "error"
+      ],
+      "properties": {
+        "target_sequence": { "type": "string", "minLength": 1 },
+        "target_sequence_exists": { "type": "boolean" },
+        "bindings_created": { "type": "boolean" },
+        "binding_count": { "type": "integer", "minimum": 0 },
+        "binding_details": {
+          "type": "array",
+          "items": { "$ref": "#/$defs/binding_detail" }
+        },
+        "frame_start": { "type": "integer", "minimum": 0 },
+        "frame_end": { "type": "integer", "minimum": 0 },
+        "source_hash_written": { "type": "boolean" },
+        "rollback_entries": {
+          "type": "array",
+          "items": { "type": "string", "minLength": 1 }
+        },
+        "error": { "type": ["string", "null"] }
+      }
+    },
+    "api_surface": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["classes", "methods"],
+      "properties": {
+        "classes": {
+          "type": "object",
+          "additionalProperties": { "type": "boolean" }
+        },
+        "methods": {
+          "type": "object",
+          "additionalProperties": { "type": "boolean" }
+        }
+      }
+    },
+    "attempts": {
+      "type": "array",
+      "minItems": 1,
+      "items": { "$ref": "#/$defs/attempt" }
+    },
+    "summary": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "highest_evidence_level",
+        "source_cache_hashed",
+        "preview_world_exists",
+        "character_proxy_spawned",
+        "camera_proxy_spawned",
+        "sequence_bindings_created",
+        "frames_rendered",
+        "conclusion",
+        "boundary",
+        "primary_blocker"
+      ],
+      "properties": {
+        "highest_evidence_level": {
+          "enum": [
+            "proxy_cache_sequence_bound",
+            "proxy_cache_actors_spawned",
+            "proxy_cache_ingest_blocked"
+          ]
+        },
+        "source_cache_hashed": { "type": "boolean" },
+        "preview_world_exists": { "type": "boolean" },
+        "character_proxy_spawned": { "type": "boolean" },
+        "camera_proxy_spawned": { "type": "boolean" },
+        "sequence_bindings_created": { "type": "boolean" },
+        "frames_rendered": { "type": "integer", "minimum": 0 },
+        "conclusion": { "type": "string", "minLength": 1 },
+        "boundary": { "type": "string", "minLength": 1 },
+        "primary_blocker": { "type": ["string", "null"] }
+      }
+    },
+    "remaining_gates": {
+      "type": "array",
+      "items": { "type": "string", "minLength": 1 }
+    }
+  },
+  "$defs": {
+    "actor_ingest": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "actor_label",
+        "actor_class",
+        "actor_path",
+        "spawned",
+        "source_policy",
+        "transform_key_count_requested",
+        "transform_section_created",
+        "error"
+      ],
+      "properties": {
+        "actor_label": { "type": "string", "minLength": 1 },
+        "actor_class": { "type": ["string", "null"] },
+        "actor_path": { "type": ["string", "null"] },
+        "spawned": { "type": "boolean" },
+        "source_policy": { "type": "string", "minLength": 1 },
+        "transform_key_count_requested": { "type": "integer", "minimum": 0 },
+        "transform_section_created": { "type": "boolean" },
+        "error": { "type": ["string", "null"] }
+      }
+    },
+    "binding_detail": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "actor_label",
+        "binding_created",
+        "binding_id",
+        "track_created",
+        "section_created",
+        "transform_key_count_requested",
+        "transform_key_count_written",
+        "error"
+      ],
+      "properties": {
+        "actor_label": { "type": "string", "minLength": 1 },
+        "binding_created": { "type": "boolean" },
+        "binding_id": { "type": ["string", "null"] },
+        "track_created": { "type": "boolean" },
+        "section_created": { "type": "boolean" },
+        "transform_key_count_requested": { "type": "integer", "minimum": 0 },
+        "transform_key_count_written": { "type": "integer", "minimum": 0 },
+        "error": { "type": ["string", "null"] }
+      }
+    },
+    "attempt": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "operation_id",
+        "capability",
+        "status",
+        "evidence_level",
+        "api_surface_used",
+        "target_asset_path",
+        "target_asset_exists",
+        "details",
+        "blocker"
+      ],
+      "properties": {
+        "operation_id": { "type": "string", "minLength": 1 },
+        "capability": { "type": "string", "minLength": 1 },
+        "status": {
+          "enum": [
+            "created",
+            "loaded_existing",
+            "succeeded",
+            "partial",
+            "skipped_precondition_missing",
+            "failed"
+          ]
+        },
+        "evidence_level": { "type": "string", "minLength": 1 },
+        "api_surface_used": {
+          "type": "array",
+          "items": { "type": "string", "minLength": 1 }
+        },
+        "target_asset_path": { "type": ["string", "null"] },
+        "target_asset_exists": { "type": ["boolean", "null"] },
+        "details": {
+          "type": "object",
+          "additionalProperties": true
+        },
+        "blocker": { "type": ["string", "null"] }
+      }
+    }
+  }
+}

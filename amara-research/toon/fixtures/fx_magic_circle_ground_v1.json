@@ -1,0 +1,43 @@
+{
+  "primitive_id": "fx_magic_circle_ground_v1",
+  "kind": "niagara_fx",
+  "version": "0.1.0",
+  "reproduction_level": "R0",
+  "ue_asset_path": "/Game/Amara/Toon/FX/Niagara/NS_MagicCircleGround",
+  "description": "Project-owned world-point ground magic circle primitive for xuanhuan casting shots.",
+  "inputs": {
+    "radius": {
+      "type": "number",
+      "required": true,
+      "default": 220,
+      "description": "World-space circle radius in Unreal units."
+    },
+    "ring_count": {
+      "type": "integer",
+      "required": true,
+      "default": 3,
+      "description": "Number of rotating ring layers."
+    },
+    "palette": {
+      "type": "enum",
+      "required": true,
+      "default": "crimson_black",
+      "enum": ["cyan_gold", "crimson_black", "white_blue"],
+      "description": "Style palette applied to rings and rune texture."
+    }
+  },
+  "source": {
+    "source_type": "internal",
+    "license_class": "project_owned",
+    "evidence_id": "AMARA-INTERNAL-FX-MAGIC-CIRCLE-GROUND",
+    "live_apply_allowed": true,
+    "redistribution_allowed": true,
+    "notes": "Original project primitive for validating world-point bind and parameterized spell glyphs."
+  },
+  "acceptance": {
+    "preview_level": "/Game/Amara/Toon/FX/Preview/LV_FXPrimitivePreview",
+    "mrq_preset": "/Game/Amara/Toon/Render/MRQ_ToonPreview",
+    "expected_outputs": ["preview_png", "manifest", "rollback_entry", "thumbnail"],
+    "max_preview_seconds": 30
+  }
+}

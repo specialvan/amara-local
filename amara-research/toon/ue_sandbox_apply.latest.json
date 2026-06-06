@@ -1,0 +1,88 @@
+{
+  "generated_at": "2026-06-05T20:41:35+00:00",
+  "inside_unreal": true,
+  "mode": "create_sequence_sandbox",
+  "plan_trace_id": "toonfx-20260606-three-shot",
+  "styleboard_id": "toon_xuanhuan_v1",
+  "project": {
+    "project_dir": "D:/workspace/ue5-niagara/amara-research/UE58McpProbe/",
+    "project_content_dir": "D:/workspace/ue5-niagara/amara-research/UE58McpProbe/Content/"
+  },
+  "sandbox": {
+    "root_path": "/Game/Amara/Toon",
+    "sequencer_path": "/Game/Amara/Toon/Sequencer",
+    "directories_created": []
+  },
+  "sequence_assets": [
+    {
+      "sequence_role": "episode",
+      "shot_id": null,
+      "asset_path": "/Game/Amara/Toon/Sequencer/LS_EpisodePreview",
+      "exists": true,
+      "created_or_loaded": "loaded",
+      "frame_start": 0,
+      "frame_end": 240,
+      "display_rate": "24/1"
+    },
+    {
+      "sequence_role": "shot",
+      "shot_id": "shot_010",
+      "asset_path": "/Game/Amara/Toon/Sequencer/LS_Shot_010_Dash",
+      "exists": true,
+      "created_or_loaded": "loaded",
+      "frame_start": 0,
+      "frame_end": 72,
+      "display_rate": "24/1"
+    },
+    {
+      "sequence_role": "shot",
+      "shot_id": "shot_020",
+      "asset_path": "/Game/Amara/Toon/Sequencer/LS_Shot_020_Impact",
+      "exists": true,
+      "created_or_loaded": "loaded",
+      "frame_start": 73,
+      "frame_end": 144,
+      "display_rate": "24/1"
+    },
+    {
+      "sequence_role": "shot",
+      "shot_id": "shot_030",
+      "asset_path": "/Game/Amara/Toon/Sequencer/LS_Shot_030_Aura",
+      "exists": true,
+      "created_or_loaded": "loaded",
+      "frame_start": 145,
+      "frame_end": 240,
+      "display_rate": "24/1"
+    }
+  ],
+  "episode_shot_sections": [
+    {
+      "shot_id": "shot_010",
+      "shot_sequence": "/Game/Amara/Toon/Sequencer/LS_Shot_010_Dash",
+      "episode_start_frame": 0,
+      "episode_end_frame": 72,
+      "created": true
+    },
+    {
+      "shot_id": "shot_020",
+      "shot_sequence": "/Game/Amara/Toon/Sequencer/LS_Shot_020_Impact",
+      "episode_start_frame": 73,
+      "episode_end_frame": 144,
+      "created": true
+    },
+    {
+      "shot_id": "shot_030",
+      "shot_sequence": "/Game/Amara/Toon/Sequencer/LS_Shot_030_Aura",
+      "episode_start_frame": 145,
+      "episode_end_frame": 240,
+      "created": true
+    }
+  ],
+  "status": "applied_sequence_sandbox",
+  "remaining_gates": [
+    "create_r0_niagara_primitives",
+    "bind_primitives_to_sequences",
+    "render_mrq_preview",
+    "write_render_manifest_hashes"
+  ]
+}

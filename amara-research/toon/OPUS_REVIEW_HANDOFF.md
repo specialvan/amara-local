@@ -1,0 +1,44 @@
+# OPUS REVIEW HANDOFF - toon research package
+
+Date: 2026-06-06
+
+This is the review entry for `amara-research/toon/`. It is separate from the root MCP backend research package.
+
+## Scope
+
+- Reviews UE5 toon/anime production-line research, local reproduction evidence, and the proposed `amara_local` implementation handoff.
+- Treats public studio and vendor cases as production patterns unless the source proves final-frame UE usage.
+- Treats local UE evidence as gated proof only for the exact reported capability and boundary.
+- Does not claim final toon quality, project-owned visible Niagara, populated Sim Cache playback, or commercial asset clearance.
+
+## Read Order
+
+1. `README.md`
+2. `11-research-coverage-and-decision-audit.md`
+3. `12-local-environment-probe.md`
+4. `15-production-vfx-landing-priority-stack.md`
+5. `17-2026-market-pipeline-addendum.md`
+6. `07-amara-local-implementation-handoff.md`
+7. `source-registry.md`
+8. `claim-register.seed.json`
+
+## Verification
+
+```bash
+python toon/validate_toon_package.py
+python -m json.tool toon/claim-register.seed.json
+python -m json.tool toon/vfx_candidate_registry.seed.json
+```
+
+## Review Focus
+
+- Confirm every claim evidence ID exists in `source-registry.md`.
+- Confirm S17 and S19 remain described as nonblack debug-layer MRQ/hash evidence, not final toon output.
+- Confirm S11 remains a C++ wrapper source plus local toolchain blocker, not compiled wrapper evidence.
+- Confirm S18A remains proxy/cache governance and Sequencer binding evidence, not real FBX or Alembic import.
+- Confirm S18 Data Channel work remains payload/listener contract evidence at the level reported in `ue_ndc_toon_impact_bridge.latest.json`.
+- Confirm `amara_local` recommendations are implementable without committing third-party assets.
+
+## Open Decision For Opus
+
+S20 should stay aligned with the current roadmap language: render-budget manifest and private sample topology review. The removed `impact_slash_timing_bridge` file set is not a current package claim unless a future probe lands with schema, report, script, and claim coverage.

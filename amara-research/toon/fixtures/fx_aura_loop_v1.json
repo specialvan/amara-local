@@ -1,0 +1,44 @@
+{
+  "primitive_id": "fx_aura_loop_v1",
+  "kind": "niagara_fx",
+  "version": "0.1.0",
+  "reproduction_level": "R0",
+  "ue_asset_path": "/Game/Amara/Toon/FX/Niagara/NS_AuraLoop",
+  "description": "Project-owned actor-bound aura loop primitive for xuanhuan power-up shots.",
+  "inputs": {
+    "palette": {
+      "type": "enum",
+      "required": true,
+      "default": "crimson_black",
+      "enum": ["cyan_gold", "crimson_black", "white_blue"],
+      "description": "Style palette applied to aura shell, motes, and rim glow."
+    },
+    "intensity_curve": {
+      "type": "enum",
+      "required": true,
+      "default": "slow_rise_hold",
+      "enum": ["slow_rise_hold", "burst_decay", "steady_loop"],
+      "description": "Timing curve for aura intensity."
+    },
+    "emissive": {
+      "type": "number",
+      "required": true,
+      "default": 10,
+      "description": "Emissive multiplier before styleboard bloom clamp."
+    }
+  },
+  "source": {
+    "source_type": "internal",
+    "license_class": "project_owned",
+    "evidence_id": "AMARA-INTERNAL-FX-AURA-LOOP",
+    "live_apply_allowed": true,
+    "redistribution_allowed": true,
+    "notes": "Original project primitive for validating prewarm and actor-root VFX binding."
+  },
+  "acceptance": {
+    "preview_level": "/Game/Amara/Toon/FX/Preview/LV_FXPrimitivePreview",
+    "mrq_preset": "/Game/Amara/Toon/Render/MRQ_ToonPreview",
+    "expected_outputs": ["preview_png", "manifest", "rollback_entry", "thumbnail"],
+    "max_preview_seconds": 30
+  }
+}

@@ -1,0 +1,56 @@
+{
+  "generated_at": "2026-06-05T20:46:11+00:00",
+  "inside_unreal": true,
+  "mode": "create_niagara_primitive_placeholders",
+  "plan_trace_id": "toonfx-20260606-three-shot",
+  "primitive_assets": [
+    {
+      "primitive_id": "fx_manga_focus_burst_v1",
+      "ue_asset_path": "/Game/Amara/Toon/FX/Niagara/NS_MangaFocusBurst_Placeholder",
+      "asset_class": "NiagaraSystem",
+      "exists": true,
+      "created_or_loaded": "created",
+      "visual_authoring_status": "placeholder_only"
+    },
+    {
+      "primitive_id": "fx_sword_slash_arc_v1",
+      "ue_asset_path": "/Game/Amara/Toon/FX/Niagara/NS_SwordSlashArc_Placeholder",
+      "asset_class": "NiagaraSystem",
+      "exists": true,
+      "created_or_loaded": "created",
+      "visual_authoring_status": "placeholder_only"
+    },
+    {
+      "primitive_id": "ndc_toon_impact_v1",
+      "ue_asset_path": "/Game/Amara/Toon/FX/Niagara/NS_ToonImpactListener_Placeholder",
+      "asset_class": "NiagaraSystem",
+      "exists": true,
+      "created_or_loaded": "created",
+      "visual_authoring_status": "placeholder_only"
+    },
+    {
+      "primitive_id": "fx_aura_loop_v1",
+      "ue_asset_path": "/Game/Amara/Toon/FX/Niagara/NS_AuraLoop_Placeholder",
+      "asset_class": "NiagaraSystem",
+      "exists": true,
+      "created_or_loaded": "created",
+      "visual_authoring_status": "placeholder_only"
+    },
+    {
+      "primitive_id": "fx_magic_circle_ground_v1",
+      "ue_asset_path": "/Game/Amara/Toon/FX/Niagara/NS_MagicCircleGround_Placeholder",
+      "asset_class": "NiagaraSystem",
+      "exists": true,
+      "created_or_loaded": "created",
+      "visual_authoring_status": "placeholder_only"
+    }
+  ],
+  "status": "placeholder_assets_created",
+  "remaining_gates": [
+    "author_niagara_emitters_and_materials",
+    "bind_primitives_to_sequences",
+    "verify_timeline_presence",
+    "render_mrq_preview",
+    "write_render_manifest_hashes"
+  ]
+}

@@ -1,0 +1,51 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://amara.local/schemas/ue_niagara_primitives.schema.json",
+  "title": "UE Toon Niagara Primitive Placeholder Report",
+  "type": "object",
+  "required": [
+    "generated_at",
+    "inside_unreal",
+    "mode",
+    "plan_trace_id",
+    "primitive_assets",
+    "status",
+    "remaining_gates"
+  ],
+  "additionalProperties": false,
+  "properties": {
+    "generated_at": { "type": "string" },
+    "inside_unreal": { "const": true },
+    "mode": { "const": "create_niagara_primitive_placeholders" },
+    "plan_trace_id": { "type": "string", "minLength": 1 },
+    "primitive_assets": {
+      "type": "array",
+      "minItems": 5,
+      "items": {
+        "type": "object",
+        "required": [
+          "primitive_id",
+          "ue_asset_path",
+          "asset_class",
+          "exists",
+          "created_or_loaded",
+          "visual_authoring_status"
+        ],
+        "additionalProperties": false,
+        "properties": {
+          "primitive_id": { "type": "string", "minLength": 1 },
+          "ue_asset_path": { "type": "string", "minLength": 1 },
+          "asset_class": { "enum": ["NiagaraSystem"] },
+          "exists": { "type": "boolean" },
+          "created_or_loaded": { "enum": ["created", "loaded", "failed"] },
+          "visual_authoring_status": { "enum": ["placeholder_only", "authored"] }
+        }
+      }
+    },
+    "status": { "enum": ["placeholder_assets_created", "partial", "failed"] },
+    "remaining_gates": {
+      "type": "array",
+      "items": { "type": "string" }
+    }
+  }
+}

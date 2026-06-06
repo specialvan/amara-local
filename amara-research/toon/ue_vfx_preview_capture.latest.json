@@ -1,0 +1,158 @@
+{
+  "generated_at": "2026-06-05T21:46:09+00:00",
+  "inside_unreal": true,
+  "engine_version": "5.8.0-53629095+++UE5+Release-5.8",
+  "project": {
+    "project_dir": "D:/workspace/ue5-niagara/amara-research/UE58McpProbe/",
+    "project_content_dir": "D:/workspace/ue5-niagara/amara-research/UE58McpProbe/Content/",
+    "project_saved_dir": "D:/workspace/ue5-niagara/amara-research/UE58McpProbe/Saved/"
+  },
+  "mode": "vfx_preview_capture_report",
+  "plan_trace_id": "toonfx-20260606-three-shot",
+  "preview_world": {
+    "asset_path": "/Game/Amara/Toon/Preview/LV_VFXCaptureProbe",
+    "exists": true,
+    "status": "created",
+    "actor_count_after_setup": 0,
+    "error": null
+  },
+  "source_assets": [
+    {
+      "asset_path": "/Game/Amara/Toon/FX/Niagara/NS_SwordSlashArc_Placeholder",
+      "asset_class": "NiagaraSystem",
+      "exists": true,
+      "role": "placeholder_niagara_system_for_preview_capture"
+    },
+    {
+      "asset_path": "/Game/Amara/Toon/FX/CacheBake/NSC_SwordSlashArc_Probe",
+      "asset_class": "NiagaraSimCache",
+      "exists": true,
+      "role": "target_sim_cache_asset_shell"
+    }
+  ],
+  "attempts": [
+    {
+      "operation_id": "preview_capture_001_world",
+      "capability": "preview_world_create_or_load",
+      "source_asset_path": "",
+      "target_asset_path": "/Game/Amara/Toon/Preview/LV_VFXCaptureProbe",
+      "target_asset_exists": true,
+      "asset_class": "World",
+      "status": "created",
+      "evidence_level": "preview_world_asset",
+      "api_surface_used": [
+        "unreal.EditorAssetLibrary.make_directory",
+        "unreal.EditorLevelLibrary.new_level",
+        "unreal.EditorLevelLibrary.load_level",
+        "unreal.EditorLevelLibrary.save_current_level"
+      ],
+      "actor_label": null,
+      "component_path": null,
+      "frame_count_before": null,
+      "frame_count_after": null,
+      "cache_valid": null,
+      "error": null,
+      "notes": []
+    },
+    {
+      "operation_id": "preview_capture_002_spawn_tick",
+      "capability": "niagara_component_spawn_and_tick",
+      "source_asset_path": "/Game/Amara/Toon/FX/Niagara/NS_SwordSlashArc_Placeholder",
+      "target_asset_path": "/Game/Amara/Toon/Preview/LV_VFXCaptureProbe",
+      "target_asset_exists": true,
+      "asset_class": "NiagaraActor",
+      "status": "advanced_simulation",
+      "evidence_level": "simulation_advanced",
+      "api_surface_used": [
+        "unreal.EditorLevelLibrary.spawn_actor_from_class",
+        "unreal.NiagaraActor",
+        "unreal.NiagaraComponent.set_asset",
+        "unreal.NiagaraComponent.advance_simulation",
+        "NiagaraComponent.set_asset",
+        "NiagaraComponent.activate",
+        "NiagaraComponent.advance_simulation"
+      ],
+      "actor_label": "Amara_Toon_S6_NiagaraCaptureProbe",
+      "component_path": "/Game/Amara/Toon/Preview/LV_VFXCaptureProbe.LV_VFXCaptureProbe:PersistentLevel.NiagaraActor_0.NiagaraComponent0",
+      "frame_count_before": null,
+      "frame_count_after": null,
+      "cache_valid": null,
+      "error": null,
+      "notes": []
+    },
+    {
+      "operation_id": "preview_capture_003_sim_cache_immediate",
+      "capability": "niagara_sim_cache_populate_attempt",
+      "source_asset_path": "/Game/Amara/Toon/FX/Niagara/NS_SwordSlashArc_Placeholder",
+      "target_asset_path": "/Game/Amara/Toon/FX/CacheBake/NSC_SwordSlashArc_Probe",
+      "target_asset_exists": true,
+      "asset_class": "NiagaraSimCache",
+      "status": "capture_returned_false",
+      "evidence_level": "cache_capture_attempted",
+      "api_surface_used": [
+        "unreal.NiagaraSimCacheFunctionLibrary.capture_niagara_sim_cache_immediate",
+        "unreal.NiagaraSimCacheCreateParameters",
+        "NiagaraComponent.advance_simulation"
+      ],
+      "actor_label": "Amara_Toon_S6_NiagaraCaptureProbe",
+      "component_path": "/Game/Amara/Toon/Preview/LV_VFXCaptureProbe.LV_VFXCaptureProbe:PersistentLevel.NiagaraActor_0.NiagaraComponent0",
+      "frame_count_before": 0,
+      "frame_count_after": 0,
+      "cache_valid": false,
+      "error": "capture_niagara_sim_cache_immediate returned false or no captured frames.",
+      "notes": [
+        "A placeholder NiagaraSystem may be empty, so a false capture result is still useful precondition evidence."
+      ]
+    },
+    {
+      "operation_id": "preview_capture_004_baker_static_mesh",
+      "capability": "niagara_flipbook_capture_attempt",
+      "source_asset_path": "/Game/Amara/Toon/FX/Niagara/NS_SwordSlashArc_Placeholder",
+      "target_asset_path": "/Game/Amara/Toon/FX/CacheBake/SM_SwordSlashArc_BakerProbe",
+      "target_asset_exists": true,
+      "asset_class": "StaticMesh",
+      "status": "capture_requested",
+      "evidence_level": "cache_capture_attempted",
+      "api_surface_used": [
+        "unreal.NiagaraBakerFunctionLibrary.capture_niagara_to_static_mesh",
+        "unreal.NiagaraBakerStaticMeshFactoryNew",
+        "unreal.StaticMesh"
+      ],
+      "actor_label": "Amara_Toon_S6_NiagaraCaptureProbe",
+      "component_path": "/Game/Amara/Toon/Preview/LV_VFXCaptureProbe.LV_VFXCaptureProbe:PersistentLevel.NiagaraActor_0.NiagaraComponent0",
+      "frame_count_before": null,
+      "frame_count_after": null,
+      "cache_valid": null,
+      "error": null,
+      "notes": [
+        "Baker readback is queued; NullRHI and empty placeholder systems can leave the StaticMesh with no useful geometry."
+      ]
+    }
+  ],
+  "summary": {
+    "total_attempts": 4,
+    "preview_world_exists": true,
+    "component_spawned": true,
+    "cache_frame_count": 0,
+    "failed_attempts": 0,
+    "skipped_attempts": 0,
+    "highest_evidence_level": "cache_capture_attempted",
+    "limitations": [
+      "This report proves preview-world/component/capture API behavior only.",
+      "It does not prove final authored Niagara visuals, usable flipbook texture output, Sequencer binding, or MRQ render output."
+    ]
+  },
+  "paths": {
+    "report_output": "D:\\workspace\\ue5-niagara\\amara-research\\toon\\ue_vfx_preview_capture.latest.json",
+    "amara_toon_mount": "/Game/Amara/Toon",
+    "preview_world": "/Game/Amara/Toon/Preview/LV_VFXCaptureProbe",
+    "target_content_dir": "/Game/Amara/Toon/FX/CacheBake"
+  },
+  "remaining_gates": [
+    "author_visible_emitters_on_source_system",
+    "rerun_sim_cache_capture_until_frame_count_positive",
+    "verify_baker_static_mesh_or_texture_contains readable geometry/pixels",
+    "bind preview actor/cache/bake assets into Sequencer",
+    "render_mrq_acceptance_preview_and_hash_outputs"
+  ]
+}

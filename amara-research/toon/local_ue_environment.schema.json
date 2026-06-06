@@ -1,0 +1,163 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://amara.local/schemas/local_ue_environment.schema.json",
+  "title": "Local UE Environment Probe",
+  "type": "object",
+  "required": [
+    "generated_at",
+    "project",
+    "engine",
+    "engine_plugins",
+    "latest_log",
+    "smoke_status",
+    "next_required_gates"
+  ],
+  "additionalProperties": false,
+  "properties": {
+    "generated_at": {
+      "type": "string"
+    },
+    "project": {
+      "type": "object",
+      "required": ["path", "exists", "engine_association", "enabled_plugins"],
+      "additionalProperties": false,
+      "properties": {
+        "path": { "type": "string" },
+        "exists": { "type": "boolean" },
+        "engine_association": { "type": "string" },
+        "enabled_plugins": {
+          "type": "array",
+          "items": { "type": "string" }
+        }
+      }
+    },
+    "engine": {
+      "type": "object",
+      "required": [
+        "association",
+        "installed_directory",
+        "build_version",
+        "unreal_editor",
+        "unreal_editor_cmd"
+      ],
+      "additionalProperties": false,
+      "properties": {
+        "association": { "type": "string" },
+        "installed_directory": { "type": ["string", "null"] },
+        "build_version": {
+          "type": ["object", "null"],
+          "additionalProperties": true
+        },
+        "unreal_editor": { "$ref": "#/$defs/path_check" },
+        "unreal_editor_cmd": { "$ref": "#/$defs/path_check" }
+      }
+    },
+    "engine_plugins": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": ["name", "enabled_in_project", "uplugin_path", "exists"],
+        "additionalProperties": false,
+        "properties": {
+          "name": { "type": "string" },
+          "enabled_in_project": { "type": "boolean" },
+          "uplugin_path": { "type": ["string", "null"] },
+          "exists": { "type": "boolean" }
+        }
+      }
+    },
+    "latest_log": {
+      "type": "object",
+      "required": [
+        "path",
+        "exists",
+        "last_write_time",
+        "signals",
+        "toolset_registry_count",
+        "error_summary"
+      ],
+      "additionalProperties": false,
+      "properties": {
+        "path": { "type": ["string", "null"] },
+        "exists": { "type": "boolean" },
+        "last_write_time": { "type": ["string", "null"] },
+        "signals": {
+          "type": "object",
+          "required": [
+            "engine_initialization",
+            "model_context_protocol",
+            "toolset_registry",
+            "movie_render_pipeline_python",
+            "cmd_quit",
+            "clean_exit",
+            "python_script_success",
+            "smoke_probe_output",
+            "sandbox_apply_output",
+            "niagara_placeholder_output",
+            "commandlet_result_zero"
+          ],
+          "additionalProperties": false,
+          "properties": {
+            "engine_initialization": { "type": "boolean" },
+            "model_context_protocol": { "type": "boolean" },
+            "toolset_registry": { "type": "boolean" },
+            "movie_render_pipeline_python": { "type": "boolean" },
+            "cmd_quit": { "type": "boolean" },
+            "clean_exit": { "type": "boolean" },
+            "python_script_success": { "type": "boolean" },
+            "smoke_probe_output": { "type": "boolean" },
+            "sandbox_apply_output": { "type": "boolean" },
+            "niagara_placeholder_output": { "type": "boolean" },
+            "commandlet_result_zero": { "type": "boolean" }
+          }
+        },
+        "toolset_registry_count": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "error_summary": {
+          "type": "object",
+          "required": ["failure_error_count", "game_feature_data_error"],
+          "additionalProperties": false,
+          "properties": {
+            "failure_error_count": {
+              "type": "integer",
+              "minimum": 0
+            },
+            "game_feature_data_error": { "type": "boolean" }
+          }
+        }
+      }
+    },
+    "smoke_status": {
+      "type": "string",
+      "enum": [
+        "ready_for_headless_spike",
+        "sequence_sandbox_applied",
+        "niagara_placeholders_created",
+        "unreal_python_probe_passed_with_project_errors",
+        "partial_project_load_clean_exit_unproven",
+        "editor_missing",
+        "project_missing",
+        "engine_missing",
+        "missing_required_plugins",
+        "no_log_evidence"
+      ]
+    },
+    "next_required_gates": {
+      "type": "array",
+      "items": { "type": "string" }
+    }
+  },
+  "$defs": {
+    "path_check": {
+      "type": "object",
+      "required": ["path", "exists"],
+      "additionalProperties": false,
+      "properties": {
+        "path": { "type": ["string", "null"] },
+        "exists": { "type": "boolean" }
+      }
+    }
+  }
+}

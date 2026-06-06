@@ -1,0 +1,62 @@
+{
+  "trace_id": "toonfx-20260606-sample",
+  "mode": "dry_run",
+  "created_at": "2026-06-06T00:00:00Z",
+  "ue_project": {
+    "project_path": "D:/workspace/ue5-niagara/sample/AmaraToon.uproject",
+    "engine_version": "5.7",
+    "backend": "official_ue58_mcp"
+  },
+  "operation_plan": {
+    "path": "outputs/toon/toonfx-20260606-sample.operation_plan.json",
+    "hash": "sha256-sample-plan"
+  },
+  "primitives": [
+    {
+      "primitive_id": "fx_sword_slash_arc_v1",
+      "kind": "niagara_fx",
+      "ue_asset_path": "/Game/Amara/Toon/FX/Niagara/NS_SwordSlashArc",
+      "license_class": "project_owned",
+      "live_apply_allowed": true,
+      "source_evidence_id": "AMARA-INTERNAL-FX-SWORD-SLASH-ARC"
+    }
+  ],
+  "gates": [
+    {
+      "gate_id": "schema_valid",
+      "status": "pass",
+      "message": "Primitive and manifest JSON parse and satisfy required fields."
+    },
+    {
+      "gate_id": "license_live_allowed",
+      "status": "pass",
+      "message": "Primitive is project-owned and live apply is allowed."
+    },
+    {
+      "gate_id": "rollback_ready",
+      "status": "pass",
+      "message": "Dry-run includes rollback entry for planned sequence track insertion."
+    }
+  ],
+  "outputs": [
+    {
+      "output_type": "level_sequence",
+      "path": "/Game/Amara/Toon/Sequencer/LS_Shot_010",
+      "hash": "sha256-sample-sequence",
+      "frame_start": 0,
+      "frame_end": 144
+    },
+    {
+      "output_type": "manifest",
+      "path": "outputs/toon/toonfx-20260606-sample.preview_manifest.json",
+      "hash": "sha256-sample-manifest"
+    }
+  ],
+  "rollback": [
+    {
+      "action": "remove_sequence_track",
+      "path": "/Game/Amara/Toon/Sequencer/LS_Shot_010:FX_SwordSlashArc",
+      "previous_hash": "sha256-before-track"
+    }
+  ]
+}

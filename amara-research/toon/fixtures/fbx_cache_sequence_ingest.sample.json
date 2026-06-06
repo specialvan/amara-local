@@ -1,0 +1,52 @@
+{
+  "cache_id": "classic_cg_proxy_cache_shot_010_v1",
+  "source_type": "project_owned_proxy_cache",
+  "license": "project-owned-fixture",
+  "shot_id": "shot_010",
+  "sequence": "/Game/Amara/Toon/Sequencer/LS_Shot_010_Dash",
+  "frame_range": [0, 72],
+  "frame_rate": 24,
+  "character_proxy": {
+    "actor_label": "HeroA_DCCProxy_S18A",
+    "mesh_source": "/Engine/BasicShapes/Cube",
+    "import_policy": "engine_basic_shape_proxy_not_project_owned_art",
+    "initial_transform": {
+      "location": [-120.0, 0.0, 100.0],
+      "rotation": [0.0, 0.0, 0.0],
+      "scale": [0.7, 0.7, 1.8]
+    },
+    "transform_keys": [
+      { "frame": 0, "location": [-120.0, 0.0, 100.0], "rotation": [0.0, 0.0, 0.0], "scale": [0.7, 0.7, 1.8] },
+      { "frame": 36, "location": [0.0, 0.0, 110.0], "rotation": [0.0, 0.0, 6.0], "scale": [0.7, 0.7, 1.8] },
+      { "frame": 72, "location": [120.0, 0.0, 100.0], "rotation": [0.0, 0.0, 0.0], "scale": [0.7, 0.7, 1.8] }
+    ]
+  },
+  "camera_cache": {
+    "actor_label": "CineCam_Dash_010_S18A",
+    "lens_mm": 35,
+    "initial_transform": {
+      "location": [-260.0, -420.0, 190.0],
+      "rotation": [-8.0, 0.0, 28.0],
+      "scale": [1.0, 1.0, 1.0]
+    },
+    "transform_keys": [
+      { "frame": 0, "location": [-260.0, -420.0, 190.0], "rotation": [-8.0, 0.0, 28.0], "scale": [1.0, 1.0, 1.0] },
+      { "frame": 72, "location": [-120.0, -360.0, 185.0], "rotation": [-7.0, 0.0, 24.0], "scale": [1.0, 1.0, 1.0] }
+    ]
+  },
+  "fx_attach_points": [
+    {
+      "name": "weapon_tip_r",
+      "owner_actor": "HeroA_DCCProxy_S18A",
+      "bind_mode": "socket_placeholder",
+      "note": "Proxy-only attach marker for later slash timing validation; no skeletal socket is claimed."
+    },
+    {
+      "name": "camera_focus_center",
+      "owner_actor": "CineCam_Dash_010_S18A",
+      "bind_mode": "camera_space",
+      "note": "Used by focus-line and speed-line 2D layers."
+    }
+  ],
+  "source_boundary": "This fixture is a clean-room JSON cache contract that stands in for private FBX/cache input. It proves ingest governance only, not real character animation quality."
+}

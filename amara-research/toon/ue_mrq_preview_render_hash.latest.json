@@ -1,0 +1,222 @@
+{
+  "generated_at": "2026-06-06T01:55:32+00:00",
+  "inside_unreal": true,
+  "engine_version": "5.8.0-53629095+++UE5+Release-5.8",
+  "project": {
+    "project_dir": "D:/workspace/ue5-niagara/amara-research/UE58McpProbe/",
+    "project_content_dir": "D:/workspace/ue5-niagara/amara-research/UE58McpProbe/Content/",
+    "project_saved_dir": "D:/workspace/ue5-niagara/amara-research/UE58McpProbe/Saved/"
+  },
+  "mode": "mrq_preview_render_hash_probe",
+  "plan_trace_id": "toonfx-20260606-three-shot",
+  "styleboard_id": "toon_xuanhuan_v1",
+  "target_primitive_id": "fx_manga_focus_burst_v1",
+  "target_operation_id": "op_dash_focus_lines",
+  "source_reports": {
+    "s12_mrg_manifest": {
+      "path": "D:/workspace/ue5-niagara/amara-research/toon/ue_mrg_manifest_probe.latest.json",
+      "exists": true,
+      "evidence_level": "mrg_callback_surface_detected"
+    },
+    "s13_2d_layer": {
+      "path": "D:/workspace/ue5-niagara/amara-research/toon/ue_image_plate_2d_fx.latest.json",
+      "exists": true,
+      "evidence_level": "project_owned_2d_layer_sequence_bound"
+    }
+  },
+  "render_level": {
+    "asset_path": "/Game/Amara/Toon/Preview/LV_ImagePlate2DFXProbe",
+    "exists": true
+  },
+  "render_sequence": {
+    "asset_path": "/Game/Amara/Toon/Sequencer/LS_S16_ImagePlate2D_RenderProbe",
+    "exists": true,
+    "created_or_loaded": "loaded_existing",
+    "frame_start": 0,
+    "frame_end": 1,
+    "camera_actor_label": "Amara_Toon_S16_RenderCam",
+    "camera_cut_created": true,
+    "proxy_binding_created": true
+  },
+  "queue_job": {
+    "job_created": true,
+    "render_requested": true,
+    "executor_class": "MoviePipelinePIEExecutor",
+    "map": "/Game/Amara/Toon/Preview/LV_ImagePlate2DFXProbe",
+    "sequence": "/Game/Amara/Toon/Sequencer/LS_S16_ImagePlate2D_RenderProbe",
+    "output_directory": "D:/workspace/ue5-niagara/amara-research/outputs/toon/mrq/s16",
+    "file_name_format": "s16_{sequence_name}_{frame_number}",
+    "output_resolution": {
+      "x": 640,
+      "y": 360
+    },
+    "settings": [
+      "MoviePipelineOutputSetting",
+      "MoviePipelineDeferredPassBase",
+      "MoviePipelineImageSequenceOutput_PNG"
+    ],
+    "error": null
+  },
+  "api_surface": {
+    "classes": {
+      "MoviePipelineQueueSubsystem": true,
+      "MoviePipelineQueue": true,
+      "MoviePipelineExecutorJob": true,
+      "MoviePipelinePIEExecutor": true,
+      "MoviePipelineOutputSetting": true,
+      "MoviePipelineDeferredPassBase": true,
+      "MoviePipelineImageSequenceOutput_PNG": true,
+      "LevelSequence": true,
+      "CineCameraActor": true,
+      "StaticMeshActor": true
+    },
+    "methods": {
+      "MoviePipelineQueue.allocate_new_job": true,
+      "MoviePipelineQueue.delete_all_jobs": true,
+      "MoviePipelineQueueSubsystem.render_queue_with_executor_instance": true,
+      "MoviePipelineExecutorJob.get_configuration": true,
+      "LevelSequence.add_possessable": true
+    }
+  },
+  "outputs": {
+    "output_root": "D:/workspace/ue5-niagara/amara-research/outputs/toon/mrq/s16",
+    "manifest_path": "D:/workspace/ue5-niagara/amara-research/outputs/toon/mrq/s16/s16_render_manifest.json",
+    "files": []
+  },
+  "attempts": [
+    {
+      "operation_id": "mrq_001_load_level",
+      "capability": "render_level_load",
+      "status": "succeeded",
+      "evidence_level": "render_level_loaded",
+      "api_surface_used": [
+        "EditorLevelLibrary.load_level"
+      ],
+      "target_asset_path": "/Game/Amara/Toon/Preview/LV_ImagePlate2DFXProbe",
+      "target_asset_exists": true,
+      "details": {
+        "loaded": true
+      },
+      "blocker": null
+    },
+    {
+      "operation_id": "mrq_002_setup_render_actors",
+      "capability": "render_actor_setup",
+      "status": "succeeded",
+      "evidence_level": "render_proxy_and_camera_spawned",
+      "api_surface_used": [
+        "EditorLevelLibrary.spawn_actor_from_class",
+        "CineCameraActor",
+        "StaticMeshActor",
+        "StaticMeshComponent.set_static_mesh",
+        "StaticMeshComponent.set_material"
+      ],
+      "target_asset_path": "/Game/Amara/Toon/Preview/LV_ImagePlate2DFXProbe",
+      "target_asset_exists": true,
+      "details": {
+        "proxy_actor_label": "Amara_Toon_S16_FocusBurst2D_RenderProxy",
+        "proxy_actor_path": "/Game/Amara/Toon/Preview/LV_ImagePlate2DFXProbe.LV_ImagePlate2DFXProbe:PersistentLevel.StaticMeshActor_2",
+        "camera_actor_label": "Amara_Toon_S16_RenderCam",
+        "camera_actor_path": "/Game/Amara/Toon/Preview/LV_ImagePlate2DFXProbe.LV_ImagePlate2DFXProbe:PersistentLevel.CineCameraActor_1",
+        "mesh_path": "/Engine/BasicShapes/Plane",
+        "material_path": "/Game/Amara/Toon/Materials/FX2D/M_MangaFocusBurst2D_Debug",
+        "material_setup_notes": [
+          "blend_mode_opaque",
+          "shading_model_unlit",
+          "two_sided_true",
+          "emissive_and_base_color_connected",
+          "opacity_parameter_created",
+          "material_recompiled"
+        ]
+      },
+      "blocker": null
+    },
+    {
+      "operation_id": "mrq_003_render_sequence",
+      "capability": "render_sequence_build",
+      "status": "succeeded",
+      "evidence_level": "render_sequence_with_camera_cut",
+      "api_surface_used": [
+        "AssetTools.create_asset",
+        "LevelSequence.add_possessable",
+        "MovieSceneCameraCutTrack",
+        "MovieScene3DTransformTrack"
+      ],
+      "target_asset_path": "/Game/Amara/Toon/Sequencer/LS_S16_ImagePlate2D_RenderProbe",
+      "target_asset_exists": true,
+      "details": {
+        "asset_path": "/Game/Amara/Toon/Sequencer/LS_S16_ImagePlate2D_RenderProbe",
+        "exists": true,
+        "created_or_loaded": "loaded_existing",
+        "frame_start": 0,
+        "frame_end": 1,
+        "camera_actor_label": "Amara_Toon_S16_RenderCam",
+        "camera_cut_created": true,
+        "proxy_binding_created": true
+      },
+      "blocker": null
+    },
+    {
+      "operation_id": "mrq_004_queue_job",
+      "capability": "mrq_queue_job_configure",
+      "status": "succeeded",
+      "evidence_level": "mrq_job_configured",
+      "api_surface_used": [
+        "MoviePipelineQueueSubsystem.get_queue",
+        "MoviePipelineQueue.delete_all_jobs",
+        "MoviePipelineQueue.allocate_new_job",
+        "MoviePipelineOutputSetting",
+        "MoviePipelineDeferredPassBase",
+        "MoviePipelineImageSequenceOutput_PNG"
+      ],
+      "target_asset_path": "/Game/Amara/Toon/Sequencer/LS_S16_ImagePlate2D_RenderProbe",
+      "target_asset_exists": true,
+      "details": {
+        "job_name": "Amara S16 2D Layer Preview Hash",
+        "output_directory": "D:/workspace/ue5-niagara/amara-research/outputs/toon/mrq/s16",
+        "use_custom_playback_range": true,
+        "custom_start_frame": 0,
+        "custom_end_frame": 1,
+        "handle_frame_count": 0,
+        "output_frame_step": 1,
+        "override_existing_output": true
+      },
+      "blocker": null
+    },
+    {
+      "operation_id": "mrq_005_render_request",
+      "capability": "mrq_render_request",
+      "status": "requested",
+      "evidence_level": "mrq_render_requested",
+      "api_surface_used": [
+        "MoviePipelineQueueSubsystem.render_queue_with_executor_instance",
+        "MoviePipelinePIEExecutor"
+      ],
+      "target_asset_path": "/Game/Amara/Toon/Sequencer/LS_S16_ImagePlate2D_RenderProbe",
+      "target_asset_exists": true,
+      "details": {
+        "executor_class": "MoviePipelinePIEExecutor"
+      },
+      "blocker": "The report remains pending until the async executor callback records output files."
+    }
+  ],
+  "summary": {
+    "highest_evidence_level": "mrq_render_requested_no_completion",
+    "render_job_created": true,
+    "render_requested": true,
+    "executor_finished": true,
+    "executor_success": false,
+    "output_file_count": 0,
+    "output_hash_count": 0,
+    "frames_rendered": 0,
+    "conclusion": "S16 created an MRQ job and requested execution, but no output files were available when the report was written.",
+    "boundary": "This probe only concerns MRQ preview execution and output hashes for the S13 debug 2D layer. It does not prove final toon quality, visible project-owned Niagara, Sim Cache playback, Data Channel payloads, commercial asset license clearance, or final-frame production readiness.",
+    "primary_blocker": "MRQ executor finished but no output files were found."
+  },
+  "remaining_gates": [
+    "If this run did not produce hashes, execute MRQ through a mode that keeps the editor alive until the PIE executor finishes.",
+    "Replace the S13 debug material with project-owned texture or flipbook art.",
+    "Add beauty/outline/FX render-layer outputs once MRG graph assets are authored.",
+    "After S11/S15, repeat the render with project-owned visible Niagara included."
+  ]
+}

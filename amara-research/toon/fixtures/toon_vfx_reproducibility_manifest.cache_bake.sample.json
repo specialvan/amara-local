@@ -1,0 +1,165 @@
+{
+  "trace_id": "toonfx-20260606-cache-bake",
+  "manifest_kind": "vfx_reproducibility",
+  "created_at": "2026-06-06T00:00:00Z",
+  "operation_plan": {
+    "trace_id": "toonfx-20260606-three-shot",
+    "path": "toon/fixtures/operation_plan.three_shot_vfx.sample.json",
+    "hash": "sha256-three-shot-plan-sample"
+  },
+  "ue_project": {
+    "project_path": "D:/workspace/ue5-niagara/amara-research/UE58McpProbe/UE58McpProbe.uproject",
+    "engine_version": "5.8",
+    "backend": "unreal_editor_cmd_python"
+  },
+  "render_authority": "ue_preview",
+  "source_primitives": [
+    {
+      "primitive_id": "fx_sword_slash_arc_v1",
+      "ue_asset_path": "/Game/Amara/Toon/FX/Niagara/NS_SwordSlashArc",
+      "source_evidence_id": "AMARA-INTERNAL-FX-SWORD-SLASH-ARC",
+      "license_class": "project_owned"
+    },
+    {
+      "primitive_id": "fx_aura_loop_v1",
+      "ue_asset_path": "/Game/Amara/Toon/FX/Niagara/NS_AuraLoop",
+      "source_evidence_id": "AMARA-INTERNAL-FX-AURA-LOOP",
+      "license_class": "project_owned"
+    },
+    {
+      "primitive_id": "fx_manga_focus_burst_v1",
+      "ue_asset_path": "/Game/Amara/Toon/FX/Niagara/NS_MangaFocusBurst",
+      "source_evidence_id": "AMARA-INTERNAL-FX-MANGA-FOCUS-BURST",
+      "license_class": "project_owned"
+    }
+  ],
+  "cache_assets": [
+    {
+      "cache_id": "cache_sword_slash_arc_shot020",
+      "primitive_id": "fx_sword_slash_arc_v1",
+      "source_system_path": "/Game/Amara/Toon/FX/Niagara/NS_SwordSlashArc",
+      "sequence_path": "/Game/Amara/Toon/Sequencer/LS_Shot_020_Impact",
+      "frame_start": 84,
+      "frame_end": 102,
+      "seed_policy": {
+        "deterministic": true,
+        "random_seed_offset": 0
+      },
+      "cache_path": "/Game/Amara/Toon/FX/Cache/NSC_SwordSlashArc_Shot020",
+      "mrq_temporal_policy": "interpolate",
+      "status": "dry_run_recorded",
+      "hash": "sha256-cache-planned",
+      "limitations": "Sample records the expected cache contract; UE asset generation is not claimed until a commandlet writes the Sim Cache."
+    }
+  ],
+  "baked_assets": [
+    {
+      "bake_id": "bake_aura_loop_flipbook_preview",
+      "primitive_id": "fx_aura_loop_v1",
+      "source_system_path": "/Game/Amara/Toon/FX/Niagara/NS_AuraLoop",
+      "bake_tool": "niagara_flipbook_baker",
+      "texture_path": "/Game/Amara/Toon/FX/Flipbooks/T_AuraLoop_Preview_4x4",
+      "material_path": "/Game/Amara/Toon/FX/Materials/MI_AuraLoop_FlipbookPreview",
+      "tile_count": 16,
+      "fps": 24,
+      "frame_count": 48,
+      "source_hash": "sha256-aura-source-planned",
+      "recipe_hash": "sha256-aura-bake-recipe",
+      "status": "dry_run_recorded"
+    }
+  ],
+  "lightweight_emitters": [
+    {
+      "emitter_id": "lw_manga_focus_speed_lines",
+      "primitive_id": "fx_manga_focus_burst_v1",
+      "use_case": "speed_lines",
+      "expected_count": 80,
+      "bounds_actor": "CineCameraActor_Shot010",
+      "status": "planned"
+    }
+  ],
+  "volume_assets": [
+    {
+      "volume_id": "vol_loopable_smoke_column_phase2",
+      "primitive_id": "fx_loopable_vdb_smoke_column_v1",
+      "volume_format": "vdb_private_source",
+      "source_registry_id": "SIDEFX-PROJECT-GROT",
+      "asset_path": "/Game/Amara/Toon/FX/Volumes/VDB_LoopableSmokeColumn_Phase2",
+      "voxel_resolution": [128, 128, 128],
+      "material_path": "/Game/Amara/Toon/FX/Materials/MI_Volume_ToonSmoke_Phase2",
+      "hash": "sha256-volume-phase2-planned",
+      "status": "phase2_planned"
+    }
+  ],
+  "anim_event_bridges": [
+    {
+      "bridge_id": "anim_event_slash_socket_shot020",
+      "source_animation_path": "/Game/External/Epic/GameAnimationSample/PrivateSandbox/A_ActionSlashPreview",
+      "event_source": "operation_plan_timing",
+      "primitive_id": "fx_sword_slash_arc_v1",
+      "actor": "HeroA",
+      "socket": "weapon_tip_r",
+      "event_frame": 84,
+      "status": "dry_run_recorded"
+    }
+  ],
+  "gates": [
+    {
+      "gate_id": "render_authority_declared",
+      "status": "pass",
+      "message": "This manifest covers UE preview reproducibility and does not claim final-frame authority."
+    },
+    {
+      "gate_id": "source_license_registered",
+      "status": "pass",
+      "message": "Project-owned primitives use AMARA internal evidence; phase2 volume route references SideFX source registry only as technique evidence."
+    },
+    {
+      "gate_id": "cache_policy_recorded",
+      "status": "pass",
+      "message": "Sword slash cache path, frame range, and deterministic seed policy are recorded."
+    },
+    {
+      "gate_id": "bake_recipe_recorded",
+      "status": "pass",
+      "message": "Aura loop flipbook bake recipe and generated texture/material paths are recorded as dry-run targets."
+    },
+    {
+      "gate_id": "lightweight_route_scoped",
+      "status": "pass",
+      "message": "Lightweight emitters are scoped to simple camera speed lines, not hero slash/aura systems."
+    },
+    {
+      "gate_id": "volume_spike_isolated",
+      "status": "pass",
+      "message": "VDB/SVT volume work is marked phase2_planned and is not part of Phase T0 DoD."
+    },
+    {
+      "gate_id": "anim_event_timing_auditable",
+      "status": "pass",
+      "message": "Slash event frame and socket are recorded from OperationPlan timing."
+    }
+  ],
+  "outputs": [
+    {
+      "output_type": "cache_report",
+      "path": "outputs/toon/toonfx-20260606-cache-bake/cache_report.json",
+      "hash": "sha256-cache-report"
+    },
+    {
+      "output_type": "bake_report",
+      "path": "outputs/toon/toonfx-20260606-cache-bake/bake_report.json",
+      "hash": "sha256-bake-report"
+    },
+    {
+      "output_type": "manifest",
+      "path": "outputs/toon/toonfx-20260606-cache-bake/vfx_reproducibility_manifest.json",
+      "hash": "sha256-vfx-repro-manifest"
+    }
+  ],
+  "next_verification": [
+    "Run a UE commandlet that creates NSC_SwordSlashArc_Shot020 and update status from dry_run_recorded to generated.",
+    "Run Niagara Flipbook Baker for NS_AuraLoop and replace planned hashes with real asset hashes.",
+    "Measure MRQ preview cost before promoting the VDB smoke column from phase2_planned."
+  ]
+}

@@ -1,0 +1,69 @@
+{
+  "generated_at": "2026-06-05T22:28:09+00:00",
+  "mode": "niagara_editor_exec_capture_report",
+  "plan_trace_id": "toonfx-20260606-three-shot",
+  "source_diagnostics": {
+    "commandlet_report_path": "toon/ue_niagara_capture_diagnostics.latest.json",
+    "editor_exec_report_path": "toon/ue_niagara_capture_diagnostics.editor_exec.latest.json",
+    "commandlet_generated_at": "2026-06-05T22:18:28+00:00",
+    "editor_exec_generated_at": "2026-06-05T22:28:05+00:00"
+  },
+  "invocation": {
+    "executable": "G:/SteamLibrary/UE_5.8/Engine/Binaries/Win64/UnrealEditor-Cmd.exe",
+    "entrypoint": "-ExecutePythonScript",
+    "commandlet": false,
+    "nullrhi_requested": false,
+    "arguments": [
+      "D:/workspace/ue5-niagara/amara-research/UE58McpProbe/UE58McpProbe.uproject",
+      "-ExecutePythonScript=D:/workspace/ue5-niagara/amara-research/toon/ue_scripts/toon_create_niagara_capture_diagnostics_report.py",
+      "-unattended",
+      "-nop4",
+      "-nosplash",
+      "-stdout",
+      "-FullStdOutLogOutput"
+    ]
+  },
+  "log_signals": {
+    "log_path": "UE58McpProbe/Saved/Logs/UE58McpProbe.log",
+    "rhi_name": "D3D12",
+    "rhi_feature_level": "SM5",
+    "adapter_name": "NVIDIA GeForce RTX 3060",
+    "quit_editor_observed": true,
+    "d3d12_shutdown_observed": true,
+    "no_valid_simulation_data_observed": false
+  },
+  "comparison": {
+    "commandlet_nullrhi": {
+      "rhi_name": "Null",
+      "component_active_after_configure": false,
+      "component_tick_enabled_after_advance": false,
+      "max_cache_frame_count": 0,
+      "populated_cache_attempts": 0,
+      "highest_evidence_level": "cache_capture_attempted"
+    },
+    "editor_exec_d3d12": {
+      "rhi_name": "D3D12",
+      "component_active_after_configure": true,
+      "component_tick_enabled_after_advance": true,
+      "max_cache_frame_count": 1,
+      "populated_cache_attempts": 2,
+      "highest_evidence_level": "populated_cache_frames"
+    }
+  },
+  "summary": {
+    "editor_environment_executed": true,
+    "component_active_after_configure": true,
+    "max_cache_frame_count": 1,
+    "populated_cache_attempts": 2,
+    "highest_evidence_level": "populated_cache_frames",
+    "conclusion": "The same template-derived Niagara diagnostics script produced populated immediate Sim Cache frames when run through -ExecutePythonScript in an editor environment using D3D12.",
+    "boundary": "This proves the commandlet/NullRHI lifecycle blocker is not universal; it does not prove project-owned toon FX authoring, multi-frame Sim Cache, usable Baker output, Sequencer binding, Data Channel payloads, rollback manifest, or MRQ-rendered frames."
+  },
+  "remaining_gates": [
+    "author project-owned CPU Niagara emitter instead of relying on Epic template-derived source",
+    "capture more than one deterministic frame or bind the 1-frame cache boundary into a formal Sequencer cache test",
+    "verify Baker output contains usable texture/static-mesh content under D3D12 editor execution",
+    "bind cache/bake assets to LS_EpisodePreview and write a render/rollback manifest",
+    "run MRQ preview PNG/EXR output and hash it under outputs/toon/<trace_id>/"
+  ]
+}

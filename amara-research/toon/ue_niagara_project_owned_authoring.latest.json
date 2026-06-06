@@ -1,0 +1,617 @@
+{
+  "generated_at": "2026-06-05T22:46:20+00:00",
+  "inside_unreal": true,
+  "engine_version": "5.8.0-53629095+++UE5+Release-5.8",
+  "project": {
+    "project_dir": "D:/workspace/ue5-niagara/amara-research/UE58McpProbe/",
+    "project_content_dir": "D:/workspace/ue5-niagara/amara-research/UE58McpProbe/Content/",
+    "project_saved_dir": "D:/workspace/ue5-niagara/amara-research/UE58McpProbe/Saved/"
+  },
+  "mode": "niagara_project_owned_authoring_probe",
+  "plan_trace_id": "toonfx-20260606-three-shot",
+  "target_paths": {
+    "asset_directory": "/Game/Amara/Toon/FX/NiagaraAuthoring",
+    "emitter_asset": "/Game/Amara/Toon/FX/NiagaraAuthoring/NE_SwordSlashArc_ProjectOwnedProbe",
+    "system_asset": "/Game/Amara/Toon/FX/NiagaraAuthoring/NS_SwordSlashArc_ProjectOwnedAuthoringProbe"
+  },
+  "api_surface": {
+    "classes": {
+      "NiagaraEmitterFactoryNew": {
+        "exists": true,
+        "methods": [
+          "acquire_editor_element_handle",
+          "call_method",
+          "cast",
+          "get_class",
+          "get_default_object",
+          "get_editor_property",
+          "get_fname",
+          "get_full_name",
+          "get_name",
+          "get_outer",
+          "get_outermost",
+          "get_package",
+          "get_path_name",
+          "get_typed_outer",
+          "get_world",
+          "is_editor_property_overridden",
+          "is_package_external",
+          "modify",
+          "rename",
+          "reset_editor_property",
+          "script_factory_can_import",
+          "script_factory_create_file",
+          "set_editor_properties",
+          "set_editor_property",
+          "static_class"
+        ],
+        "properties": [
+          "asset_import_task",
+          "automated_import_data",
+          "context_class",
+          "create_new",
+          "edit_after_new",
+          "editor_import",
+          "formats",
+          "supported_class",
+          "supported_workflows",
+          "text"
+        ]
+      },
+      "NiagaraEmitter": {
+        "exists": true,
+        "methods": [
+          "acquire_editor_element_handle",
+          "call_method",
+          "cast",
+          "get_class",
+          "get_default_object",
+          "get_editor_property",
+          "get_fname",
+          "get_full_name",
+          "get_name",
+          "get_outer",
+          "get_outermost",
+          "get_package",
+          "get_path_name",
+          "get_typed_outer",
+          "get_world",
+          "is_editor_property_overridden",
+          "is_package_external",
+          "modify",
+          "rename",
+          "reset_editor_property",
+          "set_editor_properties",
+          "set_editor_property",
+          "static_class"
+        ],
+        "properties": [
+          "allocation_mode",
+          "asset_tags",
+          "attributes_to_preserve",
+          "determinism",
+          "editor_data",
+          "editor_parameters",
+          "emitter_spawn_script_props",
+          "emitter_update_script_props",
+          "event_handler_script_props",
+          "gpu_compute_script",
+          "graph_source",
+          "interpolated_spawning",
+          "local_space",
+          "max_gpu_particles_spawn_per_frame",
+          "parent",
+          "parent_at_last_merge",
+          "parent_scratch_pad_scripts",
+          "platforms",
+          "pre_allocation_count",
+          "random_seed",
+          "renderer_bindings",
+          "renderer_properties",
+          "requires_persistent_i_ds",
+          "scalability_overrides",
+          "scratch_pad_scripts",
+          "shared_event_generator_ids",
+          "sim_target",
+          "simulation_stages",
+          "spawn_script_props",
+          "template_specification",
+          "update_script_props"
+        ]
+      },
+      "NiagaraSystemFactoryNew": {
+        "exists": true,
+        "methods": [
+          "acquire_editor_element_handle",
+          "call_method",
+          "cast",
+          "get_class",
+          "get_default_object",
+          "get_editor_property",
+          "get_fname",
+          "get_full_name",
+          "get_name",
+          "get_outer",
+          "get_outermost",
+          "get_package",
+          "get_path_name",
+          "get_typed_outer",
+          "get_world",
+          "is_editor_property_overridden",
+          "is_package_external",
+          "modify",
+          "rename",
+          "reset_editor_property",
+          "script_factory_can_import",
+          "script_factory_create_file",
+          "set_editor_properties",
+          "set_editor_property",
+          "static_class"
+        ],
+        "properties": [
+          "asset_import_task",
+          "automated_import_data",
+          "context_class",
+          "create_new",
+          "edit_after_new",
+          "editor_import",
+          "formats",
+          "supported_class",
+          "supported_workflows",
+          "text"
+        ]
+      },
+      "NiagaraSystem": {
+        "exists": true,
+        "methods": [
+          "acquire_editor_element_handle",
+          "call_method",
+          "cast",
+          "get_class",
+          "get_default_object",
+          "get_editor_property",
+          "get_fname",
+          "get_full_name",
+          "get_name",
+          "get_outer",
+          "get_outermost",
+          "get_package",
+          "get_path_name",
+          "get_typed_outer",
+          "get_world",
+          "is_editor_property_overridden",
+          "is_package_external",
+          "modify",
+          "rename",
+          "reset_editor_property",
+          "set_editor_properties",
+          "set_editor_property",
+          "static_class"
+        ],
+        "properties": [
+          "asset_tags",
+          "cast_shadow",
+          "custom_depth_stencil_value",
+          "custom_depth_stencil_write_mask",
+          "receives_decals",
+          "render_custom_depth",
+          "translucency_sort_distance_offset",
+          "translucency_sort_priority"
+        ]
+      },
+      "NiagaraSpriteRendererProperties": {
+        "exists": true,
+        "methods": [
+          "acquire_editor_element_handle",
+          "call_method",
+          "cast",
+          "get_class",
+          "get_default_object",
+          "get_editor_property",
+          "get_fname",
+          "get_full_name",
+          "get_name",
+          "get_outer",
+          "get_outermost",
+          "get_package",
+          "get_path_name",
+          "get_typed_outer",
+          "get_world",
+          "is_editor_property_overridden",
+          "is_package_external",
+          "modify",
+          "rename",
+          "reset_editor_property",
+          "set_editor_properties",
+          "set_editor_property",
+          "static_class"
+        ],
+        "properties": [
+          "cutout_ignore_sub_uv",
+          "use_material_cutout_texture"
+        ]
+      },
+      "NiagaraEditorUtilities": {
+        "exists": false,
+        "methods": [],
+        "properties": []
+      },
+      "NiagaraSystemViewModel": {
+        "exists": false,
+        "methods": [],
+        "properties": []
+      },
+      "VersionedNiagaraEmitter": {
+        "exists": false,
+        "methods": [],
+        "properties": []
+      },
+      "VersionedNiagaraEmitterBase": {
+        "exists": false,
+        "methods": [],
+        "properties": []
+      },
+      "NiagaraAssetBuilder": {
+        "exists": false,
+        "methods": [],
+        "properties": []
+      },
+      "NiagaraSystemAssetBuilder": {
+        "exists": false,
+        "methods": [],
+        "properties": []
+      }
+    },
+    "namespace_matches": {
+      "EmitterFactory": [
+        "NiagaraEmitterFactoryNew"
+      ],
+      "VersionedNiagaraEmitter": [
+        "VersionedNiagaraEmitterData"
+      ],
+      "NiagaraEditor": [
+        "NiagaraEditorDataBase",
+        "NiagaraEditorParametersAdapterBase",
+        "NiagaraEditorPreviewActor",
+        "NiagaraEditorPreviewActorPlaybackType",
+        "NiagaraEditorPreviewActorRotationMode",
+        "NiagaraEditorPreviewActorShapeType"
+      ],
+      "AssetBuilder": [],
+      "SpriteRenderer": [
+        "NiagaraSpriteRendererProperties"
+      ],
+      "RendererProperties": [
+        "NiagaraEffectRendererProperties",
+        "NiagaraLightRendererProperties",
+        "NiagaraRendererProperties",
+        "NiagaraSpriteRendererProperties"
+      ],
+      "AddEmitter": []
+    },
+    "factory_instance_names": {
+      "NiagaraEmitterFactoryNew": [
+        "acquire_editor_element_handle",
+        "asset_import_task",
+        "automated_import_data",
+        "call_method",
+        "cast",
+        "context_class",
+        "create_new",
+        "edit_after_new",
+        "editor_import",
+        "formats",
+        "get_class",
+        "get_default_object",
+        "get_editor_property",
+        "get_fname",
+        "get_full_name",
+        "get_name",
+        "get_outer",
+        "get_outermost",
+        "get_package",
+        "get_path_name",
+        "get_typed_outer",
+        "get_world",
+        "is_editor_property_overridden",
+        "is_package_external",
+        "modify",
+        "rename",
+        "reset_editor_property",
+        "script_factory_can_import",
+        "script_factory_create_file",
+        "set_editor_properties",
+        "set_editor_property",
+        "static_class",
+        "supported_class",
+        "supported_workflows",
+        "text"
+      ],
+      "NiagaraSystemFactoryNew": [
+        "acquire_editor_element_handle",
+        "asset_import_task",
+        "automated_import_data",
+        "call_method",
+        "cast",
+        "context_class",
+        "create_new",
+        "edit_after_new",
+        "editor_import",
+        "formats",
+        "get_class",
+        "get_default_object",
+        "get_editor_property",
+        "get_fname",
+        "get_full_name",
+        "get_name",
+        "get_outer",
+        "get_outermost",
+        "get_package",
+        "get_path_name",
+        "get_typed_outer",
+        "get_world",
+        "is_editor_property_overridden",
+        "is_package_external",
+        "modify",
+        "rename",
+        "reset_editor_property",
+        "script_factory_can_import",
+        "script_factory_create_file",
+        "set_editor_properties",
+        "set_editor_property",
+        "static_class",
+        "supported_class",
+        "supported_workflows",
+        "text"
+      ]
+    },
+    "object_method_presence": {
+      "created_emitter": {
+        "get_exposed_version": false,
+        "get_latest_emitter_data": false,
+        "is_ready_to_run": false,
+        "set_unique_emitter_name": false
+      },
+      "created_system": {
+        "get_num_emitters": false,
+        "get_emitter_handle": false,
+        "get_emitter_handles": false,
+        "add_emitter_handle": false,
+        "add_emitter_handle_direct": false,
+        "request_compile": false,
+        "wait_for_compilation_complete": false,
+        "is_ready_to_run": false
+      }
+    },
+    "source_code_reference": {
+      "emitter_factory_cpp": "Engine/Plugins/FX/Niagara/Source/NiagaraEditor/Private/NiagaraEmitterFactoryNew.cpp",
+      "system_factory_cpp": "Engine/Plugins/FX/Niagara/Source/NiagaraEditor/Private/NiagaraSystemFactoryNew.cpp",
+      "important_cxx_paths": [
+        "UNiagaraEmitterFactoryNew::InitializeEmitter adds default modules/renderers in C++",
+        "UNiagaraSystemFactoryNew::EmittersToAddToNewSystem is a non-UPROPERTY TArray in the public header",
+        "FNiagaraEditorUtilities::AddEmitterToSystem is C++ editor utility surface"
+      ]
+    }
+  },
+  "attempts": [
+    {
+      "operation_id": "authoring_001_directory",
+      "capability": "project_owned_asset_directory",
+      "status": "loaded_existing",
+      "api_surface_used": [
+        "EditorAssetLibrary.does_directory_exist"
+      ],
+      "target_asset_path": "/Game/Amara/Toon/FX/NiagaraAuthoring",
+      "target_asset_exists": true,
+      "details": {
+        "directory": "/Game/Amara/Toon/FX/NiagaraAuthoring"
+      },
+      "blocker": null
+    },
+    {
+      "operation_id": "authoring_002_emitter_asset",
+      "capability": "project_owned_niagara_emitter_asset",
+      "status": "loaded_existing",
+      "api_surface_used": [
+        "NiagaraEmitterFactoryNew",
+        "NiagaraEmitter",
+        "AssetTools.create_asset"
+      ],
+      "target_asset_path": "/Game/Amara/Toon/FX/NiagaraAuthoring/NE_SwordSlashArc_ProjectOwnedProbe",
+      "target_asset_exists": true,
+      "details": {
+        "asset_class": "NiagaraEmitter",
+        "method_presence": {
+          "get_exposed_version": false,
+          "get_latest_emitter_data": false,
+          "is_ready_to_run": false,
+          "set_unique_emitter_name": false
+        },
+        "editor_properties": {
+          "renderer_properties": {
+            "available": false,
+            "error": "DeprecationWarning: NiagaraEmitter: Property 'renderer_properties' on 'NiagaraEmitter' is deprecated: Property 'RendererProperties' is deprecated."
+          },
+          "spawn_script_props": {
+            "available": false,
+            "error": "DeprecationWarning: NiagaraEmitter: Property 'spawn_script_props' on 'NiagaraEmitter' is deprecated: Property 'SpawnScriptProps' is deprecated."
+          },
+          "update_script_props": {
+            "available": false,
+            "error": "DeprecationWarning: NiagaraEmitter: Property 'update_script_props' on 'NiagaraEmitter' is deprecated: Property 'UpdateScriptProps' is deprecated."
+          },
+          "emitter_spawn_script_props": {
+            "available": false,
+            "error": "DeprecationWarning: NiagaraEmitter: Property 'emitter_spawn_script_props' on 'NiagaraEmitter' is deprecated: Property 'EmitterSpawnScriptProps' is deprecated."
+          },
+          "emitter_update_script_props": {
+            "available": false,
+            "error": "DeprecationWarning: NiagaraEmitter: Property 'emitter_update_script_props' on 'NiagaraEmitter' is deprecated: Property 'EmitterUpdateScriptProps' is deprecated."
+          },
+          "graph_source": {
+            "available": false,
+            "error": "DeprecationWarning: NiagaraEmitter: Property 'graph_source' on 'NiagaraEmitter' is deprecated: Property 'GraphSource' is deprecated."
+          },
+          "sim_target": {
+            "available": false,
+            "error": "DeprecationWarning: NiagaraEmitter: Property 'sim_target' on 'NiagaraEmitter' is deprecated: Property 'SimTarget' is deprecated."
+          },
+          "determinism": {
+            "available": false,
+            "error": "DeprecationWarning: NiagaraEmitter: Property 'determinism' on 'NiagaraEmitter' is deprecated: Property 'bDeterminism' is deprecated."
+          }
+        }
+      },
+      "blocker": null
+    },
+    {
+      "operation_id": "authoring_003_system_factory_emitter_link",
+      "capability": "system_factory_emitters_to_add",
+      "status": "skipped_api_not_exposed",
+      "api_surface_used": [
+        "NiagaraSystemFactoryNew"
+      ],
+      "target_asset_path": "/Game/Amara/Toon/FX/NiagaraAuthoring/NS_SwordSlashArc_ProjectOwnedAuthoringProbe",
+      "target_asset_exists": true,
+      "details": {
+        "factory_property_attempted": "emitters_to_add_to_new_system",
+        "VersionedNiagaraEmitter": false,
+        "VersionedNiagaraEmitterBase": false,
+        "factory_instance_names": [
+          "acquire_editor_element_handle",
+          "asset_import_task",
+          "automated_import_data",
+          "call_method",
+          "cast",
+          "context_class",
+          "create_new",
+          "edit_after_new",
+          "editor_import",
+          "formats",
+          "get_class",
+          "get_default_object",
+          "get_editor_property",
+          "get_fname",
+          "get_full_name",
+          "get_name",
+          "get_outer",
+          "get_outermost",
+          "get_package",
+          "get_path_name",
+          "get_typed_outer",
+          "get_world",
+          "is_editor_property_overridden",
+          "is_package_external",
+          "modify",
+          "rename",
+          "reset_editor_property",
+          "script_factory_can_import",
+          "script_factory_create_file",
+          "set_editor_properties",
+          "set_editor_property",
+          "static_class",
+          "supported_class",
+          "supported_workflows",
+          "text"
+        ]
+      },
+      "blocker": "FVersionedNiagaraEmitter is not constructible from Python, so the factory emitter array cannot be populated safely."
+    },
+    {
+      "operation_id": "authoring_004_system_asset",
+      "capability": "project_owned_niagara_system_asset",
+      "status": "loaded_existing",
+      "api_surface_used": [
+        "NiagaraSystemFactoryNew",
+        "NiagaraSystem",
+        "AssetTools.create_asset"
+      ],
+      "target_asset_path": "/Game/Amara/Toon/FX/NiagaraAuthoring/NS_SwordSlashArc_ProjectOwnedAuthoringProbe",
+      "target_asset_exists": true,
+      "details": {
+        "asset_class": "NiagaraSystem",
+        "method_presence": {
+          "get_num_emitters": false,
+          "get_emitter_handle": false,
+          "get_emitter_handles": false,
+          "add_emitter_handle": false,
+          "add_emitter_handle_direct": false,
+          "request_compile": false,
+          "wait_for_compilation_complete": false,
+          "is_ready_to_run": false
+        },
+        "editor_properties": {
+          "emitter_handles": {
+            "available": false,
+            "error": "Exception: NiagaraSystem: Failed to find property 'emitter_handles' for attribute 'emitter_handles' on 'NiagaraSystem'"
+          },
+          "asset_tags": {
+            "available": false,
+            "error": "DeprecationWarning: NiagaraSystem: Property 'asset_tags' on 'NiagaraSystem' is deprecated: Property 'AssetTags' is deprecated."
+          }
+        },
+        "emitter_count": null
+      },
+      "blocker": null
+    },
+    {
+      "operation_id": "authoring_005_direct_add_emitter",
+      "capability": "direct_add_emitter_to_system",
+      "status": "skipped_api_not_exposed",
+      "api_surface_used": [
+        "NiagaraSystem"
+      ],
+      "target_asset_path": "/Game/Amara/Toon/FX/NiagaraAuthoring/NS_SwordSlashArc_ProjectOwnedAuthoringProbe",
+      "target_asset_exists": true,
+      "details": {
+        "system_methods": {
+          "get_num_emitters": false,
+          "get_emitter_handle": false,
+          "get_emitter_handles": false,
+          "add_emitter_handle": false,
+          "add_emitter_handle_direct": false,
+          "request_compile": false,
+          "wait_for_compilation_complete": false,
+          "is_ready_to_run": false
+        },
+        "emitter_methods": {
+          "get_exposed_version": false,
+          "get_latest_emitter_data": false,
+          "is_ready_to_run": false,
+          "set_unique_emitter_name": false
+        },
+        "before_emitter_count": null
+      },
+      "blocker": "NiagaraSystem.add_emitter_handle is not exposed to Python."
+    },
+    {
+      "operation_id": "authoring_006_compile_readiness",
+      "capability": "niagara_system_compile_readiness",
+      "status": "skipped_api_not_exposed",
+      "api_surface_used": [],
+      "target_asset_path": "/Game/Amara/Toon/FX/NiagaraAuthoring/NS_SwordSlashArc_ProjectOwnedAuthoringProbe",
+      "target_asset_exists": true,
+      "details": {
+        "before_emitter_count": null,
+        "after_emitter_count": null
+      },
+      "blocker": "No compile/readiness methods are exposed to Python."
+    }
+  ],
+  "summary": {
+    "project_owned_emitter_asset_exists": true,
+    "project_owned_system_asset_exists": true,
+    "system_emitter_count": null,
+    "system_contains_project_owned_emitter": null,
+    "highest_evidence_level": "project_owned_system_shell",
+    "conclusion": "Python created or loaded project-owned Niagara emitter and system assets, but the system has no verified emitter handle.",
+    "boundary": "This probe does not prove a visible toon FX graph, Sim Cache frames, Baker output, Sequencer binding, Data Channel payload, rollback manifest, or MRQ render.",
+    "primary_blocker": "NiagaraSystem.add_emitter_handle is not exposed to Python."
+  },
+  "remaining_gates": [
+    "add a C++ or Editor Utility wrapper for AddEmitterToSystem if Python cannot expose emitter handles",
+    "upgrade the project-owned system from asset shell to visible CPU sprite/slash graph",
+    "verify multi-frame Sim Cache for the project-owned system in editor-environment/D3D12",
+    "bind the system/cache into Sequencer and record MRQ preview manifest"
+  ]
+}

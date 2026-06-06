@@ -1,0 +1,44 @@
+{
+  "styleboard_id": "toon_xuanhuan_v1",
+  "version": "0.1.0",
+  "description": "Project-owned xuanhuan action styleboard for the first local Toon/VFX spike.",
+  "lighting": {
+    "key_contrast": 0.65,
+    "rim_policy": "character_only",
+    "bloom_clamp": 0.8,
+    "color_temperature": 6500
+  },
+  "materials": {
+    "shadow_steps": 3,
+    "face_shadow_mode": "sdf_mask",
+    "hair_highlight_mode": "ramp",
+    "skin_ramp": "/Game/Amara/Toon/Materials/Ramps/T_Ramp_Skin_Xuanhuan",
+    "cloth_ramp": "/Game/Amara/Toon/Materials/Ramps/T_Ramp_Cloth_Xuanhuan"
+  },
+  "outline": {
+    "mode": "hybrid",
+    "width_px": 2,
+    "stencil_policy": {
+      "character": [10, 49],
+      "environment": [50, 99],
+      "fx": [100, 149],
+      "debug": [200, 255]
+    }
+  },
+  "animation": {
+    "hold_policy": "ones_for_action_twos_for_comedy",
+    "smear_frames": true,
+    "camera_shake_policy": "impact_only"
+  },
+  "vfx": {
+    "emissive_ceiling": 12,
+    "fx_outline_policy": "no_outer_outline",
+    "allowed_palettes": ["cyan_gold", "crimson_black", "white_blue"],
+    "screen_flash_max": 0.18
+  },
+  "render": {
+    "mrq_preset": "/Game/Amara/Toon/Render/MRQ_ToonPreview",
+    "debug_outputs": ["beauty", "outline_debug", "stencil_debug", "fx_emissive_debug"],
+    "preview_resolution": [1280, 720]
+  }
+}

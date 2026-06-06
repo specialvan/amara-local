@@ -1,0 +1,139 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://amara.local/schemas/ue_niagara_editor_exec_capture.schema.json",
+  "title": "UE Toon Niagara Editor-Exec Capture Report",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "generated_at",
+    "mode",
+    "plan_trace_id",
+    "source_diagnostics",
+    "invocation",
+    "log_signals",
+    "comparison",
+    "summary",
+    "remaining_gates"
+  ],
+  "properties": {
+    "generated_at": { "type": "string" },
+    "mode": { "const": "niagara_editor_exec_capture_report" },
+    "plan_trace_id": { "type": "string", "minLength": 1 },
+    "source_diagnostics": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "commandlet_report_path",
+        "editor_exec_report_path",
+        "commandlet_generated_at",
+        "editor_exec_generated_at"
+      ],
+      "properties": {
+        "commandlet_report_path": { "type": "string", "minLength": 1 },
+        "editor_exec_report_path": { "type": "string", "minLength": 1 },
+        "commandlet_generated_at": { "type": "string", "minLength": 1 },
+        "editor_exec_generated_at": { "type": "string", "minLength": 1 }
+      }
+    },
+    "invocation": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "executable",
+        "entrypoint",
+        "commandlet",
+        "nullrhi_requested",
+        "arguments"
+      ],
+      "properties": {
+        "executable": { "type": "string", "minLength": 1 },
+        "entrypoint": { "const": "-ExecutePythonScript" },
+        "commandlet": { "type": "boolean" },
+        "nullrhi_requested": { "type": "boolean" },
+        "arguments": {
+          "type": "array",
+          "items": { "type": "string", "minLength": 1 }
+        }
+      }
+    },
+    "log_signals": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "log_path",
+        "rhi_name",
+        "rhi_feature_level",
+        "adapter_name",
+        "quit_editor_observed",
+        "d3d12_shutdown_observed",
+        "no_valid_simulation_data_observed"
+      ],
+      "properties": {
+        "log_path": { "type": "string", "minLength": 1 },
+        "rhi_name": { "type": "string", "minLength": 1 },
+        "rhi_feature_level": { "type": ["string", "null"] },
+        "adapter_name": { "type": ["string", "null"] },
+        "quit_editor_observed": { "type": "boolean" },
+        "d3d12_shutdown_observed": { "type": "boolean" },
+        "no_valid_simulation_data_observed": { "type": "boolean" }
+      }
+    },
+    "comparison": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["commandlet_nullrhi", "editor_exec_d3d12"],
+      "properties": {
+        "commandlet_nullrhi": { "$ref": "#/$defs/capture_state" },
+        "editor_exec_d3d12": { "$ref": "#/$defs/capture_state" }
+      }
+    },
+    "summary": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "editor_environment_executed",
+        "component_active_after_configure",
+        "max_cache_frame_count",
+        "populated_cache_attempts",
+        "highest_evidence_level",
+        "conclusion",
+        "boundary"
+      ],
+      "properties": {
+        "editor_environment_executed": { "type": "boolean" },
+        "component_active_after_configure": { "type": "boolean" },
+        "max_cache_frame_count": { "type": "integer", "minimum": 0 },
+        "populated_cache_attempts": { "type": "integer", "minimum": 0 },
+        "highest_evidence_level": { "const": "populated_cache_frames" },
+        "conclusion": { "type": "string", "minLength": 1 },
+        "boundary": { "type": "string", "minLength": 1 }
+      }
+    },
+    "remaining_gates": {
+      "type": "array",
+      "items": { "type": "string", "minLength": 1 }
+    }
+  },
+  "$defs": {
+    "capture_state": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "rhi_name",
+        "component_active_after_configure",
+        "component_tick_enabled_after_advance",
+        "max_cache_frame_count",
+        "populated_cache_attempts",
+        "highest_evidence_level"
+      ],
+      "properties": {
+        "rhi_name": { "type": "string", "minLength": 1 },
+        "component_active_after_configure": { "type": ["boolean", "null"] },
+        "component_tick_enabled_after_advance": { "type": ["boolean", "null"] },
+        "max_cache_frame_count": { "type": ["integer", "null"], "minimum": 0 },
+        "populated_cache_attempts": { "type": "integer", "minimum": 0 },
+        "highest_evidence_level": { "type": "string", "minLength": 1 }
+      }
+    }
+  }
+}

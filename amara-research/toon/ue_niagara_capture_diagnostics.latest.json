@@ -1,0 +1,440 @@
+{
+  "generated_at": "2026-06-05T22:18:28+00:00",
+  "inside_unreal": true,
+  "engine_version": "5.8.0-53629095+++UE5+Release-5.8",
+  "project": {
+    "project_dir": "D:/workspace/ue5-niagara/amara-research/UE58McpProbe/",
+    "project_content_dir": "D:/workspace/ue5-niagara/amara-research/UE58McpProbe/Content/",
+    "project_saved_dir": "D:/workspace/ue5-niagara/amara-research/UE58McpProbe/Saved/"
+  },
+  "mode": "niagara_capture_diagnostics_report",
+  "plan_trace_id": "toonfx-20260606-three-shot",
+  "source_system_path": "/Game/Amara/Toon/FX/Niagara/NS_SwordSlashArc_TemplateDerived",
+  "target_paths": {
+    "preview_world": "/Game/Amara/Toon/Preview/LV_VFXCaptureDiagnosticsProbe",
+    "default_sim_cache": "/Game/Amara/Toon/FX/CacheBake/NSC_SwordSlashArc_DiagImmediate",
+    "debug_sim_cache": "/Game/Amara/Toon/FX/CacheBake/NSC_SwordSlashArc_DiagDebug",
+    "multiframe_sim_cache": "/Game/Amara/Toon/FX/CacheBake/NSC_SwordSlashArc_DiagMultiFrame"
+  },
+  "diagnostics": {
+    "component_methods": {
+      "activate": true,
+      "reinitialize_system": true,
+      "reset_system": true,
+      "advance_simulation": true,
+      "advance_simulation_by_time": true,
+      "is_registered": false,
+      "get_execution_state": false,
+      "get_requested_execution_state": false,
+      "set_force_solo": true,
+      "get_force_solo": true,
+      "set_tick_behavior": true,
+      "get_tick_behavior": true,
+      "set_age_update_mode": true,
+      "get_age_update_mode": true,
+      "clear_sim_cache": true,
+      "get_sim_cache": true
+    },
+    "component_properties": {
+      "auto_activate": true,
+      "allow_scalability": true,
+      "visible": true,
+      "asset": false
+    },
+    "capture_function_methods": {
+      "capture_niagara_sim_cache_immediate": true,
+      "capture_niagara_sim_cache_multi_frame": false,
+      "capture_niagara_sim_cache_until_complete": false,
+      "capture_niagara_sim_cache": false,
+      "create_niagara_sim_cache": true
+    },
+    "enum_surfaces": {
+      "NiagaraTickBehavior": [
+        "FORCE_TICK_FIRST",
+        "FORCE_TICK_LAST",
+        "USE_COMPONENT_TICK_GROUP",
+        "USE_PREREQS"
+      ],
+      "NiagaraAgeUpdateMode": [
+        "DESIRED_AGE",
+        "DESIRED_AGE_NO_SEEK",
+        "TICK_DELTA_TIME"
+      ]
+    },
+    "state_snapshots": [
+      {
+        "label": "before_configure",
+        "component_path": "/Game/Amara/Toon/Preview/LV_VFXCaptureDiagnosticsProbe.LV_VFXCaptureDiagnosticsProbe:PersistentLevel.NiagaraActor_0.NiagaraComponent0",
+        "asset_path": "/Game/Amara/Toon/FX/Niagara/NS_SwordSlashArc_TemplateDerived.NS_SwordSlashArc_TemplateDerived",
+        "is_active": false,
+        "is_registered": null,
+        "is_component_tick_enabled": false,
+        "execution_state": {
+          "ok": false,
+          "value": null,
+          "error": "get_execution_state is not exposed."
+        },
+        "requested_execution_state": {
+          "ok": false,
+          "value": null,
+          "error": "get_requested_execution_state is not exposed."
+        },
+        "max_sim_time": {
+          "ok": true,
+          "value": "0.032999999821186066",
+          "error": null
+        },
+        "force_solo": {
+          "ok": true,
+          "value": "False",
+          "error": null
+        },
+        "tick_behavior": {
+          "ok": true,
+          "value": "<NiagaraTickBehavior.USE_PREREQS: 0>",
+          "error": null
+        },
+        "age_update_mode": {
+          "ok": true,
+          "value": "<NiagaraAgeUpdateMode.TICK_DELTA_TIME: 0>",
+          "error": null
+        },
+        "desired_age": {
+          "ok": true,
+          "value": "0.0",
+          "error": null
+        },
+        "seek_delta": {
+          "ok": true,
+          "value": "0.03333333507180214",
+          "error": null
+        },
+        "sim_cache": null
+      },
+      {
+        "label": "after_reinitialize",
+        "component_path": "/Game/Amara/Toon/Preview/LV_VFXCaptureDiagnosticsProbe.LV_VFXCaptureDiagnosticsProbe:PersistentLevel.NiagaraActor_0.NiagaraComponent0",
+        "asset_path": "/Game/Amara/Toon/FX/Niagara/NS_SwordSlashArc_TemplateDerived.NS_SwordSlashArc_TemplateDerived",
+        "is_active": false,
+        "is_registered": null,
+        "is_component_tick_enabled": false,
+        "execution_state": {
+          "ok": false,
+          "value": null,
+          "error": "get_execution_state is not exposed."
+        },
+        "requested_execution_state": {
+          "ok": false,
+          "value": null,
+          "error": "get_requested_execution_state is not exposed."
+        },
+        "max_sim_time": {
+          "ok": true,
+          "value": "0.032999999821186066",
+          "error": null
+        },
+        "force_solo": {
+          "ok": true,
+          "value": "True",
+          "error": null
+        },
+        "tick_behavior": {
+          "ok": true,
+          "value": "<NiagaraTickBehavior.FORCE_TICK_FIRST: 2>",
+          "error": null
+        },
+        "age_update_mode": {
+          "ok": true,
+          "value": "<NiagaraAgeUpdateMode.TICK_DELTA_TIME: 0>",
+          "error": null
+        },
+        "desired_age": {
+          "ok": true,
+          "value": "0.0",
+          "error": null
+        },
+        "seek_delta": {
+          "ok": true,
+          "value": "0.03333333507180214",
+          "error": null
+        },
+        "sim_cache": null
+      },
+      {
+        "label": "after_activate_before_advance",
+        "component_path": "/Game/Amara/Toon/Preview/LV_VFXCaptureDiagnosticsProbe.LV_VFXCaptureDiagnosticsProbe:PersistentLevel.NiagaraActor_0.NiagaraComponent0",
+        "asset_path": "/Game/Amara/Toon/FX/Niagara/NS_SwordSlashArc_TemplateDerived.NS_SwordSlashArc_TemplateDerived",
+        "is_active": false,
+        "is_registered": null,
+        "is_component_tick_enabled": false,
+        "execution_state": {
+          "ok": false,
+          "value": null,
+          "error": "get_execution_state is not exposed."
+        },
+        "requested_execution_state": {
+          "ok": false,
+          "value": null,
+          "error": "get_requested_execution_state is not exposed."
+        },
+        "max_sim_time": {
+          "ok": true,
+          "value": "0.032999999821186066",
+          "error": null
+        },
+        "force_solo": {
+          "ok": true,
+          "value": "True",
+          "error": null
+        },
+        "tick_behavior": {
+          "ok": true,
+          "value": "<NiagaraTickBehavior.FORCE_TICK_FIRST: 2>",
+          "error": null
+        },
+        "age_update_mode": {
+          "ok": true,
+          "value": "<NiagaraAgeUpdateMode.TICK_DELTA_TIME: 0>",
+          "error": null
+        },
+        "desired_age": {
+          "ok": true,
+          "value": "0.0",
+          "error": null
+        },
+        "seek_delta": {
+          "ok": true,
+          "value": "0.03333333507180214",
+          "error": null
+        },
+        "sim_cache": null
+      },
+      {
+        "label": "after_advance_one",
+        "component_path": "/Game/Amara/Toon/Preview/LV_VFXCaptureDiagnosticsProbe.LV_VFXCaptureDiagnosticsProbe:PersistentLevel.NiagaraActor_0.NiagaraComponent0",
+        "asset_path": "/Game/Amara/Toon/FX/Niagara/NS_SwordSlashArc_TemplateDerived.NS_SwordSlashArc_TemplateDerived",
+        "is_active": false,
+        "is_registered": null,
+        "is_component_tick_enabled": false,
+        "execution_state": {
+          "ok": false,
+          "value": null,
+          "error": "get_execution_state is not exposed."
+        },
+        "requested_execution_state": {
+          "ok": false,
+          "value": null,
+          "error": "get_requested_execution_state is not exposed."
+        },
+        "max_sim_time": {
+          "ok": true,
+          "value": "0.032999999821186066",
+          "error": null
+        },
+        "force_solo": {
+          "ok": true,
+          "value": "True",
+          "error": null
+        },
+        "tick_behavior": {
+          "ok": true,
+          "value": "<NiagaraTickBehavior.FORCE_TICK_FIRST: 2>",
+          "error": null
+        },
+        "age_update_mode": {
+          "ok": true,
+          "value": "<NiagaraAgeUpdateMode.TICK_DELTA_TIME: 0>",
+          "error": null
+        },
+        "desired_age": {
+          "ok": true,
+          "value": "0.0",
+          "error": null
+        },
+        "seek_delta": {
+          "ok": true,
+          "value": "0.03333333507180214",
+          "error": null
+        },
+        "sim_cache": null
+      }
+    ]
+  },
+  "attempts": [
+    {
+      "operation_id": "capture_diag_001_world",
+      "capability": "preview_world_create_or_load",
+      "source_asset_path": "",
+      "target_asset_path": "/Game/Amara/Toon/Preview/LV_VFXCaptureDiagnosticsProbe",
+      "target_asset_exists": true,
+      "asset_class": "World",
+      "status": "loaded_existing",
+      "evidence_level": "preview_world_asset",
+      "api_surface_used": [
+        "unreal.EditorAssetLibrary.make_directory",
+        "unreal.EditorLevelLibrary.new_level",
+        "unreal.EditorLevelLibrary.load_level",
+        "unreal.EditorLevelLibrary.save_current_level"
+      ],
+      "frame_count_before": null,
+      "frame_count_after": null,
+      "cache_valid": null,
+      "return_type": null,
+      "error": null,
+      "notes": []
+    },
+    {
+      "operation_id": "capture_diag_002_spawn",
+      "capability": "component_spawn_and_set_asset",
+      "source_asset_path": "/Game/Amara/Toon/FX/Niagara/NS_SwordSlashArc_TemplateDerived",
+      "target_asset_path": "/Game/Amara/Toon/Preview/LV_VFXCaptureDiagnosticsProbe",
+      "target_asset_exists": true,
+      "asset_class": "NiagaraComponent",
+      "status": "spawned_component",
+      "evidence_level": "simulation_advanced",
+      "api_surface_used": [
+        "unreal.EditorLevelLibrary.spawn_actor_from_class",
+        "unreal.NiagaraActor",
+        "NiagaraComponent.set_asset"
+      ],
+      "frame_count_before": null,
+      "frame_count_after": null,
+      "cache_valid": null,
+      "return_type": null,
+      "error": null,
+      "notes": []
+    },
+    {
+      "operation_id": "capture_diag_003_configure",
+      "capability": "component_lifecycle_configure",
+      "source_asset_path": "/Game/Amara/Toon/FX/Niagara/NS_SwordSlashArc_TemplateDerived",
+      "target_asset_path": "/Game/Amara/Toon/Preview/LV_VFXCaptureDiagnosticsProbe",
+      "target_asset_exists": true,
+      "asset_class": "NiagaraComponent",
+      "status": "configured",
+      "evidence_level": "component_configured",
+      "api_surface_used": [
+        "NiagaraComponent.set_force_solo",
+        "NiagaraComponent.set_tick_behavior",
+        "NiagaraComponent.set_age_update_mode",
+        "NiagaraComponent.reinitialize_system",
+        "NiagaraComponent.activate",
+        "NiagaraComponent.advance_simulation"
+      ],
+      "frame_count_before": null,
+      "frame_count_after": null,
+      "cache_valid": null,
+      "return_type": null,
+      "error": null,
+      "notes": [
+        "Lifecycle configuration is diagnostic, not a project-owned FX authoring step."
+      ]
+    },
+    {
+      "operation_id": "capture_diag_004_state",
+      "capability": "component_state_snapshot",
+      "source_asset_path": "/Game/Amara/Toon/FX/Niagara/NS_SwordSlashArc_TemplateDerived",
+      "target_asset_path": "/Game/Amara/Toon/Preview/LV_VFXCaptureDiagnosticsProbe",
+      "target_asset_exists": true,
+      "asset_class": "NiagaraComponent",
+      "status": "state_recorded",
+      "evidence_level": "component_state_diagnosed",
+      "api_surface_used": [
+        "NiagaraComponent.is_active",
+        "NiagaraComponent.get_force_solo",
+        "NiagaraComponent.get_tick_behavior",
+        "NiagaraComponent.get_age_update_mode",
+        "NiagaraComponent.get_sim_cache"
+      ],
+      "frame_count_before": null,
+      "frame_count_after": null,
+      "cache_valid": null,
+      "return_type": null,
+      "error": null,
+      "notes": [
+        "state_snapshots=4"
+      ]
+    },
+    {
+      "operation_id": "capture_diag_005_immediate_default",
+      "capability": "immediate_default_capture_attempt",
+      "source_asset_path": "/Game/Amara/Toon/FX/Niagara/NS_SwordSlashArc_TemplateDerived",
+      "target_asset_path": "/Game/Amara/Toon/FX/CacheBake/NSC_SwordSlashArc_DiagImmediate",
+      "target_asset_exists": true,
+      "asset_class": "NiagaraSimCache",
+      "status": "capture_returned_false",
+      "evidence_level": "cache_capture_attempted",
+      "api_surface_used": [
+        "unreal.NiagaraSimCacheFunctionLibrary.capture_niagara_sim_cache_immediate",
+        "unreal.NiagaraSimCacheCreateParameters"
+      ],
+      "frame_count_before": 0,
+      "frame_count_after": 0,
+      "cache_valid": false,
+      "return_type": "NoneType",
+      "error": "Immediate capture returned false or no captured frames.",
+      "notes": [
+        "debug_create_parameters=False"
+      ]
+    },
+    {
+      "operation_id": "capture_diag_006_immediate_debug",
+      "capability": "immediate_debug_capture_attempt",
+      "source_asset_path": "/Game/Amara/Toon/FX/Niagara/NS_SwordSlashArc_TemplateDerived",
+      "target_asset_path": "/Game/Amara/Toon/FX/CacheBake/NSC_SwordSlashArc_DiagDebug",
+      "target_asset_exists": true,
+      "asset_class": "NiagaraSimCache",
+      "status": "capture_returned_false",
+      "evidence_level": "cache_capture_attempted",
+      "api_surface_used": [
+        "unreal.NiagaraSimCacheFunctionLibrary.capture_niagara_sim_cache_immediate",
+        "unreal.NiagaraSimCacheCreateParameters"
+      ],
+      "frame_count_before": 0,
+      "frame_count_after": 0,
+      "cache_valid": false,
+      "return_type": "NoneType",
+      "error": "Immediate capture returned false or no captured frames.",
+      "notes": [
+        "debug_create_parameters=True"
+      ]
+    },
+    {
+      "operation_id": "capture_diag_007_multiframe",
+      "capability": "multiframe_manual_advance_capture_attempt",
+      "source_asset_path": "/Game/Amara/Toon/FX/Niagara/NS_SwordSlashArc_TemplateDerived",
+      "target_asset_path": "/Game/Amara/Toon/FX/CacheBake/NSC_SwordSlashArc_DiagMultiFrame",
+      "target_asset_exists": true,
+      "asset_class": "NiagaraSimCache",
+      "status": "skipped_api_missing",
+      "evidence_level": "precondition_missing",
+      "api_surface_used": [
+        "unreal.NiagaraSimCacheFunctionLibrary.capture_niagara_sim_cache_multi_frame",
+        "UAsyncNiagaraCaptureSimCache.activate"
+      ],
+      "frame_count_before": 0,
+      "frame_count_after": null,
+      "cache_valid": false,
+      "return_type": null,
+      "error": "capture_niagara_sim_cache_multi_frame is not exposed.",
+      "notes": []
+    }
+  ],
+  "summary": {
+    "total_attempts": 7,
+    "component_spawned": true,
+    "component_active_after_configure": false,
+    "max_cache_frame_count": 0,
+    "populated_cache_attempts": 0,
+    "failed_attempts": 0,
+    "skipped_attempts": 1,
+    "highest_evidence_level": "cache_capture_attempted",
+    "blocker": "component lifecycle and multi-frame manual-advance capture were attempted, but Sim Cache frame count remained 0."
+  },
+  "remaining_gates": [
+    "verify whether non-nullrhi interactive/editor tick produces system simulation data",
+    "author project-owned CPU Niagara emitter instead of template-derived system",
+    "validate positive Sim Cache frames before MRQ reproducibility claims",
+    "bind captured cache or structured blocker into Sequencer/MRQ manifest"
+  ]
+}

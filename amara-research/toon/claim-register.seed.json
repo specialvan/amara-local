@@ -1,0 +1,372 @@
+{
+  "generated_at": "2026-06-06",
+  "scope": "UE5 toon/anime production-line and VFX local-reproduction research",
+  "evidence_grades": {
+    "A": "official, primary, filing, or project-owner source",
+    "B": "credible media, platform, patent, or documentation source with partial scope",
+    "C": "secondary/community/source aggregation; use as lead only",
+    "N": "not proven by current public evidence"
+  },
+  "claims": [
+    {
+      "claim_id": "CN-ZHETIAN-UE5-FULL-PRODUCTION",
+      "statement": "原力/万维猫《遮天》可作为国内 UE5 动画剧集生产线强样本；公开证据覆盖 UE5 全程制作说法和动画制作服务链路。",
+      "evidence_ids": ["CN-ORIGINALFORCE-CG", "CN-ORIGINALFORCE-BSE-2024", "CN-ZHETIAN-BILIBILI-FULLWORKFLOW", "CN-ZHETIAN-BILIBILI-CFX"],
+      "grade": "A",
+      "production_segments": ["previz", "layout", "asset", "animation", "cloth_hair_dynamics", "fx", "lighting_render", "virtual_shooting", "production_management"],
+      "local_reproduction_value": "Use as blueprint for LevelSequence + MRQ + CFX/FX manifest workflow.",
+      "boundary": "公开证据不等于插件清单或完整项目结构可获得。"
+    },
+    {
+      "claim_id": "CN-CANGYUANTU-UE5-STYLIZED-ACTION",
+      "statement": "神漫《沧元图》是 UE5 国风玄幻动作番剧强候选，公开材料支持 UE5 全流程渲染/全面使用 UE5 的 claim。",
+      "evidence_ids": ["CN-CANGYUANTU-TOM", "CN-CANGYUANTU-BAIKE", "CN-CANGYUANTU-INTERVIEW-TRACE"],
+      "grade": "B",
+      "production_segments": ["final_render_claim", "stylized_vfx", "action_scene"],
+      "local_reproduction_value": "Use as reference for ink-style slash, aura, impact, and particle-heavy ultimate attacks.",
+      "boundary": "仍需找到原始主创采访或制作方技术文档来升级为 A。"
+    },
+    {
+      "claim_id": "CN-DOULUO2-XUANJI-UE5",
+      "statement": "玄机《斗罗大陆2绝世唐门》有强公开证据说明先导 PV/影片采用 UE5 技术全流程；玄机公开文件还披露 UE5 面部绑定、ABC 导入、自然生态模拟等研发方向。",
+      "evidence_ids": ["CN-XUANJI-DOULUO2-BILIBILI", "CN-XUANJI-DOULUO2-3DM", "CN-XUANJI-PUBLIC-DOC", "CN-XUANJI-PUBLIC-DOC-HTML"],
+      "grade": "A",
+      "production_segments": ["ue5_pv_or_film_pipeline", "facial_binding", "abc_import", "environment_simulation"],
+      "local_reproduction_value": "Use as argument for face/cloth/hair/environment subsystem primitives rather than full studio-platform reproduction.",
+      "boundary": "PV/影片发布证据和正片全流程范围要分开记录。"
+    },
+    {
+      "claim_id": "CN-YHKT-SANTI-NOT-UE5-FINAL",
+      "statement": "艺画开天有 Maya->UE5 预览/拍屏专利和 UE5 项目能力线索，但当前证据不足以证明《三体》动画最终帧全流程 UE5。",
+      "evidence_ids": ["CN-YHKT-PATENT-IFENG", "CN-YHKT-PATENT-DETAIL"],
+      "grade": "B",
+      "production_segments": ["dcc_to_ue5_preview"],
+      "local_reproduction_value": "Good reference for DCC-to-UE preview bridge, not for final-frame UE5 anime claim.",
+      "boundary": "Do not write 三体 as a verified UE5 final production case."
+    },
+    {
+      "claim_id": "CN-MIHOYO-GENSHIN-STYLE-NOT-UE5-PIPELINE",
+      "statement": "米哈游/HoYoverse 的 Genshin 式 NPR 值得作为风格研究，但不应作为 UE5 动画生产线证据；Unity 官方页面把 Genshin Impact 作为 Made with Unity 案例。",
+      "evidence_ids": ["CN-MIHOYO-UE5-JOBS", "CN-MIHOYO-UE5-NEWS", "CN-MIHOYO-VARSAPURA-GEMATSU", "UNITY-GENSHIN"],
+      "grade": "B",
+      "production_segments": ["style_reference", "ue5_game_project_hiring", "ue5_game_project_demo"],
+      "local_reproduction_value": "Extract toon material/face-shadow/outline rules; keep engine-production claim separate.",
+      "boundary": "UE5 hiring for a game project does not prove existing cutscenes/anime final frames use UE5."
+    },
+    {
+      "claim_id": "UE-NIAGARA-EXAMPLES-R1",
+      "statement": "Epic's free Niagara Examples Pack for UE5.7 is currently the safest reusable VFX learning/fork baseline: 50+ systems, gallery level, Effect Types, Data Channels, scalability, and Animation Notify examples.",
+      "evidence_ids": ["UE-NIAGARA-EXAMPLES-NEWS", "UE-NIAGARA-EXAMPLES-DOC", "FAB-NIAGARA-EXAMPLES"],
+      "grade": "A",
+      "production_segments": ["vfx_template", "learning_reference", "local_private_fork"],
+      "local_reproduction_value": "Start local toon FX library by adapting impacts, trails, smoke, lightning, buffs, dissolves.",
+      "boundary": "Treat as Epic/Fab content, not project-owned art; register source/license before live apply."
+    },
+    {
+      "claim_id": "UE-NIAGARA-DATA-CHANNELS-IMPACT",
+      "statement": "Niagara Data Channels are a high-value implementation primitive for anime action shots because they aggregate repeated impact/footstep events into shared systems and carry structured payloads.",
+      "evidence_ids": ["UE-NIAGARA-DATA-CHANNELS", "UE-NIAGARA-EXAMPLES-IMPACTS"],
+      "grade": "A",
+      "production_segments": ["runtime_vfx", "sequencer_event_bridge", "performance_scaling"],
+      "local_reproduction_value": "Implement NDC_ToonImpact and NDC_ToonFootstep as first-class OperationPlan targets.",
+      "boundary": "Requires UE version support and local performance validation."
+    },
+    {
+      "claim_id": "NPR-OPEN-SOURCE-NOASSERTION",
+      "statement": "Several useful UE toon shader repositories are public but GitHub API did not detect SPDX licenses; they should be technique-only references unless permission/license is clarified.",
+      "evidence_ids": ["GH-UE5-TOON-SHADER", "GH-UNREAL-CEL-SHADING", "GH-TOONSHADER"],
+      "grade": "A",
+      "production_segments": ["npr_study"],
+      "local_reproduction_value": "Study parameter layout and rendering strategies; reimplement independently using UE built-ins.",
+      "boundary": "Do not copy source, shader files, materials, or textures into this project."
+    },
+    {
+      "claim_id": "GLOBAL-REALTIME-EPISODE-CONTEXT",
+      "statement": "Mature UE animation pipelines repeatedly use Sequencer or UE project context to review whole episodes/sequences, not only isolated shots.",
+      "evidence_ids": ["UE-YUKI7", "UE-BIG-CITY-GREENS", "UE-MAX-MIDKNIGHTS", "UE-ANIMATION-FIELD-GUIDE-PDF"],
+      "grade": "A",
+      "production_segments": ["sequencer", "episode_context", "review", "layout"],
+      "local_reproduction_value": "Add LS_EpisodePreview and episode-level manifests alongside single-shot operations.",
+      "boundary": "One-person reproduction should start with a 3-shot cutdown, not a full season."
+    },
+    {
+      "claim_id": "GLOBAL-NIAGARA-REUSABLE-FX",
+      "statement": "Yuki 7 provides a concrete production pattern for reusable Niagara FX systems that activate across shots, replacing per-shot hand animation for repeated effects.",
+      "evidence_ids": ["UE-YUKI7", "UE-NIAGARA-EXAMPLES-NEWS", "UE-NIAGARA-DATA-CHANNELS"],
+      "grade": "A",
+      "production_segments": ["niagara_fx", "shot_reuse", "automation"],
+      "local_reproduction_value": "Prioritize reusable primitives and Data Channels over one-off FX graphs.",
+      "boundary": "Visual style must be re-authored for local project ownership."
+    },
+    {
+      "claim_id": "GLOBAL-RENDER-BATCH-LAYER-TOOLS",
+      "statement": "Studio EON's Armored Saurus demonstrates that production UE animation workflows need render layer and batch render management around many Sequencer files.",
+      "evidence_ids": ["UE-ARMORED-SAURUS", "UE-MRQ", "UE-MRQ-CLI"],
+      "grade": "A",
+      "production_segments": ["render_layers", "batch_render", "sequencer", "python_tools"],
+      "local_reproduction_value": "Make mrq_toon_render output beauty plus debug/layer manifests before pursuing complex compositing.",
+      "boundary": "Cryptomatte/layer exporter can be Phase 2 after beauty/outline debug passes."
+    },
+    {
+      "claim_id": "GLOBAL-STYLE-GUIDE-AS-DATA",
+      "statement": "Stylized UE animation cases such as Big City Greens and Max & the Midknights show that the look is governed by style guides covering lighting, materials, animation timing, and VFX language, not by a shader alone.",
+      "evidence_ids": ["UE-BIG-CITY-GREENS", "UE-MAX-MIDKNIGHTS", "UE-DNEG-MR-SPAM"],
+      "grade": "A",
+      "production_segments": ["styleboard", "npr", "lighting", "vfx", "animation_timing"],
+      "local_reproduction_value": "Add ToonStyleBoard data to drive material/postprocess/VFX acceptance.",
+      "boundary": "Do not copy protected show-specific visual design; extract technical constraints only."
+    },
+    {
+      "claim_id": "PROCUREMENT-R1-FIRST",
+      "statement": "The safest first external VFX baseline is Epic's Niagara Examples Pack plus UE built-in Niagara/Data Channels; commercial Fab packs should be private benchmarks rather than repository assets.",
+      "evidence_ids": ["UE-NIAGARA-EXAMPLES-NEWS", "FAB-NIAGARA-EXAMPLES", "UE-NIAGARA-DATA-CHANNELS", "FAB-LICENSE-REFERENCE"],
+      "grade": "A",
+      "production_segments": ["procurement", "niagara_fx", "license_gate", "private_fork"],
+      "local_reproduction_value": "Adopt R1 official samples into private sandbox, then re-author R0 primitives with source-aware manifests.",
+      "boundary": "Fab commercial assets require per-asset license/order-page review and must not be committed as source assets."
+    },
+    {
+      "claim_id": "PROCUREMENT-TOON-VFX-BENCHMARKS",
+      "statement": "A small number of commercial toon shader and stylized Niagara packs can accelerate lookdev benchmarking, but the durable deliverable should be project-owned parameter schemas and primitives.",
+      "evidence_ids": ["FAB-CEL-SHADER", "FAB-CELPAINT", "FAB-CEL-OUTLINE", "FAB-NIAGARA-STYLIZED", "FAB-VFX-VOL3", "FAB-SWORD-SLASH", "FAB-AURA-VFX"],
+      "grade": "B",
+      "production_segments": ["npr_benchmark", "vfx_benchmark", "private_asset_library"],
+      "local_reproduction_value": "Buy at most one toon benchmark and one VFX benchmark before self-authoring R0 assets.",
+      "boundary": "Scores are procurement guidance, not legal clearance or quality guarantee."
+    },
+    {
+      "claim_id": "SPIKE-THREE-SHOT-R0-FIRST",
+      "statement": "Before buying commercial assets, the most valuable local validation is a three-shot R0 spike: dash, impact, and aura, with five self-authored primitives, one Niagara Data Channel listener, MRQ output, and rollback manifest.",
+      "evidence_ids": ["UE-PYTHON-SEQUENCER", "UE-MRQ-CLI", "UE-NIAGARA-DATA-CHANNELS", "UE-NIAGARA-EXAMPLES-NEWS", "UE-YUKI7"],
+      "grade": "A",
+      "production_segments": ["local_spike", "sequencer", "niagara_fx", "data_channel", "mrq", "rollback"],
+      "local_reproduction_value": "Use the three-shot OperationPlan fixture as the first measurable UE engineering target.",
+      "boundary": "The spike proves local workflow viability, not final art quality."
+    },
+    {
+      "claim_id": "STYLEBOARD-AS-DATA-CONTRACT",
+      "statement": "To keep NPR/VFX assets reusable across shots, the local reproduction pipeline should treat style guide rules as data: lighting, material ramps, outline stencil ranges, animation timing, VFX emissive ceilings, and MRQ debug outputs.",
+      "evidence_ids": ["UE-BIG-CITY-GREENS", "UE-MAX-MIDKNIGHTS", "UE-DNEG-MR-SPAM", "UE-ANIMATION-FIELD-GUIDE-PDF"],
+      "grade": "A",
+      "production_segments": ["styleboard", "npr", "vfx", "render_debug", "asset_reuse"],
+      "local_reproduction_value": "Validate ToonStyleBoard fixtures before generating OperationPlan or applying UE changes.",
+      "boundary": "The schema captures technical constraints, not copyrighted show-specific art direction."
+    },
+    {
+      "claim_id": "GLOBAL-KPOP-LAYOUT-PREVIS-PIPELINE",
+      "statement": "Sony Pictures Imageworks' KPop Demon Hunters pipeline shows a mature non-final-render use of Unreal Engine: layout/previs with Maya rig import, USD round trip, Control Rig, proxy crowds, volumetric preview, and downstream lighting handoff.",
+      "evidence_ids": ["UE-KPOP-DEMON-HUNTERS", "UE-ANIMATION-FIELD-GUIDE-PDF", "UE-SEQUENCER"],
+      "grade": "A",
+      "production_segments": ["layout", "previs", "usd_roundtrip", "crowd_proxy", "volumetric_previs", "lighting_handoff"],
+      "local_reproduction_value": "Add preview-only assets and render_authority markers to manifests so UE layout/previs work can be tracked separately from final render claims.",
+      "boundary": "Do not use this case as evidence that KPop Demon Hunters final frames were rendered in UE."
+    },
+    {
+      "claim_id": "UE57-VFX-REPRO-SURFACES",
+      "statement": "UE5.7-era built-in features materially improve local VFX reproduction: Niagara Sim Cache for deterministic MRQ playback, Lightweight Emitters for cheap simple FX, Flipbook Baker for lower-cost smoke/fire playback, and SVT/VDB for later high-quality volume spikes.",
+      "evidence_ids": ["UE57-RELEASE", "UE-NIAGARA-SIM-CACHE", "UE-NIAGARA-LIGHTWEIGHT-EMITTERS", "UE-NIAGARA-FLIPBOOK-BAKER", "UE-SPARSE-VOLUME-TEXTURES", "AMARA-INTERNAL-UE-VFX-REPRO-API", "AMARA-INTERNAL-UE-VFX-CACHE-BAKE-APPLY", "AMARA-INTERNAL-UE-VFX-PREVIEW-CAPTURE", "AMARA-INTERNAL-UE-NIAGARA-TEMPLATE-SOURCE", "AMARA-INTERNAL-UE-NIAGARA-CAPTURE-DIAGNOSTICS"],
+      "grade": "A",
+      "production_segments": ["niagara_fx", "sim_cache", "flipbook_bake", "lightweight_emitters", "volume_fx", "mrq_reproducibility"],
+      "local_reproduction_value": "Prioritize cache_policy, bake_policy, and preview/final quality tiers before buying more stylized VFX packs.",
+      "boundary": "SVT/VDB and Substrate remain spike routes until local MRQ cost and manifest coverage are measured."
+    },
+    {
+      "claim_id": "LOCAL-UE58-VFX-REPRO-API-SURFACE",
+      "statement": "The local UE58McpProbe project exposes enough Unreal Python surface to start implementation spikes for Sim Cache, Niagara Baker, stateless/lightweight emitters, Sparse Volume/Heterogeneous Volume, Substrate toon material research, and Sequencer event bridge work.",
+      "evidence_ids": ["AMARA-INTERNAL-UE-VFX-REPRO-API"],
+      "grade": "A",
+      "production_segments": ["local_probe", "sim_cache", "baker", "stateless_emitters", "sparse_volume", "substrate", "sequencer_event_bridge"],
+      "local_reproduction_value": "Move next from research-only scoring to commandlet spikes that create cache/bake reports under /Game/Amara/Toon.",
+      "boundary": "The probe is read-only API evidence; it does not prove visible emitter authoring, real Sim Cache generation, Flipbook Baker output, or MRQ frames."
+    },
+    {
+      "claim_id": "LOCAL-UE58-VFX-CACHE-BAKE-ASSET-SHELLS",
+      "statement": "The local UE58McpProbe commandlet can create contained project-local asset shells for NiagaraSimCache and NiagaraStatelessEmitterTemplate under /Game/Amara/Toon/FX/CacheBake, while recording Flipbook Baker as callable but not executed without a preview world/component.",
+      "evidence_ids": ["AMARA-INTERNAL-UE-VFX-CACHE-BAKE-APPLY"],
+      "grade": "A",
+      "production_segments": ["local_probe", "sim_cache_asset_shell", "stateless_emitter_template", "flipbook_baker_gate"],
+      "local_reproduction_value": "Promote cache_policy and lightweight_emitter_apply from pure research candidates to the next UE commandlet implementation slice.",
+      "boundary": "This is asset-shell/API evidence only; it does not prove populated Sim Cache frames, flipbook texture output, visible Niagara FX, Sequencer binding, or MRQ render output."
+    },
+    {
+      "claim_id": "LOCAL-UE58-VFX-PREVIEW-CAPTURE-GATE",
+      "statement": "The local UE58McpProbe commandlet can create preview levels, spawn Niagara components using both the placeholder sword-slash system and a template-derived Niagara system, call immediate Sim Cache capture, request Niagara Baker static-mesh capture, and record lifecycle diagnostics; the current failure boundary is inactive/tick-disabled component state in NullRHI commandlet plus no populated Sim Cache frames.",
+      "evidence_ids": ["AMARA-INTERNAL-UE-VFX-PREVIEW-CAPTURE", "AMARA-INTERNAL-UE-NIAGARA-TEMPLATE-SOURCE", "AMARA-INTERNAL-UE-NIAGARA-CAPTURE-DIAGNOSTICS"],
+      "grade": "A",
+      "production_segments": ["local_probe", "preview_level", "niagara_component", "sim_cache_capture_attempt", "baker_capture_request"],
+      "local_reproduction_value": "Move the next implementation slice from infrastructure/template-source loading to either non-NullRHI editor ticking or authored project-owned CPU Niagara content that can stay active and produce positive cache frames.",
+      "boundary": "This does not prove project-owned toon FX authoring, visible final FX, populated Sim Cache frames, usable Baker output, Sequencer binding, Data Channel payloads, rollback manifest, MRQ frames, or failure in a non-NullRHI editor session."
+    },
+    {
+      "claim_id": "LOCAL-UE58-NIAGARA-EDITOR-EXEC-CACHE",
+      "statement": "The same template-derived Niagara diagnostics script that produced 0 frames in NullRHI commandlet produced populated immediate Sim Cache frames when run through -ExecutePythonScript in an editor environment using D3D12.",
+      "evidence_ids": ["AMARA-INTERNAL-UE-NIAGARA-CAPTURE-DIAGNOSTICS", "AMARA-INTERNAL-UE-NIAGARA-EDITOR-EXEC-CAPTURE"],
+      "grade": "A",
+      "production_segments": ["local_probe", "editor_environment", "d3d12_rhi", "sim_cache", "niagara_component_lifecycle"],
+      "local_reproduction_value": "Promote editor-environment execution to the next reproducibility gate, then test project-owned CPU emitters, multi-frame cache, Baker output, Sequencer binding, and MRQ render manifests.",
+      "boundary": "This is one-frame immediate Sim Cache evidence for an Epic template-derived local asset; it does not prove project-owned toon FX, final visuals, multi-frame deterministic cache, Baker texture/static mesh usefulness, Data Channel payloads, rollback, or MRQ output."
+    },
+    {
+      "claim_id": "LOCAL-UE58-NIAGARA-PROJECT-AUTHORING-SHELL",
+      "statement": "The local UE58McpProbe editor-environment path can create/load project-owned NiagaraEmitter and NiagaraSystem asset shells, but the Python surface does not currently expose the emitter-to-system authoring hooks needed to verify a populated project-owned NiagaraSystem.",
+      "evidence_ids": ["AMARA-INTERNAL-UE-NIAGARA-PROJECT-AUTHORING"],
+      "grade": "A",
+      "production_segments": ["local_probe", "project_owned_asset_shell", "niagara_authoring_api", "emitter_link_blocker"],
+      "local_reproduction_value": "Route the next implementation slice toward a C++/Editor Utility wrapper for AddEmitterToSystem or a controlled template-derived conversion path before claiming project-owned toon FX.",
+      "boundary": "This proves contained asset shell writing only; it does not prove a visible FX graph, verified emitter handle, Sim Cache frames, Baker output, Sequencer binding, Data Channel payloads, rollback manifest, or MRQ output."
+    },
+    {
+      "claim_id": "LOCAL-UE58-NIAGARA-PROJECT-WRAPPER-BUILD-BLOCKED",
+      "statement": "The S11 AmaraToonNiagaraAuthoring editor wrapper source and probe contract exist, but local verification is blocked before Unreal Python exposure because UE 5.8 UBT rejects the installed MSVC 14.43.34808 toolchain and no clang-cl alternative was found.",
+      "evidence_ids": ["AMARA-INTERNAL-UE-NIAGARA-PROJECT-WRAPPER"],
+      "grade": "A",
+      "production_segments": ["local_probe", "cpp_editor_plugin", "niagara_authoring_wrapper", "toolchain_blocker"],
+      "local_reproduction_value": "Install or select a UE 5.8-supported C++ toolchain, then enable the wrapper plugin and rerun S11 before attempting visible project-owned Niagara FX.",
+      "boundary": "This proves wrapper source and a concrete build blocker only; it does not prove compiled plugin availability, Unreal Python wrapper exposure, a verified emitter handle, visible FX, Sim Cache frames, Baker output, Sequencer binding, Data Channel payloads, rollback manifest, or MRQ output."
+    },
+    {
+      "claim_id": "UE-GASP-ACTION-TIMING-INPUT",
+      "statement": "The Game Animation Sample Project is useful for toon VFX only as an action timing and socket/notify baseline; it should not be classified as a VFX pack.",
+      "evidence_ids": ["UE-GAME-ANIMATION-SAMPLE", "UE-GASP-57-UPDATE", "EPIC-CONTENT-EULA"],
+      "grade": "A",
+      "production_segments": ["motion_matching", "pose_search", "animation_notifies", "socket_markers", "vfx_attach_timing"],
+      "local_reproduction_value": "Use a private or clean-room action base to verify slash, impact, aura, and speed-line attach behavior across repeatable movement clips.",
+      "boundary": "Do not redistribute Epic sample assets as project-owned primitives."
+    },
+    {
+      "claim_id": "UE-ACOM-HYBRID-ANIMATION-SAMPLE",
+      "statement": "Epic and Agora's A-COM Animation Sample is a strong private-dissection candidate for mature UE animation workflow because it exposes a complete sample pipeline with Sequencer master edit, lighting, rendering, Niagara particles, and Image Plate based 2D FX layers.",
+      "evidence_ids": ["UE-ACOM-SAMPLE-NEWS", "PRAXINOS-ODYSSEY-ACOM"],
+      "grade": "A",
+      "production_segments": ["official_sample", "master_edit", "sequencer", "hybrid_2d_3d_fx", "niagara", "image_plate", "rendering"],
+      "local_reproduction_value": "Privately import and dissect A-COM to derive project-owned shot hierarchy, FX layer stack, and render preset conventions.",
+      "boundary": "This is a sample-content workflow reference; it does not make A-COM assets project-owned or redistributable."
+    },
+    {
+      "claim_id": "UE-MRG-CALLBACKS-RENDER-MANIFEST",
+      "statement": "Movie Render Graph callback scripts are a better R0 route for toon render manifests than ad hoc output scanning because they can run structured logic around render jobs and shots.",
+      "evidence_ids": ["UE-MRG-NODES", "UE-MRG-CALLBACKS", "UE-MRQ", "UE-MRQ-CLI"],
+      "grade": "A",
+      "production_segments": ["mrq", "movie_render_graph", "render_manifest", "shot_callback", "pipeline_audit"],
+      "local_reproduction_value": "Make S12 a minimal MRG manifest probe that records sequence, frame range, styleboard, primitive ids, cache paths, output paths, and hashes.",
+      "boundary": "This proves an official automation surface, not that the current UE sandbox has rendered preview frames."
+    },
+    {
+      "claim_id": "UE-NIAGARA-RENDERING-GATE",
+      "statement": "A local Niagara-to-MRQ validation gate should explicitly verify Niagara MRQ Support, Niagara SIM Caching, Sequencer activation policy, and render manifest output before claiming production-ready VFX reproduction.",
+      "evidence_ids": ["UE-NIAGARA-RENDERING", "UE-NIAGARA-SIM-CACHE", "AMARA-INTERNAL-UE-NIAGARA-EDITOR-EXEC-CAPTURE", "AMARA-INTERNAL-UE-NIAGARA-PROJECT-WRAPPER"],
+      "grade": "A",
+      "production_segments": ["niagara", "mrq", "sim_cache", "sequencer_lifecycle", "local_probe"],
+      "local_reproduction_value": "Use S12/S15 gates to connect project-owned visible Niagara, Sim Cache, Sequencer Life Cycle, and MRQ/MRG manifests.",
+      "boundary": "Current local evidence still stops at template-derived one-frame cache and project-owned asset shells; it does not prove final project-owned MRQ VFX output."
+    },
+    {
+      "claim_id": "LOCAL-VFX-LANDING-ORDER-MANIFEST-FIRST",
+      "statement": "The next local UE toon/VFX engineering order should be manifest-first: finish MRG/MRQ render manifests and a project-owned 2D FX layer before pushing project-owned Niagara graph authoring, Sim Cache, Flipbook Baker, and private sample dissection.",
+      "evidence_ids": ["UE-ACOM-SAMPLE-NEWS", "UE-MRG-CALLBACKS", "UE-NIAGARA-SIM-CACHE", "UE-NIAGARA-FLIPBOOK-BAKER", "UE-NIAGARA-LIGHTWEIGHT-EMITTERS", "UE-NIAGARA-EXAMPLES-NEWS", "AMARA-INTERNAL-UE-MRG-MANIFEST-PROBE", "AMARA-INTERNAL-UE-MRQ-PREVIEW-RENDER-HASH", "AMARA-INTERNAL-UE-MRQ-COMMANDLINE-PREVIEW-HASH", "AMARA-INTERNAL-UE-TWO-CARD-FX-LIBRARY", "AMARA-INTERNAL-UE-NIAGARA-EDITOR-EXEC-CAPTURE", "AMARA-INTERNAL-UE-NIAGARA-PROJECT-WRAPPER"],
+      "grade": "A",
+      "production_segments": ["local_reproduction_order", "render_manifest", "hybrid_2d_fx", "niagara_authoring", "sim_cache", "flipbook_bake", "private_sample_dissection"],
+      "local_reproduction_value": "Use S13, S16, S17, and S19 to separate PIE executor lifecycle limits from command-line nonblack debug-layer output while S11 remains toolchain-blocked; then resume project-owned Niagara and cache/bake gates once a visible authored system exists.",
+      "boundary": "This is an implementation ordering claim; S17 proves single debug-layer command-line PNG/hash output and S19 proves two-card debug 2D FX command-line PNG/hash output, but neither proves visible project-owned Niagara, cache/bake outputs, final compositing quality, or private sample imports."
+    },
+    {
+      "claim_id": "LOCAL-UE58-IMAGE-PLATE-2D-FX-LAYER",
+      "statement": "The local UE58McpProbe project can create a contained project-owned debug 2D FX layer and bind it to an existing shot sequence, giving the toon pipeline a local reproduction path for focus-line or 2D smear layers that does not depend on the S11 Niagara C++ wrapper.",
+      "evidence_ids": ["AMARA-INTERNAL-UE-IMAGE-PLATE-2D-FX", "UE-ACOM-SAMPLE-NEWS", "PRAXINOS-ODYSSEY-ACOM", "UE-MRG-CALLBACKS"],
+      "grade": "A",
+      "production_segments": ["local_probe", "hybrid_2d_fx", "image_plate_proxy", "sequencer_binding", "render_manifest"],
+      "local_reproduction_value": "Use S13 as the first visible-layer bridge toward S16 MRQ/MRG output hashes while project-owned Niagara graph authoring remains blocked by the C++ toolchain.",
+      "boundary": "This proves a debug material, preview actor, and LevelSequence binding only; it does not prove Odyssey parity, Image Plate plugin dependency, MRQ frames, output hashes, final compositing quality, project-owned Niagara visibility, Sim Cache, or Data Channel payloads."
+    },
+    {
+      "claim_id": "LOCAL-UE58-MRQ-PREVIEW-REQUEST-NO-OUTPUT",
+      "statement": "The local UE58McpProbe project can configure and request an MRQ preview render for the S13 debug 2D layer, but the current `-ExecutePythonScript` + `MoviePipelinePIEExecutor` path exits with no PNG/hash output.",
+      "evidence_ids": ["AMARA-INTERNAL-UE-MRQ-PREVIEW-RENDER-HASH", "UE-MRQ", "UE-MRQ-CLI"],
+      "grade": "A",
+      "production_segments": ["local_probe", "mrq", "preview_render", "executor_lifecycle", "render_blocker"],
+      "local_reproduction_value": "Use this as the S16 blocker record and move the next render attempt to a command-line executor, long-lived editor session, or authored MRG callback path before claiming render hashes.",
+      "boundary": "This proves MRQ job creation, output configuration, render request, and executor callback only; it does not prove rendered frames, output hashes, final compositing quality, visible project-owned Niagara, Sim Cache playback, Data Channel payloads, or final-frame readiness."
+    },
+    {
+      "claim_id": "LOCAL-UE58-MRQ-COMMANDLINE-HASH-NONBLACK-FRAME",
+      "statement": "The local UE58McpProbe project can run the S13/S16 preview sequence through a command-line MoviePipelinePythonHostExecutor path and produce a nonblack debug-layer PNG plus SHA-256 hash.",
+      "evidence_ids": ["AMARA-INTERNAL-UE-MRQ-COMMANDLINE-PREVIEW-HASH", "AMARA-INTERNAL-UE-MRQ-PREVIEW-RENDER-HASH", "UE-MRQ", "UE-MRQ-CLI"],
+      "grade": "A",
+      "production_segments": ["local_probe", "mrq", "commandline_executor", "preview_render", "render_hash", "nonblack_debug_layer"],
+      "local_reproduction_value": "Promote S17 from executor lifecycle blocker to command-line nonblack output/hash evidence, then reuse the same render gate for project-owned texture/flipbook, two-card FX, and render budget reporting.",
+      "boundary": "This proves command-line MRQ job execution, one nonblack debug-layer PNG output, SHA-256 hashing, decoded pixel analysis, and runtime actor/camera diagnostics; it does not prove final compositing quality, beauty/debug render-layer split, visible project-owned Niagara, Sim Cache playback, Data Channel payloads, or final-frame readiness."
+    },
+    {
+      "claim_id": "UE5-MATURE-ANIMATION-CASEBOOK-BOUNDARY",
+      "statement": "Mature UE5 animation evidence must be split by production segment: Gundam RFV, Secret Level, War Is Over, and Max & the Midknights support UE5 final/broadcast/stylized production claims, while KPop Demon Hunters supports layout/previs rather than final-frame rendering.",
+      "evidence_ids": ["GUNDAM-RFV-OFFICIAL", "UE-SECRET-LEVEL-UT", "UE-WAR-IS-OVER", "UE-MAX-MIDKNIGHTS", "UE-KPOP-DEMON-HUNTERS"],
+      "grade": "A",
+      "production_segments": ["casebook", "final_render", "broadcast_episode", "stylized_short", "layout_previs", "claim_boundary"],
+      "local_reproduction_value": "Use these cases to choose production patterns and render governance, not to imply local final-frame parity.",
+      "boundary": "This does not prove that any one-person local setup can match large-team asset scale, lighting quality, character pipeline depth, or broadcast final-frame throughput."
+    },
+    {
+      "claim_id": "LOCAL-HYBRID-2D-FX-FIRST-ROUTE",
+      "statement": "The most defensible near-term local VFX route is hybrid 2D/3D FX plus render governance: project-owned 2D cards/image plates, MRQ/MRG hashes, Data Channel impact payloads, then project-owned visible Niagara after the S11/S15 blockers are cleared.",
+      "evidence_ids": ["UE-ACOM-SAMPLE-NEWS", "PRAXINOS-ODYSSEY-ACOM", "UE-SPICE-FRONTIER", "UE-YUKI7", "UE-NIAGARA-EXAMPLES-IMPACTS", "AMARA-INTERNAL-UE-IMAGE-PLATE-2D-FX", "AMARA-INTERNAL-UE-MRQ-PREVIEW-RENDER-HASH", "AMARA-INTERNAL-UE-MRQ-COMMANDLINE-PREVIEW-HASH", "AMARA-INTERNAL-UE-TWO-CARD-FX-LIBRARY"],
+      "grade": "A",
+      "production_segments": ["local_route", "hybrid_2d_3d_fx", "image_plate", "mrq_manifest", "data_channel", "niagara_later"],
+      "local_reproduction_value": "Use S19 as the first two-card extension of the nonblack 2D FX render gate, then move the next implementation slice to NDC listener proof, texture/flipbook upgrades, and render budget reporting before expanding hero Niagara work.",
+      "boundary": "S17 proves command-line nonblack debug-layer MRQ PNG/hash output, and S19 proves two debug 2D cards can render in the same command-line gate; this route still does not prove visible project-owned Niagara, populated Sim Cache, final 2D compositing quality, or final-frame readiness today."
+    },
+    {
+      "claim_id": "UE-2026-KIDS-ANIMATION-MARKET-PATTERN",
+      "statement": "The 2026 kids-animation market evidence strengthens the pattern that Unreal production value comes from whole-shot or whole-episode realtime iteration, reusable show worlds, and fast render/review loops across both studio and small-team work.",
+      "evidence_ids": ["UE-KIDS-ANIMATION-WAVE-2026", "UE-ODDBOT-PLAYDATE", "UE-SILLY-CROCODILE", "UE-BELLYFANT", "UE-MAX-MIDKNIGHTS", "UE-SPICE-FRONTIER"],
+      "grade": "A",
+      "production_segments": ["market_pattern", "small_team", "episode_context", "shot_factory", "render_iteration"],
+      "local_reproduction_value": "Keep the local target focused on short-shot throughput, reusable AssetPrimitives, and render hashes rather than large-team final-frame parity.",
+      "boundary": "This is cross-case market evidence; each project still needs segment-specific claims and does not prove one-person complex anime combat throughput."
+    },
+    {
+      "claim_id": "UE-MALANCA-M2-CLASSIC-CG-INGEST",
+      "statement": "Malanca and M2 Animation provide direct evidence for a classic CG to Unreal pipeline: keep animation in Maya or an existing DCC/tracking system, then use Python to build Unreal levels/sequences, attach VFX, and render through MRQ or UE final-pixel paths.",
+      "evidence_ids": ["UE-MALANCA-CLOUD", "UE-M2-PYTHON-CG-PIPELINE", "UE-PYTHON-SEQUENCER", "UE-MRQ-CLI"],
+      "grade": "A",
+      "production_segments": ["dcc_ingest", "fbx_cache", "python_sequencer", "vfx_attach", "mrq_render"],
+      "local_reproduction_value": "Add S18A fbx_cache_sequence_ingest_probe using project-owned proxy/cache inputs before expanding complex Niagara authoring.",
+      "boundary": "The public sources support the pipeline shape, not access to their production code, cloud infrastructure, source assets, or render farm configuration."
+    },
+    {
+      "claim_id": "UE-ODYSSEY-FREE-HYBRID-2D-BENCHMARK",
+      "statement": "Praxinos Odyssey should be promoted from a general 2D tool lead to a private benchmark for hybrid 2D FX because it is available as a Fab plugin for UE5.6+ and is referenced in Epic's A-COM sample workflow for storyboards, 2D planes, and draw-over animation.",
+      "evidence_ids": ["UE-ODYSSEY-FREE-FAB", "PRAXINOS-ODYSSEY-SITE", "PRAXINOS-ODYSSEY-ACOM", "UE-ACOM-SAMPLE-NEWS", "FAB-LICENSE-REFERENCE"],
+      "grade": "A",
+      "production_segments": ["hybrid_2d_fx", "storyboard", "paintover", "image_plate", "private_benchmark"],
+      "local_reproduction_value": "Add S18B odyssey_private_2d_fx_report and use it to refine image_plate_2d_fx_layer_v1 without making Odyssey a runtime dependency.",
+      "boundary": "Odyssey plugin content and sample assets remain governed by Fab/Epic/vendor terms and cannot become project-owned or redistributable by default."
+    },
+    {
+      "claim_id": "LOCAL-S17-S18-PIPELINE-ORDER-UPDATE",
+      "statement": "The new 2026 market evidence changes the next local sequence from 'more VFX research' to 'render hash first, DCC/cache ingest second, private 2D tooling report third, then Data Channel, texture/flipbook, and render budget gates'.",
+      "evidence_ids": ["UE-MALANCA-CLOUD", "UE-M2-PYTHON-CG-PIPELINE", "UE-ODYSSEY-FREE-FAB", "UE-KIDS-ANIMATION-WAVE-2026", "AMARA-INTERNAL-UE-MRQ-PREVIEW-RENDER-HASH", "AMARA-INTERNAL-UE-MRQ-COMMANDLINE-PREVIEW-HASH", "AMARA-INTERNAL-UE-TWO-CARD-FX-LIBRARY"],
+      "grade": "A",
+      "production_segments": ["local_reproduction_order", "render_hash", "dcc_ingest", "hybrid_2d_fx", "data_channel", "asset_library"],
+      "local_reproduction_value": "Update the engineering roadmap with S18A/S18B/S18C/S19 gates while treating S17/S19 as command-line nonblack hash proof and preserving final-quality composition as a later render-quality blocker.",
+      "boundary": "This is an ordering decision based on evidence; S17 produced a hashed nonblack debug-layer PNG and S19 produced a hashed two-card debug 2D PNG, but they do not prove Data Channel, project-owned Niagara, texture/flipbook, or final-quality composition yet."
+    },
+    {
+      "claim_id": "LOCAL-UE58-FBX-CACHE-SEQUENCE-INGEST",
+      "statement": "The local UE58McpProbe project can execute a clean-room classic-CG proxy/cache ingest gate: hash a project-owned cache fixture, spawn character and camera proxy actors, bind them to an existing shot LevelSequence, and write source-hash plus rollback manifest evidence.",
+      "evidence_ids": ["AMARA-INTERNAL-UE-FBX-CACHE-SEQUENCE-INGEST", "UE-MALANCA-CLOUD", "UE-M2-PYTHON-CG-PIPELINE", "UE-PYTHON-SEQUENCER"],
+      "grade": "A",
+      "production_segments": ["local_probe", "dcc_ingest", "proxy_cache", "sequencer_binding", "source_hash", "rollback_manifest"],
+      "local_reproduction_value": "Promote fbx_cache_sequence_ingest from research recommendation to a verified local gate for project-owned or private-authorized DCC/cache inputs.",
+      "boundary": "This proves proxy/cache governance and Sequencer binding only; it does not prove real FBX/Alembic import, real skeletal animation, stable transform-channel key writing, ShotGrid integration, MRQ output, VFX visibility, or final-frame quality."
+    },
+    {
+      "claim_id": "LOCAL-UE58-TWO-CARD-FX-LIBRARY-NONBLACK",
+      "statement": "The local UE58McpProbe project can reuse the command-line MoviePipelinePythonHostExecutor gate to render two project-owned debug 2D FX cards in one frame and record SHA-256 plus color-region pixel evidence.",
+      "evidence_ids": ["AMARA-INTERNAL-UE-TWO-CARD-FX-LIBRARY", "AMARA-INTERNAL-UE-MRQ-COMMANDLINE-PREVIEW-HASH", "AMARA-INTERNAL-UE-IMAGE-PLATE-2D-FX", "UE-MRQ", "UE-MRQ-CLI"],
+      "grade": "A",
+      "production_segments": ["local_probe", "hybrid_2d_fx", "asset_library", "mrq", "render_hash", "nonblack_debug_cards"],
+      "local_reproduction_value": "Promote S19 from a proposed two-card library gate to verified debug-card MRQ/hash evidence, then use the same gate for project-owned texture/flipbook, Data Channel impact, beauty/debug split, and render budget reports.",
+      "boundary": "This proves project-owned debug materials/cards, sequence/camera binding, command-line MRQ output, SHA-256 hashing, decoded pixel analysis, and visible cyan/magenta regions; it does not prove final toon compositing quality, Odyssey/Image Plate parity, commercial asset clearance, visible project-owned Niagara, Sim Cache playback, Data Channel payloads, or final-frame readiness."
+    }
+  ]
+}
