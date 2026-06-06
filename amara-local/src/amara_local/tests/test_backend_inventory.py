@@ -1,26 +1,16 @@
 import json
-from pathlib import Path
 import socket
 
 import jsonschema
 
+from amara_local.backends.inventory_schema import (
+    backend_inventory_schema_path,
+    load_backend_inventory_schema,
+)
 from amara_local.backends.official_ue58 import build_official_backend_inventory
 from amara_local.backends.monolith import build_monolith_preflight_inventory
 from amara_local.backends.preflight import probe_tcp_endpoint, transport_from_url
 from amara_local.backends.vibeue import build_vibeue_preflight_inventory
-
-
-def load_backend_inventory_schema():
-    repo_root = next(
-        parent
-        for parent in Path(__file__).resolve().parents
-        if (parent / "amara-research" / "backend_inventory.schema.json").exists()
-    )
-    return json.loads(
-        (repo_root / "amara-research" / "backend_inventory.schema.json").read_text(
-            encoding="utf-8"
-        )
-    )
 
 
 class FakeReadOnlyMCPClient:
@@ -93,6 +83,15 @@ class FakeReadOnlyMCPClient:
             "selected_actors": [],
             "editor_image": None,
         }
+
+
+def test_backend_inventory_schema_is_local_amara_contract():
+    schema = load_backend_inventory_schema()
+
+    assert "amara-local" in str(backend_inventory_schema_path())
+    assert "slate_ui_automation" in schema["properties"]["safety"][
+        "properties"
+    ]["escape_hatches"]["items"]["enum"]
 
 
 def test_build_official_backend_inventory_records_read_only_probe():
