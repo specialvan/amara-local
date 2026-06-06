@@ -2672,6 +2672,8 @@ def _g11_approval_request_artifact_gaps(
         markdown_path = _resolve_evidence_path(markdown_path_text, report_evidence)
         if not markdown_path.exists():
             gaps.append("approval request markdown artifact is missing")
+        elif not _g11_approval_markdown_matches_request(markdown_path, approval):
+            gaps.append("approval request markdown artifact does not match request")
     return gaps
 
 
@@ -2691,6 +2693,52 @@ def _resolve_evidence_path(path_text: str, report_evidence: dict[str, Any]) -> P
             return by_name
 
     return path
+
+
+def _g11_approval_markdown_matches_request(
+    markdown_path: Path,
+    approval: dict[str, Any],
+) -> bool:
+    try:
+        markdown = markdown_path.read_text(encoding="utf-8")
+    except OSError:
+        return False
+
+    signature = approval.get("signature")
+    if not isinstance(signature, dict):
+        return False
+
+    required_tokens = [
+        "Dangerous Tool Approval Request",
+        "automatic execute remains blocked",
+        str(approval.get("request_id") or ""),
+        str(approval.get("status") or ""),
+        str(approval.get("shot_id") or ""),
+        str(approval.get("plan_hash") or ""),
+        str(signature.get("required_reviewer") or ""),
+        str(signature.get("signable_payload_hash") or ""),
+    ]
+    required_review = approval.get("required_review")
+    if isinstance(required_review, list):
+        required_tokens.extend(str(review) for review in required_review)
+    operations = approval.get("blocked_operations")
+    if isinstance(operations, list):
+        for operation in operations:
+            if not isinstance(operation, dict):
+                return False
+            required_tokens.extend(
+                [
+                    str(operation.get("index", "")),
+                    str(operation.get("kind") or ""),
+                    str(operation.get("safety_class") or ""),
+                    str(operation.get("tool") or ""),
+                    str(operation.get("arguments_hash") or ""),
+                ]
+            )
+    blockers = approval.get("blockers")
+    if isinstance(blockers, list):
+        required_tokens.extend(str(blocker) for blocker in blockers)
+    return all(token and token in markdown for token in required_tokens)
 
 
 def _v2_gate(

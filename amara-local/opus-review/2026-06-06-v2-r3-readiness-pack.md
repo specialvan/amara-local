@@ -101,6 +101,7 @@ This slice advances PRD-v2 R3 by turning G9-G11 into a repeatable local readines
   - a non-empty `approval_request_path`
   - an existing `approval_request_path` JSON artifact whose payload matches the embedded report request
   - an existing `approval_request_markdown_path` artifact when the report names one
+  - approval-request markdown content naming the same request id, status, shot id, plan hash, required-review labels, required human reviewer, signable hash, blocked operation fields, and blockers
 
 - R3 policy gaps make the pack `not_ready` when:
   - any planner skill pack lacks `provenance.kind=study.technique_card`
@@ -117,15 +118,15 @@ This slice advances PRD-v2 R3 by turning G9-G11 into a repeatable local readines
 ## Verification
 
 - `python -m pytest src/amara_local/tests/test_v2_readiness_pack.py src/amara_local/tests/test_cli.py -q`
-  - Result: 106 passed
+  - Result: 108 passed
 - `python -m pytest src/amara_local/tests/test_backend_inventory.py src/amara_local/tests/test_backend_router.py src/amara_local/tests/test_v2_readiness_pack.py src/amara_local/tests/test_cli.py -q`
-  - Result: 121 passed
+  - Result: 123 passed
 - `python -m pytest src/amara_local/tests -q`
-  - Result: 284 passed
+  - Result: 286 passed
 - `python -m pytest src/amara_local/tests --cov=amara_local --cov-report=term -q`
-  - Result: 284 passed, TOTAL 91%
+  - Result: 286 passed, TOTAL 91%
 - `python -m pytest -q`
-  - Result: 464 passed
+  - Result: 467 passed
 
 ## Generated Local Pack
 

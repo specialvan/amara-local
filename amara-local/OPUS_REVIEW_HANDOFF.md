@@ -29,8 +29,16 @@
 - V1 live acceptance hardening: G1-G8 pack evidence discovery, plan/write-scope boundary checks, dry-run report to dry-run manifest link checks, dry-run/live manifest checks, blocker-free execute manifest checks, screenshot evidence bound to the selected manifest, G3 visual retrieval evidence, G4 KB-to-plan Study provenance linkage, G6 safety checklist evidence, structured G7 seed comparison, concrete G8 blocker details, and CI fail-on-not-ready behavior.
 - V2 R1 backend abstraction: official UE5.8 backend adapter, backend router, safety classification, G10 dry-run parity blocker/write-scope checks, G10 backend-preview operation/tool/argument linkage checks, G10 backend-preview write-argument scope checks, G10 declared-vs-classified tool safety reconciliation, and execute preflight blocking for unknown/escape-hatch/destructive tools.
 - V2 R2 community preflight: VibeUE/Monolith inventory scaffolding remains read-only and blocked until loopback, disposable-copy, read-only manifest, and known safety-class evidence exist.
-- V2 R3 context/readiness: context evidence is a planner side channel only, planner context refs must be backed by supplied ContextEvidence and matching evidence paths when declared, Study-derived skill packs must carry Study provenance plus template/backend mappings, skill-pack `technique_ref` values must be linked through OperationPlan top-level `technique_refs`, blocked context or invalid planner adjunct evidence becomes a readiness policy gap, G11 approval-request blocked operations, blocker lists, trace/shot identity, request id, required-review labels, and human-reviewer signature metadata must match the report's dangerous operations/blockers and report/manifest identity, including embedded manifest trace/shot consistency, and G9-G11 readiness is generated as a repeatable artifact.
+- V2 R3 context/readiness: context evidence is a planner side channel only, planner context refs must be backed by supplied ContextEvidence and matching evidence paths when declared, Study-derived skill packs must carry Study provenance plus template/backend mappings, skill-pack `technique_ref` values must be linked through OperationPlan top-level `technique_refs`, blocked context or invalid planner adjunct evidence becomes a readiness policy gap, G11 approval-request blocked operations, blocker lists, trace/shot identity, request id, required-review labels, human-reviewer signature metadata, and markdown audit content must match the report's dangerous operations/blockers and report/manifest identity, including embedded manifest trace/shot consistency, and G9-G11 readiness is generated as a repeatable artifact.
 - V2 license/risk governance: StraySpark and UE-MCP are registered as `risk_only`; they can be reviewed as concepts but cannot become code dependencies, enabled backends, or execute backends.
+
+## 2026-06-07 Opus Review Delta
+
+- G11 approval markdown is now treated as bound audit evidence, not a presence-only side artifact.
+- The driver writes review metadata into `approval_request.md`: `required_review` and `signature.required_reviewer`.
+- V2 readiness rejects approval markdown that does not name the same request id, status, shot id, plan hash, signable hash, required-review label, human reviewer, blocked operation fields, and blocker text as the JSON approval request.
+- Review this delta with `opus-review/2026-06-06-v2-r3-readiness-pack.md`; it is part of R3 G11 readiness semantics, not a manual approval bypass.
+- Git scope for the Opus handoff commit is `amara-local/` only. Dirty `../amara-research` files remain excluded from this package review.
 
 ## Non-Scope For This Review
 
@@ -60,5 +68,5 @@ Latest repository full-suite evidence from `D:\workspace\ue5-niagara`:
 
 ```text
 python -m pytest -q
-464 passed
+467 passed
 ```

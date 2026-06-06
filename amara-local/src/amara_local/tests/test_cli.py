@@ -281,10 +281,57 @@ def write_escape_hatch_report(path):
         encoding="utf-8",
     )
     approval_markdown_path.write_text(
-        "# Dangerous Tool Approval Request\n",
+        approval_request_markdown(report["approval_request"]),
         encoding="utf-8",
     )
     path.write_text(json.dumps(report), encoding="utf-8")
+
+
+def approval_request_markdown(approval):
+    lines = [
+        f"# Dangerous Tool Approval Request {approval['trace_id']}",
+        "",
+        "automatic execute remains blocked until a separate signed human review exists.",
+        "",
+        f"- Request ID: {approval['request_id']}",
+        f"- Status: {approval['status']}",
+        f"- Shot ID: {approval['shot_id']}",
+        f"- Plan hash: {approval['plan_hash']}",
+        "- Required review: " + ", ".join(approval["required_review"]),
+        (
+            "- Required reviewer: "
+            f"{approval['signature']['required_reviewer']}"
+        ),
+        (
+            "- Signable payload hash: "
+            f"{approval['signature']['signable_payload_hash']}"
+        ),
+        "",
+        "## Blocked Operations",
+        "",
+        "| Index | Kind | Safety | Tool | Arguments Hash |",
+        "| --- | --- | --- | --- | --- |",
+    ]
+    for operation in approval["blocked_operations"]:
+        lines.append(
+            "| {index} | {kind} | {safety} | {tool} | {arguments_hash} |".format(
+                index=operation["index"],
+                kind=operation["kind"],
+                safety=operation["safety_class"],
+                tool=operation["tool"],
+                arguments_hash=operation["arguments_hash"],
+            )
+        )
+    lines.extend(
+        [
+            "",
+            "## Blockers",
+            "",
+            *[f"- {blocker}" for blocker in approval["blockers"]],
+            "",
+        ]
+    )
+    return "\n".join(lines)
 
 
 def write_dry_run_report(path, plan_path):

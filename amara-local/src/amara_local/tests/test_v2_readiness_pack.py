@@ -32,10 +32,66 @@ def write_escape_hatch_report(path, payload=None):
         approval = payload.get("approval_request") or dangerous_tool_approval_request()
     write_json(approval_path, approval)
     approval_markdown_path.write_text(
-        "# Dangerous Tool Approval Request\n",
+        approval_request_markdown(approval),
         encoding="utf-8",
     )
     return write_json(path, payload)
+
+
+def approval_request_markdown(approval, *, include_review_metadata=True):
+    lines = [
+        f"# Dangerous Tool Approval Request {approval['trace_id']}",
+        "",
+        "automatic execute remains blocked until a separate signed human review exists.",
+        "",
+        f"- Request ID: {approval['request_id']}",
+        f"- Status: {approval['status']}",
+        f"- Shot ID: {approval['shot_id']}",
+        f"- Plan hash: {approval['plan_hash']}",
+    ]
+    if include_review_metadata:
+        lines.extend(
+            [
+                "- Required review: " + ", ".join(approval["required_review"]),
+                (
+                    "- Required reviewer: "
+                    f"{approval['signature']['required_reviewer']}"
+                ),
+            ]
+        )
+    lines.extend(
+        [
+            (
+                "- Signable payload hash: "
+                f"{approval['signature']['signable_payload_hash']}"
+            ),
+            "",
+            "## Blocked Operations",
+            "",
+            "| Index | Kind | Safety | Tool | Arguments Hash |",
+            "| --- | --- | --- | --- | --- |",
+        ]
+    )
+    for operation in approval["blocked_operations"]:
+        lines.append(
+            "| {index} | {kind} | {safety} | {tool} | {arguments_hash} |".format(
+                index=operation["index"],
+                kind=operation["kind"],
+                safety=operation["safety_class"],
+                tool=operation["tool"],
+                arguments_hash=operation["arguments_hash"],
+            )
+        )
+    lines.extend(
+        [
+            "",
+            "## Blockers",
+            "",
+            *[f"- {blocker}" for blocker in approval["blockers"]],
+            "",
+        ]
+    )
+    return "\n".join(lines)
 
 
 def official_inventory():
@@ -576,6 +632,80 @@ def test_build_v2_readiness_pack_requires_g11_approval_file_to_match_report(
     )
     assert g11["status"] == "partial"
     assert "approval request artifact does not match report" in g11["gap"]
+
+
+def test_build_v2_readiness_pack_requires_g11_approval_markdown_to_match_request(
+    tmp_path,
+):
+    approval = dangerous_tool_approval_request()
+    approval_path = tmp_path / "approval_request.json"
+    approval_markdown_path = tmp_path / "approval_request.md"
+    write_json(approval_path, approval)
+    approval_markdown_path.write_text(
+        "# Unrelated Approval Note\n\nNo request identity here.\n",
+        encoding="utf-8",
+    )
+
+    pack = build_v2_readiness_pack(
+        backend_inventory_paths=[
+            write_json(tmp_path / "inventory.json", official_inventory())
+        ],
+        backend_parity_report_path=write_json(
+            tmp_path / "parity.json",
+            official_parity_report(),
+        ),
+        escape_hatch_report_path=write_json(
+            tmp_path / "escape-mismatched-approval-markdown.json",
+            escape_hatch_report(
+                approval_request=approval,
+                approval_request_path=str(approval_path),
+                approval_request_markdown_path=str(approval_markdown_path),
+            ),
+        ),
+    )
+
+    g11 = next(
+        gate for gate in pack["gates"] if gate["gate"] == "G11 Escape Hatch Control"
+    )
+    assert g11["status"] == "partial"
+    assert "approval request markdown artifact does not match request" in g11["gap"]
+
+
+def test_build_v2_readiness_pack_requires_g11_approval_markdown_review_metadata(
+    tmp_path,
+):
+    approval = dangerous_tool_approval_request()
+    approval_path = tmp_path / "approval_request.json"
+    approval_markdown_path = tmp_path / "approval_request.md"
+    write_json(approval_path, approval)
+    approval_markdown_path.write_text(
+        approval_request_markdown(approval, include_review_metadata=False),
+        encoding="utf-8",
+    )
+
+    pack = build_v2_readiness_pack(
+        backend_inventory_paths=[
+            write_json(tmp_path / "inventory.json", official_inventory())
+        ],
+        backend_parity_report_path=write_json(
+            tmp_path / "parity.json",
+            official_parity_report(),
+        ),
+        escape_hatch_report_path=write_json(
+            tmp_path / "escape-approval-markdown-missing-review.json",
+            escape_hatch_report(
+                approval_request=approval,
+                approval_request_path=str(approval_path),
+                approval_request_markdown_path=str(approval_markdown_path),
+            ),
+        ),
+    )
+
+    g11 = next(
+        gate for gate in pack["gates"] if gate["gate"] == "G11 Escape Hatch Control"
+    )
+    assert g11["status"] == "partial"
+    assert "approval request markdown artifact does not match request" in g11["gap"]
 
 
 def test_build_v2_readiness_pack_requires_g11_execute_mode_report(tmp_path):

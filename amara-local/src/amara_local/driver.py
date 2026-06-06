@@ -605,6 +605,11 @@ def _write_approval_request_markdown(
         f"- Status: {approval_request['status']}",
         f"- Shot ID: {approval_request['shot_id']}",
         f"- Plan hash: {approval_request['plan_hash']}",
+        "- Required review: " + ", ".join(approval_request["required_review"]),
+        (
+            "- Required reviewer: "
+            f"{approval_request['signature']['required_reviewer']}"
+        ),
         (
             "- Signable payload hash: "
             f"{approval_request['signature']['signable_payload_hash']}"

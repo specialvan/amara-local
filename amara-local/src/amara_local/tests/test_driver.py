@@ -235,6 +235,8 @@ def test_run_operation_plan_execute_blocks_escape_hatch_tools_before_loading(
     markdown = approval_markdown_path.read_text(encoding="utf-8")
     assert "automatic execute remains blocked" in markdown
     assert "execute_python_code" in markdown
+    assert "dangerous_tool_approval" in markdown
+    assert "human_reviewer" in markdown
 
 
 def test_run_operation_plan_execute_blocks_arbitrary_destructive_tools(
