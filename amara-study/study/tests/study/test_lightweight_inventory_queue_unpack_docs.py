@@ -181,6 +181,23 @@ def test_lightweight_document_extraction_rejects_generated_engine_artifacts(tmp_
         extract_document_text(document)
 
 
+@pytest.mark.parametrize(
+    "relative_path",
+    [
+        "Binaries/Win64/BuildReceipt.txt",
+        "Build/Windows/FileOpenOrder.txt",
+        ".vs/AzielArts/v17/BrowseDatabase.txt",
+    ],
+)
+def test_lightweight_document_extraction_rejects_generated_engine_artifact_roots(tmp_path, relative_path):
+    document = tmp_path / "AzielArts_Material 5.6" / relative_path
+    document.parent.mkdir(parents=True)
+    document.write_text("Generated Unreal build artifact, not technique evidence.", encoding="utf-8")
+
+    with pytest.raises(ValueError, match="generated engine artifact"):
+        extract_document_text(document)
+
+
 def test_lightweight_document_extraction_rejects_disclaimer_documents(tmp_path):
     document = tmp_path / "免责声明.txt"
     document.write_text(

@@ -98,6 +98,8 @@ def _validate_lightweight_document_text(path: Path, text: str) -> None:
 def _is_generated_engine_artifact(path: Path) -> bool:
     parts = {part.lower() for part in path.parts}
     name = path.name.lower()
+    if parts & {"binaries", "build", ".vs"}:
+        return True
     if "intermediate" in parts:
         return True
     if name.startswith("ddckey-"):
