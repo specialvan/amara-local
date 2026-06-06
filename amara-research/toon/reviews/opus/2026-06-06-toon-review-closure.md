@@ -16,7 +16,7 @@ history.
 | Response record | `../../../../claude-review/amara-research-toon/2026-06-06/opus-review-toon-research-package-response.md` | Response summary, validation commands, and fixed-gate evidence. |
 | Toon review handoff | `../../OPUS_REVIEW_HANDOFF.md` | Package read order, scope boundaries, and verification entry. |
 | Package validator | `../../validate_toon_package.py` | Static contract and evidence-chain validation. |
-| Validator tests | `../../test_validate_toon_package.py` | Regression tests for the hash gates added after review. |
+| Validator tests | `../../test_validate_toon_package.py` | Regression tests for the hash and local-link gates added after review. |
 
 ## Closure Matrix
 
@@ -25,7 +25,8 @@ history.
 | Required: S19 PNG SHA-256 narrative docs drifted from the current artifact hash. | Closed. The current S19 hash is `d00e67734fa3792c78abfeff05a09d7a7dd74b7bfe0b877b24877008fbfc3cda`; the previous value is referenced only as shortened `4dbde373...f412deb3` here and in the historical review context. | `../../README.md`, `../../12-local-environment-probe.md`, `../../15-production-vfx-landing-priority-stack.md`, `../../17-2026-market-pipeline-addendum.md`, `../../source-registry.md`, `../../ue_two_card_fx_library.latest.json`. | `check_documented_output_hashes()` and `check_documented_sha256_values_are_registered()`. |
 | Suggested: validator should compare report hashes with local output files when outputs are visible. | Implemented as an automatic check, while preserving static review portability when outputs are absent. | `../../validate_toon_package.py` function `check_output_file_hashes()`. | Called for S17 and S19 reports during `python toon/validate_toon_package.py`. |
 | Suggested: validator should catch stale hashes left in narrative markdown. | Implemented as an automatic package-wide markdown scan for full SHA-256 values. | `../../validate_toon_package.py` function `check_documented_sha256_values_are_registered()`. | Fails when a markdown file contains a full SHA-256 value not registered in JSON evidence. |
-| Suggested: validator enhancement should be tested. | Implemented with six focused pytest cases. | `../../test_validate_toon_package.py`. | `python -m pytest toon/test_validate_toon_package.py -q`. |
+| Follow-up hardening: second-pass review links should not drift. | Implemented as an automatic local Markdown link check. | `../../validate_toon_package.py` function `check_markdown_local_links()`. | Reports `MARKDOWN LOCAL LINKS OK` during `python toon/validate_toon_package.py`. |
+| Validator enhancement should be tested. | Implemented with eight focused pytest cases. | `../../test_validate_toon_package.py`. | `python -m pytest toon/test_validate_toon_package.py -q`. |
 
 ## Non-Regression Checks From The Original Review
 
@@ -62,9 +63,10 @@ python -m json.tool amara-research\toon\ue_mrq_commandline_preview_hash.latest.j
 Expected validator signals:
 
 - `TOON PACKAGE VALID`
+- `MARKDOWN LOCAL LINKS OK count=202`
 - `DOCUMENTED OUTPUT HASHES OK count=2`
 - `DOCUMENTED SHA-256 REGISTRY OK count=3`
-- Pytest reports `6 passed`
+- Pytest reports `8 passed`
 
 ## What Still Must Not Be Claimed
 

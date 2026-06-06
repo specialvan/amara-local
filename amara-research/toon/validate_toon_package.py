@@ -14,6 +14,7 @@ import re
 import sys
 from pathlib import Path
 from typing import Iterable
+from urllib.parse import unquote
 
 try:
     import jsonschema
@@ -193,6 +194,8 @@ COVERAGE_PATTERNS = {
 PLACEHOLDER_PATTERN = re.compile(r"TBD|TODO|FIXME|<placeholder>|搜索关键词|N/A")
 SOURCE_ID_PATTERN = re.compile(r"^\| ([A-Z0-9][A-Z0-9-]+) \|")
 SHA256_PATTERN = re.compile(r"\b[a-f0-9]{64}\b")
+MARKDOWN_LINK_PATTERN = re.compile(r"!?\[[^\]\n]+\]\(([^)\n]+)\)")
+URI_SCHEME_PATTERN = re.compile(r"^[A-Za-z][A-Za-z0-9+.-]*:")
 
 DOCUMENTED_OUTPUT_HASH_REQUIREMENTS = [
     {
@@ -229,6 +232,37 @@ def all_text_files() -> Iterable[Path]:
 
 def fail(message: str) -> None:
     raise SystemExit(f"FAIL: {message}")
+
+
+def normalize_markdown_local_link_target(raw_target: str) -> str | None:
+    target = raw_target.strip()
+    if not target or target.startswith("#") or URI_SCHEME_PATTERN.match(target):
+        return None
+    if target.startswith("<") and target.endswith(">"):
+        target = target[1:-1].strip()
+    target = target.split("#", 1)[0]
+    if not target:
+        return None
+    return unquote(target)
+
+
+def check_markdown_local_links(root: Path = ROOT) -> None:
+    broken: list[str] = []
+    checked = 0
+    for path in root.rglob("*.md"):
+        text = path.read_text(encoding="utf-8")
+        for match in MARKDOWN_LINK_PATTERN.finditer(text):
+            target = normalize_markdown_local_link_target(match.group(1))
+            if target is None:
+                continue
+            checked += 1
+            target_path = Path(target)
+            candidate = target_path if target_path.is_absolute() else path.parent / target_path
+            if not candidate.exists():
+                broken.append(f"{path.relative_to(root)}:{target}")
+    if broken:
+        fail("broken markdown local links found:\n" + "\n".join(broken))
+    print(f"MARKDOWN LOCAL LINKS OK count={checked}")
 
 
 def resolve_output_file(path_text: str) -> Path | None:
@@ -1302,6 +1336,7 @@ def main() -> int:
     ids = source_ids()
     check_claim_evidence_ids(ids)
     check_candidate_source_ids(ids)
+    check_markdown_local_links()
     check_documented_output_hashes()
     check_documented_sha256_values_are_registered()
     check_coverage()

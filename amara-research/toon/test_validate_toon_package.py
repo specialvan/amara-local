@@ -92,3 +92,29 @@ def test_documented_sha256_registry_rejects_unregistered_hash(tmp_path: Path) ->
 
     with pytest.raises(SystemExit, match="unregistered SHA-256"):
         validator.check_documented_sha256_values_are_registered(root=tmp_path)
+
+
+def test_markdown_local_link_check_accepts_existing_relative_targets(tmp_path: Path) -> None:
+    docs = tmp_path / "docs"
+    docs.mkdir()
+    (tmp_path / "target.md").write_text("target\n", encoding="utf-8")
+    (docs / "README.md").write_text(
+        "\n".join(
+            [
+                "[target](../target.md)",
+                "[target anchor](../target.md#section)",
+                "[external](https://example.com/review)",
+                "[page anchor](#local-section)",
+            ]
+        ),
+        encoding="utf-8",
+    )
+
+    validator.check_markdown_local_links(root=tmp_path)
+
+
+def test_markdown_local_link_check_rejects_missing_relative_target(tmp_path: Path) -> None:
+    (tmp_path / "README.md").write_text("[missing](missing.md)\n", encoding="utf-8")
+
+    with pytest.raises(SystemExit, match="broken markdown local links"):
+        validator.check_markdown_local_links(root=tmp_path)
