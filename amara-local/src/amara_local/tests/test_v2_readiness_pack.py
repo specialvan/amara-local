@@ -330,6 +330,36 @@ def test_build_v2_readiness_pack_rejects_g10_unsafe_preview_safety_classes(
     assert "official backend preview includes unsafe safety classes" in g10["gap"]
 
 
+def test_build_v2_readiness_pack_rejects_g10_report_with_blockers(tmp_path):
+    report = official_parity_report()
+    report["blockers"] = ["official backend dry-run compile failed"]
+
+    pack = build_pack_with_parity_report(tmp_path, report)
+
+    g10 = g10_gate(pack)
+    assert g10["status"] == "partial"
+    assert "official backend dry-run compile report contains blockers" in g10["gap"]
+
+
+def test_build_v2_readiness_pack_rejects_g10_unsafe_planned_writes(tmp_path):
+    report = official_parity_report()
+    report["planned_writes"] = [
+        {
+            "path": "/Game/Production/Reports/SHOT",
+            "asserted_scope": True,
+        }
+    ]
+
+    pack = build_pack_with_parity_report(tmp_path, report)
+
+    g10 = g10_gate(pack)
+    assert g10["status"] == "partial"
+    assert (
+        "official backend dry-run compile planned_writes are outside safe scope"
+        in g10["gap"]
+    )
+
+
 def test_build_v2_readiness_pack_requires_g11_approval_file_to_exist(tmp_path):
     pack = build_v2_readiness_pack(
         backend_inventory_paths=[

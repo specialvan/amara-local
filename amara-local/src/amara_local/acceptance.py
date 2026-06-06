@@ -2115,6 +2115,21 @@ def _g10_backend_parity_gaps(report: Any) -> list[str]:
     preview = report["backend_preview"]
     calls = preview["calls"]
     gaps: list[str] = []
+    blockers = report.get("blockers")
+    planned_writes = report.get("planned_writes")
+
+    if "blockers" in report and (
+        not isinstance(blockers, list) or len(blockers) > 0
+    ):
+        gaps.append("official backend dry-run compile report contains blockers")
+
+    if "planned_writes" in report and (
+        not isinstance(planned_writes, list)
+        or not _planned_writes_safe(planned_writes)
+    ):
+        gaps.append(
+            "official backend dry-run compile planned_writes are outside safe scope"
+        )
 
     if any(
         not isinstance(call, dict)
