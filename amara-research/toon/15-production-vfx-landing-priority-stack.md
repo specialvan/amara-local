@@ -109,7 +109,7 @@
 
 目标：证明 S17 的 command-line MRQ/hash gate 可以复用到两个 project-owned 2D card primitive，而不是只服务单张 debug layer。
 
-当前状态：已通过 two-card nonblack visibility gate。`ue_two_card_fx_library.latest.json` 记录 `two_card_nonblack_render_frame`，输出 1 张 `640x360` PNG，SHA-256 为 `4dbde373838c0c2d7844eb2e4727d297a878fc8c93915c025f53f502f412deb3`。Decoded pixel analysis 显示 `non_black_pixels=78575`、`unique_color_count=607`、`cyan_focus=57104`、`magenta_slash=21471`。Setup 记录两张 project-owned debug material/card、`LS_S19_TwoCardFXLibraryProbe` camera cut 和 `op_slash_arc` primitive fallback。调试中已确认空 transform track 会覆盖 card transform，因此 S19 sequence 采用重建 asset + possessable binding + camera cut。
+当前状态：已通过 two-card nonblack visibility gate。`ue_two_card_fx_library.latest.json` 记录 `two_card_nonblack_render_frame`，输出 1 张 `640x360` PNG，SHA-256 为 `d00e67734fa3792c78abfeff05a09d7a7dd74b7bfe0b877b24877008fbfc3cda`。Decoded pixel analysis 显示 `non_black_pixels=78575`、`unique_color_count=607`、`cyan_focus=57104`、`magenta_slash=21471`。Setup 记录两张 project-owned debug material/card、`LS_S19_TwoCardFXLibraryProbe` camera cut 和 `op_slash_arc` primitive fallback。调试中已确认空 transform track 会覆盖 card transform，因此 S19 sequence 采用重建 asset + possessable binding + camera cut。
 
 后续验收：
 

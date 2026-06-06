@@ -341,7 +341,7 @@ S12-S19 继续沿用 editor-environment `-ExecutePythonScript`、受控 commandl
 | S16 MRQ preview request | [ue_mrq_preview_render_hash.latest.json](ue_mrq_preview_render_hash.latest.json) | `mrq_render_requested_no_completion` | MRQ job/config/request/callback gate 已达；PNG output setting 已配置 | PNG/hash 输出；当前仍是 no-output blocker |
 | S17 MRQ command-line output/hash | [ue_mrq_commandline_preview_hash.latest.json](ue_mrq_commandline_preview_hash.latest.json) | `mrq_commandline_preview_render_hashes` / `nonblack_render_frame` | command-line `MoviePipelinePythonHostExecutor` 路径可输出 1 张非黑 PNG，SHA-256 为 `10c5db30edf82601ef68176995728eed0a70d6091c2aa850b696155e9343e7c1`，`non_black_pixels=11040`、`unique_color_count=35`，runtime diagnostics 记录 S16 proxy/camera 可见且 camera `pitch=-90` | 最终美术质量、project-owned Niagara 可见、beauty/debug 分层 |
 | S18A classic CG/cache ingest | [ue_fbx_cache_sequence_ingest.latest.json](ue_fbx_cache_sequence_ingest.latest.json) | `proxy_cache_sequence_bound` | project-owned proxy cache SHA-256、`LV_FbxCacheIngestProbe`、character/camera proxy actor、`LS_Shot_010_Dash` possessable bindings、source-hash/rollback manifest | 真实 FBX/Alembic 导入、真实骨骼动画、transform key curves、ShotGrid 集成、MRQ 输出 |
-| S19 two-card 2D FX library | [ue_two_card_fx_library.latest.json](ue_two_card_fx_library.latest.json) | `two_card_nonblack_render_frame` | `LV_TwoCardFXLibraryProbe`、`LS_S19_TwoCardFXLibraryProbe`、focus burst/sword slash 两张 project-owned debug card、command-line MRQ PNG/hash；SHA-256 `4dbde373838c0c2d7844eb2e4727d297a878fc8c93915c025f53f502f412deb3`，`non_black_pixels=78575`、`unique_color_count=607`、`cyan_focus=57104`、`magenta_slash=21471` | 最终 toon 合成质量、Odyssey/Image Plate parity、project-owned Niagara 可见、Data Channel payload |
+| S19 two-card 2D FX library | [ue_two_card_fx_library.latest.json](ue_two_card_fx_library.latest.json) | `two_card_nonblack_render_frame` | `LV_TwoCardFXLibraryProbe`、`LS_S19_TwoCardFXLibraryProbe`、focus burst/sword slash 两张 project-owned debug card、command-line MRQ PNG/hash；SHA-256 `d00e67734fa3792c78abfeff05a09d7a7dd74b7bfe0b877b24877008fbfc3cda`，`non_black_pixels=78575`、`unique_color_count=607`、`cyan_focus=57104`、`magenta_slash=21471` | 最终 toon 合成质量、Odyssey/Image Plate parity、project-owned Niagara 可见、Data Channel payload |
 
 S18A 已执行命令：
 
@@ -387,7 +387,7 @@ S19 已执行两步命令：
 - 已创建/加载 `/Game/Amara/Toon/Preview/LV_TwoCardFXLibraryProbe`，重建 `/Game/Amara/Toon/Sequencer/LS_S19_TwoCardFXLibraryProbe`。
 - 已创建两张 project-owned debug material/card：`M_MangaFocusBurst2D_Debug` / `focus_burst_card`、`M_SwordSlashCard2D_Debug` / `sword_slash_card`。
 - `sword_slash_card` 的配置曾请求 `op_impact_slash_arc`，setup report 已记录通过 primitive fallback 解析到实际 OperationPlan ID `op_slash_arc`。
-- [../outputs/toon/mrq/s19/s19_LS_S19_TwoCardFXLibraryProbe_0000.png](../outputs/toon/mrq/s19/s19_LS_S19_TwoCardFXLibraryProbe_0000.png) 已输出，SHA-256 为 `4dbde373838c0c2d7844eb2e4727d297a878fc8c93915c025f53f502f412deb3`。
+- [../outputs/toon/mrq/s19/s19_LS_S19_TwoCardFXLibraryProbe_0000.png](../outputs/toon/mrq/s19/s19_LS_S19_TwoCardFXLibraryProbe_0000.png) 已输出，SHA-256 为 `d00e67734fa3792c78abfeff05a09d7a7dd74b7bfe0b877b24877008fbfc3cda`。
 - decoded pixel analysis 为 `non_black_pixels=78575`、`unique_color_count=607`、`cyan_focus=57104`、`magenta_slash=21471`，因此 evidence level 升级为 `two_card_nonblack_render_frame`。
 - 调试中发现空 `MovieScene3DTransformTrack` 会覆盖两张 card 的关卡 transform；S19 setup 改为每次重建 sequence asset，并只保留 possessable binding 与 camera cut。
 
