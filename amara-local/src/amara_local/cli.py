@@ -510,6 +510,7 @@ def _acceptance_v2_readiness(args: argparse.Namespace) -> dict[str, Any]:
             "escape_hatch_report_path": None,
             "planner_evidence_paths": [],
             "context_evidence_paths": [],
+            "risk_register_paths": [],
         }
     )
     backend_inventory_paths = [
@@ -532,7 +533,10 @@ def _acceptance_v2_readiness(args: argparse.Namespace) -> dict[str, Any]:
         *list(discovered["context_evidence_paths"]),
         *[Path(path) for path in args.context_evidence],
     ]
-    risk_register_paths = [Path(path) for path in args.risk_registers]
+    risk_register_paths = [
+        *list(discovered["risk_register_paths"]),
+        *[Path(path) for path in args.risk_registers],
+    ]
     pack = build_v2_readiness_pack(
         backend_inventory_paths=backend_inventory_paths,
         backend_parity_report_path=backend_parity_report_path,
@@ -607,6 +611,9 @@ def _v2_discovered_evidence_summary(discovered: dict[str, Any]) -> dict[str, Any
         ],
         "context_evidence_paths": [
             str(path) for path in discovered["context_evidence_paths"]
+        ],
+        "risk_register_paths": [
+            str(path) for path in discovered["risk_register_paths"]
         ],
     }
 

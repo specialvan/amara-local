@@ -1035,6 +1035,10 @@ def test_discover_v2_readiness_evidence_finds_outputs_artifacts(tmp_path):
         output_root / "mcp-backends" / "official_ue58_mcp" / "inventory.json",
         official_inventory(),
     )
+    risk_register_path = write_json(
+        output_root / "mcp-backends" / "risk-register.json",
+        build_backend_risk_register(captured_at="2026-06-06T18:00:00Z"),
+    )
     parity_path = write_json(
         output_root / "v2-g10" / "trace-official" / "report.json",
         official_parity_report(),
@@ -1089,6 +1093,7 @@ def test_discover_v2_readiness_evidence_finds_outputs_artifacts(tmp_path):
         "escape_hatch_report_path": escape_path,
         "planner_evidence_paths": [planner_path],
         "context_evidence_paths": [context_path],
+        "risk_register_paths": [risk_register_path],
     }
 
 

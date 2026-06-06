@@ -1397,8 +1397,11 @@ def test_acceptance_v2_readiness_command_can_discover_outputs_evidence(
     tmp_path,
     capsys,
 ):
+    from amara_local.backends.risk_registry import build_backend_risk_register
+
     output_root = tmp_path / "outputs"
     inventory_path = output_root / "mcp-backends" / "official_ue58_mcp" / "inventory.json"
+    risk_register_path = output_root / "mcp-backends" / "risk-register.json"
     parity_path = output_root / "v2-g10" / "trace-official" / "report.json"
     escape_path = output_root / "v2-g11" / "trace-escape" / "report.json"
     inventory_path.parent.mkdir(parents=True)
@@ -1416,6 +1419,12 @@ def test_acceptance_v2_readiness_command_can_discover_outputs_evidence(
                 "probe": {"status": "read_only_passed", "blockers": []},
                 "tool_safety_counts": {"unknown": 0},
             }
+        ),
+        encoding="utf-8",
+    )
+    risk_register_path.write_text(
+        json.dumps(
+            build_backend_risk_register(captured_at="2026-06-06T18:00:00Z")
         ),
         encoding="utf-8",
     )
@@ -1505,11 +1514,17 @@ def test_acceptance_v2_readiness_command_can_discover_outputs_evidence(
         "escape_hatch_report_path": str(escape_path),
         "planner_evidence_paths": [str(planner_path)],
         "context_evidence_paths": [str(context_path)],
+        "risk_register_paths": [str(risk_register_path)],
     }
     assert summary["r3_evidence"]["planner_evidence_count"] == 1
     assert summary["r3_evidence"]["skill_pack_count"] == 1
     assert summary["r3_evidence"]["context_evidence_count"] == 1
     assert summary["r3_evidence"]["available_context_count"] == 1
+    assert summary["risk_evidence"] == {
+        "risk_register_count": 1,
+        "risk_only_backend_ids": ["strayspark", "ue-mcp"],
+        "invalid_risk_register_gaps": [],
+    }
 
 
 def test_acceptance_v2_readiness_can_filter_to_enabled_backend(

@@ -28,6 +28,7 @@ This slice advances PRD-v2 R3 by turning G9-G11 into a repeatable local readines
   - `amara-local acceptance v2-readiness --output ... --backend-inventory ... --backend-parity-report ... --escape-hatch-report ...`
   - `amara-local acceptance v2-readiness --output ... --evidence-root ... --planner-evidence ... --context-evidence ...`
   - `--evidence-root` now discovers R3 planner evidence JSON and `amara_local.context_evidence` JSON in addition to G9-G11 artifacts, so collected planner/context side-channel evidence can be picked up without passing every path explicitly.
+  - `--evidence-root` also discovers backend risk registers with `register_type=amara_local.backend_risk_register`, so license/policy exclusions travel with the same evidence bundle.
   - Duplicate evidence paths are de-duplicated before pack evaluation, so older commands that combine `--evidence-root` with explicit `--planner-evidence` / `--context-evidence` do not double-count R3 adjunct evidence.
   - `amara-local acceptance v2-readiness --summary-output ...` writes the same compact JSON summary to disk for CI/artifact pickup.
   - `amara-local acceptance v2-readiness --fail-on-not-ready ...` returns process exit code `1` when the generated pack is `not_ready`, while still printing the JSON summary and writing the pack.

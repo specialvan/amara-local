@@ -13,6 +13,7 @@ Scope: PRD-v2 license and policy exclusion handling for community backends that 
 - Both may be used only for concept and policy review.
 - Neither can be selected through the backend router.
 - If either is passed as an enabled backend to V2 readiness with a supplied risk register, G9 becomes `partial`.
+- `acceptance v2-readiness --evidence-root <outputs>` now discovers backend risk registers automatically when a JSON file declares `register_type=amara_local.backend_risk_register`.
 
 ## Files Changed
 
@@ -45,6 +46,17 @@ Expected behavior:
 - Gap includes `strayspark is risk_only and cannot be enabled`.
 - The pack includes a `## V2 Backend Risk Register` section.
 
+Evidence-root behavior:
+
+```bash
+python -m amara_local.cli acceptance v2-readiness --output outputs/V2-readiness-pack-risk-root-smoke.md --evidence-root outputs
+```
+
+Expected behavior:
+
+- `discovered_evidence.risk_register_paths` includes `outputs/mcp-backends/risk-register.json`.
+- `risk_evidence.risk_only_backend_ids` includes `strayspark` and `ue-mcp`.
+
 ## Verification
 
 - `python -m pytest src/amara_local/tests/test_backend_risk_registry.py -q`
@@ -53,6 +65,10 @@ Expected behavior:
   - Result: `2 passed, 25 deselected`
 - `python -m pytest src/amara_local/tests/test_cli.py -q -k "risk_register"`
   - Result: `2 passed, 44 deselected`
+- `python -m pytest src/amara_local/tests/test_v2_readiness_pack.py::test_discover_v2_readiness_evidence_finds_outputs_artifacts -q`
+  - Result: `1 passed`
+- `python -m pytest src/amara_local/tests/test_cli.py::test_acceptance_v2_readiness_command_can_discover_outputs_evidence -q`
+  - Result: `1 passed`
 - `python -m pytest -q`
   - Result: `229 passed`
 

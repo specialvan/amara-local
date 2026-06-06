@@ -238,6 +238,10 @@ def discover_v2_readiness_evidence(
             json_paths,
             _is_r3_context_evidence,
         ),
+        "risk_register_paths": _matching_json_paths(
+            json_paths,
+            _is_backend_risk_register,
+        ),
     }
 
 
@@ -1362,6 +1366,10 @@ def _is_r3_planner_evidence(payload: dict[str, Any]) -> bool:
 
 def _is_r3_context_evidence(payload: dict[str, Any]) -> bool:
     return payload.get("evidence_type") == "amara_local.context_evidence"
+
+
+def _is_backend_risk_register(payload: dict[str, Any]) -> bool:
+    return payload.get("register_type") == "amara_local.backend_risk_register"
 
 
 def _is_official_backend_parity_report(report: dict[str, Any]) -> bool:
