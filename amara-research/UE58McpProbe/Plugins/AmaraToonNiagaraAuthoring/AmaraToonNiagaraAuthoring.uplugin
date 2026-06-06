@@ -1,0 +1,17 @@
+{
+  "FileVersion": 3,
+  "Version": 1,
+  "VersionName": "0.1.0",
+  "FriendlyName": "Amara Toon Niagara Authoring",
+  "Description": "Editor-only Niagara authoring bridge for Amara toon pipeline probes.",
+  "Category": "Amara",
+  "CanContainContent": false,
+  "EnabledByDefault": false,
+  "Modules": [
+    {
+      "Name": "AmaraToonNiagaraAuthoring",
+      "Type": "Editor",
+      "LoadingPhase": "Default"
+    }
+  ]
+}
