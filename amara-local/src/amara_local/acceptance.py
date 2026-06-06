@@ -822,7 +822,47 @@ def _seed_comparison_passed(evidence: dict[str, Any]) -> bool:
     if not evidence.get("exists"):
         return False
     payload = _load_json(Path(str(evidence.get("path") or "")))
-    return isinstance(payload, dict) and payload.get("status") == "passed"
+    if not isinstance(payload, dict):
+        return False
+    if payload.get("evidence_type") != "amara_local.v1_seed_comparison":
+        return False
+    if payload.get("status") != "passed":
+        return False
+
+    run_count = payload.get("run_count")
+    if not isinstance(run_count, int) or run_count < 2:
+        return False
+
+    matching = payload.get("matching")
+    if not isinstance(matching, dict):
+        return False
+    if matching.get("operation_plan") is not True:
+        return False
+    if matching.get("placements") is not True:
+        return False
+
+    runs = payload.get("runs")
+    if not isinstance(runs, list) or len(runs) != run_count:
+        return False
+    if any(not isinstance(run, dict) for run in runs):
+        return False
+    if [run.get("run_index") for run in runs] != list(range(1, run_count + 1)):
+        return False
+
+    operation_plan_hashes = {
+        str(run.get("operation_plan_hash") or "")
+        for run in runs
+    }
+    placement_hashes = {
+        str(run.get("placement_hash") or "")
+        for run in runs
+    }
+    return (
+        len(operation_plan_hashes) == 1
+        and "" not in operation_plan_hashes
+        and len(placement_hashes) == 1
+        and "" not in placement_hashes
+    )
 
 
 def _markdown(pack: dict[str, Any]) -> str:

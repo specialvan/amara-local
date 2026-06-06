@@ -73,6 +73,8 @@
 ### 缺口 2（🟡）：G7 缺两次 seed 对比证据文件
 solver 确定性有单测，但未生成「同 seed 两次 run 输出一致」的 acceptance 产物文件。
 
+Post-Opus return fix: V1 acceptance now rejects bare `{"status":"passed"}` seed JSON. G7 only passes structured `amara_local.v1_seed_comparison` evidence with at least two runs, true operation-plan/placement matching flags, and identical operation-plan plus placement hashes across runs.
+
 ### 缺口 3（🟡）：G3 检索为 fixture 级 embedding
 `embedder_local.py` 是确定性 local-hash 桥接，非真实 bge-m3/CLIP。形容词/风格查询真实命中质量未验证。V1 可接受（PRD 标注本地优先），标注为 V1.x 待升级。
 

@@ -40,7 +40,7 @@ Scope: `amara-local` V1 G1-G8 closure evidence after live UE5.8 MCP execute.
 - G3 retrieval now requires the retrieval demo JSON to include at least one asset result with a non-empty recommendation reason/rationale; an empty, bare-asset, or malformed file is `not_passed` and keeps the pack `not_ready`.
 - G4 knowledge now requires the KB query JSON to include at least one technique-card reference and the plan JSON to include technique provenance (`technique_refs` / `skill_packs` with source-style refs); missing or malformed evidence keeps the pack `not_ready`.
 - G6 quality now parses the evidence content: pytest evidence must show passed tests with no failed/error counts, and coverage evidence must include a percentage at or above 80%.
-- G7 reproducibility now requires the seed comparison JSON to report `status=passed`; a present but failed seed comparison is `not_passed` and keeps the pack `not_ready`.
+- G7 reproducibility now requires structured `amara_local.v1_seed_comparison` evidence: `status=passed`, at least two runs, true `matching.operation_plan` / `matching.placements`, and identical operation-plan and placement hashes across all runs. Bare `{"status":"passed"}` JSON or hash drift is `not_passed` and keeps the pack `not_ready`.
 - G8 resilience now validates blocker report content; an empty or success-like blocker file is `not_passed` unless it describes blocker/failure handling context.
 - `--summary-output <path>` writes the compact JSON summary to disk.
 - `--fail-on-not-ready` returns process exit code `1` when `overall_status != ready`.
@@ -65,11 +65,11 @@ Result: process exit code `0`, `overall_status=ready`, all G1-G8 gates passed, a
 Verification:
 
 - `python -m pytest src\amara_local\tests\test_amara_acceptance_pack.py src\amara_local\tests\test_cli.py -q`
-  - Result: `65 passed`
+  - Result: `77 passed`
 - `python -m pytest src\amara_local\tests -q`
-  - Result: `221 passed`
+  - Result: `250 passed`
 - `python -m pytest -q`
-  - Result: `221 passed`
+  - Result: `250 passed`
 
 ## Live Execute Summary
 

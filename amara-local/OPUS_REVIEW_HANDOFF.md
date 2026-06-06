@@ -59,5 +59,5 @@ Latest local full-suite evidence:
 
 ```text
 python -m pytest -q
-248 passed
+250 passed
 ```

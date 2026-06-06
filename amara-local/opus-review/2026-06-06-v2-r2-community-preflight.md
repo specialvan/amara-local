@@ -55,7 +55,7 @@ python -m pytest src/amara_local/tests/test_backend_inventory.py src/amara_local
 # 105 passed
 
 python -m pytest src/amara_local/tests -q
-# 248 passed
+# 250 passed
 
 @'
 import json
@@ -70,7 +70,7 @@ for path in ['outputs/mcp-backends/vibeue/inventory.json', 'outputs/mcp-backends
 # generated VibeUE and Monolith inventory JSON validated via jsonschema against amara-local's local backend inventory schema
 
 python -m pytest -q
-# 248 passed
+# 250 passed
 
 git diff --check
 # exit code 0, no output

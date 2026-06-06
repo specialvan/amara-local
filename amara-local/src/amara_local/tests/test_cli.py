@@ -228,6 +228,43 @@ def write_dry_run_report(path, plan_path):
     )
 
 
+def write_seed_comparison_passed(path):
+    path.write_text(
+        json.dumps(
+            {
+                "evidence_type": "amara_local.v1_seed_comparison",
+                "status": "passed",
+                "shot_id": "SHOT_AI_INK_IMPACT_001",
+                "seed": 42117,
+                "run_count": 2,
+                "matching": {
+                    "operation_plan": True,
+                    "placements": True,
+                },
+                "runs": [
+                    {
+                        "run_index": 1,
+                        "placement_hash": "sha256:placement",
+                        "operation_plan_hash": "sha256:plan",
+                        "placements": [],
+                        "writes": [],
+                        "operation_count": 1,
+                    },
+                    {
+                        "run_index": 2,
+                        "placement_hash": "sha256:placement",
+                        "operation_plan_hash": "sha256:plan",
+                        "placements": [],
+                        "writes": [],
+                        "operation_count": 1,
+                    },
+                ],
+            }
+        ),
+        encoding="utf-8",
+    )
+
+
 def make_catalog_file(tmp_path):
     catalog = [
         {
@@ -1031,7 +1068,7 @@ def test_acceptance_pack_command_accepts_dry_run_report_for_g2(tmp_path, capsys)
         encoding="utf-8",
     )
     write_dry_run_report(dry_run_report_path, plan_path)
-    seed_path.write_text('{"status":"passed"}', encoding="utf-8")
+    write_seed_comparison_passed(seed_path)
 
     exit_code = cli_module.main(
         [
@@ -1160,7 +1197,7 @@ def test_acceptance_pack_can_discover_v1_evidence_root(
         ),
         encoding="utf-8",
     )
-    seed_path.write_text('{"status":"passed"}', encoding="utf-8")
+    write_seed_comparison_passed(seed_path)
     write_dry_run_report(dry_run_report_path, plan_path)
     pack_path = tmp_path / "V1-acceptance-pack.md"
     summary_path = tmp_path / "V1-acceptance-summary.json"

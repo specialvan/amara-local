@@ -78,6 +78,43 @@ def write_dry_run_report(path, plan_path):
     )
 
 
+def write_seed_comparison_passed(path):
+    path.write_text(
+        json.dumps(
+            {
+                "evidence_type": "amara_local.v1_seed_comparison",
+                "status": "passed",
+                "shot_id": "SHOT_AI_INK_IMPACT_001",
+                "seed": 42117,
+                "run_count": 2,
+                "matching": {
+                    "operation_plan": True,
+                    "placements": True,
+                },
+                "runs": [
+                    {
+                        "run_index": 1,
+                        "placement_hash": "sha256:placement",
+                        "operation_plan_hash": "sha256:plan",
+                        "placements": [],
+                        "writes": [],
+                        "operation_count": 1,
+                    },
+                    {
+                        "run_index": 2,
+                        "placement_hash": "sha256:placement",
+                        "operation_plan_hash": "sha256:plan",
+                        "placements": [],
+                        "writes": [],
+                        "operation_count": 1,
+                    },
+                ],
+            }
+        ),
+        encoding="utf-8",
+    )
+
+
 def test_build_acceptance_pack_marks_live_gates_missing_without_live_evidence(tmp_path):
     manifest_path = tmp_path / "manifest.json"
     screenshot_path = tmp_path / "screenshots" / "shot-001.png"
@@ -162,7 +199,7 @@ def test_build_acceptance_pack_marks_evidence_passed_with_live_screenshot(tmp_pa
     kb_path.write_text('[{"card_id":"tutorial/ink"}]', encoding="utf-8")
     write_plan_with_technique_provenance(plan_path)
     write_dry_run_report(dry_run_report_path, plan_path)
-    seed_path.write_text('{"status":"passed"}', encoding="utf-8")
+    write_seed_comparison_passed(seed_path)
 
     pack = build_acceptance_pack(
         pytest_result="110 passed",
@@ -210,7 +247,7 @@ def test_build_acceptance_pack_requires_dry_run_report_for_g2(tmp_path):
     write_retrieval_result(retrieval_path)
     kb_path.write_text('[{"card_id":"tutorial/ink"}]', encoding="utf-8")
     write_plan_with_technique_provenance(plan_path)
-    seed_path.write_text('{"status":"passed"}', encoding="utf-8")
+    write_seed_comparison_passed(seed_path)
 
     pack = build_acceptance_pack(
         pytest_result="110 passed",
@@ -276,7 +313,7 @@ def test_build_acceptance_pack_rejects_invalid_dry_run_report_for_g2(tmp_path):
         ),
         encoding="utf-8",
     )
-    seed_path.write_text('{"status":"passed"}', encoding="utf-8")
+    write_seed_comparison_passed(seed_path)
 
     pack = build_acceptance_pack(
         pytest_result="110 passed",
@@ -322,7 +359,7 @@ def test_build_acceptance_pack_rejects_preview_manifest_as_live_evidence(tmp_pat
     blocker_path.write_text("# Blocker\n\nconnection reset", encoding="utf-8")
     write_retrieval_result(retrieval_path)
     kb_path.write_text('[{"card_id":"tutorial/ink"}]', encoding="utf-8")
-    seed_path.write_text('{"status":"passed"}', encoding="utf-8")
+    write_seed_comparison_passed(seed_path)
 
     pack = build_acceptance_pack(
         pytest_result="110 passed",
@@ -371,7 +408,7 @@ def test_build_acceptance_pack_rejects_live_manifest_without_screenshot_record(
     blocker_path.write_text("# Blocker\n\nconnection reset", encoding="utf-8")
     write_retrieval_result(retrieval_path)
     kb_path.write_text('[{"card_id":"tutorial/ink"}]', encoding="utf-8")
-    seed_path.write_text('{"status":"passed"}', encoding="utf-8")
+    write_seed_comparison_passed(seed_path)
 
     pack = build_acceptance_pack(
         pytest_result="110 passed",
@@ -450,6 +487,53 @@ def test_build_acceptance_pack_rejects_failed_seed_comparison(tmp_path):
     assert pack["summary"]["overall_status"] == "not_ready"
 
 
+def test_build_acceptance_pack_rejects_bare_passed_seed_comparison(tmp_path):
+    seed_path = tmp_path / "seed_compare.json"
+    seed_path.write_text('{"status":"passed"}', encoding="utf-8")
+
+    pack = build_acceptance_pack(seed_comparison_path=seed_path)
+
+    g7 = next(gate for gate in pack["gates"] if gate["gate"] == "G7 Reproducibility")
+    assert g7["status"] == "not_passed"
+    assert g7["gap"] == "seed comparison evidence did not pass"
+
+
+def test_build_acceptance_pack_rejects_seed_comparison_hash_mismatch(tmp_path):
+    seed_path = tmp_path / "seed_compare.json"
+    seed_path.write_text(
+        json.dumps(
+            {
+                "evidence_type": "amara_local.v1_seed_comparison",
+                "status": "passed",
+                "run_count": 2,
+                "matching": {
+                    "operation_plan": True,
+                    "placements": True,
+                },
+                "runs": [
+                    {
+                        "run_index": 1,
+                        "placement_hash": "sha256:placement",
+                        "operation_plan_hash": "sha256:plan-a",
+                    },
+                    {
+                        "run_index": 2,
+                        "placement_hash": "sha256:placement",
+                        "operation_plan_hash": "sha256:plan-b",
+                    },
+                ],
+            }
+        ),
+        encoding="utf-8",
+    )
+
+    pack = build_acceptance_pack(seed_comparison_path=seed_path)
+
+    g7 = next(gate for gate in pack["gates"] if gate["gate"] == "G7 Reproducibility")
+    assert g7["status"] == "not_passed"
+    assert g7["gap"] == "seed comparison evidence did not pass"
+
+
 def test_build_acceptance_pack_rejects_retrieval_evidence_without_asset_results(
     tmp_path,
 ):
@@ -476,7 +560,7 @@ def test_build_acceptance_pack_rejects_retrieval_evidence_without_asset_results(
     blocker_path.write_text("# Blocker\n\nconnection reset", encoding="utf-8")
     retrieval_path.write_text("[]", encoding="utf-8")
     kb_path.write_text('[{"card_id":"tutorial/ink"}]', encoding="utf-8")
-    seed_path.write_text('{"status":"passed"}', encoding="utf-8")
+    write_seed_comparison_passed(seed_path)
 
     pack = build_acceptance_pack(
         pytest_result="110 passed",
@@ -540,7 +624,7 @@ def test_build_acceptance_pack_rejects_kb_evidence_without_technique_cards(
     blocker_path.write_text("# Blocker\n\nconnection reset", encoding="utf-8")
     write_retrieval_result(retrieval_path)
     kb_path.write_text('[{"title":"Ink technique"}]', encoding="utf-8")
-    seed_path.write_text('{"status":"passed"}', encoding="utf-8")
+    write_seed_comparison_passed(seed_path)
 
     pack = build_acceptance_pack(
         pytest_result="110 passed",
@@ -666,7 +750,7 @@ def test_discover_acceptance_evidence_finds_v1_live_outputs(tmp_path):
     kb_path.write_text('[{"card_id":"tutorial/ink"}]', encoding="utf-8")
     write_plan_with_technique_provenance(plan_path)
     write_dry_run_report(dry_run_report_path, plan_path)
-    seed_path.write_text('{"status":"passed"}', encoding="utf-8")
+    write_seed_comparison_passed(seed_path)
 
     discovered = discover_acceptance_evidence(output_root)
 
@@ -687,6 +771,7 @@ def test_discover_acceptance_evidence_prefers_valid_gate_json_outputs(tmp_path):
     invalid_retrieval_path = output_root / "00_retrieval_demo_stale.json"
     invalid_kb_path = output_root / "00_kb_query_stale.json"
     invalid_seed_path = output_root / "00_seed_compare_stale.json"
+    bare_seed_path = output_root / "50_seed_compare_bare.json"
     valid_retrieval_path = output_root / "99_retrieval_demo_live.json"
     valid_kb_path = output_root / "99_kb_query_live.json"
     valid_seed_path = output_root / "99_seed_compare_live.json"
@@ -694,9 +779,10 @@ def test_discover_acceptance_evidence_prefers_valid_gate_json_outputs(tmp_path):
     invalid_retrieval_path.write_text("[]", encoding="utf-8")
     invalid_kb_path.write_text('[{"title":"Ink technique"}]', encoding="utf-8")
     invalid_seed_path.write_text('{"status":"failed"}', encoding="utf-8")
+    bare_seed_path.write_text('{"status":"passed"}', encoding="utf-8")
     write_retrieval_result(valid_retrieval_path)
     valid_kb_path.write_text('[{"card_id":"tutorial/ink"}]', encoding="utf-8")
-    valid_seed_path.write_text('{"status":"passed"}', encoding="utf-8")
+    write_seed_comparison_passed(valid_seed_path)
 
     discovered = discover_acceptance_evidence(output_root)
 
