@@ -489,6 +489,8 @@ def _gates(
     kb_passed = _kb_query_passed(evidence["kb_query"])
     plan_exists = evidence["plan"]["exists"]
     plan_passed = _plan_technique_provenance_passed(evidence["plan"])
+    plan_boundary_passed = _plan_boundary_passed(evidence["plan"])
+    unsafe_plan = plan_exists and not plan_boundary_passed
     dry_run_report_exists = evidence["dry_run_report"]["exists"]
     dry_run_report_passed = _dry_run_report_passed(evidence["dry_run_report"])
     seed_exists = evidence["seed_comparison"]["exists"]
@@ -520,11 +522,23 @@ def _gates(
     return [
         {
             "gate": "G1 Boundary",
-            "status": PASS if pytest_passed else (NOT_PASSED if pytest_result else MISSING),
-            "evidence": _text_or_missing(pytest_result),
+            "status": (
+                PASS
+                if pytest_passed and not unsafe_plan
+                else NOT_PASSED
+                if pytest_result or unsafe_plan
+                else MISSING
+            ),
+            "evidence": "; ".join(
+                item
+                for item in (pytest_result, evidence["plan"]["path"])
+                if item
+            ),
             "gap": (
                 ""
-                if pytest_passed
+                if pytest_passed and not unsafe_plan
+                else "plan boundary evidence did not pass"
+                if unsafe_plan
                 else "pytest evidence did not pass"
                 if pytest_result
                 else "scoped safety test evidence is required"
@@ -746,9 +760,18 @@ def _dry_run_report_payload_passed(payload: Any) -> bool:
         and payload.get("execute") is False
         and isinstance(planned_writes, list)
         and len(planned_writes) > 0
+        and _planned_writes_safe(planned_writes)
         and isinstance(operations, list)
         and len(operations) > 0
     )
+
+
+def _planned_writes_safe(planned_writes: list[Any]) -> bool:
+    try:
+        assert_plan_safe({"writes": planned_writes})
+    except (TypeError, ValueError):
+        return False
+    return True
 
 
 def _retrieval_demo_passed(evidence: dict[str, Any]) -> bool:
@@ -789,6 +812,19 @@ def _plan_technique_provenance_passed(evidence: dict[str, Any]) -> bool:
         and _technique_ref_has_provenance(str(pack.get("technique_ref") or ""))
         for pack in skill_packs
     )
+
+
+def _plan_boundary_passed(evidence: dict[str, Any]) -> bool:
+    if not evidence.get("exists"):
+        return False
+    payload = _load_json(Path(str(evidence.get("path") or "")))
+    if not isinstance(payload, dict):
+        return False
+    try:
+        assert_plan_safe(payload)
+    except (TypeError, ValueError):
+        return False
+    return True
 
 
 def _technique_ref_has_provenance(ref: str) -> bool:

@@ -46,6 +46,8 @@ Scope: `amara-local` V1 G1-G8 closure evidence after live UE5.8 MCP execute.
 - `--summary-output <path>` writes the compact JSON summary to disk.
 - `--fail-on-not-ready` returns process exit code `1` when `overall_status != ready`.
 - The command still prints JSON and writes the markdown pack before returning a nonzero code.
+- G1 boundary validates supplied plan writes with the same `/Game/AI_Drafts/` and `asserted_scope=True` checks used by execution planning.
+- G2 dry-run evidence validates `planned_writes` with the same boundary guard, so an unsafe dry-run report cannot satisfy live evidence.
 
 Smoke command:
 
@@ -66,11 +68,11 @@ Result: process exit code `0`, `overall_status=ready`, all G1-G8 gates passed, a
 Verification:
 
 - `python -m pytest src\amara_local\tests\test_amara_acceptance_pack.py src\amara_local\tests\test_cli.py -q`
-  - Result: `83 passed`
+  - Result: `85 passed`
 - `python -m pytest src\amara_local\tests -q`
-  - Result: `256 passed`
+  - Result: `258 passed`
 - `python -m pytest -q`
-  - Result: `256 passed`
+  - Result: `258 passed`
 
 ## Live Execute Summary
 

@@ -79,6 +79,8 @@ Post-Opus return fix: V1 G6 no longer passes on pytest and coverage text alone. 
 
 Post-Opus return fix: V1 G2/G5 live evidence now requires a blocker-free execute manifest (`blockers: []`). Evidence-root discovery prefers blocker-free execute manifests and binds screenshot evidence to the selected manifest, so blocked or stale execute traces cannot shadow the live proof.
 
+Post-Opus return fix: V1 G1 validates supplied plan write boundaries, and V1 G2 validates dry-run `planned_writes` with the same `/Game/AI_Drafts/` plus `asserted_scope=True` guard. Unsafe plan or dry-run write evidence remains `not_passed` even when pytest/coverage and live manifest evidence are otherwise green.
+
 Post-Opus return fix: V1 G8 blocker reports now require blocker status, concrete failure reason, tool or operation context, and argument/parameter context. Generic failure text such as `# Blocker` plus `connection reset` remains `not_passed`.
 
 ### 缺口 3（🟡）：G3 检索为 fixture 级 embedding
