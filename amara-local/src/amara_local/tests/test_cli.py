@@ -226,6 +226,24 @@ def write_escape_hatch_report(path):
 
 def write_dry_run_report(path, plan_path):
     path.parent.mkdir(parents=True, exist_ok=True)
+    manifest_path = dry_run_manifest_path_for(path)
+    manifest_path.write_text(
+        json.dumps(
+            {
+                "trace_id": "trace-dry",
+                "mode": "dry_run",
+                "plan_path": str(plan_path),
+                "writes": [
+                    {
+                        "path": "/Game/AI_Drafts/Reports/SHOT",
+                        "asserted_scope": True,
+                    }
+                ],
+                "blockers": [],
+            }
+        ),
+        encoding="utf-8",
+    )
     path.write_text(
         json.dumps(
             {
@@ -233,7 +251,7 @@ def write_dry_run_report(path, plan_path):
                 "status": "dry_run",
                 "execute": False,
                 "plan_path": str(plan_path),
-                "manifest_path": str(path.parent / "manifest.json"),
+                "manifest_path": str(manifest_path),
                 "planned_writes": [
                     {
                         "path": "/Game/AI_Drafts/Reports/SHOT",
@@ -253,6 +271,12 @@ def write_dry_run_report(path, plan_path):
         ),
         encoding="utf-8",
     )
+
+
+def dry_run_manifest_path_for(path):
+    if path.name == "report.json":
+        return path.parent / "manifest.json"
+    return path.with_name(f"{path.stem}.manifest.json")
 
 
 def write_seed_comparison_passed(path):

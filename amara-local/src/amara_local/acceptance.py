@@ -274,10 +274,7 @@ def discover_acceptance_evidence(
         ),
         "kb_query_path": kb_query_path,
         "plan_path": plan_path,
-        "dry_run_report_path": _first_matching_report(
-            reports,
-            _is_v1_dry_run_report,
-        ),
+        "dry_run_report_path": _first_v1_dry_run_report(reports),
         "seed_comparison_path": _first_valid_named_json(
             json_paths,
             ["seed_compare", "seed-comparison"],
@@ -804,11 +801,15 @@ def _manifest_screenshot_passed(evidence: dict[str, Any]) -> bool:
 def _dry_run_report_passed(evidence: dict[str, Any]) -> bool:
     if not evidence.get("exists"):
         return False
-    payload = _load_json(Path(str(evidence.get("path") or "")))
-    return _dry_run_report_payload_passed(payload)
+    report_path = Path(str(evidence.get("path") or ""))
+    payload = _load_json(report_path)
+    return _dry_run_report_payload_passed(payload, report_path)
 
 
-def _dry_run_report_payload_passed(payload: Any) -> bool:
+def _dry_run_report_payload_passed(
+    payload: Any,
+    report_path: Path | None = None,
+) -> bool:
     if not isinstance(payload, dict):
         return False
 
@@ -816,6 +817,8 @@ def _dry_run_report_payload_passed(payload: Any) -> bool:
     operations = payload.get("operations")
     manifest = payload.get("manifest")
     blockers = payload.get("blockers")
+    if not _dry_run_manifest_file_passed(payload, report_path):
+        return False
     if "manifest" in payload and manifest is not None and not isinstance(manifest, dict):
         return False
     if isinstance(manifest, dict) and manifest.get("mode") != "dry_run":
@@ -832,6 +835,50 @@ def _dry_run_report_payload_passed(payload: Any) -> bool:
         and isinstance(blockers, list)
         and len(blockers) == 0
     )
+
+
+def _dry_run_manifest_file_passed(
+    payload: dict[str, Any],
+    report_path: Path | None,
+) -> bool:
+    manifest_path_text = payload.get("manifest_path")
+    if not isinstance(manifest_path_text, str) or not manifest_path_text.strip():
+        return False
+
+    manifest_path = _resolve_dry_run_manifest_path(manifest_path_text, report_path)
+    if not manifest_path.exists() or not manifest_path.is_file():
+        return False
+
+    manifest = _load_json(manifest_path)
+    return (
+        isinstance(manifest, dict)
+        and manifest.get("mode") == "dry_run"
+        and _manifest_blocker_free(manifest)
+    )
+
+
+def _resolve_dry_run_manifest_path(
+    value: str,
+    report_path: Path | None,
+) -> Path:
+    path = Path(value)
+    if path.is_absolute():
+        return path
+
+    bases: list[Path] = []
+    if report_path is not None:
+        report_base = report_path.parent
+        bases.append(report_base)
+        bases.extend(report_base.parents)
+    bases.extend([Path.cwd(), Path.cwd().parent])
+
+    for base in _dedupe_paths(bases):
+        candidate = base / path
+        if candidate.exists():
+            return candidate
+    if path.exists():
+        return path
+    return (report_path.parent if report_path is not None else Path.cwd()) / path
 
 
 def _planned_writes_safe(planned_writes: list[Any]) -> bool:
@@ -1992,6 +2039,14 @@ def _first_matching_report(
     return None
 
 
+def _first_v1_dry_run_report(paths: list[Path]) -> Path | None:
+    for path in paths:
+        payload = _load_json(path)
+        if isinstance(payload, dict) and _is_v1_dry_run_report(payload, path):
+            return path
+    return None
+
+
 def _matching_json_paths(
     paths: list[Path],
     predicate: Any,
@@ -2004,8 +2059,14 @@ def _matching_json_paths(
     ]
 
 
-def _is_v1_dry_run_report(report: dict[str, Any]) -> bool:
-    return "backend_preview" not in report and _dry_run_report_payload_passed(report)
+def _is_v1_dry_run_report(
+    report: dict[str, Any],
+    report_path: Path | None = None,
+) -> bool:
+    return "backend_preview" not in report and _dry_run_report_payload_passed(
+        report,
+        report_path,
+    )
 
 
 def _is_r3_planner_evidence(payload: dict[str, Any]) -> bool:
