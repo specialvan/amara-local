@@ -62,7 +62,7 @@
 - 真实课程视频转录（SG3）仍 deferred。
 - 真实课程帧 OCR（SG4）仍 deferred。
 - narration + OCR + VLM 时间对齐的完整多模态卡（SG5）仍 not yet satisfied。
-- Houdini `.hip` 可信节点图导出仍待 hython/hou；无 hython 时的低置信度 best-effort 已能识别小型 gzip payload 并抽取文本 token。
+- Houdini `.hip` 可信节点图导出仍待 hython/hou；无 hython 时的低置信度 best-effort 已能识别小型 gzip payload 并抽取文本 token，且 parser metadata 已显式区分 `hython_status`、`trusted_node_graph_available` 与 `best_effort_confidence`。
 - UE asset registry / Niagara / 材质深度导出仍待 headless UE 或 MCP live 能力。
 
 ---
@@ -198,7 +198,7 @@ python -m study.cli video batch-acceptance-pack --summary <process_summary.json>
 
 - 继续轻量扩大 Moon / Ark / G 盘工程包 coverage。
 - 继续提高 `.uproject` 本地轻量解析的 asset registry 替代证据、config 关联与真实工程 coverage；插件 `Plugins/**/Source` 规则/源码文本扫描已补齐，仍不执行 C#、UE 或资产二进制读取。
-- 继续清理 Opus P1/P2 代码质量项，例如更清晰区分 Houdini best-effort confidence 与 hython availability。
+- 继续清理 Opus P1/P2 代码质量项；Houdini best-effort confidence 与 hython availability 已在 parser metadata 和 acceptance-pack summary 中拆分，后续可继续关注真实 hython/headless UE 能力补齐。
 - 如需扩大 Houdini 轻量路径，可复跑真实 `.hip/.hiplc/.hda` archive evidence，让新 gzip best-effort 字段进入 blocker/inspection 输出。
 
 需要用户显式授权后才能做的工作：

@@ -567,8 +567,13 @@ def _inspect_usd(path: Path) -> ProjectFileInspection:
 
 def _inspect_houdini(path: Path, *, hython_available: bool | None) -> ProjectFileInspection:
     has_hython = shutil.which("hython") is not None if hython_available is None else hython_available
-    metadata = _houdini_best_effort_metadata(path, hython_available=has_hython)
     if not has_hython:
+        metadata = _houdini_best_effort_metadata(
+            path,
+            hython_available=has_hython,
+            hython_status="unavailable",
+            trusted_node_graph_blocker="hython_unavailable",
+        )
         return ProjectFileInspection(
             path=path,
             project_type="houdini",
@@ -577,6 +582,12 @@ def _inspect_houdini(path: Path, *, hython_available: bool | None) -> ProjectFil
             metadata=metadata,
             blocker="hython is required for trustworthy Houdini .hip/.hda node graph extraction",
         )
+    metadata = _houdini_best_effort_metadata(
+        path,
+        hython_available=has_hython,
+        hython_status="available_unimplemented",
+        trusted_node_graph_blocker="hython_integration_unimplemented",
+    )
     return ProjectFileInspection(
         path=path,
         project_type="houdini",
@@ -591,6 +602,8 @@ def _houdini_best_effort_metadata(
     path: Path,
     *,
     hython_available: bool,
+    hython_status: str,
+    trusted_node_graph_blocker: str,
     max_scan_bytes: int = 2_000_000,
     max_decode_bytes: int = 20_000_000,
 ) -> dict[str, object]:
@@ -613,7 +626,11 @@ def _houdini_best_effort_metadata(
     return {
         "file_size": file_size,
         "hython_available": hython_available,
+        "hython_status": hython_status,
+        "trusted_node_graph_available": False,
+        "trusted_node_graph_blocker": trusted_node_graph_blocker,
         "inspection_confidence": "low",
+        "best_effort_confidence": "low",
         "best_effort_bytes_scanned": len(data),
         "best_effort_truncated": file_size > len(data),
         "best_effort_decoded_payloads": decoded_payloads,

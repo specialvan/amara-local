@@ -475,9 +475,20 @@ def _houdini_best_effort_summary(payload: Any) -> str:
         f"discovered={_number(payload, 'files_discovered')}, "
         f"sampled={_number(payload, 'files_sampled')}, "
         f"first_status={_string(first.get('status', 'missing'))}, "
-        f"confidence={_string(first.get('inspection_confidence', 'missing'))}, "
+        f"hython={_houdini_hython_status(first)}, "
+        f"trusted_graph={_string(first.get('trusted_node_graph_available', 'missing'))}, "
+        f"best_effort_confidence={_string(first.get('best_effort_confidence', first.get('inspection_confidence', 'missing')))}, "
         f"strings={_number(first, 'best_effort_strings_count')}"
     )
+
+
+def _houdini_hython_status(inspection: dict[str, Any]) -> str:
+    hython_status = inspection.get("hython_status")
+    if isinstance(hython_status, str) and hython_status:
+        return hython_status
+    if "hython_available" in inspection:
+        return "available" if bool(inspection.get("hython_available")) else "unavailable"
+    return "missing"
 
 
 def _string(value: Any) -> str:

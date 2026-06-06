@@ -496,11 +496,32 @@ def test_houdini_hip_parser_reports_blocker_without_hython(tmp_path):
     assert result.project_type == "houdini"
     assert result.tools == ["Houdini"]
     assert "hython" in result.blocker.lower()
+    assert result.metadata["hython_status"] == "unavailable"
+    assert result.metadata["trusted_node_graph_available"] is False
+    assert result.metadata["trusted_node_graph_blocker"] == "hython_unavailable"
     assert result.metadata["inspection_confidence"] == "low"
+    assert result.metadata["best_effort_confidence"] == "low"
     assert result.metadata["best_effort_bytes_scanned"] == hip_file.stat().st_size
     assert result.metadata["best_effort_truncated"] is False
     assert "/obj/water_attack" in result.metadata["best_effort_strings"]
     assert "popnet" in result.metadata["best_effort_strings"]
+
+
+def test_houdini_hip_parser_distinguishes_available_hython_from_best_effort_confidence(tmp_path):
+    hip_file = tmp_path / "scene_with_hython.hip"
+    hip_file.write_bytes(b"\x00/obj/impact\x00pyro_solver\x00")
+
+    result = inspect_project_file(hip_file, hython_available=True)
+
+    assert result.status == "blocked"
+    assert "not implemented" in result.blocker.lower()
+    assert result.metadata["hython_available"] is True
+    assert result.metadata["hython_status"] == "available_unimplemented"
+    assert result.metadata["trusted_node_graph_available"] is False
+    assert result.metadata["trusted_node_graph_blocker"] == "hython_integration_unimplemented"
+    assert result.metadata["inspection_confidence"] == "low"
+    assert result.metadata["best_effort_confidence"] == "low"
+    assert "/obj/impact" in result.metadata["best_effort_strings"]
 
 
 def test_houdini_hip_parser_extracts_strings_from_gzip_payload_without_hython(tmp_path):

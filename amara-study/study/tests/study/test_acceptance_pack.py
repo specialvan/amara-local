@@ -140,6 +140,10 @@ def test_acceptance_pack_cli_generates_sg_evidence_markdown(tmp_path, capsys):
                 "inspections": [
                     {
                         "status": "blocked",
+                        "hython_available": False,
+                        "hython_status": "unavailable",
+                        "trusted_node_graph_available": False,
+                        "best_effort_confidence": "low",
                         "inspection_confidence": "low",
                         "best_effort_strings_count": 42,
                     }
@@ -286,7 +290,10 @@ def test_acceptance_pack_cli_generates_sg_evidence_markdown(tmp_path, capsys):
     assert "Derived card refresh: refreshed=2/3, skipped=1" in markdown
     assert "UE config entries: 4" in markdown
     assert "UE asset type summary: audio=3, blueprint=1, texture=2" in markdown
-    assert "Houdini best-effort inspection: discovered=5, sampled=2, first_status=blocked, confidence=low, strings=42" in markdown
+    assert (
+        "Houdini best-effort inspection: discovered=5, sampled=2, first_status=blocked, "
+        "hython=unavailable, trusted_graph=False, best_effort_confidence=low, strings=42"
+    ) in markdown
     assert "map references: 1" in markdown
     assert "SG3 Transcription" in markdown
     assert "Status: deferred by user instruction." in markdown
