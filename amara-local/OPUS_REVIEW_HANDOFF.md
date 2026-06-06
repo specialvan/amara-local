@@ -27,7 +27,7 @@
 ## Current Review Focus
 
 - V1 live acceptance hardening: G1-G8 pack evidence discovery, plan/write-scope boundary checks, dry-run report to dry-run manifest link checks, dry-run/live manifest checks, blocker-free execute manifest checks, screenshot evidence bound to the selected manifest, G3 visual retrieval evidence, G4 KB-to-plan Study provenance linkage, G6 safety checklist evidence, structured G7 seed comparison, concrete G8 blocker details, and CI fail-on-not-ready behavior.
-- V2 R1 backend abstraction: official UE5.8 backend adapter, backend router, safety classification, G10 dry-run parity blocker/write-scope checks, and execute preflight blocking for unknown/escape-hatch/destructive tools.
+- V2 R1 backend abstraction: official UE5.8 backend adapter, backend router, safety classification, G10 dry-run parity blocker/write-scope checks, G10 backend-preview operation/tool/argument linkage checks, G10 backend-preview write-argument scope checks, G10 declared-vs-classified tool safety reconciliation, and execute preflight blocking for unknown/escape-hatch/destructive tools.
 - V2 R2 community preflight: VibeUE/Monolith inventory scaffolding remains read-only and blocked until loopback, disposable-copy, read-only manifest, and known safety-class evidence exist.
 - V2 R3 context/readiness: context evidence is a planner side channel only, planner context refs must be backed by supplied ContextEvidence and matching evidence paths when declared, Study-derived skill packs must carry Study provenance plus template/backend mappings, skill-pack `technique_ref` values must be linked through OperationPlan top-level `technique_refs`, blocked context or invalid planner adjunct evidence becomes a readiness policy gap, and G9-G11 readiness is generated as a repeatable artifact.
 - V2 license/risk governance: StraySpark and UE-MCP are registered as `risk_only`; they can be reviewed as concepts but cannot become code dependencies, enabled backends, or execute backends.
@@ -56,9 +56,9 @@ python -m pytest amara-local/src/amara_local/tests -q
 python -m pytest -q
 ```
 
-Latest local full-suite evidence:
+Latest repository full-suite evidence from `D:\workspace\ue5-niagara`:
 
 ```text
 python -m pytest -q
-270 passed
+453 passed
 ```

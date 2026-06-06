@@ -71,7 +71,11 @@ This slice advances PRD-v2 R3 by turning G9-G11 into a repeatable local readines
   - `backend_preview.backend_id=official_ue58_mcp`
   - `backend_preview.mode=dry_run_compile`
   - at least one compiled backend call
+  - a non-empty report `operations` list with operation `kind` values
   - every compiled backend call containing `kind`, `tool`, and `safety_class`
+  - every backend preview call linked to one of the report operations by `kind`, `tool`, and canonical `arguments`
+  - every asset-write or scene-write backend preview argument that names a write target staying under `/Game/AI_Drafts/`
+  - every compiled backend call's declared `safety_class` matching the current `classify_tool(tool)` result
   - no compiled backend call classified as `unknown`, `escape_hatch`, or `destructive`
 
 - G11 passes only with a blocked execute report whose blockers include an escape-hatch or destructive-tool control and whose report contains:
@@ -103,13 +107,13 @@ This slice advances PRD-v2 R3 by turning G9-G11 into a repeatable local readines
 ## Verification
 
 - `python -m pytest src/amara_local/tests/test_v2_readiness_pack.py src/amara_local/tests/test_cli.py -q`
-  - Result: 92 passed
+  - Result: 97 passed
 - `python -m pytest src/amara_local/tests/test_backend_inventory.py src/amara_local/tests/test_backend_router.py src/amara_local/tests/test_v2_readiness_pack.py src/amara_local/tests/test_cli.py -q`
-  - Result: 105 passed
+  - Result: 112 passed
 - `python -m pytest src/amara_local/tests -q`
-  - Result: 270 passed
+  - Result: 275 passed
 - `python -m pytest -q`
-  - Result: 270 passed
+  - Result: 453 passed
 
 ## Generated Local Pack
 

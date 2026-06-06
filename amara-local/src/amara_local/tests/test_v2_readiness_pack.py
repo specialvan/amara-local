@@ -82,16 +82,33 @@ def community_e3_inventory(backend_id, manifest_path=None):
 
 
 def official_parity_report():
+    create_folder_tool = "toolset_registry.toolsets.core.asset.AssetTools.create_folder"
     return {
         "status": "dry_run",
         "execute": False,
+        "planned_writes": [
+            {
+                "path": "/Game/AI_Drafts/Sequences/",
+                "asserted_scope": True,
+            }
+        ],
+        "operations": [
+            {
+                "kind": "ensure_folder",
+                "tool": create_folder_tool,
+                "arguments": {"path": "/Game/AI_Drafts/Sequences/"},
+                "write_path": "/Game/AI_Drafts/Sequences/",
+            }
+        ],
+        "blockers": [],
         "backend_preview": {
             "backend_id": "official_ue58_mcp",
             "mode": "dry_run_compile",
             "calls": [
                 {
                     "kind": "ensure_folder",
-                    "tool": "toolset_registry.toolsets.core.asset.AssetTools.create_folder",
+                    "tool": create_folder_tool,
+                    "arguments": {"path": "/Game/AI_Drafts/Sequences/"},
                     "safety_class": "asset_write",
                 }
             ],
@@ -330,6 +347,30 @@ def test_build_v2_readiness_pack_rejects_g10_unsafe_preview_safety_classes(
     assert "official backend preview includes unsafe safety classes" in g10["gap"]
 
 
+def test_build_v2_readiness_pack_rejects_g10_mislabeled_preview_tool_safety(
+    tmp_path,
+):
+    pack = build_pack_with_parity_report(
+        tmp_path,
+        official_parity_report_with_calls(
+            [
+                {
+                    "kind": "run_python",
+                    "tool": "execute_python_code",
+                    "safety_class": "read_only",
+                }
+            ]
+        ),
+    )
+
+    g10 = g10_gate(pack)
+    assert g10["status"] == "partial"
+    assert (
+        "official backend preview safety_class mismatch: "
+        "execute_python_code declared read_only but classifier returned escape_hatch"
+    ) in g10["gap"]
+
+
 def test_build_v2_readiness_pack_rejects_g10_report_with_blockers(tmp_path):
     report = official_parity_report()
     report["blockers"] = ["official backend dry-run compile failed"]
@@ -339,6 +380,68 @@ def test_build_v2_readiness_pack_rejects_g10_report_with_blockers(tmp_path):
     g10 = g10_gate(pack)
     assert g10["status"] == "partial"
     assert "official backend dry-run compile report contains blockers" in g10["gap"]
+
+
+def test_build_v2_readiness_pack_requires_g10_report_operations(tmp_path):
+    report = official_parity_report()
+    report.pop("operations")
+
+    pack = build_pack_with_parity_report(tmp_path, report)
+
+    g10 = g10_gate(pack)
+    assert g10["status"] == "partial"
+    assert "official backend dry-run compile operations are incomplete" in g10["gap"]
+
+
+def test_build_v2_readiness_pack_rejects_g10_preview_call_kind_without_operation(
+    tmp_path,
+):
+    report = official_parity_report_with_calls(
+        [
+            {
+                "kind": "create_sequence",
+                "tool": "animation_toolset.toolsets.sequencer.SequencerTools.create_level_sequence",
+                "arguments": {
+                    "package_path": "/Game/AI_Drafts/Sequences",
+                    "asset_name": "LS_SHOT",
+                },
+                "safety_class": "scene_write",
+            }
+        ]
+    )
+
+    pack = build_pack_with_parity_report(tmp_path, report)
+
+    g10 = g10_gate(pack)
+    assert g10["status"] == "partial"
+    assert (
+        "official backend preview call kinds are not linked to report operations: "
+        "create_sequence"
+    ) in g10["gap"]
+
+
+def test_build_v2_readiness_pack_rejects_g10_preview_call_argument_mismatch(
+    tmp_path,
+):
+    report = official_parity_report_with_calls(
+        [
+            {
+                "kind": "ensure_folder",
+                "tool": "toolset_registry.toolsets.core.asset.AssetTools.create_folder",
+                "arguments": {"path": "/Game/AI_Drafts/Niagara/"},
+                "safety_class": "asset_write",
+            }
+        ]
+    )
+
+    pack = build_pack_with_parity_report(tmp_path, report)
+
+    g10 = g10_gate(pack)
+    assert g10["status"] == "partial"
+    assert (
+        "official backend preview calls do not match report operations: ensure_folder"
+        in g10["gap"]
+    )
 
 
 def test_build_v2_readiness_pack_rejects_g10_unsafe_planned_writes(tmp_path):
@@ -356,6 +459,30 @@ def test_build_v2_readiness_pack_rejects_g10_unsafe_planned_writes(tmp_path):
     assert g10["status"] == "partial"
     assert (
         "official backend dry-run compile planned_writes are outside safe scope"
+        in g10["gap"]
+    )
+
+
+def test_build_v2_readiness_pack_rejects_g10_unsafe_preview_write_arguments(
+    tmp_path,
+):
+    report = official_parity_report_with_calls(
+        [
+            {
+                "kind": "ensure_folder",
+                "tool": "toolset_registry.toolsets.core.asset.AssetTools.create_folder",
+                "arguments": {"path": "/Game/Production/Sequences/"},
+                "safety_class": "asset_write",
+            }
+        ]
+    )
+
+    pack = build_pack_with_parity_report(tmp_path, report)
+
+    g10 = g10_gate(pack)
+    assert g10["status"] == "partial"
+    assert (
+        "official backend preview write arguments are outside safe scope"
         in g10["gap"]
     )
 

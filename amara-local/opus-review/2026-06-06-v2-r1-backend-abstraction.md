@@ -29,7 +29,7 @@ V2 R1 is implemented as an additive backend layer. V1 shot planning/apply behavi
 | V2-C3 backend inventory | Partial/pass for official backend | Official inventory now records `tool_safety_counts`, `classifies_read_write`, and normalized escape-hatch categories while keeping schema validation green. |
 | V2-C4 safety class | Pass for R1/R1.1 | Classification exists for read-only, scene-write, asset-write, destructive, escape-hatch, and unknown tools. Driver preflight blocks unknown, escape-hatch, and arbitrary destructive calls before loading toolsets. |
 | G9 backend inventory | Partial/pass for official backend | `official_ue58_mcp` has schema-valid read-only inventory with safety classification. VibeUE and Monolith E3 inventories remain R2 work. |
-| G10 backend parity | Pass for official backend | CLI dry-run and execute paths can use `--backend official_ue58_mcp`; dry-run compiles OperationPlan through the adapter without connecting to MCP, execute preserves the V1 operation result surface. Community execute backends are rejected. |
+| G10 backend parity | Pass for official backend | CLI dry-run and execute paths can use `--backend official_ue58_mcp`; dry-run compiles OperationPlan through the adapter without connecting to MCP, execute preserves the V1 operation result surface. Readiness now rejects incomplete operation evidence, backend-preview calls not linked to report operation kind/tool/arguments, unsafe backend-preview write arguments, compiled-call safety labels that do not match the current tool classifier, and community execute backends. |
 | G11 escape hatch control | Partial/pass for local driver | `execute_python_code` and similar tools classify as `escape_hatch` and are blocked before automatic execute. Arbitrary destructive tools are also blocked; generated rollback delete operations remain the controlled exception under draft-scope validation. |
 
 ## G10 Dry-Run Evidence
@@ -48,13 +48,13 @@ Artifact: `outputs/v2-g10-backend-dryrun/official-backend-dryrun-20260606/report
 
 ```bash
 python -m pytest src\amara_local\tests -q
-# 140 passed in 1.24s
+# 275 passed in 1.89s
 
 python -m pytest src\amara_local\tests --cov=amara_local --cov-report=term -q
-# 140 passed in 2.98s, TOTAL 91%
+# 275 passed in 4.37s, TOTAL 91%
 
 python -m pytest -q
-# 313 passed in 3.33s
+# 453 passed in 3.72s
 
 git diff --check
 # exit code 0, no output

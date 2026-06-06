@@ -14,6 +14,7 @@ from amara_local.backends.risk_registry import (
     risk_only_backend_ids,
     validate_backend_risk_register,
 )
+from amara_local.backends.types import classify_tool
 from amara_local.orchestrate.planner import build_operation_plan
 from amara_local.orchestrate.solver import compute_placement
 from amara_local.safety import assert_plan_safe
@@ -2106,6 +2107,19 @@ def _is_official_backend_parity_report(report: dict[str, Any]) -> bool:
 
 
 G10_UNSAFE_SAFETY_CLASSES = {"unknown", "escape_hatch", "destructive"}
+G10_WRITE_SAFETY_CLASSES = {"scene_write", "asset_write"}
+G10_WRITE_ARGUMENT_KEYS = {
+    "assetpath",
+    "asset_path",
+    "destination",
+    "destination_path",
+    "folder_path",
+    "output_path",
+    "package_path",
+    "path",
+    "target_path",
+    "write_path",
+}
 
 
 def _g10_backend_parity_gaps(report: Any) -> list[str]:
@@ -2117,6 +2131,7 @@ def _g10_backend_parity_gaps(report: Any) -> list[str]:
     gaps: list[str] = []
     blockers = report.get("blockers")
     planned_writes = report.get("planned_writes")
+    operations = report.get("operations")
 
     if "blockers" in report and (
         not isinstance(blockers, list) or len(blockers) > 0
@@ -2131,6 +2146,19 @@ def _g10_backend_parity_gaps(report: Any) -> list[str]:
             "official backend dry-run compile planned_writes are outside safe scope"
         )
 
+    operation_kinds: set[str] = set()
+    if not isinstance(operations, list) or not operations or any(
+        not isinstance(operation, dict) or not operation.get("kind")
+        for operation in operations
+    ):
+        gaps.append("official backend dry-run compile operations are incomplete")
+    else:
+        operation_kinds = {
+            str(operation.get("kind"))
+            for operation in operations
+            if isinstance(operation, dict) and operation.get("kind")
+        }
+
     if any(
         not isinstance(call, dict)
         or not call.get("kind")
@@ -2140,6 +2168,39 @@ def _g10_backend_parity_gaps(report: Any) -> list[str]:
     ):
         gaps.append(
             "official backend preview calls must include kind, tool, and safety_class"
+        )
+
+    unlinked_call_kinds = sorted(
+        {
+            str(call.get("kind"))
+            for call in calls
+            if operation_kinds
+            and isinstance(call, dict)
+            and call.get("kind")
+            and str(call.get("kind")) not in operation_kinds
+        }
+    )
+    if unlinked_call_kinds:
+        gaps.append(
+            "official backend preview call kinds are not linked to report operations: "
+            + ", ".join(unlinked_call_kinds)
+        )
+
+    operation_signatures = _g10_operation_signatures(operations)
+    mismatched_call_kinds = sorted(
+        {
+            str(call.get("kind"))
+            for call in calls
+            if operation_kinds
+            and isinstance(call, dict)
+            and call.get("kind")
+            and _g10_call_signature(call) not in operation_signatures
+        }
+    )
+    if mismatched_call_kinds:
+        gaps.append(
+            "official backend preview calls do not match report operations: "
+            + ", ".join(mismatched_call_kinds)
         )
 
     unsafe_safety_classes = sorted(
@@ -2156,7 +2217,75 @@ def _g10_backend_parity_gaps(report: Any) -> list[str]:
             + ", ".join(unsafe_safety_classes)
         )
 
+    safety_mismatches = []
+    for call in calls:
+        if (
+            not isinstance(call, dict)
+            or not call.get("tool")
+            or not call.get("safety_class")
+        ):
+            continue
+        tool = str(call.get("tool"))
+        declared = str(call.get("safety_class"))
+        classified = classify_tool(tool).value
+        if declared != classified:
+            safety_mismatches.append((tool, declared, classified))
+    if safety_mismatches:
+        gaps.extend(
+            "official backend preview safety_class mismatch: "
+            f"{tool} declared {declared} but classifier returned {classified}"
+            for tool, declared, classified in safety_mismatches
+        )
+
+    preview_write_paths = [
+        path
+        for call in calls
+        if isinstance(call, dict)
+        and str(call.get("safety_class") or "") in G10_WRITE_SAFETY_CLASSES
+        for path in _iter_g10_preview_write_argument_paths(call.get("arguments"))
+    ]
+    if preview_write_paths and not _planned_writes_safe(
+        [{"path": path, "asserted_scope": True} for path in preview_write_paths]
+    ):
+        gaps.append("official backend preview write arguments are outside safe scope")
+
     return gaps
+
+
+def _g10_operation_signatures(operations: Any) -> set[tuple[str, str, str]]:
+    if not isinstance(operations, list):
+        return set()
+    return {
+        _g10_call_signature(operation)
+        for operation in operations
+        if isinstance(operation, dict)
+    }
+
+
+def _g10_call_signature(call: dict[str, Any]) -> tuple[str, str, str]:
+    return (
+        str(call.get("kind") or ""),
+        str(call.get("tool") or ""),
+        _stable_hash(call.get("arguments") or {}),
+    )
+
+
+def _iter_g10_preview_write_argument_paths(value: Any) -> Iterable[str]:
+    if isinstance(value, dict):
+        for key, item in value.items():
+            normalized_key = str(key).lower()
+            if (
+                normalized_key in G10_WRITE_ARGUMENT_KEYS
+                and isinstance(item, str)
+                and item.startswith("/Game/")
+            ):
+                yield item
+            yield from _iter_g10_preview_write_argument_paths(item)
+        return
+
+    if isinstance(value, list | tuple):
+        for item in value:
+            yield from _iter_g10_preview_write_argument_paths(item)
 
 
 def _is_escape_hatch_blocker_report(report: dict[str, Any]) -> bool:
