@@ -688,6 +688,11 @@ def check_ue_texture_material_adherence_report_data(report: dict) -> None:
         transparent_pixels = metadata.get("transparent_pixels")
         if not isinstance(transparent_pixels, int) or transparent_pixels <= 0:
             fail("UE texture material adherence lacks transparent source pixels")
+        if metadata != source_output.get("image_metadata", {}):
+            fail(
+                "UE texture material adherence source image metadata mismatch: "
+                f"{binding_id}"
+            )
         checks = binding.get("adherence_checks", {})
         for check_name in [
             "source_hash_matches_report",

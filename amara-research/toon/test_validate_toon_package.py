@@ -251,6 +251,17 @@ def test_texture_material_adherence_report_rejects_missing_source_transparency(
         check(report)
 
 
+def test_texture_material_adherence_report_rejects_source_metadata_mismatch(
+    tmp_path: Path,
+) -> None:
+    check = _texture_material_adherence_validator()
+    report = _texture_material_adherence_report_for(tmp_path)
+    report["material_bindings"][0]["source_image_metadata"]["transparent_pixels"] = 2
+
+    with pytest.raises(SystemExit, match="source image metadata mismatch"):
+        check(report)
+
+
 def test_texture_material_adherence_report_rejects_ue_binding_overclaim(
     tmp_path: Path,
 ) -> None:

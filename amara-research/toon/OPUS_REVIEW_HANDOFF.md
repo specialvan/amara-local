@@ -50,6 +50,7 @@ python -m json.tool toon/vfx_candidate_registry.seed.json
 
 - S20 texture-source validation now requires `transparent_pixels` plus consistent alpha pixel totals in PNG metadata, so source PNG/hash evidence cannot drop alpha coverage silently.
 - Added a data-level S21 validator for future texture/material adherence manifests. It accepts only outside-Unreal, project-owned source/hash, planned material binding evidence.
+- S21 material bindings must mirror the matched source output `image_metadata`; binding-level alpha coverage cannot drift from the source PNG/hash record.
 - The S21 validator rejects transparent-source loss, UE Texture2D import overclaims, and UE material-binding overclaims.
 - This is validation hardening only. The current package still does not claim UE Texture2D import, material instance binding, rendered-frame quality, or final toon compositing.
 
