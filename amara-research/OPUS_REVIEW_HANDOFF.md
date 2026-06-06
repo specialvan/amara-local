@@ -33,6 +33,7 @@ For the Opus follow-up response, read:
 
 1. `../claude-review/amara-research-toon/2026-06-06/opus-review-toon-research-package.md`
 2. `../claude-review/amara-research-toon/2026-06-06/opus-review-toon-research-package-response.md`
+3. `toon/reviews/opus/2026-06-06-toon-review-closure.md`
 
 ## Verification
 

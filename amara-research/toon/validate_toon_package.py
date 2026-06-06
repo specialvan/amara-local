@@ -246,6 +246,10 @@ def normalize_markdown_local_link_target(raw_target: str) -> str | None:
     return unquote(target)
 
 
+def markdown_link_validation_root() -> Path:
+    return ROOT.parent
+
+
 def check_markdown_local_links(root: Path = ROOT) -> None:
     broken: list[str] = []
     checked = 0
@@ -1336,7 +1340,7 @@ def main() -> int:
     ids = source_ids()
     check_claim_evidence_ids(ids)
     check_candidate_source_ids(ids)
-    check_markdown_local_links()
+    check_markdown_local_links(markdown_link_validation_root())
     check_documented_output_hashes()
     check_documented_sha256_values_are_registered()
     check_coverage()

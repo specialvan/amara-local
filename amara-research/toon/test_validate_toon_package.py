@@ -118,3 +118,10 @@ def test_markdown_local_link_check_rejects_missing_relative_target(tmp_path: Pat
 
     with pytest.raises(SystemExit, match="broken markdown local links"):
         validator.check_markdown_local_links(root=tmp_path)
+
+
+def test_markdown_link_validation_root_includes_research_handoff() -> None:
+    validation_root = validator.markdown_link_validation_root()
+
+    assert validation_root == validator.ROOT.parent
+    assert (validation_root / "OPUS_REVIEW_HANDOFF.md").is_file()
