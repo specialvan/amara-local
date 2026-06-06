@@ -41,6 +41,7 @@ This slice advances PRD-v2 FR-V2-6 / V2-C7:
 - V2 readiness adjunct summary
   - `build_v2_readiness_pack()` now derives `r3.summary` for planner/context side-channel evidence.
   - The summary records available and blocked context evidence counts, blocked source ids, blocker text, and any context source that incorrectly marks itself as an operation-plan dependency or execute path.
+  - If any context source marks itself as an operation-plan dependency or execute path, V2 readiness emits policy gaps and keeps `overall_status=not_ready`.
   - The CLI returns this same object as `r3_evidence`, and markdown shows blocked context evidence counts plus blocker text above the R3 evidence table.
   - `acceptance v2-readiness --evidence-root <outputs>` discovers R3 planner evidence and `amara_local.context_evidence` JSON automatically, using narrow predicates so unrelated runtime JSON is not treated as planner/context evidence.
   - Duplicate discovered/explicit planner and context paths are de-duplicated before summary counts are computed.
@@ -57,9 +58,9 @@ This slice advances PRD-v2 FR-V2-6 / V2-C7:
 - `python -m pytest src/amara_local/tests/test_context_refs.py src/amara_local/tests/test_context_evidence.py src/amara_local/tests/test_planner.py src/amara_local/tests/test_cli.py src/amara_local/tests/test_v2_readiness_pack.py -q`
   - Result: 85 passed
 - `python -m pytest src/amara_local/tests -q`
-  - Result: 221 passed
+  - Result: 235 passed
 - `python -m pytest -q`
-  - Result: 221 passed
+  - Result: 235 passed
 
 ## Remaining R3 Work
 

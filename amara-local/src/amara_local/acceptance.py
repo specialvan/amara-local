@@ -155,13 +155,18 @@ def build_v2_readiness_pack(
         risk_register_paths=risk_register_paths,
     )
     gates = _v2_gates(evidence)
+    policy_gaps = _v2_policy_gaps(evidence)
     summary = {
         "overall_status": (
-            "ready" if all(gate["status"] == PASS for gate in gates) else "not_ready"
+            "ready"
+            if all(gate["status"] == PASS for gate in gates) and not policy_gaps
+            else "not_ready"
         ),
         "passed_gates": sum(1 for gate in gates if gate["status"] == PASS),
         "total_gates": len(gates),
     }
+    if policy_gaps:
+        summary["policy_gaps"] = policy_gaps
     pack = {
         "pack_type": "amara_local.v2_readiness_pack",
         "summary": summary,
@@ -1334,6 +1339,26 @@ def _v2_gates(evidence: dict[str, Any]) -> list[dict[str, str]]:
     ]
 
 
+def _v2_policy_gaps(evidence: dict[str, Any]) -> list[str]:
+    r3_summary = (
+        evidence.get("r3", {}).get("summary", {})
+        if isinstance(evidence.get("r3"), dict)
+        else {}
+    )
+    return [
+        *[
+            f"context evidence entered OperationPlan dependency: {source}"
+            for source in _string_list(
+                r3_summary.get("operation_plan_dependency_sources")
+            )
+        ],
+        *[
+            f"context evidence entered execute path: {source}"
+            for source in _string_list(r3_summary.get("execute_path_sources"))
+        ],
+    ]
+
+
 def _first_matching_report(
     paths: list[Path],
     predicate: Any,
@@ -1733,6 +1758,16 @@ def _v2_markdown(pack: dict[str, Any]) -> str:
                 evidence=gate["evidence"],
                 gap=gate["gap"],
             )
+        )
+    policy_gaps = _string_list(pack["summary"].get("policy_gaps"))
+    if policy_gaps:
+        lines.extend(
+            [
+                "",
+                "## Policy Gaps",
+                "",
+                *[f"- {gap}" for gap in policy_gaps],
+            ]
         )
     lines.extend(_v2_r3_markdown_lines(pack["evidence"].get("r3", {})))
     lines.extend(_v2_risk_markdown_lines(pack["evidence"].get("risk", {})))

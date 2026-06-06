@@ -705,6 +705,49 @@ def test_build_v2_readiness_pack_summarizes_blocked_context_evidence(tmp_path):
     assert "unreal_api_mcp context payload is required" in pack["markdown"]
 
 
+def test_build_v2_readiness_pack_blocks_context_policy_violations(tmp_path):
+    context_path = write_json(
+        tmp_path / "context" / "unsafe_context.json",
+        {
+            "evidence_type": "amara_local.context_evidence",
+            "source_id": "unreal_api_mcp",
+            "status": "available",
+            "operation_plan_dependency": True,
+            "execute_path": True,
+            "payload": {"symbol": "CreateNiagaraSystem"},
+            "blockers": [],
+        },
+    )
+
+    pack = build_v2_readiness_pack(
+        backend_inventory_paths=[
+            write_json(tmp_path / "inventory.json", official_inventory())
+        ],
+        backend_parity_report_path=write_json(
+            tmp_path / "parity.json",
+            official_parity_report(),
+        ),
+        escape_hatch_report_path=write_escape_hatch_report(
+            tmp_path / "escape.json",
+        ),
+        context_evidence_paths=[context_path],
+    )
+
+    assert pack["summary"]["overall_status"] == "not_ready"
+    assert pack["summary"]["policy_gaps"] == [
+        "context evidence entered OperationPlan dependency: unreal_api_mcp",
+        "context evidence entered execute path: unreal_api_mcp",
+    ]
+    assert pack["evidence"]["r3"]["summary"]["operation_plan_dependency_sources"] == [
+        "unreal_api_mcp"
+    ]
+    assert pack["evidence"]["r3"]["summary"]["execute_path_sources"] == [
+        "unreal_api_mcp"
+    ]
+    assert "## Policy Gaps" in pack["markdown"]
+    assert "context evidence entered execute path: unreal_api_mcp" in pack["markdown"]
+
+
 def test_build_v2_readiness_pack_marks_blocked_community_inventory_partial(tmp_path):
     official_path = write_json(
         tmp_path / "official" / "inventory.json",

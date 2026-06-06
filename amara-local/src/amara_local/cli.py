@@ -567,6 +567,8 @@ def _acceptance_v2_readiness(args: argparse.Namespace) -> dict[str, Any]:
         )
     if risk_register_paths:
         summary["risk_evidence"] = dict(pack["evidence"]["risk"]["summary"])
+    if pack["summary"].get("policy_gaps"):
+        summary["policy_gaps"] = list(pack["summary"]["policy_gaps"])
     if args.summary_output:
         summary["summary_output_path"] = str(Path(args.summary_output))
         _write_json(Path(args.summary_output), summary)
