@@ -17,6 +17,7 @@ The CLI exposes this only as an explicit local fixture path: `--community-protoc
 | Area | Files |
 | --- | --- |
 | Shared preflight | `src/amara_local/backends/preflight.py` |
+| Inventory schema | `src/amara_local/backends/backend_inventory.schema.json`, `src/amara_local/backends/inventory_schema.py` |
 | VibeUE candidate | `src/amara_local/backends/vibeue.py` |
 | Monolith candidate | `src/amara_local/backends/monolith.py` |
 | CLI | `src/amara_local/cli.py` |
@@ -51,24 +52,25 @@ python -m pytest src\amara_local\tests\test_cli.py -q -k "backend_inventory_comm
 # 5 passed
 
 python -m pytest src/amara_local/tests/test_backend_inventory.py src/amara_local/tests/test_backend_router.py src/amara_local/tests/test_v2_readiness_pack.py src/amara_local/tests/test_cli.py -q
-# 83 passed
+# 105 passed
 
 python -m pytest src/amara_local/tests -q
-# 221 passed
+# 248 passed
 
 @'
 import json
 from pathlib import Path
 import jsonschema
-schema = json.loads(Path('../amara-research/backend_inventory.schema.json').read_text(encoding='utf-8'))
+from amara_local.backends.inventory_schema import load_backend_inventory_schema
+schema = load_backend_inventory_schema()
 for path in ['outputs/mcp-backends/vibeue/inventory.json', 'outputs/mcp-backends/monolith/inventory.json']:
     jsonschema.validate(json.loads(Path(path).read_text(encoding='utf-8')), schema)
     print(f'valid {path}')
 '@ | python -
-# generated VibeUE and Monolith inventory JSON validated via jsonschema against amara-research/backend_inventory.schema.json
+# generated VibeUE and Monolith inventory JSON validated via jsonschema against amara-local's local backend inventory schema
 
 python -m pytest -q
-# 221 passed
+# 248 passed
 
 git diff --check
 # exit code 0, no output

@@ -77,7 +77,9 @@ solver 确定性有单测，但未生成「同 seed 两次 run 输出一致」�
 `embedder_local.py` 是确定性 local-hash 桥接，非真实 bge-m3/CLIP。形容词/风格查询真实命中质量未验证。V1 可接受（PRD 标注本地优先），标注为 V1.x 待升级。
 
 ### 缺口 4（🔧 工程脆弱点·三工程拆分引入）
-`test_backend_inventory.py` 用相对路径 `amara-research/backend_inventory.schema.json` 读跨包文件：从 **repo 根**跑全绿（117 passed），从 **`amara-local/` 目录**跑则 `FileNotFoundError` 挂 1 个。拆三包后产生 cwd 耦合，建议改为相对脚本定位（`Path(__file__)` 锚定）而非依赖 cwd。
+`test_backend_inventory.py` 曾用相对路径 `amara-research/backend_inventory.schema.json` 读跨包文件：从 **repo 根**跑全绿（117 passed），从 **`amara-local/` 目录**跑则 `FileNotFoundError` 挂 1 个。拆三包后产生 cwd 耦合。
+
+Post-Opus return fix: backend inventory schema is now vendored under `src/amara_local/backends/backend_inventory.schema.json` and loaded through `amara_local.backends.inventory_schema`, so current `amara-local` tests no longer depend on `../amara-research` dirty schema state.
 
 ---
 

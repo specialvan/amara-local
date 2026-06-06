@@ -29,15 +29,24 @@
 - V1 live acceptance hardening: G1-G8 pack evidence discovery, dry-run/live manifest checks, screenshot evidence, and CI fail-on-not-ready behavior.
 - V2 R1 backend abstraction: official UE5.8 backend adapter, backend router, safety classification, and execute preflight blocking for unknown/escape-hatch/destructive tools.
 - V2 R2 community preflight: VibeUE/Monolith inventory scaffolding remains read-only and blocked until loopback, disposable-copy, read-only manifest, and known safety-class evidence exist.
-- V2 R3 context/readiness: context evidence is a planner side channel only, planner context refs must be backed by supplied ContextEvidence and matching evidence paths when declared, Study-derived skill packs must carry Study provenance plus template/backend mappings, blocked context or invalid planner adjunct evidence becomes a readiness policy gap, and G9-G11 readiness is generated as a repeatable artifact.
+- V2 R3 context/readiness: context evidence is a planner side channel only, planner context refs must be backed by supplied ContextEvidence and matching evidence paths when declared, Study-derived skill packs must carry Study provenance plus template/backend mappings, skill-pack `technique_ref` values must be linked through OperationPlan top-level `technique_refs`, blocked context or invalid planner adjunct evidence becomes a readiness policy gap, and G9-G11 readiness is generated as a repeatable artifact.
 - V2 license/risk governance: StraySpark and UE-MCP are registered as `risk_only`; they can be reviewed as concepts but cannot become code dependencies, enabled backends, or execute backends.
 
 ## Non-Scope For This Review
 
 - Dirty runtime/project files under `../amara-research` are not part of the `amara-local` review or commits.
+- `amara-local` backend inventory validation uses the local schema copy at `src/amara_local/backends/backend_inventory.schema.json`; the dirty `../amara-research/backend_inventory.schema.json` file is not required for tests.
 - VibeUE and Monolith are not execute-routable backends.
 - StraySpark and UE-MCP are not code dependencies and are not execute-routable backends.
 - Dangerous tool approval artifacts are audit records only; they do not bypass automatic execute blocking.
+
+## Opus Return Closure
+
+Opus commit `f77996c` added a review report only and rejected the prior engineering state as NOT-READY. The three blocking items are now closed in `amara-local`:
+
+- B1/B2: R3 skill-pack `technique_ref` closure is implemented end to end. `build_operation_plan()` promotes skill-pack `technique_ref` values into top-level `technique_refs` with order-preserving de-duplication, and V2 readiness blocks externally supplied planner evidence when a skill pack is not linked to OperationPlan `technique_refs`.
+- B3: backend inventory schema validation no longer depends on the out-of-scope `../amara-research` dirty schema; tests load the local `amara_local.backends` schema copy.
+- Verification was rerun from `D:\workspace\ue5-niagara\amara-local` after these fixes.
 
 ## Verification
 
@@ -50,5 +59,5 @@ Latest local full-suite evidence:
 
 ```text
 python -m pytest -q
-244 passed
+248 passed
 ```

@@ -37,6 +37,7 @@ This slice advances PRD-v2 R3 by turning G9-G11 into a repeatable local readines
 
 - R3 adjunct evidence summary
   - Summarizes planner-side `skill_packs` and `context_refs` without making them formal G9-G11 gates.
+  - Records OperationPlan top-level `technique_refs` in planner evidence and treats each skill-pack `technique_ref` as linked evidence, not an untracked side channel.
   - Summarizes context evidence source status, blockers, and execute-path separation.
   - Summarizes explicit backend risk registers without making them formal G9-G11 gates.
   - Adds a compact `r3.summary` object and CLI `r3_evidence` summary with planner count, skill-pack count, context-ref count, available/blocked context evidence counts, blocked context sources, context blockers, skill-pack policy gaps, context-ref policy gaps, and any context source that incorrectly entered operation-plan dependency or execute-path mode.
@@ -89,6 +90,7 @@ This slice advances PRD-v2 R3 by turning G9-G11 into a repeatable local readines
   - any planner skill pack lacks `provenance.kind=study.technique_card`
   - any planner skill pack lacks template candidates
   - any planner skill pack lacks backend capability mapping
+  - any planner skill pack declares a `technique_ref` that is missing from OperationPlan top-level `technique_refs`
   - any planner context ref names a source without supplied ContextEvidence
   - any planner context ref declares an `evidence_path` that is not supplied in the readiness pack
   - any planner context ref reports `status=blocked`
@@ -99,13 +101,13 @@ This slice advances PRD-v2 R3 by turning G9-G11 into a repeatable local readines
 ## Verification
 
 - `python -m pytest src/amara_local/tests/test_v2_readiness_pack.py src/amara_local/tests/test_cli.py -q`
-  - Result: 88 passed
+  - Result: 90 passed
 - `python -m pytest src/amara_local/tests/test_backend_inventory.py src/amara_local/tests/test_backend_router.py src/amara_local/tests/test_v2_readiness_pack.py src/amara_local/tests/test_cli.py -q`
-  - Result: 102 passed
+  - Result: 105 passed
 - `python -m pytest src/amara_local/tests -q`
-  - Result: 244 passed
+  - Result: 248 passed
 - `python -m pytest -q`
-  - Result: 244 passed
+  - Result: 248 passed
 
 ## Generated Local Pack
 
