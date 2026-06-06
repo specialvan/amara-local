@@ -152,6 +152,35 @@ def test_build_operation_plan_returns_safe_dry_run_plan():
     }
 
 
+def test_build_operation_plan_promotes_skill_pack_technique_refs():
+    skill_packs = [
+        {
+            "pack_id": "study.video.Ink_Burst.abc123",
+            "card_id": "video/Ink_Burst/abc123",
+            "technique_ref": "fx.ink_burst@tutorial_03#12:40",
+        },
+        {
+            "pack_id": "study.video.Camera_Push.def456",
+            "card_id": "video/Camera_Push/def456",
+            "technique_ref": "camera.push_in@tutorial_02#00:03:10",
+        },
+    ]
+
+    plan = build_operation_plan(
+        make_shot_spec(
+            technique_refs=["fx.hand_authored@existing#00:01:00"],
+            skill_packs=skill_packs,
+        ),
+        placement_positions=[(100.0, 200.0, 0.0)],
+    )
+
+    assert plan["technique_refs"] == [
+        "fx.hand_authored@existing#00:01:00",
+        "fx.ink_burst@tutorial_03#12:40",
+        "camera.push_in@tutorial_02#00:03:10",
+    ]
+
+
 def test_build_operation_plan_rejects_absolute_position_in_shot_spec():
     shot_spec = make_shot_spec(
         placements=[

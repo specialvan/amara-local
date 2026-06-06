@@ -33,6 +33,8 @@ def build_operation_plan(
     niagara_path = f"{write_scope}Niagara/NS_{_slug(shot_id)}"
     report_path = f"{write_scope}Reports/{_slug(shot_id)}"
 
+    skill_packs = list(shot_spec.get("skill_packs") or [])
+
     plan = {
         "plan_type": "amara_local.operation_plan",
         "mode": "dry_run",
@@ -46,8 +48,11 @@ def build_operation_plan(
             {"path": report_path, "asserted_scope": True},
         ],
         "placements": _planned_placements(placements, placement_positions),
-        "technique_refs": list(shot_spec.get("technique_refs") or []),
-        "skill_packs": list(shot_spec.get("skill_packs") or []),
+        "technique_refs": _operation_plan_technique_refs(
+            shot_spec,
+            skill_packs,
+        ),
+        "skill_packs": skill_packs,
         "context_refs": list(shot_spec.get("context_refs") or []),
         "operations": [
             _ensure_folder_operation(f"{write_scope}Sequences/"),
@@ -94,6 +99,23 @@ def _read_refs(shot_spec: dict[str, Any]) -> list[str]:
         if isinstance(value, str) and value.startswith("/Game/"):
             refs.append(value)
     return refs
+
+
+def _operation_plan_technique_refs(
+    shot_spec: dict[str, Any],
+    skill_packs: list[Any],
+) -> list[str]:
+    refs: list[str] = []
+    for value in shot_spec.get("technique_refs") or []:
+        if isinstance(value, str) and value:
+            refs.append(value)
+    for pack in skill_packs:
+        if not isinstance(pack, dict):
+            continue
+        value = pack.get("technique_ref")
+        if isinstance(value, str) and value:
+            refs.append(value)
+    return list(dict.fromkeys(refs))
 
 
 def _planned_placement(

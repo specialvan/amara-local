@@ -517,6 +517,7 @@ def test_build_v2_readiness_pack_summarizes_r3_planner_evidence(tmp_path):
         tmp_path / "plan.json",
         {
             "plan_type": "amara_local.operation_plan",
+            "technique_refs": ["fx.ink_burst@tutorial_03#00:12:40"],
             "skill_packs": [
                 {
                     "pack_id": "study.video.Ink_Burst.abc123",
@@ -579,6 +580,7 @@ def test_build_v2_readiness_pack_summarizes_r3_planner_evidence(tmp_path):
             {
                 "path": str(planner_path),
                 "exists": True,
+                "technique_refs": ["fx.ink_burst@tutorial_03#00:12:40"],
                 "skill_pack_count": 1,
                 "skill_pack_card_ids": ["video/Ink_Burst/abc123"],
                 "skill_pack_technique_refs": [
@@ -621,6 +623,7 @@ def test_build_v2_readiness_pack_blocks_invalid_r3_skill_pack(tmp_path):
         tmp_path / "plan.json",
         {
             "plan_type": "amara_local.operation_plan",
+            "technique_refs": ["fx.ink_burst@tutorial_03#00:12:40"],
             "skill_packs": [
                 {
                     "pack_id": "study.video.Ink_Burst.abc123",
@@ -669,11 +672,60 @@ def test_build_v2_readiness_pack_blocks_invalid_r3_skill_pack(tmp_path):
     )
 
 
+def test_build_v2_readiness_pack_blocks_unlinked_skill_pack_technique_ref(
+    tmp_path,
+):
+    planner_path = write_json(
+        tmp_path / "plan.json",
+        {
+            "plan_type": "amara_local.operation_plan",
+            "technique_refs": ["fx.other@tutorial_04#00:01:00"],
+            "skill_packs": [
+                {
+                    "pack_id": "study.video.Ink_Burst.abc123",
+                    "card_id": "video/Ink_Burst/abc123",
+                    "technique_ref": "fx.ink_burst@tutorial_03#00:12:40",
+                    "template_candidates": ["niagara.ink_impact"],
+                    "backend_capabilities": ["niagara"],
+                    "provenance": {
+                        "kind": "study.technique_card",
+                        "card_id": "video/Ink_Burst/abc123",
+                    },
+                }
+            ],
+            "context_refs": [],
+        },
+    )
+
+    pack = build_v2_readiness_pack(
+        backend_inventory_paths=[
+            write_json(tmp_path / "inventory.json", official_inventory())
+        ],
+        backend_parity_report_path=write_json(
+            tmp_path / "parity.json",
+            official_parity_report(),
+        ),
+        escape_hatch_report_path=write_escape_hatch_report(
+            tmp_path / "escape.json",
+        ),
+        planner_evidence_paths=[planner_path],
+    )
+
+    assert pack["summary"]["overall_status"] == "not_ready"
+    assert pack["summary"]["policy_gaps"] == [
+        "skill pack technique_ref missing from OperationPlan technique_refs: video/Ink_Burst/abc123: fx.ink_burst@tutorial_03#00:12:40"
+    ]
+    assert pack["evidence"]["r3"]["summary"]["skill_pack_policy_gaps"] == [
+        "skill pack technique_ref missing from OperationPlan technique_refs: video/Ink_Burst/abc123: fx.ink_burst@tutorial_03#00:12:40"
+    ]
+
+
 def test_build_v2_readiness_pack_blocks_unbacked_context_ref(tmp_path):
     planner_path = write_json(
         tmp_path / "plan.json",
         {
             "plan_type": "amara_local.operation_plan",
+            "technique_refs": ["fx.ink_burst@tutorial_03#00:12:40"],
             "skill_packs": [
                 {
                     "pack_id": "study.video.Ink_Burst.abc123",
@@ -744,6 +796,7 @@ def test_build_v2_readiness_pack_blocks_context_ref_evidence_path_mismatch(
         tmp_path / "plan.json",
         {
             "plan_type": "amara_local.operation_plan",
+            "technique_refs": ["fx.ink_burst@tutorial_03#00:12:40"],
             "skill_packs": [
                 {
                     "pack_id": "study.video.Ink_Burst.abc123",
@@ -800,6 +853,7 @@ def test_build_v2_readiness_pack_blocks_blocked_context_ref(tmp_path):
         tmp_path / "plan.json",
         {
             "plan_type": "amara_local.operation_plan",
+            "technique_refs": ["fx.ink_burst@tutorial_03#00:12:40"],
             "skill_packs": [
                 {
                     "pack_id": "study.video.Ink_Burst.abc123",
@@ -868,6 +922,7 @@ def test_build_v2_readiness_pack_dedupes_repeated_r3_evidence_paths(tmp_path):
         tmp_path / "r3" / "plan.json",
         {
             "plan_type": "amara_local.operation_plan",
+            "technique_refs": ["fx.ink_burst@tutorial_03#00:12:40"],
             "skill_packs": [
                 {
                     "pack_id": "study.video.Ink_Burst.abc123",
@@ -1472,10 +1527,18 @@ def test_discover_v2_readiness_evidence_finds_outputs_artifacts(tmp_path):
         output_root / "v2-r3-planner" / "ink_impact_operation_plan.json",
         {
             "plan_type": "amara_local.operation_plan",
+            "technique_refs": ["fx.ink_burst@tutorial_03#00:12:40"],
             "skill_packs": [
                 {
+                    "pack_id": "study.video.Ink_Burst.abc123",
                     "card_id": "video/Ink_Burst/abc123",
                     "technique_ref": "fx.ink_burst@tutorial_03#00:12:40",
+                    "template_candidates": ["niagara.ink_impact"],
+                    "backend_capabilities": ["niagara"],
+                    "provenance": {
+                        "kind": "study.technique_card",
+                        "card_id": "video/Ink_Burst/abc123",
+                    },
                 }
             ],
             "context_refs": [

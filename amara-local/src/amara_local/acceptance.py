@@ -1153,12 +1153,18 @@ def _r3_planner_evidence(path: str | Path) -> dict[str, Any]:
     payload = evidence.pop("payload", {})
     skill_packs = payload.get("skill_packs") if isinstance(payload, dict) else []
     context_refs = payload.get("context_refs") if isinstance(payload, dict) else []
+    technique_refs = (
+        _string_list(payload.get("technique_refs"))
+        if isinstance(payload, dict)
+        else []
+    )
     if not isinstance(skill_packs, list):
         skill_packs = []
     if not isinstance(context_refs, list):
         context_refs = []
 
     r3_planner_summary = {
+        "technique_refs": technique_refs,
         "skill_pack_count": len(skill_packs),
         "skill_pack_card_ids": _dedupe_strings(
             [
@@ -1225,7 +1231,10 @@ def _r3_planner_evidence(path: str | Path) -> dict[str, Any]:
     skill_pack_policy_gaps = _dedupe_strings(
         gap
         for pack in skill_packs
-        for gap in _skill_pack_policy_gaps(pack)
+        for gap in _skill_pack_policy_gaps(
+            pack,
+            operation_plan_technique_refs=technique_refs,
+        )
     )
     if skill_pack_policy_gaps:
         r3_planner_summary["skill_pack_policy_gaps"] = skill_pack_policy_gaps
@@ -1326,7 +1335,11 @@ def _skill_pack_card_id(pack: dict[str, Any]) -> str:
     return ""
 
 
-def _skill_pack_policy_gaps(pack: Any) -> list[str]:
+def _skill_pack_policy_gaps(
+    pack: Any,
+    *,
+    operation_plan_technique_refs: list[str],
+) -> list[str]:
     if not isinstance(pack, dict):
         return ["skill pack has invalid shape: unknown"]
     label = _skill_pack_label(pack)
@@ -1349,6 +1362,12 @@ def _skill_pack_policy_gaps(pack: Any) -> list[str]:
         gaps.append(f"skill pack lacks template mapping: {label}")
     if not _string_list(pack.get("backend_capabilities")):
         gaps.append(f"skill pack lacks backend capability mapping: {label}")
+    technique_ref = str(pack.get("technique_ref") or "")
+    if technique_ref and technique_ref not in operation_plan_technique_refs:
+        gaps.append(
+            "skill pack technique_ref missing from OperationPlan technique_refs: "
+            f"{label}: {technique_ref}"
+        )
     return gaps
 
 
