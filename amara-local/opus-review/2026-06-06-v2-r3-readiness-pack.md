@@ -66,6 +66,8 @@ This slice advances PRD-v2 R3 by turning G9-G11 into a repeatable local readines
 - G10 passes only with an official backend dry-run report containing:
   - `status=dry_run`
   - `execute=false`
+  - no report-level blockers when `blockers` is present
+  - safe `planned_writes` under `/Game/AI_Drafts/` with asserted scope when `planned_writes` is present
   - `backend_preview.backend_id=official_ue58_mcp`
   - `backend_preview.mode=dry_run_compile`
   - at least one compiled backend call
@@ -101,13 +103,13 @@ This slice advances PRD-v2 R3 by turning G9-G11 into a repeatable local readines
 ## Verification
 
 - `python -m pytest src/amara_local/tests/test_v2_readiness_pack.py src/amara_local/tests/test_cli.py -q`
-  - Result: 90 passed
+  - Result: 92 passed
 - `python -m pytest src/amara_local/tests/test_backend_inventory.py src/amara_local/tests/test_backend_router.py src/amara_local/tests/test_v2_readiness_pack.py src/amara_local/tests/test_cli.py -q`
   - Result: 105 passed
 - `python -m pytest src/amara_local/tests -q`
-  - Result: 268 passed
+  - Result: 270 passed
 - `python -m pytest -q`
-  - Result: 268 passed
+  - Result: 270 passed
 
 ## Generated Local Pack
 

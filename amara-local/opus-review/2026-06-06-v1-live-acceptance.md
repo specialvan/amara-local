@@ -72,9 +72,9 @@ Verification:
 - `python -m pytest src\amara_local\tests\test_amara_acceptance_pack.py src\amara_local\tests\test_cli.py -q`
   - Result: `95 passed`
 - `python -m pytest src\amara_local\tests -q`
-  - Result: `268 passed`
+  - Result: `270 passed`
 - `python -m pytest -q`
-  - Result: `268 passed`
+  - Result: `270 passed`
 
 ## Live Execute Summary
 
