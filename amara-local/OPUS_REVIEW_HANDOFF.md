@@ -16,11 +16,36 @@
 2. `docs/opus-research/v1/PROJECT-BOUNDARIES.md`
 3. `docs/opus-research/v1/PRD-v1.md`
 4. `docs/opus-research/v1/TASK-BACKLOG-v1.md`
-5. `opus-review/2026-06-05-v1-acceptance.md`
+5. `opus-review/2026-06-06-opus-review-index.md`
+6. `opus-review/2026-06-06-v1-live-acceptance.md`
+7. `opus-review/2026-06-06-v2-r1-backend-abstraction.md`
+8. `opus-review/2026-06-06-v2-r2-community-preflight.md`
+9. `opus-review/2026-06-06-v2-r3-context-layer.md`
+10. `opus-review/2026-06-06-v2-r3-readiness-pack.md`
+
+## Current Review Focus
+
+- V1 live acceptance hardening: G1-G8 pack evidence discovery, dry-run/live manifest checks, screenshot evidence, and CI fail-on-not-ready behavior.
+- V2 R1 backend abstraction: official UE5.8 backend adapter, backend router, safety classification, and execute preflight blocking for unknown/escape-hatch/destructive tools.
+- V2 R2 community preflight: VibeUE/Monolith inventory scaffolding remains read-only and blocked until loopback, disposable-copy, read-only manifest, and known safety-class evidence exist.
+- V2 R3 context/readiness: context evidence is a planner side channel only, Study-derived skill packs are compact planner metadata, and G9-G11 readiness is generated as a repeatable artifact.
+
+## Non-Scope For This Review
+
+- Dirty runtime/project files under `../amara-research` are not part of the `amara-local` review or commits.
+- VibeUE and Monolith are not execute-routable backends.
+- Dangerous tool approval artifacts are audit records only; they do not bypass automatic execute blocking.
 
 ## Verification
 
 ```bash
 python -m pytest amara-local/src/amara_local/tests -q
 python -m pytest -q
+```
+
+Latest local full-suite evidence:
+
+```text
+python -m pytest -q
+221 passed
 ```

@@ -1,0 +1,35 @@
+# Opus Review Index - amara_local 2026-06-06
+
+Date: 2026-06-06
+Executor: Codex
+Scope: Current `amara-local` V1/V2 engineering handoff for Opus review.
+
+## Recommended Review Order
+
+1. `OPUS_REVIEW_HANDOFF.md`
+2. `opus-review/2026-06-06-v1-live-acceptance.md`
+3. `opus-review/2026-06-06-v2-r1-backend-abstraction.md`
+4. `opus-review/2026-06-06-v2-r2-community-preflight.md`
+5. `opus-review/2026-06-06-v2-r3-context-layer.md`
+6. `opus-review/2026-06-06-v2-r3-readiness-pack.md`
+
+## Review Questions
+
+- Does V1 G1-G8 live acceptance now require enough real evidence to prevent stale or malformed artifacts from passing?
+- Does V2 R1 keep the official UE5.8 MCP backend compatible while adding explicit routing and safety classification?
+- Does V2 R2 keep VibeUE/Monolith constrained to read-only preflight evidence without enabling execute routing?
+- Does V2 R3 preserve context evidence as planner side-channel metadata rather than execution input?
+- Do G9-G11 readiness semantics stay conservative enough for governance-first promotion?
+
+## Verification Evidence
+
+```text
+python -m pytest -q
+221 passed
+```
+
+## Explicit Exclusions
+
+- `../amara-research` UE runtime/project dirty files are excluded from this `amara-local` handoff.
+- Community backend execution remains disabled.
+- Escape-hatch/destructive operations remain blocked automatically.
