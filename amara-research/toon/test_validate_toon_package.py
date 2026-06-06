@@ -1,5 +1,6 @@
 from __future__ import annotations
 
+import copy
 import hashlib
 import json
 import re
@@ -68,6 +69,7 @@ def _texture_output_for(
             "width": width,
             "height": height,
             "pixel_count": width * height,
+            "transparent_pixels": 0,
             "non_transparent_pixels": width * height,
             "unique_color_count": 1,
         },
@@ -107,6 +109,7 @@ def _texture_source_report_for(tmp_path: Path) -> dict:
             {
                 "texture_id": "tx_focus_burst_source_v1",
                 "primitive_id": "fx_manga_focus_burst_v1",
+                "operation_id": "op_dash_focus_lines",
                 "role": "manga_focus_burst_source",
                 "source_policy": "project_owned_procedural_source",
                 "intended_ue_asset": {
@@ -119,6 +122,7 @@ def _texture_source_report_for(tmp_path: Path) -> dict:
             {
                 "texture_id": "tx_sword_slash_arc_source_v1",
                 "primitive_id": "fx_sword_slash_arc_v1",
+                "operation_id": "op_slash_arc",
                 "role": "sword_slash_arc_source",
                 "source_policy": "project_owned_procedural_source",
                 "intended_ue_asset": {
@@ -131,7 +135,7 @@ def _texture_source_report_for(tmp_path: Path) -> dict:
         ],
         "outputs": {
             "output_root": str(tmp_path),
-            "files": [focus_output, slash_output],
+            "files": [copy.deepcopy(focus_output), copy.deepcopy(slash_output)],
         },
         "summary": {
             "highest_evidence_level": "project_owned_texture_source_png_hashes",
@@ -208,6 +212,17 @@ def test_texture_source_2d_fx_report_rejects_missing_primitive_id(
         validator.check_ue_texture_source_2d_fx_report_data(report)
 
 
+def test_texture_source_2d_fx_report_rejects_missing_transparent_pixels(
+    tmp_path: Path,
+) -> None:
+    report = _texture_source_report_for(tmp_path)
+    report["textures"][0]["output_file"]["image_metadata"].pop("transparent_pixels")
+    report["outputs"]["files"][0]["image_metadata"].pop("transparent_pixels")
+
+    with pytest.raises(SystemExit, match="transparent_pixels"):
+        validator.check_ue_texture_source_2d_fx_report_data(report)
+
+
 def test_texture_source_2d_fx_report_rejects_ue_import_overclaim(
     tmp_path: Path,
 ) -> None:
@@ -216,6 +231,118 @@ def test_texture_source_2d_fx_report_rejects_ue_import_overclaim(
 
     with pytest.raises(SystemExit, match="overclaims"):
         validator.check_ue_texture_source_2d_fx_report_data(report)
+
+
+def test_texture_material_adherence_report_accepts_source_bound_manifest(
+    tmp_path: Path,
+) -> None:
+    check = _texture_material_adherence_validator()
+    check(_texture_material_adherence_report_for(tmp_path))
+
+
+def test_texture_material_adherence_report_rejects_missing_source_transparency(
+    tmp_path: Path,
+) -> None:
+    check = _texture_material_adherence_validator()
+    report = _texture_material_adherence_report_for(tmp_path)
+    report["material_bindings"][0]["source_image_metadata"]["transparent_pixels"] = 0
+
+    with pytest.raises(SystemExit, match="transparent source pixels"):
+        check(report)
+
+
+def test_texture_material_adherence_report_rejects_ue_binding_overclaim(
+    tmp_path: Path,
+) -> None:
+    check = _texture_material_adherence_validator()
+    report = _texture_material_adherence_report_for(tmp_path)
+    report["summary"]["materials_bound_in_ue"] = 2
+
+    with pytest.raises(SystemExit, match="should not claim UE material bindings"):
+        check(report)
+
+
+def _texture_material_adherence_validator():
+    check = getattr(validator, "check_ue_texture_material_adherence_report_data", None)
+    assert callable(check), "missing S21 material adherence validator"
+    return check
+
+
+def _texture_material_adherence_report_for(tmp_path: Path) -> dict:
+    source_report = _texture_source_report_for(tmp_path)
+    source_outputs = []
+    bindings = []
+    for texture in source_report["textures"]:
+        source_output = copy.deepcopy(texture["output_file"])
+        metadata = source_output["image_metadata"]
+        metadata["transparent_pixels"] = 1
+        metadata["non_transparent_pixels"] = metadata["pixel_count"] - 1
+        source_outputs.append(source_output)
+        bindings.append(
+            {
+                "binding_id": f"matbind_{texture['primitive_id']}",
+                "texture_id": texture["texture_id"],
+                "primitive_id": texture["primitive_id"],
+                "operation_id": texture["operation_id"],
+                "source_policy": "project_owned_procedural",
+                "source_texture_path": source_output["path"],
+                "source_sha256": source_output["sha256"],
+                "source_image_metadata": copy.deepcopy(metadata),
+                "texture_asset_path": f"/Game/Amara/FX/Textures/T_{texture['texture_id']}",
+                "material_instance_path": (
+                    f"/Game/Amara/FX/Materials/MI_{texture['primitive_id']}"
+                ),
+                "texture_parameter": "FXTexture",
+                "imported_to_ue": False,
+                "material_bound_in_ue": False,
+                "binding_status": "planned_not_imported",
+                "adherence_checks": {
+                    "source_hash_matches_report": True,
+                    "source_alpha_coverage_ok": True,
+                    "project_owned_source": True,
+                    "ue_import_overclaim_guard": True,
+                    "material_binding_overclaim_guard": True,
+                },
+            }
+        )
+
+    return {
+        "mode": "texture_material_adherence_probe",
+        "plan_trace_id": "trace-001",
+        "styleboard_id": "style-001",
+        "inside_unreal": False,
+        "target_primitive_ids": source_report["target_primitive_ids"],
+        "source_reports": {
+            "s20_texture_source_2d_fx": {
+                "exists": True,
+                "evidence_level": source_report["summary"]["highest_evidence_level"],
+                "source_texture_count": source_report["summary"]["texture_count"],
+                "source_output_hash_count": source_report["summary"]["output_hash_count"],
+            }
+        },
+        "material_bindings": bindings,
+        "source_outputs": source_outputs,
+        "summary": {
+            "highest_evidence_level": (
+                "project_owned_texture_material_adherence_manifest"
+            ),
+            "source_policy": "project_owned_procedural",
+            "binding_count": len(bindings),
+            "source_texture_count": len(source_report["textures"]),
+            "source_output_hash_count": len(source_outputs),
+            "transparent_source_pixel_count": sum(
+                output["image_metadata"]["transparent_pixels"]
+                for output in source_outputs
+            ),
+            "texture_imports_created": 0,
+            "materials_bound_in_ue": 0,
+            "frames_rendered": 0,
+            "boundary": (
+                "Source-bound material adherence only; does not prove UE Texture2D import, "
+                "material instance binding, Sequencer placement, or rendered-frame quality."
+            ),
+        },
+    }
 
 
 def _ndc_report_for(manifest_path: Path, payload_ids: list[str]) -> dict:

@@ -486,6 +486,14 @@ def check_texture_source_output_file(output: dict, label: str) -> None:
         fail(f"{label} texture output dimensions mismatch: {path_text}")
     if metadata.get("pixel_count") != width * height:
         fail(f"{label} texture output pixel_count is inconsistent: {path_text}")
+    transparent_pixels = metadata.get("transparent_pixels")
+    if not isinstance(transparent_pixels, int) or transparent_pixels < 0:
+        fail(f"{label} texture output transparent_pixels is invalid: {path_text}")
+    non_transparent_pixels = metadata.get("non_transparent_pixels")
+    if not isinstance(non_transparent_pixels, int):
+        fail(f"{label} texture output non_transparent_pixels is invalid: {path_text}")
+    if transparent_pixels + non_transparent_pixels != metadata["pixel_count"]:
+        fail(f"{label} texture output alpha pixel counts are inconsistent: {path_text}")
     if metadata.get("non_transparent_pixels", 0) <= 0:
         fail(f"{label} texture output has no non-transparent pixels: {path_text}")
 
@@ -580,6 +588,119 @@ def check_ue_texture_source_2d_fx_report_data(report: dict) -> None:
     ]:
         if required_gate not in remaining_gates:
             fail(f"UE texture-source 2D FX remaining gate missing: {required_gate}")
+
+
+def check_ue_texture_material_adherence_report_data(report: dict) -> None:
+    if report.get("mode") != "texture_material_adherence_probe":
+        fail(
+            "UE texture material adherence mode is unexpected: "
+            f"{report.get('mode')}"
+        )
+    if report.get("inside_unreal") is not False:
+        fail("UE texture material adherence should be generated outside Unreal")
+
+    expected_ids = {"fx_manga_focus_burst_v1", "fx_sword_slash_arc_v1"}
+    target_ids = set(report.get("target_primitive_ids", []))
+    if target_ids != expected_ids:
+        fail(
+            "UE texture material adherence primitive set is unexpected: "
+            f"{sorted(target_ids)}"
+        )
+
+    source_report = report.get("source_reports", {}).get("s20_texture_source_2d_fx", {})
+    if source_report.get("exists") is not True:
+        fail("UE texture material adherence missing S20 source report reference")
+    if source_report.get("evidence_level") != "project_owned_texture_source_png_hashes":
+        fail("UE texture material adherence S20 evidence level is unsupported")
+
+    source_outputs = report.get("source_outputs", [])
+    bindings = report.get("material_bindings", [])
+    summary = report["summary"]
+    if (
+        summary.get("highest_evidence_level")
+        != "project_owned_texture_material_adherence_manifest"
+    ):
+        fail("UE texture material adherence evidence level is unsupported")
+    if summary.get("source_policy") != "project_owned_procedural":
+        fail("UE texture material adherence source_policy mismatch")
+    if summary.get("binding_count") != len(bindings):
+        fail("UE texture material adherence binding_count mismatch")
+    if summary.get("source_texture_count") != source_report.get("source_texture_count"):
+        fail("UE texture material adherence source texture count is stale")
+    if summary.get("source_output_hash_count") != len(source_outputs):
+        fail("UE texture material adherence source_output_hash_count mismatch")
+    if summary.get("texture_imports_created") != 0:
+        fail("UE texture material adherence should not claim UE texture imports")
+    if summary.get("materials_bound_in_ue") != 0:
+        fail("UE texture material adherence should not claim UE material bindings")
+    if summary.get("frames_rendered") != 0:
+        fail("UE texture material adherence should not claim rendered frames")
+    boundary = summary.get("boundary", "")
+    if "does not prove" not in boundary or "Texture2D import" not in boundary:
+        fail("UE texture material adherence boundary does not preserve UE limits")
+
+    source_by_signature: dict[tuple[str, str], dict] = {}
+    transparent_total = 0
+    for output in source_outputs:
+        metadata = output.get("image_metadata", {})
+        transparent_pixels = metadata.get("transparent_pixels")
+        if not isinstance(transparent_pixels, int) or transparent_pixels <= 0:
+            fail("UE texture material adherence lacks transparent source pixels")
+        transparent_total += transparent_pixels
+        source_by_signature[(output.get("path"), output.get("sha256"))] = output
+    if summary.get("transparent_source_pixel_count") != transparent_total:
+        fail("UE texture material adherence transparent source pixel count mismatch")
+
+    seen_bindings: set[str] = set()
+    for binding in bindings:
+        binding_id = binding.get("binding_id")
+        if not binding_id:
+            fail("UE texture material adherence binding missing binding_id")
+        if binding_id in seen_bindings:
+            fail(f"UE texture material adherence duplicate binding_id: {binding_id}")
+        seen_bindings.add(binding_id)
+
+        primitive_id = binding.get("primitive_id")
+        if primitive_id not in expected_ids:
+            fail(
+                "UE texture material adherence primitive_id is unexpected: "
+                f"{primitive_id}"
+            )
+        if binding.get("source_policy") != "project_owned_procedural":
+            fail(f"UE texture material adherence source_policy mismatch: {binding_id}")
+        if binding.get("imported_to_ue") is True:
+            fail("UE texture material adherence should not claim UE texture imports")
+        if binding.get("material_bound_in_ue") is True:
+            fail("UE texture material adherence should not claim UE material bindings")
+        if binding.get("binding_status") != "planned_not_imported":
+            fail(f"UE texture material adherence binding_status mismatch: {binding_id}")
+
+        signature = (binding.get("source_texture_path"), binding.get("source_sha256"))
+        source_output = source_by_signature.get(signature)
+        if source_output is None:
+            fail(f"UE texture material adherence source output mismatch: {binding_id}")
+        if source_output.get("texture_id") != binding.get("texture_id"):
+            fail(f"UE texture material adherence texture_id mismatch: {binding_id}")
+        if source_output.get("primitive_id") != primitive_id:
+            fail(f"UE texture material adherence primitive_id mismatch: {binding_id}")
+
+        metadata = binding.get("source_image_metadata", {})
+        transparent_pixels = metadata.get("transparent_pixels")
+        if not isinstance(transparent_pixels, int) or transparent_pixels <= 0:
+            fail("UE texture material adherence lacks transparent source pixels")
+        checks = binding.get("adherence_checks", {})
+        for check_name in [
+            "source_hash_matches_report",
+            "source_alpha_coverage_ok",
+            "project_owned_source",
+            "ue_import_overclaim_guard",
+            "material_binding_overclaim_guard",
+        ]:
+            if checks.get(check_name) is not True:
+                fail(
+                    "UE texture material adherence check failed: "
+                    f"{binding_id}:{check_name}"
+                )
 
 
 def check_documented_output_hashes(

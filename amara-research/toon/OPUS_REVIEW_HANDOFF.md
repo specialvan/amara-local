@@ -46,6 +46,13 @@ python -m json.tool toon/vfx_candidate_registry.seed.json
 - Confirm S18 Data Channel work remains payload/listener contract evidence at the level reported in `ue_ndc_toon_impact_bridge.latest.json`.
 - Confirm `amara_local` recommendations are implementable without committing third-party assets.
 
+## 2026-06-07 Validation Delta
+
+- S20 texture-source validation now requires `transparent_pixels` plus consistent alpha pixel totals in PNG metadata, so source PNG/hash evidence cannot drop alpha coverage silently.
+- Added a data-level S21 validator for future texture/material adherence manifests. It accepts only outside-Unreal, project-owned source/hash, planned material binding evidence.
+- The S21 validator rejects transparent-source loss, UE Texture2D import overclaims, and UE material-binding overclaims.
+- This is validation hardening only. The current package still does not claim UE Texture2D import, material instance binding, rendered-frame quality, or final toon compositing.
+
 ## Open Decision For Opus
 
 S20 should stay aligned with the current roadmap language: render-budget manifest and private sample topology review. The removed `impact_slash_timing_bridge` file set is not a current package claim unless a future probe lands with schema, report, script, and claim coverage.
