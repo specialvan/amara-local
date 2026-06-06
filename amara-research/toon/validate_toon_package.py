@@ -11,6 +11,7 @@ import argparse
 import hashlib
 import json
 import re
+import struct
 import sys
 from pathlib import Path
 from typing import Iterable
@@ -88,6 +89,8 @@ REQUIRED_FILES = [
     "ue_mrq_commandline_preview_hash.latest.json",
     "ue_two_card_fx_library.schema.json",
     "ue_two_card_fx_library.latest.json",
+    "ue_texture_source_2d_fx.schema.json",
+    "ue_texture_source_2d_fx.latest.json",
     "ue_ndc_toon_impact_bridge.schema.json",
     "ue_ndc_toon_impact_bridge.latest.json",
     "ue_fbx_cache_sequence_ingest.schema.json",
@@ -95,6 +98,7 @@ REQUIRED_FILES = [
     "vfx_candidate_registry.schema.json",
     "vfx_candidate_registry.seed.json",
     "probe_local_ue_environment.py",
+    "scripts/toon_generate_texture_source_2d_fx.py",
     "ue_scripts/toon_smoke_probe.py",
     "ue_scripts/toon_create_sequence_sandbox.py",
     "ue_scripts/toon_create_niagara_placeholders.py",
@@ -146,6 +150,7 @@ SCHEMA_PAIRS = [
     ("ue_mrq_preview_render_hash.schema.json", "ue_mrq_preview_render_hash.latest.json"),
     ("ue_mrq_commandline_preview_hash.schema.json", "ue_mrq_commandline_preview_hash.latest.json"),
     ("ue_two_card_fx_library.schema.json", "ue_two_card_fx_library.latest.json"),
+    ("ue_texture_source_2d_fx.schema.json", "ue_texture_source_2d_fx.latest.json"),
     ("ue_ndc_toon_impact_bridge.schema.json", "ue_ndc_toon_impact_bridge.latest.json"),
     ("ue_fbx_cache_sequence_ingest.schema.json", "ue_fbx_cache_sequence_ingest.latest.json"),
     ("vfx_candidate_registry.schema.json", "vfx_candidate_registry.seed.json"),
@@ -185,6 +190,7 @@ COVERAGE_PATTERNS = {
     "mrq-preview-render-hash-probe": r"S16|mrq_preview_render_hash|mrq_render_requested_no_completion|MoviePipelinePIEExecutor|ue_mrq_preview_render_hash",
     "mrq-commandline-preview-hash-probe": r"S17|mrq_commandline_preview_hash|mrq_commandline_|AmaraToonMRQCommandlineExecutor|ue_mrq_commandline_preview_hash",
     "two-card-fx-library-probe": r"S19|two_card_fx_library|two_card_nonblack_render_frame|fx_sword_slash_arc_v1|ue_two_card_fx_library",
+    "texture-source-2d-fx-probe": r"S20|texture_source_2d_fx|project_owned_texture_source_png_hashes|ue_texture_source_2d_fx",
     "ndc-impact-listener-probe": r"S18|ndc_toon_impact_bridge|ndc_payload_contract|ndc_toon_impact_v1|ue_ndc_toon_impact_bridge",
     "mature-casebook": r"Gundam|Secret Level|War Is Over|Spice Frontier|BellyFant|S17|mrq_commandline_preview_hash",
     "market-pipeline-addendum": r"Malanca|OddBot|Odyssey|S18A|fbx_cache_sequence_ingest|groom_toon_surface_probe",
@@ -213,6 +219,16 @@ DOCUMENTED_OUTPUT_HASH_REQUIREMENTS = [
         "references": {
             "README.md": 2,
             "12-local-environment-probe.md": 2,
+            "15-production-vfx-landing-priority-stack.md": 1,
+            "17-2026-market-pipeline-addendum.md": 1,
+            "source-registry.md": 1,
+        },
+    },
+    {
+        "report": "ue_texture_source_2d_fx.latest.json",
+        "references": {
+            "README.md": 1,
+            "12-local-environment-probe.md": 1,
             "15-production-vfx-landing-priority-stack.md": 1,
             "17-2026-market-pipeline-addendum.md": 1,
             "source-registry.md": 1,
@@ -304,6 +320,266 @@ def check_output_file_hashes(report: dict, label: str) -> None:
                 f"{label} output hash mismatch for {path_text}: "
                 f"{expected_hash} != {actual_hash}"
             )
+
+
+def check_ndc_binding_manifest_file(report: dict, expected_count: int) -> None:
+    binding = report["binding_manifest"]
+    manifest_path = resolve_output_file(binding.get("path", ""))
+    if manifest_path is None:
+        if binding.get("written") is True:
+            fail(
+                "UE NDC toon impact bridge binding manifest missing: "
+                f"{binding.get('path', '')}"
+            )
+        print(f"NDC BINDING MANIFEST SKIP missing={binding.get('path', '')}")
+        return
+
+    manifest = json.loads(manifest_path.read_text(encoding="utf-8"))
+    target = report["target"]
+    expected_payload_ids = [
+        payload["payload_id"] for payload in report["payload_contract"]["payloads"]
+    ]
+    if len(expected_payload_ids) != expected_count:
+        fail("UE NDC toon impact bridge report payload_ids count mismatch")
+
+    expected_fields = {
+        "manifest_id": "S18_ndc_toon_impact_binding_manifest",
+        "plan_trace_id": report["plan_trace_id"],
+        "styleboard_id": report["styleboard_id"],
+        "primitive_id": target["primitive_id"],
+        "operation_id": target["operation_id"],
+        "shot_id": target["shot_id"],
+        "target_sequence": target["sequence"],
+        "target_sequence_exists": binding["target_sequence_exists"],
+        "listener_asset_path": report["listener_asset"]["asset_path"],
+        "listener_asset_exists": report["listener_asset"]["exists"],
+        "payload_count": expected_count,
+        "frame_range": report["payload_contract"]["frame_range"],
+    }
+    for key, expected_value in expected_fields.items():
+        if manifest.get(key) != expected_value:
+            fail(
+                "UE NDC toon impact bridge binding manifest "
+                f"{key} mismatch: {manifest.get(key)} != {expected_value}"
+            )
+    if manifest.get("payload_ids") != expected_payload_ids:
+        fail("UE NDC toon impact bridge binding manifest payload_ids mismatch")
+    if manifest.get("rollback_entries") != binding["rollback_entries"]:
+        fail("UE NDC toon impact bridge binding manifest rollback_entries mismatch")
+    print(
+        "NDC BINDING MANIFEST FILE OK "
+        f"payloads={manifest['payload_count']}"
+    )
+
+
+def check_two_card_render_manifest_file(report: dict) -> None:
+    manifest_path = resolve_output_file(report["outputs"].get("manifest_path", ""))
+    if manifest_path is None:
+        local_outputs = [
+            output
+            for output in report["outputs"].get("files", [])
+            if resolve_output_file(output.get("path", "")) is not None
+        ]
+        if local_outputs:
+            fail(
+                "UE two-card FX library render manifest missing: "
+                f"{report['outputs'].get('manifest_path', '')}"
+            )
+        print(f"TWO-CARD RENDER MANIFEST SKIP missing={report['outputs'].get('manifest_path', '')}")
+        return
+
+    manifest = json.loads(manifest_path.read_text(encoding="utf-8"))
+    expected_fields = {
+        "mode": report["mode"],
+        "plan_trace_id": report["plan_trace_id"],
+        "styleboard_id": report["styleboard_id"],
+        "target_primitive_ids": report["target_primitive_ids"],
+    }
+    for key, expected_value in expected_fields.items():
+        if manifest.get(key) != expected_value:
+            fail(
+                "UE two-card FX library render manifest "
+                f"{key} mismatch: {manifest.get(key)} != {expected_value}"
+            )
+
+    commandline_keys = ["executor_class", "sequence", "output_resolution"]
+    for key in commandline_keys:
+        if manifest["commandline_job"].get(key) != report["commandline_job"].get(key):
+            fail(
+                "UE two-card FX library render manifest commandline_job "
+                f"{key} mismatch"
+            )
+    if manifest.get("render_budget") != report["render_budget"]:
+        fail("UE two-card FX library render manifest render_budget mismatch")
+
+    def output_signature(data: dict) -> list[dict]:
+        return [
+            {
+                "path": item.get("path"),
+                "size_bytes": item.get("size_bytes"),
+                "sha256": item.get("sha256"),
+            }
+            for item in data["outputs"].get("files", [])
+        ]
+
+    if output_signature(manifest) != output_signature(report):
+        fail("UE two-card FX library render manifest output files mismatch")
+
+    summary_keys = [
+        "highest_evidence_level",
+        "frames_rendered",
+        "output_hash_count",
+        "visible_card_count",
+    ]
+    for key in summary_keys:
+        if manifest["summary"].get(key) != report["summary"].get(key):
+            fail(
+                "UE two-card FX library render manifest summary "
+                f"{key} mismatch"
+            )
+    print(
+        "TWO-CARD RENDER MANIFEST FILE OK "
+        f"outputs={len(report['outputs'].get('files', []))}"
+    )
+
+
+PNG_SIGNATURE = b"\x89PNG\r\n\x1a\n"
+
+
+def read_png_dimensions(path: Path) -> tuple[int, int]:
+    header = path.read_bytes()[:24]
+    if len(header) < 24 or not header.startswith(PNG_SIGNATURE) or header[12:16] != b"IHDR":
+        fail(f"texture source output is not a PNG: {path}")
+    return struct.unpack(">II", header[16:24])
+
+
+def check_texture_source_output_file(output: dict, label: str) -> None:
+    path_text = output.get("path", "")
+    output_path = resolve_output_file(path_text)
+    if output_path is None:
+        if output.get("written") is True or output.get("exists") is True:
+            fail(f"{label} texture output missing: {path_text}")
+        print(f"TEXTURE SOURCE OUTPUT SKIP missing={path_text}")
+        return
+
+    actual_size = output_path.stat().st_size
+    if output.get("size_bytes") != actual_size:
+        fail(
+            f"{label} texture output size mismatch for {path_text}: "
+            f"{output.get('size_bytes')} != {actual_size}"
+        )
+    expected_hash = output.get("sha256")
+    if not isinstance(expected_hash, str) or not SHA256_PATTERN.fullmatch(expected_hash):
+        fail(f"{label} texture output hash is invalid: {path_text}")
+    actual_hash = hashlib.sha256(output_path.read_bytes()).hexdigest()
+    if expected_hash != actual_hash:
+        fail(
+            f"{label} texture output hash mismatch for {path_text}: "
+            f"{expected_hash} != {actual_hash}"
+        )
+
+    width, height = read_png_dimensions(output_path)
+    metadata = output.get("image_metadata", {})
+    if metadata.get("format") != "png":
+        fail(f"{label} texture output metadata format is not png: {path_text}")
+    if metadata.get("width") != width or metadata.get("height") != height:
+        fail(f"{label} texture output dimensions mismatch: {path_text}")
+    if metadata.get("pixel_count") != width * height:
+        fail(f"{label} texture output pixel_count is inconsistent: {path_text}")
+    if metadata.get("non_transparent_pixels", 0) <= 0:
+        fail(f"{label} texture output has no non-transparent pixels: {path_text}")
+
+
+def output_texture_signature(output: dict) -> dict:
+    return {
+        "texture_id": output.get("texture_id"),
+        "primitive_id": output.get("primitive_id"),
+        "path": output.get("path"),
+        "size_bytes": output.get("size_bytes"),
+        "sha256": output.get("sha256"),
+    }
+
+
+def check_ue_texture_source_2d_fx_report_data(report: dict) -> None:
+    if report.get("mode") != "texture_source_2d_fx_probe":
+        fail(f"UE texture-source 2D FX mode is unexpected: {report.get('mode')}")
+    if report.get("source_policy") != "project_owned_procedural":
+        fail("UE texture-source 2D FX source_policy is not project_owned_procedural")
+
+    target_ids = set(report.get("target_primitive_ids", []))
+    expected_ids = {"fx_manga_focus_burst_v1", "fx_sword_slash_arc_v1"}
+    if target_ids != expected_ids:
+        fail(f"UE texture-source 2D FX primitive set is unexpected: {sorted(target_ids)}")
+
+    summary = report["summary"]
+    evidence = summary.get("highest_evidence_level")
+    if evidence != "project_owned_texture_source_png_hashes":
+        fail(f"UE texture-source 2D FX evidence overclaims or is unsupported: {evidence}")
+    if summary.get("source_policy") != report["source_policy"]:
+        fail("UE texture-source 2D FX summary source_policy mismatch")
+    if summary.get("frames_rendered") != 0:
+        fail("UE texture-source 2D FX should not claim rendered frames")
+    boundary = summary.get("boundary", "")
+    if "does not prove" not in boundary or "Texture2D import" not in boundary:
+        fail("UE texture-source 2D FX boundary does not preserve import/render limits")
+
+    textures = report.get("textures", [])
+    outputs = report.get("outputs", {}).get("files", [])
+    if summary.get("texture_count") != len(textures):
+        fail("UE texture-source 2D FX texture_count does not match texture list")
+    if summary.get("output_hash_count") != len(outputs):
+        fail("UE texture-source 2D FX output_hash_count does not match output list")
+    if len(textures) != len(expected_ids):
+        fail("UE texture-source 2D FX texture list does not cover expected primitives")
+    if len(outputs) != len(expected_ids):
+        fail("UE texture-source 2D FX output list does not cover expected primitives")
+
+    seen_texture_ids: set[str] = set()
+    seen_primitive_ids: set[str] = set()
+    texture_output_signatures: list[dict] = []
+    for texture in textures:
+        texture_id = texture.get("texture_id")
+        if not texture_id:
+            fail("UE texture-source 2D FX texture missing texture_id")
+        if texture_id in seen_texture_ids:
+            fail(f"UE texture-source 2D FX duplicate texture_id: {texture_id}")
+        seen_texture_ids.add(texture_id)
+
+        primitive_id = texture.get("primitive_id")
+        if not primitive_id:
+            fail(f"UE texture-source 2D FX texture missing primitive_id: {texture_id}")
+        if primitive_id not in expected_ids:
+            fail(f"UE texture-source 2D FX primitive_id is unexpected: {primitive_id}")
+        if primitive_id in seen_primitive_ids:
+            fail(f"UE texture-source 2D FX duplicate primitive_id: {primitive_id}")
+        seen_primitive_ids.add(primitive_id)
+
+        if texture.get("source_policy") != "project_owned_procedural_source":
+            fail(f"UE texture-source 2D FX source_policy is unexpected: {texture_id}")
+        intended_asset = texture.get("intended_ue_asset", {})
+        if intended_asset.get("imported_to_ue") is True:
+            fail(f"UE texture-source 2D FX overclaims UE import: {texture_id}")
+
+        output = texture.get("output_file", {})
+        if output.get("texture_id") != texture_id:
+            fail(f"UE texture-source 2D FX output texture_id mismatch: {texture_id}")
+        if output.get("primitive_id") != primitive_id:
+            fail(f"UE texture-source 2D FX output primitive_id mismatch: {texture_id}")
+        check_texture_source_output_file(output, "UE texture-source 2D FX")
+        texture_output_signatures.append(output_texture_signature(output))
+
+    report_output_signatures = [output_texture_signature(output) for output in outputs]
+    if report_output_signatures != texture_output_signatures:
+        fail("UE texture-source 2D FX output file list does not match texture entries")
+
+    remaining_gates = " ".join(report.get("remaining_gates", []))
+    for required_gate in [
+        "Texture2D",
+        "S19",
+        "beauty/debug",
+    ]:
+        if required_gate not in remaining_gates:
+            fail(f"UE texture-source 2D FX remaining gate missing: {required_gate}")
 
 
 def check_documented_output_hashes(
@@ -1054,6 +1330,7 @@ def check_ue_two_card_fx_library_report() -> None:
             fail("UE two-card FX library render budget timing is missing")
         if budget["status"] not in {"within_advisory_budget", "over_advisory_budget"}:
             fail(f"UE two-card FX library render budget status is not closed: {budget['status']}")
+        check_two_card_render_manifest_file(report)
         if evidence == "two_card_nonblack_render_frame":
             if summary["visible_card_count"] < 2:
                 fail("UE two-card FX library nonblack evidence did not verify both cards")
@@ -1067,6 +1344,55 @@ def check_ue_two_card_fx_library_report() -> None:
     print(
         "UE TWO-CARD FX LIBRARY PROBE "
         f"evidence={evidence} outputs={summary['output_hash_count']} cards={summary['visible_card_count']}"
+    )
+
+
+def check_ue_texture_source_2d_fx_report() -> None:
+    plan = load_json("fixtures/operation_plan.three_shot_vfx.sample.json")
+    report = load_json("ue_texture_source_2d_fx.latest.json")
+    if report["plan_trace_id"] != plan["trace_id"]:
+        fail("UE texture-source 2D FX plan_trace_id does not match operation plan trace_id")
+    if report["styleboard_id"] != plan["styleboard_id"]:
+        fail("UE texture-source 2D FX styleboard_id does not match operation plan styleboard_id")
+    if report.get("inside_unreal") is not False:
+        fail("UE texture-source 2D FX should be generated outside Unreal")
+    generator = report.get("generator", {})
+    if generator.get("external_dependencies") != []:
+        fail("UE texture-source 2D FX generator should use only project/std-lib sources")
+
+    s19_report = load_json("ue_two_card_fx_library.latest.json")
+    source_report = report["source_reports"]["s19_two_card_fx_library"]
+    if source_report["exists"] is not True:
+        fail("UE texture-source 2D FX missing S19 source report reference")
+    if source_report["evidence_level"] != s19_report["summary"]["highest_evidence_level"]:
+        fail("UE texture-source 2D FX S19 source evidence level is stale")
+
+    expected_primitives = {
+        "fx_manga_focus_burst_v1": load_json("fixtures/fx_manga_focus_burst_v1.json"),
+        "fx_sword_slash_arc_v1": load_json("fixtures/fx_sword_slash_arc_v1.json"),
+    }
+    for primitive_id, primitive in expected_primitives.items():
+        if primitive["source"]["license_class"] != "project_owned":
+            fail(f"UE texture-source 2D FX primitive is not project_owned: {primitive_id}")
+
+    operations_by_primitive = {
+        operation.get("primitive_id"): operation
+        for operation in plan["operations"]
+        if operation.get("primitive_id") in expected_primitives
+    }
+    for texture in report["textures"]:
+        primitive_id = texture["primitive_id"]
+        operation = operations_by_primitive.get(primitive_id)
+        if operation is None:
+            fail(f"UE texture-source 2D FX primitive is missing from operation plan: {primitive_id}")
+        if texture.get("operation_id") != operation["operation_id"]:
+            fail(f"UE texture-source 2D FX operation_id mismatch: {primitive_id}")
+
+    check_ue_texture_source_2d_fx_report_data(report)
+    summary = report["summary"]
+    print(
+        "UE TEXTURE-SOURCE 2D FX PROBE "
+        f"evidence={summary['highest_evidence_level']} textures={summary['texture_count']} outputs={summary['output_hash_count']}"
     )
 
 
@@ -1149,6 +1475,7 @@ def check_ue_ndc_toon_impact_bridge_report() -> None:
         fail("UE NDC toon impact bridge binding manifest target_sequence is unexpected")
     if report["binding_manifest"]["payload_count"] != expected_count:
         fail("UE NDC toon impact bridge binding manifest payload_count is unexpected")
+    check_ndc_binding_manifest_file(report, expected_count)
     summary = report["summary"]
     evidence = summary["highest_evidence_level"]
     if evidence not in {
@@ -1335,6 +1662,7 @@ def main() -> int:
     check_ue_mrq_preview_render_hash_report()
     check_ue_mrq_commandline_preview_hash_report()
     check_ue_two_card_fx_library_report()
+    check_ue_texture_source_2d_fx_report()
     check_ue_ndc_toon_impact_bridge_report()
     check_ue_fbx_cache_sequence_ingest_report()
     ids = source_ids()

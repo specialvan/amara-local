@@ -330,9 +330,9 @@ S11 新增 `UE58McpProbe/Plugins/AmaraToonNiagaraAuthoring` editor-only C++ plug
 
 边界：S11 只证明 wrapper 源码和验证合同已经就位，并证明当前机器缺少 UE 5.8 可接受的 C++ toolchain；它不证明 plugin 已编译、Python class 已暴露、`NiagaraSystem` 内已有 emitter handle、可见 toon FX、Sim Cache、多帧、Baker、Sequencer 绑定、Data Channel payload、rollback manifest 或 MRQ 输出。
 
-## S12-S19 后续本地 gate 摘要
+## S12-S20 后续本地 gate 摘要
 
-S12-S19 继续沿用 editor-environment `-ExecutePythonScript`、受控 commandlet 或 command-line MRQ 路径，所有输出都写入 `toon/*.latest.json` 并由 [validate_toon_package.py](validate_toon_package.py) 校验。
+S12-S20 继续沿用 editor-environment `-ExecutePythonScript`、受控 commandlet、command-line MRQ 或 Unreal 外 project-owned source generator 路径，所有输出都写入 `toon/*.latest.json` 并由 [validate_toon_package.py](validate_toon_package.py) 校验。
 
 | Gate | 报告 | 当前 evidence | 已证明 | 未证明 |
 | --- | --- | --- | --- | --- |
@@ -341,7 +341,9 @@ S12-S19 继续沿用 editor-environment `-ExecutePythonScript`、受控 commandl
 | S16 MRQ preview request | [ue_mrq_preview_render_hash.latest.json](ue_mrq_preview_render_hash.latest.json) | `mrq_render_requested_no_completion` | MRQ job/config/request/callback gate 已达；PNG output setting 已配置 | PNG/hash 输出；当前仍是 no-output blocker |
 | S17 MRQ command-line output/hash | [ue_mrq_commandline_preview_hash.latest.json](ue_mrq_commandline_preview_hash.latest.json) | `mrq_commandline_preview_render_hashes` / `nonblack_render_frame` | command-line `MoviePipelinePythonHostExecutor` 路径可输出 1 张非黑 PNG，SHA-256 为 `10c5db30edf82601ef68176995728eed0a70d6091c2aa850b696155e9343e7c1`，`non_black_pixels=11040`、`unique_color_count=35`，runtime diagnostics 记录 S16 proxy/camera 可见且 camera `pitch=-90` | 最终美术质量、project-owned Niagara 可见、beauty/debug 分层 |
 | S18A classic CG/cache ingest | [ue_fbx_cache_sequence_ingest.latest.json](ue_fbx_cache_sequence_ingest.latest.json) | `proxy_cache_sequence_bound` | project-owned proxy cache SHA-256、`LV_FbxCacheIngestProbe`、character/camera proxy actor、`LS_Shot_010_Dash` possessable bindings、source-hash/rollback manifest | 真实 FBX/Alembic 导入、真实骨骼动画、transform key curves、ShotGrid 集成、MRQ 输出 |
+| S18 NDC toon impact bridge | [ue_ndc_toon_impact_bridge.latest.json](ue_ndc_toon_impact_bridge.latest.json) | `ndc_listener_asset_written` | Niagara Data Channel Python surface、`/Game/Amara/Toon/FX/Niagara/NDC_ToonImpact` listener asset、20 个 `ndc_toon_impact_v1` payload、`LS_Shot_020_Impact` binding manifest | runtime Data Channel write/receipt、可见 Niagara listener、MRQ impact frame、最终质量 |
 | S19 two-card 2D FX library | [ue_two_card_fx_library.latest.json](ue_two_card_fx_library.latest.json) | `two_card_nonblack_render_frame` | `LV_TwoCardFXLibraryProbe`、`LS_S19_TwoCardFXLibraryProbe`、focus burst/sword slash 两张 project-owned debug card、command-line MRQ PNG/hash；SHA-256 `d00e67734fa3792c78abfeff05a09d7a7dd74b7bfe0b877b24877008fbfc3cda`，`non_black_pixels=78575`、`unique_color_count=607`、`cyan_focus=57104`、`magenta_slash=21471` | 最终 toon 合成质量、Odyssey/Image Plate parity、project-owned Niagara 可见、Data Channel payload |
+| S20 texture-source 2D FX | [ue_texture_source_2d_fx.latest.json](ue_texture_source_2d_fx.latest.json) | `project_owned_texture_source_png_hashes` | Unreal 外生成两张 project-owned procedural PNG source：focus burst SHA-256 `df0ee9eb984ebab4fe1ff2035690db76195ccaefb350dbf5c2c19932f5ad60bd`，sword slash SHA-256 `d117288fb1956de9054b47000d4445908a9471b8f5fed98109052f076c31434b` | UE Texture2D import、flipbook playback、MRQ output、runtime Data Channel receipt、最终质量 |
 
 S18A 已执行命令：
 
@@ -361,6 +363,21 @@ S18A 已执行命令：
 - 已生成 `HeroA_DCCProxy_S18A` 和 `CineCam_Dash_010_S18A`，并把二者绑定到 `/Game/Amara/Toon/Sequencer/LS_Shot_010_Dash`。
 - [../outputs/toon/ingest/S18A_fbx_cache_sequence_ingest_manifest.json](../outputs/toon/ingest/S18A_fbx_cache_sequence_ingest_manifest.json) 已写出 source hash 与 rollback entries。
 - 本机 Python surface 中 `MovieSceneSection.get_channels=false`，所以 transform key curves 没有 materialize；当前只证明 section/range 与 binding。
+
+S18 NDC 已执行命令：
+
+```powershell
+& 'G:\SteamLibrary\UE_5.8\Engine\Binaries\Win64\UnrealEditor-Cmd.exe' `
+  'D:\workspace\ue5-niagara\amara-research\UE58McpProbe\UE58McpProbe.uproject' `
+  -ExecutePythonScript='D:\workspace\ue5-niagara\amara-research\toon\ue_scripts\toon_probe_ndc_toon_impact_bridge.py' `
+  -unattended -nop4 -nosplash -NoSound -stdout -FullStdOutLogOutput
+```
+
+- [ue_ndc_toon_impact_bridge.latest.json](ue_ndc_toon_impact_bridge.latest.json) 已写出并通过 [ue_ndc_toon_impact_bridge.schema.json](ue_ndc_toon_impact_bridge.schema.json)。
+- 本机 UE Python surface 可见 `NiagaraDataChannelAsset`、`NiagaraDataChannel`、`NiagaraDataChannelHandler`、`NiagaraDataChannelLibrary`、`NiagaraDataChannelWriter` 与 `NiagaraDataChannelAssetFactoryNew`。
+- 已创建或加载 `/Game/Amara/Toon/FX/Niagara/NDC_ToonImpact`，asset class 为 `NiagaraDataChannelAsset`。
+- 已基于 [fixtures/ndc_toon_impact_v1.json](fixtures/ndc_toon_impact_v1.json) 生成 20 个 hit payload，frame range 为 `96-102`，并写出 [../outputs/toon/ndc/S18_ndc_toon_impact_binding_manifest.json](../outputs/toon/ndc/S18_ndc_toon_impact_binding_manifest.json)。
+- 当前仍未驱动 runtime Data Channel write，也没有 listener receipt counter 或 MRQ impact-frame 输出。
 
 S19 已执行两步命令：
 
@@ -391,7 +408,18 @@ S19 已执行两步命令：
 - decoded pixel analysis 为 `non_black_pixels=78575`、`unique_color_count=607`、`cyan_focus=57104`、`magenta_slash=21471`，因此 evidence level 升级为 `two_card_nonblack_render_frame`。
 - 调试中发现空 `MovieScene3DTransformTrack` 会覆盖两张 card 的关卡 transform；S19 setup 改为每次重建 sequence asset，并只保留 possessable binding 与 camera cut。
 
-结论：**研究包、UE 工程载体、UE 5.8 editor、UE Python commandlet smoke、S2 Sequencer sandbox、S3 Niagara placeholder assets、S4 API surface、S5 asset-shell apply、S6 preview component/capture attempt、S7 template-source duplication/capture attempt、S8 lifecycle/capture diagnostics、S9 editor-environment/D3D12 immediate Sim Cache、S10 project-owned Niagara asset shell authoring、S12 MRG manifest surface、S13 2D FX layer binding、S16 MRQ request/no-output blocker、S17 command-line MRQ 非黑 PNG/hash、S18A proxy/cache sequence ingest、S19 two-card 2D FX library 非黑 PNG/hash 都已有结构化证据；S11 wrapper 仍被本机 C++ toolchain 阻塞。下一步优先级是 project-owned texture/flipbook 和 render budget manifest，其次是 S18A 的真实 FBX/Alembic 或 transform curve materialization、S18 Data Channel listener。**
+S20 已执行命令：
+
+```powershell
+python toon/scripts/toon_generate_texture_source_2d_fx.py
+```
+
+- [ue_texture_source_2d_fx.latest.json](ue_texture_source_2d_fx.latest.json) 已写出并通过 [ue_texture_source_2d_fx.schema.json](ue_texture_source_2d_fx.schema.json)。
+- 已生成 [../outputs/toon/textures/s20/tx_focus_burst_source_v1.png](../outputs/toon/textures/s20/tx_focus_burst_source_v1.png)，SHA-256 为 `df0ee9eb984ebab4fe1ff2035690db76195ccaefb350dbf5c2c19932f5ad60bd`，`non_transparent_pixels=44867`。
+- 已生成 [../outputs/toon/textures/s20/tx_sword_slash_arc_source_v1.png](../outputs/toon/textures/s20/tx_sword_slash_arc_source_v1.png)，SHA-256 为 `d117288fb1956de9054b47000d4445908a9471b8f5fed98109052f076c31434b`，`non_transparent_pixels=20733`。
+- 当前仍未导入 UE Texture2D，没有 flipbook playback、MRQ output、runtime Data Channel receipt 或最终 toon quality。
+
+结论：**研究包、UE 工程载体、UE 5.8 editor、UE Python commandlet smoke、S2 Sequencer sandbox、S3 Niagara placeholder assets、S4 API surface、S5 asset-shell apply、S6 preview component/capture attempt、S7 template-source duplication/capture attempt、S8 lifecycle/capture diagnostics、S9 editor-environment/D3D12 immediate Sim Cache、S10 project-owned Niagara asset shell authoring、S12 MRG manifest surface、S13 2D FX layer binding、S16 MRQ request/no-output blocker、S17 command-line MRQ 非黑 PNG/hash、S18A proxy/cache sequence ingest、S18 NDC listener/payload binding manifest、S19 two-card 2D FX library 非黑 PNG/hash、S20 texture-source 2D FX PNG/hash 都已有结构化证据；S11 wrapper 仍被本机 C++ toolchain 阻塞。下一步优先级是 Texture2D import/flipbook 和 render budget manifest，其次是 S18 NDC runtime write/receipt、S18A 的真实 FBX/Alembic 或 transform curve materialization。**
 
 ## 下一步环境门槛
 
@@ -408,8 +436,8 @@ S19 已执行两步命令：
 
 - 不应声称 `toon/` 自身包含 UE `.uasset`；`.uasset` 只在 `UE58McpProbe/Content/Amara/Toon/` sandbox 下生成。
 - 不应声称 3-shot spike 已渲染。
-- 不应声称 Data Channel payload 已在 editor 中验证。
-- 不应声称 MRQ 已输出最终 toon FX 或最终合成质量；S17 只证明 command-line 非黑 debug 2D layer PNG/hash，S19 只证明 two-card debug 2D FX library PNG/hash。
+- 不应声称 runtime Data Channel write、listener receipt counter 或 impact-frame MRQ 输出已在 editor 中验证；S18 当前只证明 listener asset、payload contract 和 binding manifest。
+- 不应声称 MRQ 已输出最终 toon FX 或最终合成质量；S17 只证明 command-line 非黑 debug 2D layer PNG/hash，S19 只证明 two-card debug 2D FX library PNG/hash，S20 只证明 procedural source PNG/hash。
 - 不应声称 S18A 已导入真实 FBX/Alembic、真实骨骼动画或稳定 transform curves；当前只是 project-owned JSON proxy cache、actor binding、source hash 和 rollback manifest。
 - 不应声称 commandlet/NullRHI 路径已经能产生 Sim Cache 帧；S9 的正向证据只来自 editor-environment + D3D12。
 - 不应声称 S11 C++ wrapper 已编译或已在 Unreal Python 中可见；当前只证明 wrapper 源码存在，且本机 MSVC `14.43.34808` 被 UE 5.8 UBT 拒绝。

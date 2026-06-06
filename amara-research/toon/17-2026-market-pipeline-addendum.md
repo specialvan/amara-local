@@ -83,7 +83,9 @@ OddBot 证明 UE Groom 可以支撑软毛绒角色 production look，但这解�
 | S18A `fbx_cache_sequence_ingest_probe` | 验证 DCC/cache 输入能变成 shot sequence | UE-PYTHON-SEQUENCER, UE-M2-PYTHON-CG-PIPELINE, UE-MALANCA-CLOUD | **已达成 proxy/cache 版**：source hash、proxy/camera actors、sequence binding、rollback manifest | 真实 FBX/Alembic 导入未测；transform key curves 未 materialize；MRQ 未输出 |
 | S18B `odyssey_private_2d_fx_report` | 私有评估 Odyssey 2D FX/paintover 组织 | UE-ODYSSEY-FREE-FAB, PRAXINOS-ODYSSEY-SITE, PRAXINOS-ODYSSEY-ACOM | topology report：2D asset 类型、Sequencer 绑定、导出/渲染路径 | license/path 未登记、插件未安装、不能自动化 |
 | S18C `groom_toon_surface_probe` | 角色毛发/软表面 Phase 2 预研 | UE-ODDBOT-PLAYDATE, UE-GROOM | groom asset/source、MRQ stencil/beauty behavior、render cost | Groom 不进入 outline/debug pass、MRQ 不稳定、成本过高 |
+| S18 `ndc_toon_impact_bridge` | 验证高频 impact payload 能进入 project-owned NDC listener/binding contract | UE-NIAGARA-DATA-CHANNELS, UE-NIAGARA-EXAMPLES-IMPACTS, AMARA-INTERNAL-NDC-TOON-IMPACT | **已达成 listener/payload-manifest 版**：`NDC_ToonImpact` listener asset、20 个 hit payload、`LS_Shot_020_Impact` binding manifest | runtime Data Channel write/receipt 未测；visible Niagara listener 未测；MRQ impact frame 未输出 |
 | S19 `two_card_fx_library_probe` | 两个 project-owned 2D card primitive 可渲染 | S17 nonblack, S13 | **已达成 debug-card 版**：`fx_manga_focus_burst_v1` 与 `fx_sword_slash_arc_v1` 同帧输出 nonblack PNG/hash，并记录 cyan/magenta color-region pixel stats | 仍未证明 texture/flipbook、最终合成质量、Odyssey parity、project-owned Niagara |
+| S20 `texture_source_2d_fx_probe` | 生成可导入 UE 的 project-owned procedural texture source | S19, AMARA-INTERNAL-UE-TEXTURE-SOURCE-2D-FX | **已达成 source-hash 版**：focus burst SHA-256 `df0ee9eb984ebab4fe1ff2035690db76195ccaefb350dbf5c2c19932f5ad60bd`，sword slash SHA-256 `d117288fb1956de9054b47000d4445908a9471b8f5fed98109052f076c31434b` | UE Texture2D import 未测；flipbook playback 未测；MRQ output 未复跑 |
 
 ## 对 `amara_local` 的新增能力建议
 
@@ -95,14 +97,15 @@ OddBot 证明 UE Groom 可以支撑软毛绒角色 production look，但这解�
 | `classic_cg_plan_to_sequence` | R0/R1 implementation | 从 OperationPlan 生成 per-shot levels/sequences/subsequences，不依赖 ShotGrid |
 | `odyssey_private_topology_report` | R1 private benchmark | 只输出 markdown/json topology，不提交插件资产 |
 | `groom_toon_surface_probe` | Phase 2 spike | MRQ beauty/debug 输出稳定后再做 |
+| `niagara_data_channel_bridge` | R0/R1 implementation | listener asset、payload manifest、runtime write/receipt counter 分级记录；未到 receipt 前不声称可见 impact FX |
 | `render_budget_report` | R0 implementation | 每次 MRQ/MRG 都记录 render time、frame count、output hash、failure reason |
 
 ## 更新后的短期排序
 
-1. 复用 S17/S19：把 nonblack visible output/hash gate 扩展到 texture/flipbook、beauty/debug split、Data Channel 与 render budget。
+1. 复用 S17/S19/S20：把 nonblack visible output/hash 与 source PNG/hash gate 扩展到 UE Texture2D import、flipbook、beauty/debug split、Data Channel 与 render budget。
 2. 做 S18A 的下一层：project-owned proxy/camera cache ingest 升级到私有授权 FBX/Alembic 或 transform curve materialization。
 3. 做 S18B：私有 Odyssey topology report，反哺 S13/S19 的 2D FX schema。
-4. 做 S18：Data Channel impact listener，并把 S19 two-card gate 作为可见性基线。
+4. 推进 S18：从已完成的 Data Channel listener asset + payload manifest 升级到 runtime write/receipt counter，并把 S19 two-card gate 作为可见性基线。
 5. 等 C++ toolchain 修复后回到 S11/S15：project-owned visible Niagara + Sim Cache/Flipbook。
 6. 角色/Groom/cloth 进入 Phase 2，不写进 Phase T0 DoD。
 

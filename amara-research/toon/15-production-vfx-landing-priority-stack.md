@@ -21,7 +21,7 @@
 | 重 FX 可重复回放 | Niagara Sim Cache 文档、本机 S9 | `niagara_sim_cache_build` | S9 editor/D3D12 对 template-derived asset 得到 `max_cache_frame_count=1` | project-owned visible Niagara 之后做 multi-frame deterministic cache |
 | 非 hero 烟火降本 | Flipbook Baker、Niagara Fluids | `niagara_flipbook_bake` | 本机 API/capture 请求已到 Baker static mesh capture gate，但还未证明可用 texture/mesh 内容 | 先对 authored simple emitter 做 bake，记录 tile/fps/source hash |
 | 大量小特效 | Lightweight Emitters | `lightweight_emitter_apply` | 本机已能创建 stateless/lightweight asset shell | 写入简单 sparks/embers/speed-line renderer，验证 100-count preview 成本 |
-| 高频命中/脚步事件 | Niagara Examples Pack + Data Channels | `niagara_data_channel_bridge` | OperationPlan 已有 `ndc_toon_impact_v1`，但 UE listener system 未实测 | 创建 NDC listener placeholder，绑定 `shot_020` impact payload |
+| 高频命中/脚步事件 | Niagara Examples Pack + Data Channels | `niagara_data_channel_bridge` | S18 已创建/加载 `NDC_ToonImpact` listener asset，生成 20 个 `ndc_toon_impact_v1` payload，并写出 `LS_Shot_020_Impact` binding manifest；runtime write/receipt 未实测 | 驱动 runtime payload writes，记录 listener receipt counter，再复用 S17/S19 MRQ hash gate |
 | 动作 timing 输入 | Game Animation Sample 或 clean-room action clip | `anim_event_fx_bridge` | 当前 plan 用手写 frame timing，没有动作/notify 来源 | 私有导入或自建 1 段挥砍动作，输出 socket/notify-to-FX manifest |
 | 高质量体积烟云 | SVT/VDB、Houdini Project GROT | `volume_fx_import` | 本机 API surface 可见，但没有资产/渲染成本证据 | 仅在 MRQ manifest 与 cache gate 稳定后做 Phase 2 spike |
 
@@ -33,7 +33,7 @@
 | --- | --- | --- | --- | --- | --- | --- |
 | 1 | MRG/MRQ render manifest callback | A | 高 | 低 | 中：S12 已证明 surface，S16 已证明 request/callback no-output，S17 已证明 command-line nonblack PNG/hash | `implement_now_extend_manifest` |
 | 2 | Image Plate / 2D FX layer | A/B | 高 | 低到中 | 低：S13 已证明 debug proxy layer + sequence binding | `implement_now_next_render` |
-| 3 | Niagara Data Channel impact listener | A | 高 | 低 | 中：schema 有，UE listener 未实测 | `implement_now` |
+| 3 | Niagara Data Channel impact listener | A | 高 | 低 | 中：S18 listener asset/report 已有，runtime write/receipt 未实测 | `implement_now_extend_runtime_receipt` |
 | 4 | Sim Cache for authored Niagara | A | 中 | 低 | 中高：project-owned visible system 未完成 | `blocked_by_S11_then_implement` |
 | 5 | Flipbook Baker for smoke/fire/mist | A | 中 | 低 | 中：Baker 请求可达，输出内容未验 | `implement_after_visible_fx` |
 | 6 | Lightweight Emitters | A | 中 | 低 | 中：asset shell 已有，renderer 未写入 | `implement_after_S13` |
@@ -123,8 +123,9 @@
 | --- | --- | --- | --- |
 | T0 | `mrg_render_manifest_callback` | 已有 S12 surface 证据；S16 给出 PIE executor no-output blocker；S17/S19 已给出 command-line nonblack PNG/hash | 记录 render budget、frame range、hash、visibility diagnostics，并推进 MRG callback asset |
 | T0 | `image_plate_2d_fx_layer` | 动漫 VFX 很多是 2D/平面层，绕开 S11 可先形成可见画面 | S13/S19 已通过；下一步是 project-owned texture/flipbook、beauty/debug split 和 render budget manifest |
+| T0 | `texture_source_2d_fx` | S20 已生成 project-owned procedural PNG source/hash，focus burst SHA-256 `df0ee9eb984ebab4fe1ff2035690db76195ccaefb350dbf5c2c19932f5ad60bd`、sword slash SHA-256 `d117288fb1956de9054b47000d4445908a9471b8f5fed98109052f076c31434b` | 下一步导入 UE Texture2D，绑定 material instance，并复跑 S19 MRQ card gate |
 | T1 | `asset_license_gate` 扩展到 render/live apply | A-COM/Fab/Epic 样例都需要私有/来源隔离 | 未登记 source 的外部 asset 不能 live apply |
-| T1 | `niagara_data_channel_bridge` | 高频 impact 事件是动作国漫核心复利点 | `ndc_toon_impact_v1` 有 UE listener report |
+| T1 | `niagara_data_channel_bridge` | 高频 impact 事件是动作国漫核心复利点 | `ndc_toon_impact_v1` 已有 listener asset/report；下一步必须有 runtime write/receipt counter |
 | T1 | `project_owned_visible_niagara` | S11 阻塞解除后才能称 project-owned FX | S15 证明 emitter handle + visible renderer |
 | T2 | `niagara_sim_cache_build` / `niagara_flipbook_bake` | 只有 visible/authored system 后，cache/bake 才有有效输入 | multi-frame cache 或 flipbook texture 有 hash |
 | T2 | `acom_private_dissection_report` | 用成熟样本校准 shot/FX/render 组织 | 私有 topology report，不提交样本资产 |
@@ -143,7 +144,7 @@
 ## 当前最短路径
 
 1. **S13 已完成第一层证据**：`fx_manga_focus_burst_v1` 已有 project-owned 2D proxy material、preview actor、sequence binding。
-2. **S17/S19 visibility gates 已通过**：S17 已证明单张 debug-layer command-line MRQ 输出/hash，S19 已证明两张 debug 2D card 同帧输出/hash；下一步要把该 gate 复用到 project-owned texture/flipbook、beauty/debug split、Data Channel 和 render budget manifest。
+2. **S17/S19 visibility gates 已通过，S18 NDC listener gate 与 S20 texture-source gate 已落地**：S17 已证明单张 debug-layer command-line MRQ 输出/hash，S19 已证明两张 debug 2D card 同帧输出/hash；S18 已证明 NDC listener asset + 20 payload binding manifest；S20 已生成两张 project-owned procedural PNG source/hash。下一步要把该 gate 复用到 UE Texture2D import、flipbook、beauty/debug split、Data Channel runtime write/receipt 和 render budget manifest。
 3. **解决 S11 toolchain**：只有 wrapper 跑通后，才继续 project-owned Niagara graph authoring。
 4. **再做 Sim Cache/Flipbook**：输入必须是可见 authored FX，否则 cache/bake 只会继续停在 asset shell 或空 capture。
 5. **最后导入私有样本**：A-COM、Niagara Examples、Game Animation Sample 用于校准结构和 timing，不阻塞 R0 可审计闭环。

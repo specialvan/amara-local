@@ -1,0 +1,160 @@
+{
+  "generated_at": "2026-06-06T14:51:31+00:00",
+  "inside_unreal": false,
+  "engine_version": "not_applicable_outside_unreal",
+  "mode": "texture_source_2d_fx_probe",
+  "plan_trace_id": "toonfx-20260606-three-shot",
+  "styleboard_id": "toon_xuanhuan_v1",
+  "target_primitive_ids": [
+    "fx_manga_focus_burst_v1",
+    "fx_sword_slash_arc_v1"
+  ],
+  "source_policy": "project_owned_procedural",
+  "source_reports": {
+    "s19_two_card_fx_library": {
+      "path": "D:/workspace/ue5-niagara/amara-research/toon/ue_two_card_fx_library.latest.json",
+      "exists": true,
+      "evidence_level": "two_card_nonblack_render_frame"
+    }
+  },
+  "generator": {
+    "script": "toon/scripts/toon_generate_texture_source_2d_fx.py",
+    "runtime": "python_stdlib",
+    "external_dependencies": [],
+    "source_policy": "project_owned_procedural",
+    "asset_policy": "The script writes clean-room procedural PNG source images only; no UE assets, third-party textures, or rendered frames are produced."
+  },
+  "textures": [
+    {
+      "texture_id": "tx_focus_burst_source_v1",
+      "primitive_id": "fx_manga_focus_burst_v1",
+      "operation_id": "op_dash_focus_lines",
+      "role": "manga_focus_burst_source",
+      "source_policy": "project_owned_procedural_source",
+      "dimensions": {
+        "width": 512,
+        "height": 512
+      },
+      "design_inputs": {
+        "palette": "white_blue",
+        "radial_spokes": 38,
+        "source_art_class": "camera_space_focus_lines"
+      },
+      "intended_ue_asset": {
+        "texture_asset_path": "/Game/Amara/Toon/Textures/FX/TX_FocusBurst_Source",
+        "material_asset_path": "/Game/Amara/Toon/Materials/FX2D/M_MangaFocusBurst2D_Texture",
+        "imported_to_ue": false
+      },
+      "output_file": {
+        "texture_id": "tx_focus_burst_source_v1",
+        "primitive_id": "fx_manga_focus_burst_v1",
+        "path": "D:/workspace/ue5-niagara/amara-research/outputs/toon/textures/s20/tx_focus_burst_source_v1.png",
+        "written": true,
+        "size_bytes": 105533,
+        "sha256": "df0ee9eb984ebab4fe1ff2035690db76195ccaefb350dbf5c2c19932f5ad60bd",
+        "image_metadata": {
+          "format": "png",
+          "width": 512,
+          "height": 512,
+          "pixel_count": 262144,
+          "non_transparent_pixels": 44867,
+          "transparent_pixels": 217277,
+          "unique_color_count": 11353
+        }
+      }
+    },
+    {
+      "texture_id": "tx_sword_slash_arc_source_v1",
+      "primitive_id": "fx_sword_slash_arc_v1",
+      "operation_id": "op_slash_arc",
+      "role": "sword_slash_arc_source",
+      "source_policy": "project_owned_procedural_source",
+      "dimensions": {
+        "width": 512,
+        "height": 512
+      },
+      "design_inputs": {
+        "palette": "cyan_gold",
+        "arc_angle_degrees": 130,
+        "source_art_class": "socket_bound_slash_arc"
+      },
+      "intended_ue_asset": {
+        "texture_asset_path": "/Game/Amara/Toon/Textures/FX/TX_SwordSlashArc_Source",
+        "material_asset_path": "/Game/Amara/Toon/Materials/FX2D/M_SwordSlashArc2D_Texture",
+        "imported_to_ue": false
+      },
+      "output_file": {
+        "texture_id": "tx_sword_slash_arc_source_v1",
+        "primitive_id": "fx_sword_slash_arc_v1",
+        "path": "D:/workspace/ue5-niagara/amara-research/outputs/toon/textures/s20/tx_sword_slash_arc_source_v1.png",
+        "written": true,
+        "size_bytes": 33597,
+        "sha256": "d117288fb1956de9054b47000d4445908a9471b8f5fed98109052f076c31434b",
+        "image_metadata": {
+          "format": "png",
+          "width": 512,
+          "height": 512,
+          "pixel_count": 262144,
+          "non_transparent_pixels": 20733,
+          "transparent_pixels": 241411,
+          "unique_color_count": 2551
+        }
+      }
+    }
+  ],
+  "outputs": {
+    "output_root": "D:/workspace/ue5-niagara/amara-research/outputs/toon/textures/s20",
+    "files": [
+      {
+        "texture_id": "tx_focus_burst_source_v1",
+        "primitive_id": "fx_manga_focus_burst_v1",
+        "path": "D:/workspace/ue5-niagara/amara-research/outputs/toon/textures/s20/tx_focus_burst_source_v1.png",
+        "written": true,
+        "size_bytes": 105533,
+        "sha256": "df0ee9eb984ebab4fe1ff2035690db76195ccaefb350dbf5c2c19932f5ad60bd",
+        "image_metadata": {
+          "format": "png",
+          "width": 512,
+          "height": 512,
+          "pixel_count": 262144,
+          "non_transparent_pixels": 44867,
+          "transparent_pixels": 217277,
+          "unique_color_count": 11353
+        }
+      },
+      {
+        "texture_id": "tx_sword_slash_arc_source_v1",
+        "primitive_id": "fx_sword_slash_arc_v1",
+        "path": "D:/workspace/ue5-niagara/amara-research/outputs/toon/textures/s20/tx_sword_slash_arc_source_v1.png",
+        "written": true,
+        "size_bytes": 33597,
+        "sha256": "d117288fb1956de9054b47000d4445908a9471b8f5fed98109052f076c31434b",
+        "image_metadata": {
+          "format": "png",
+          "width": 512,
+          "height": 512,
+          "pixel_count": 262144,
+          "non_transparent_pixels": 20733,
+          "transparent_pixels": 241411,
+          "unique_color_count": 2551
+        }
+      }
+    ]
+  },
+  "summary": {
+    "highest_evidence_level": "project_owned_texture_source_png_hashes",
+    "texture_count": 2,
+    "output_hash_count": 2,
+    "source_policy": "project_owned_procedural",
+    "frames_rendered": 0,
+    "conclusion": "S20 generated two project-owned procedural PNG texture sources for the S19 focus-burst and sword-slash debug card primitives.",
+    "boundary": "This is source PNG/hash evidence only. It does not prove UE Texture2D import, flipbook playback, beauty/debug split, final compositing, visible Niagara, MRQ output, runtime Data Channel receipt, or final toon quality.",
+    "primary_blocker": null
+  },
+  "remaining_gates": [
+    "Import the PNG sources into UE as Texture2D assets.",
+    "Bind imported textures to material instances and rerun the S19 MRQ card gate.",
+    "Add beauty/debug render-layer separation before claiming production quality.",
+    "Define an optional flipbook atlas and tile policy after static Texture2D import is proven."
+  ]
+}

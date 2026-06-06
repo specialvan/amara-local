@@ -308,11 +308,11 @@
     {
       "claim_id": "LOCAL-HYBRID-2D-FX-FIRST-ROUTE",
       "statement": "The most defensible near-term local VFX route is hybrid 2D/3D FX plus render governance: project-owned 2D cards/image plates, MRQ/MRG hashes, Data Channel impact payloads, then project-owned visible Niagara after the S11/S15 blockers are cleared.",
-      "evidence_ids": ["UE-ACOM-SAMPLE-NEWS", "PRAXINOS-ODYSSEY-ACOM", "UE-SPICE-FRONTIER", "UE-YUKI7", "UE-NIAGARA-EXAMPLES-IMPACTS", "AMARA-INTERNAL-UE-IMAGE-PLATE-2D-FX", "AMARA-INTERNAL-UE-MRQ-PREVIEW-RENDER-HASH", "AMARA-INTERNAL-UE-MRQ-COMMANDLINE-PREVIEW-HASH", "AMARA-INTERNAL-UE-TWO-CARD-FX-LIBRARY"],
+      "evidence_ids": ["UE-ACOM-SAMPLE-NEWS", "PRAXINOS-ODYSSEY-ACOM", "UE-SPICE-FRONTIER", "UE-YUKI7", "UE-NIAGARA-EXAMPLES-IMPACTS", "AMARA-INTERNAL-UE-IMAGE-PLATE-2D-FX", "AMARA-INTERNAL-UE-MRQ-PREVIEW-RENDER-HASH", "AMARA-INTERNAL-UE-MRQ-COMMANDLINE-PREVIEW-HASH", "AMARA-INTERNAL-UE-TWO-CARD-FX-LIBRARY", "AMARA-INTERNAL-UE-NDC-TOON-IMPACT-BRIDGE"],
       "grade": "A",
       "production_segments": ["local_route", "hybrid_2d_3d_fx", "image_plate", "mrq_manifest", "data_channel", "niagara_later"],
       "local_reproduction_value": "Use S19 as the first two-card extension of the nonblack 2D FX render gate, then move the next implementation slice to NDC listener proof, texture/flipbook upgrades, and render budget reporting before expanding hero Niagara work.",
-      "boundary": "S17 proves command-line nonblack debug-layer MRQ PNG/hash output, and S19 proves two debug 2D cards can render in the same command-line gate; this route still does not prove visible project-owned Niagara, populated Sim Cache, final 2D compositing quality, or final-frame readiness today."
+      "boundary": "S17 proves command-line nonblack debug-layer MRQ PNG/hash output, S19 proves two debug 2D cards can render in the same command-line gate, and S18 proves an NDC listener asset plus payload binding manifest; this route still does not prove runtime Data Channel writes, visible project-owned Niagara, populated Sim Cache, final 2D compositing quality, or final-frame readiness today."
     },
     {
       "claim_id": "UE-2026-KIDS-ANIMATION-MARKET-PATTERN",
@@ -344,11 +344,11 @@
     {
       "claim_id": "LOCAL-S17-S18-PIPELINE-ORDER-UPDATE",
       "statement": "The new 2026 market evidence changes the next local sequence from 'more VFX research' to 'render hash first, DCC/cache ingest second, private 2D tooling report third, then Data Channel, texture/flipbook, and render budget gates'.",
-      "evidence_ids": ["UE-MALANCA-CLOUD", "UE-M2-PYTHON-CG-PIPELINE", "UE-ODYSSEY-FREE-FAB", "UE-KIDS-ANIMATION-WAVE-2026", "AMARA-INTERNAL-UE-MRQ-PREVIEW-RENDER-HASH", "AMARA-INTERNAL-UE-MRQ-COMMANDLINE-PREVIEW-HASH", "AMARA-INTERNAL-UE-TWO-CARD-FX-LIBRARY"],
+      "evidence_ids": ["UE-MALANCA-CLOUD", "UE-M2-PYTHON-CG-PIPELINE", "UE-ODYSSEY-FREE-FAB", "UE-KIDS-ANIMATION-WAVE-2026", "AMARA-INTERNAL-UE-MRQ-PREVIEW-RENDER-HASH", "AMARA-INTERNAL-UE-MRQ-COMMANDLINE-PREVIEW-HASH", "AMARA-INTERNAL-UE-TWO-CARD-FX-LIBRARY", "AMARA-INTERNAL-UE-NDC-TOON-IMPACT-BRIDGE"],
       "grade": "A",
       "production_segments": ["local_reproduction_order", "render_hash", "dcc_ingest", "hybrid_2d_fx", "data_channel", "asset_library"],
       "local_reproduction_value": "Update the engineering roadmap with S18A/S18B/S18C/S19 gates while treating S17/S19 as command-line nonblack hash proof and preserving final-quality composition as a later render-quality blocker.",
-      "boundary": "This is an ordering decision based on evidence; S17 produced a hashed nonblack debug-layer PNG and S19 produced a hashed two-card debug 2D PNG, but they do not prove Data Channel, project-owned Niagara, texture/flipbook, or final-quality composition yet."
+      "boundary": "This is an ordering decision based on evidence; S17 produced a hashed nonblack debug-layer PNG, S19 produced a hashed two-card debug 2D PNG, and S18 wrote an NDC listener asset plus payload binding manifest, but they do not prove runtime Data Channel write/receipt, project-owned visible Niagara, texture/flipbook, or final-quality composition yet."
     },
     {
       "claim_id": "LOCAL-UE58-FBX-CACHE-SEQUENCE-INGEST",
@@ -367,6 +367,24 @@
       "production_segments": ["local_probe", "hybrid_2d_fx", "asset_library", "mrq", "render_hash", "nonblack_debug_cards"],
       "local_reproduction_value": "Promote S19 from a proposed two-card library gate to verified debug-card MRQ/hash evidence, then use the same gate for project-owned texture/flipbook, Data Channel impact, beauty/debug split, and render budget reports.",
       "boundary": "This proves project-owned debug materials/cards, sequence/camera binding, command-line MRQ output, SHA-256 hashing, decoded pixel analysis, and visible cyan/magenta regions; it does not prove final toon compositing quality, Odyssey/Image Plate parity, commercial asset clearance, visible project-owned Niagara, Sim Cache playback, Data Channel payloads, or final-frame readiness."
+    },
+    {
+      "claim_id": "LOCAL-UE58-TEXTURE-SOURCE-2D-FX",
+      "statement": "The local package can generate project-owned procedural PNG texture sources for the S19 focus-burst and sword-slash 2D FX primitives and record SHA-256 plus image metadata without using Unreal or third-party texture assets.",
+      "evidence_ids": ["AMARA-INTERNAL-UE-TEXTURE-SOURCE-2D-FX", "AMARA-INTERNAL-UE-TWO-CARD-FX-LIBRARY", "AMARA-INTERNAL-FX-MANGA-FOCUS-BURST", "AMARA-INTERNAL-FX-SWORD-SLASH-ARC"],
+      "grade": "A",
+      "production_segments": ["local_probe", "hybrid_2d_fx", "texture_source", "source_hash", "asset_library", "clean_room_procedural"],
+      "local_reproduction_value": "Promote S20 from a roadmap placeholder to verified source-art/hash evidence, then use the next gate to import the PNGs as UE Texture2D assets, bind material instances, rerun S19 MRQ, and add beauty/debug split.",
+      "boundary": "This proves project-owned procedural PNG source generation, SHA-256 hashes, dimensions, alpha coverage, and linkage to the S19 primitive IDs only; it does not prove UE Texture2D import, flipbook playback, material binding, MRQ output, visible project-owned Niagara, runtime Data Channel receipt, final compositing quality, or final-frame readiness."
+    },
+    {
+      "claim_id": "LOCAL-UE58-NDC-TOON-IMPACT-BRIDGE",
+      "statement": "The local UE58McpProbe project can execute an NDC toon impact bridge gate up to listener-asset and payload-manifest evidence: detect the local Niagara Data Channel Python surface, create or load `NDC_ToonImpact`, generate 20 structured hit payloads, and bind the manifest to `LS_Shot_020_Impact`.",
+      "evidence_ids": ["AMARA-INTERNAL-UE-NDC-TOON-IMPACT-BRIDGE", "AMARA-INTERNAL-NDC-TOON-IMPACT", "UE-NIAGARA-DATA-CHANNELS", "UE-NIAGARA-EXAMPLES-IMPACTS"],
+      "grade": "A",
+      "production_segments": ["local_probe", "niagara_data_channel", "impact_payload", "listener_asset", "sequencer_binding", "rollback_manifest"],
+      "local_reproduction_value": "Promote `niagara_data_channel_bridge` from fixture-only planning to a verified local listener/payload manifest gate, then use the next probe to prove runtime writes, listener receipt counters, and MRQ-visible impact output.",
+      "boundary": "This proves API surface detection, listener asset creation/loading, 20-payload contract generation, shot sequence existence, and binding-manifest output only; it does not prove runtime Data Channel writes, listener receipt, a visible Niagara listener, MRQ output, Sim Cache playback, final toon quality, or final-frame readiness."
     }
   ]
 }
