@@ -7,19 +7,46 @@ import json
 from pathlib import Path
 from typing import Any
 
-from amara_local.acceptance import build_acceptance_pack, write_acceptance_pack
+from amara_local.acceptance import (
+    build_acceptance_pack,
+    build_seed_comparison,
+    build_v2_escape_hatch_probe_plan,
+    build_v2_readiness_pack,
+    discover_acceptance_evidence,
+    discover_v2_readiness_evidence,
+    write_acceptance_pack,
+    write_seed_comparison,
+    write_v2_readiness_pack,
+)
 from amara_local.assets.catalog import (
     attach_asset_thumbnails,
     build_asset_catalog_from_mcp,
     read_asset_catalogs,
 )
 from amara_local.assets.store import index_asset_catalog, query_asset_store
+from amara_local.backends.monolith import DEFAULT_ENDPOINT as MONOLITH_ENDPOINT
+from amara_local.backends.monolith import build_monolith_preflight_inventory
 from amara_local.backends.official_ue58 import build_official_backend_inventory
+from amara_local.backends.preflight import ReadOnlyProtocolProbe, probe_tcp_endpoint
+from amara_local.backends.router import get_backend
+from amara_local.backends.vibeue import DEFAULT_ENDPOINT as VIBEUE_ENDPOINT
+from amara_local.backends.vibeue import build_vibeue_preflight_inventory
 from amara_local.config import MCP_URL
+from amara_local.context.gdep import (
+    blocked_gdep_context_evidence,
+    build_gdep_context_evidence,
+    collect_gdep_context_evidence,
+)
+from amara_local.context.refs import context_refs_from_evidence
+from amara_local.context.unreal_api_mcp import (
+    blocked_unreal_api_context_evidence,
+    build_unreal_api_context_evidence,
+)
 from amara_local.driver import build_rollback_plan, run_operation_plan
 from amara_local.knowledge.ingest import build_ingest_request
 from amara_local.knowledge.refs import technique_refs_from_cards
 from amara_local.knowledge.retrieve import retrieve_techniques
+from amara_local.knowledge.skill_packs import skill_packs_from_cards
 from amara_local.manifest import RunManifest
 from amara_local.mcp_client import MCPClient, READ_ONLY_INVENTORY_TOOLSETS
 from amara_local.orchestrate.planner import build_operation_plan
@@ -33,6 +60,28 @@ def main(argv: list[str] | None = None) -> int:
 
     if args.command == "acceptance" and args.acceptance_command == "pack":
         summary = _acceptance_pack(args)
+        print(json.dumps(summary, ensure_ascii=False, indent=2))
+        if args.fail_on_not_ready and summary["overall_status"] != "ready":
+            return 1
+        return 0
+
+    if args.command == "acceptance" and args.acceptance_command == "seed-compare":
+        summary = _acceptance_seed_compare(args)
+        print(json.dumps(summary, ensure_ascii=False, indent=2))
+        return 0
+
+    if args.command == "acceptance" and args.acceptance_command == "v2-readiness":
+        summary = _acceptance_v2_readiness(args)
+        print(json.dumps(summary, ensure_ascii=False, indent=2))
+        if args.fail_on_not_ready and summary["overall_status"] != "ready":
+            return 1
+        return 0
+
+    if (
+        args.command == "acceptance"
+        and args.acceptance_command == "v2-escape-hatch-probe"
+    ):
+        summary = _acceptance_v2_escape_hatch_probe(args)
         print(json.dumps(summary, ensure_ascii=False, indent=2))
         return 0
 
@@ -49,6 +98,11 @@ def main(argv: list[str] | None = None) -> int:
     if args.command == "backend" and args.backend_command == "inventory":
         summary = _backend_inventory(args)
         print(json.dumps(summary, ensure_ascii=False, indent=2))
+        return 0
+
+    if args.command == "context" and args.context_command == "collect":
+        evidence = _context_collect(args)
+        print(json.dumps(evidence, ensure_ascii=False, indent=2))
         return 0
 
     if args.command == "retrieve":
@@ -96,6 +150,7 @@ def _build_parser() -> argparse.ArgumentParser:
 
     acceptance_pack_parser = acceptance_subparsers.add_parser("pack")
     acceptance_pack_parser.add_argument("--output", required=True)
+    acceptance_pack_parser.add_argument("--evidence-root", default="")
     acceptance_pack_parser.add_argument("--pytest-result", default="")
     acceptance_pack_parser.add_argument("--coverage-result", default="")
     acceptance_pack_parser.add_argument("--manifest", default="")
@@ -113,8 +168,65 @@ def _build_parser() -> argparse.ArgumentParser:
     )
     acceptance_pack_parser.add_argument("--retrieval-demo", default="")
     acceptance_pack_parser.add_argument("--kb-query", default="")
+    acceptance_pack_parser.add_argument("--plan", default="")
+    acceptance_pack_parser.add_argument("--dry-run-report", default="")
     acceptance_pack_parser.add_argument("--seed-comparison", default="")
     acceptance_pack_parser.add_argument("--live-execution", action="store_true")
+    acceptance_pack_parser.add_argument("--summary-output", default="")
+    acceptance_pack_parser.add_argument("--fail-on-not-ready", action="store_true")
+
+    acceptance_seed_compare_parser = acceptance_subparsers.add_parser("seed-compare")
+    acceptance_seed_compare_parser.add_argument("--shot-spec", required=True)
+    acceptance_seed_compare_parser.add_argument("--output", required=True)
+    acceptance_seed_compare_parser.add_argument(
+        "--anchor",
+        type=_parse_vec3,
+        default=(0.0, 0.0, 0.0),
+    )
+    acceptance_seed_compare_parser.add_argument("--seed", type=int, default=0)
+    acceptance_seed_compare_parser.add_argument("--runs", type=int, default=2)
+
+    acceptance_v2_parser = acceptance_subparsers.add_parser("v2-readiness")
+    acceptance_v2_parser.add_argument("--output", required=True)
+    acceptance_v2_parser.add_argument("--evidence-root", default="")
+    acceptance_v2_parser.add_argument(
+        "--enabled-backend",
+        action="append",
+        dest="enabled_backends",
+        default=[],
+    )
+    acceptance_v2_parser.add_argument(
+        "--backend-inventory",
+        action="append",
+        dest="backend_inventories",
+        default=[],
+    )
+    acceptance_v2_parser.add_argument(
+        "--planner-evidence",
+        action="append",
+        dest="planner_evidence",
+        default=[],
+    )
+    acceptance_v2_parser.add_argument(
+        "--context-evidence",
+        action="append",
+        dest="context_evidence",
+        default=[],
+    )
+    acceptance_v2_parser.add_argument("--backend-parity-report", default="")
+    acceptance_v2_parser.add_argument("--escape-hatch-report", default="")
+    acceptance_v2_parser.add_argument("--summary-output", default="")
+    acceptance_v2_parser.add_argument("--fail-on-not-ready", action="store_true")
+
+    acceptance_v2_escape_parser = acceptance_subparsers.add_parser(
+        "v2-escape-hatch-probe"
+    )
+    acceptance_v2_escape_parser.add_argument("--output-root", required=True)
+    acceptance_v2_escape_parser.add_argument("--trace-id", required=True)
+    acceptance_v2_escape_parser.add_argument(
+        "--shot-id",
+        default="V2_G11_ESCAPE_HATCH_CONTROL",
+    )
 
     catalog_parser = subparsers.add_parser("catalog")
     catalog_subparsers = catalog_parser.add_subparsers(dest="catalog_command")
@@ -153,7 +265,7 @@ def _build_parser() -> argparse.ArgumentParser:
     backend_inventory_parser = backend_subparsers.add_parser("inventory")
     backend_inventory_parser.add_argument(
         "--backend",
-        choices=["official_ue58_mcp"],
+        choices=["official_ue58_mcp", "vibeue", "monolith"],
         default="official_ue58_mcp",
     )
     backend_inventory_parser.add_argument("--output", required=True)
@@ -167,6 +279,30 @@ def _build_parser() -> argparse.ArgumentParser:
     backend_inventory_parser.add_argument("--actor-limit", type=int, default=50)
     backend_inventory_parser.add_argument("--asset-limit", type=int, default=50)
     backend_inventory_parser.add_argument("--include-editor-image", action="store_true")
+    backend_inventory_parser.add_argument(
+        "--community-protocol-probe-fixture",
+        default="",
+        help=(
+            "Local JSON payload for an explicit community backend read-only "
+            "protocol probe. No live protocol calls are made."
+        ),
+    )
+
+    context_parser = subparsers.add_parser("context")
+    context_subparsers = context_parser.add_subparsers(dest="context_command")
+
+    context_collect_parser = context_subparsers.add_parser("collect")
+    context_collect_parser.add_argument(
+        "--source",
+        choices=["unreal_api_mcp", "gdep"],
+        required=True,
+    )
+    context_collect_parser.add_argument("--query", required=True)
+    context_collect_parser.add_argument("--output", required=True)
+    context_collect_parser.add_argument("--payload-json", default="")
+    context_collect_parser.add_argument("--project-root", default="")
+    context_collect_parser.add_argument("--endpoint", default="")
+    context_collect_parser.add_argument("--captured-at", default="")
 
     retrieve_parser = subparsers.add_parser("retrieve")
     retrieve_parser.add_argument("--query", required=True)
@@ -178,6 +314,7 @@ def _build_parser() -> argparse.ArgumentParser:
     )
     retrieve_parser.add_argument("--store-db", default="")
     retrieve_parser.add_argument("--limit", type=int, default=10)
+    retrieve_parser.add_argument("--output", default="")
 
     kb_parser = subparsers.add_parser("kb")
     kb_subparsers = kb_parser.add_subparsers(dest="kb_command")
@@ -203,6 +340,7 @@ def _build_parser() -> argparse.ArgumentParser:
     kb_query_parser.add_argument("--query", required=True)
     kb_query_parser.add_argument("--limit", type=int, default=5)
     kb_query_parser.add_argument("--no-payload", action="store_true")
+    kb_query_parser.add_argument("--output", default="")
 
     shot_parser = subparsers.add_parser("shot")
     shot_subparsers = shot_parser.add_subparsers(dest="shot_command")
@@ -215,6 +353,12 @@ def _build_parser() -> argparse.ArgumentParser:
     plan_parser.add_argument("--technique-query", default="")
     plan_parser.add_argument("--technique-store-db", default="")
     plan_parser.add_argument("--technique-limit", type=int, default=3)
+    plan_parser.add_argument(
+        "--context-evidence",
+        action="append",
+        dest="context_evidence",
+        default=[],
+    )
 
     apply_parser = shot_subparsers.add_parser("apply")
     apply_parser.add_argument("--plan", required=True)
@@ -222,6 +366,11 @@ def _build_parser() -> argparse.ArgumentParser:
     apply_parser.add_argument("--trace-id", required=True)
     apply_parser.add_argument("--execute", action="store_true")
     apply_parser.add_argument("--mcp-url", default=MCP_URL)
+    apply_parser.add_argument(
+        "--backend",
+        choices=["official_ue58_mcp"],
+        default="",
+    )
 
     rollback_parser = shot_subparsers.add_parser("rollback")
     rollback_parser.add_argument("--manifest", required=True)
@@ -229,29 +378,212 @@ def _build_parser() -> argparse.ArgumentParser:
     rollback_parser.add_argument("--trace-id", required=True)
     rollback_parser.add_argument("--execute", action="store_true")
     rollback_parser.add_argument("--mcp-url", default=MCP_URL)
+    rollback_parser.add_argument(
+        "--backend",
+        choices=["official_ue58_mcp"],
+        default="",
+    )
     return parser
 
 
 def _acceptance_pack(args: argparse.Namespace) -> dict[str, Any]:
+    discovered = (
+        discover_acceptance_evidence(Path(args.evidence_root))
+        if args.evidence_root
+        else {}
+    )
     pack = build_acceptance_pack(
         pytest_result=args.pytest_result,
         coverage_result=args.coverage_result,
-        manifest_path=args.manifest,
-        screenshot_paths=[Path(path) for path in args.screenshots],
-        blocker_report_paths=[Path(path) for path in args.blocker_reports],
-        retrieval_demo_path=args.retrieval_demo,
-        kb_query_path=args.kb_query,
-        seed_comparison_path=args.seed_comparison,
+        manifest_path=args.manifest or discovered.get("manifest_path"),
+        screenshot_paths=(
+            [Path(path) for path in args.screenshots]
+            or discovered.get("screenshot_paths")
+        ),
+        blocker_report_paths=(
+            [Path(path) for path in args.blocker_reports]
+            or discovered.get("blocker_report_paths")
+        ),
+        retrieval_demo_path=args.retrieval_demo or discovered.get("retrieval_demo_path"),
+        kb_query_path=args.kb_query or discovered.get("kb_query_path"),
+        plan_path=args.plan or discovered.get("plan_path"),
+        dry_run_report_path=(
+            args.dry_run_report or discovered.get("dry_run_report_path")
+        ),
+        seed_comparison_path=(
+            args.seed_comparison or discovered.get("seed_comparison_path")
+        ),
         live_execution=args.live_execution,
     )
     output_path = write_acceptance_pack(pack, Path(args.output))
-    return {
+    summary = {
         "output_path": str(output_path),
         "overall_status": pack["summary"]["overall_status"],
         "gate_statuses": {
             gate["gate"]: gate["status"]
             for gate in pack["gates"]
         },
+        "gate_gaps": {
+            gate["gate"]: gate["gap"]
+            for gate in pack["gates"]
+        },
+    }
+    if args.evidence_root:
+        summary["discovered_evidence"] = _acceptance_discovered_evidence_summary(
+            discovered
+        )
+    if args.summary_output:
+        summary["summary_output_path"] = str(Path(args.summary_output))
+        _write_json(Path(args.summary_output), summary)
+    return summary
+
+
+def _acceptance_discovered_evidence_summary(discovered: dict[str, Any]) -> dict[str, Any]:
+    return {
+        "manifest_path": _optional_path(discovered.get("manifest_path")),
+        "screenshot_paths": [
+            str(path) for path in discovered.get("screenshot_paths") or []
+        ],
+        "blocker_report_paths": [
+            str(path) for path in discovered.get("blocker_report_paths") or []
+        ],
+        "retrieval_demo_path": _optional_path(discovered.get("retrieval_demo_path")),
+        "kb_query_path": _optional_path(discovered.get("kb_query_path")),
+        "plan_path": _optional_path(discovered.get("plan_path")),
+        "dry_run_report_path": _optional_path(
+            discovered.get("dry_run_report_path")
+        ),
+        "seed_comparison_path": _optional_path(discovered.get("seed_comparison_path")),
+    }
+
+
+def _optional_path(path: Any) -> str:
+    return str(path) if path else ""
+
+
+def _acceptance_seed_compare(args: argparse.Namespace) -> dict[str, Any]:
+    shot_spec = _read_json(Path(args.shot_spec))
+    comparison = build_seed_comparison(
+        shot_spec,
+        anchor=args.anchor,
+        seed=args.seed,
+        run_count=args.runs,
+    )
+    output_path = write_seed_comparison(comparison, Path(args.output))
+    return {
+        "output_path": str(output_path),
+        "status": comparison["status"],
+        "seed": comparison["seed"],
+        "run_count": comparison["run_count"],
+        "operation_plan_match": comparison["matching"]["operation_plan"],
+        "placement_match": comparison["matching"]["placements"],
+    }
+
+
+def _acceptance_v2_readiness(args: argparse.Namespace) -> dict[str, Any]:
+    discovered = (
+        discover_v2_readiness_evidence(Path(args.evidence_root))
+        if args.evidence_root
+        else {
+            "backend_inventory_paths": [],
+            "backend_parity_report_path": None,
+            "escape_hatch_report_path": None,
+            "planner_evidence_paths": [],
+            "context_evidence_paths": [],
+        }
+    )
+    backend_inventory_paths = [
+        *list(discovered["backend_inventory_paths"]),
+        *[Path(path) for path in args.backend_inventories],
+    ]
+    backend_parity_report_path = (
+        args.backend_parity_report
+        or discovered["backend_parity_report_path"]
+    )
+    escape_hatch_report_path = (
+        args.escape_hatch_report
+        or discovered["escape_hatch_report_path"]
+    )
+    planner_evidence_paths = [
+        *list(discovered["planner_evidence_paths"]),
+        *[Path(path) for path in args.planner_evidence],
+    ]
+    context_evidence_paths = [
+        *list(discovered["context_evidence_paths"]),
+        *[Path(path) for path in args.context_evidence],
+    ]
+    pack = build_v2_readiness_pack(
+        backend_inventory_paths=backend_inventory_paths,
+        backend_parity_report_path=backend_parity_report_path,
+        escape_hatch_report_path=escape_hatch_report_path,
+        enabled_backend_ids=args.enabled_backends,
+        planner_evidence_paths=planner_evidence_paths,
+        context_evidence_paths=context_evidence_paths,
+    )
+    output_path = write_v2_readiness_pack(pack, Path(args.output))
+    summary = {
+        "output_path": str(output_path),
+        "overall_status": pack["summary"]["overall_status"],
+        "enabled_backend_ids": list(pack["evidence"]["enabled_backend_ids"]),
+        "r3_evidence": dict(pack["evidence"]["r3"].get("summary") or {}),
+        "gate_statuses": {
+            gate["gate"]: gate["status"]
+            for gate in pack["gates"]
+        },
+        "gate_gaps": {
+            gate["gate"]: gate["gap"]
+            for gate in pack["gates"]
+        },
+    }
+    if args.evidence_root:
+        summary["discovered_evidence"] = _v2_discovered_evidence_summary(
+            discovered
+        )
+    if args.summary_output:
+        summary["summary_output_path"] = str(Path(args.summary_output))
+        _write_json(Path(args.summary_output), summary)
+    return summary
+
+
+def _acceptance_v2_escape_hatch_probe(args: argparse.Namespace) -> dict[str, Any]:
+    report = run_operation_plan(
+        build_v2_escape_hatch_probe_plan(shot_id=args.shot_id),
+        output_root=Path(args.output_root),
+        trace_id=args.trace_id,
+        execute=True,
+        mcp_client=object(),
+    )
+    return {
+        "trace_id": report["trace_id"],
+        "status": report["status"],
+        "report_path": str(Path(args.output_root) / args.trace_id / "report.json"),
+        "blocker_path": str(report["blocker_path"]),
+        "approval_request_path": str(report.get("approval_request_path") or ""),
+        "blockers": list(report["blockers"]),
+    }
+
+
+def _v2_discovered_evidence_summary(discovered: dict[str, Any]) -> dict[str, Any]:
+    return {
+        "backend_inventory_paths": [
+            str(path) for path in discovered["backend_inventory_paths"]
+        ],
+        "backend_parity_report_path": (
+            str(discovered["backend_parity_report_path"])
+            if discovered["backend_parity_report_path"] is not None
+            else ""
+        ),
+        "escape_hatch_report_path": (
+            str(discovered["escape_hatch_report_path"])
+            if discovered["escape_hatch_report_path"] is not None
+            else ""
+        ),
+        "planner_evidence_paths": [
+            str(path) for path in discovered["planner_evidence_paths"]
+        ],
+        "context_evidence_paths": [
+            str(path) for path in discovered["context_evidence_paths"]
+        ],
     }
 
 
@@ -289,23 +621,52 @@ def _catalog_index(args: argparse.Namespace) -> dict[str, Any]:
 
 
 def _backend_inventory(args: argparse.Namespace) -> dict[str, Any]:
-    if args.backend != "official_ue58_mcp":
+    if args.backend == "official_ue58_mcp":
+        if args.community_protocol_probe_fixture:
+            raise ValueError(
+                "--community-protocol-probe-fixture is only supported for "
+                "community backend preflight"
+            )
+        mcp_client = MCPClient(args.mcp_url)
+        inventory, probe = build_official_backend_inventory(
+            mcp_client=mcp_client,
+            mcp_url=args.mcp_url,
+            uproject=args.uproject,
+            ue_version=args.ue_version,
+            project_is_copy=args.project_is_copy,
+            captured_at=args.captured_at or None,
+            host_os=args.host_os or None,
+            read_only_probe_path=str(Path(args.probe_output)),
+            actor_limit=args.actor_limit,
+            asset_limit=args.asset_limit,
+            include_editor_image=args.include_editor_image,
+        )
+    elif args.backend == "vibeue":
+        inventory, probe = build_vibeue_preflight_inventory(
+            endpoint=_community_backend_endpoint(args, VIBEUE_ENDPOINT),
+            uproject=args.uproject,
+            ue_version=args.ue_version,
+            project_is_copy=args.project_is_copy,
+            captured_at=args.captured_at or None,
+            host_os=args.host_os or None,
+            read_only_probe_path=str(Path(args.probe_output)),
+            tcp_probe=probe_tcp_endpoint,
+            read_only_probe=_community_protocol_probe_fixture(args),
+        )
+    elif args.backend == "monolith":
+        inventory, probe = build_monolith_preflight_inventory(
+            endpoint=_community_backend_endpoint(args, MONOLITH_ENDPOINT),
+            uproject=args.uproject,
+            ue_version=args.ue_version,
+            project_is_copy=args.project_is_copy,
+            captured_at=args.captured_at or None,
+            host_os=args.host_os or None,
+            read_only_probe_path=str(Path(args.probe_output)),
+            tcp_probe=probe_tcp_endpoint,
+            read_only_probe=_community_protocol_probe_fixture(args),
+        )
+    else:
         raise ValueError(f"unsupported backend: {args.backend}")
-
-    mcp_client = MCPClient(args.mcp_url)
-    inventory, probe = build_official_backend_inventory(
-        mcp_client=mcp_client,
-        mcp_url=args.mcp_url,
-        uproject=args.uproject,
-        ue_version=args.ue_version,
-        project_is_copy=args.project_is_copy,
-        captured_at=args.captured_at or None,
-        host_os=args.host_os or None,
-        read_only_probe_path=str(Path(args.probe_output)),
-        actor_limit=args.actor_limit,
-        asset_limit=args.asset_limit,
-        include_editor_image=args.include_editor_image,
-    )
     _write_json(Path(args.output), inventory)
     _write_json(Path(args.probe_output), probe)
     return {
@@ -318,21 +679,111 @@ def _backend_inventory(args: argparse.Namespace) -> dict[str, Any]:
     }
 
 
+def _community_backend_endpoint(args: argparse.Namespace, default: str) -> str:
+    return default if args.mcp_url == MCP_URL else args.mcp_url
+
+
+def _community_protocol_probe_fixture(
+    args: argparse.Namespace,
+) -> ReadOnlyProtocolProbe | None:
+    fixture_path = getattr(args, "community_protocol_probe_fixture", "")
+    if not fixture_path:
+        return None
+    fixture = Path(fixture_path)
+    payload = _read_json(fixture)
+    if not isinstance(payload, dict):
+        raise ValueError("--community-protocol-probe-fixture must contain a JSON object")
+    payload = dict(payload)
+    manifest_path_text = str(payload.get("manifest_path") or "")
+    manifest_path = Path(manifest_path_text)
+    if manifest_path_text and not manifest_path.is_absolute():
+        payload["manifest_path"] = str(fixture.parent / manifest_path)
+
+    def read_only_probe(endpoint: str) -> dict[str, Any]:
+        return {
+            **payload,
+            "endpoint": endpoint,
+            "fixture_path": str(Path(fixture_path)),
+        }
+
+    return read_only_probe
+
+
+def _context_collect(args: argparse.Namespace) -> dict[str, Any]:
+    payload = _read_json(Path(args.payload_json)) if args.payload_json else None
+    captured_at = args.captured_at or None
+
+    if args.source == "unreal_api_mcp":
+        evidence = (
+            build_unreal_api_context_evidence(
+                query=args.query,
+                payload=payload,
+                endpoint=args.endpoint,
+                captured_at=captured_at,
+            )
+            if payload
+            else blocked_unreal_api_context_evidence(
+                query=args.query,
+                blocker=(
+                    "unreal_api_mcp context payload is required when no live "
+                    "probe is configured"
+                ),
+                endpoint=args.endpoint,
+                captured_at=captured_at,
+            )
+        )
+    elif args.source == "gdep":
+        if payload:
+            evidence = build_gdep_context_evidence(
+                query=args.query,
+                payload=payload,
+                endpoint=args.endpoint,
+                captured_at=captured_at,
+            )
+        elif args.project_root:
+            evidence = collect_gdep_context_evidence(
+                query=args.query,
+                project_root=Path(args.project_root),
+                endpoint=args.endpoint,
+                captured_at=captured_at,
+            )
+        else:
+            evidence = blocked_gdep_context_evidence(
+                query=args.query,
+                blocker=(
+                    "gdep context payload is required when no live probe is configured"
+                ),
+                endpoint=args.endpoint,
+                captured_at=captured_at,
+            )
+    else:
+        raise ValueError(f"unsupported context source: {args.source}")
+
+    _write_json(Path(args.output), evidence)
+    return evidence
+
+
 def _retrieve_assets(args: argparse.Namespace) -> list[dict[str, Any]]:
     if args.store_db:
-        return query_asset_store(
+        records = query_asset_store(
             args.query,
             store_db=Path(args.store_db),
             limit=args.limit,
         )
+        if args.output:
+            _write_json(Path(args.output), records)
+        return records
     if not args.catalog_paths:
         raise ValueError("--catalog or --store-db is required")
     records = read_asset_catalogs(Path(path) for path in args.catalog_paths)
-    return hybrid_rank_assets(
+    ranked = hybrid_rank_assets(
         args.query,
         records,
         limit=args.limit,
     )
+    if args.output:
+        _write_json(Path(args.output), ranked)
+    return ranked
 
 
 def _kb_ingest(args: argparse.Namespace) -> dict[str, Any]:
@@ -348,17 +799,21 @@ def _kb_ingest(args: argparse.Namespace) -> dict[str, Any]:
 
 
 def _kb_query(args: argparse.Namespace) -> list[dict[str, Any]]:
-    return retrieve_techniques(
+    cards = retrieve_techniques(
         args.query,
         store_db=Path(args.store_db),
         limit=args.limit,
         include_payload=not args.no_payload,
     )
+    if args.output:
+        _write_json(Path(args.output), cards)
+    return cards
 
 
 def _shot_plan(args: argparse.Namespace) -> dict[str, Any]:
     shot_spec = _read_json(Path(args.shot_spec))
     shot_spec = _shot_spec_with_technique_refs(shot_spec, args)
+    shot_spec = _shot_spec_with_context_refs(shot_spec, args)
     intent = {"placements": shot_spec.get("placements") or []}
     if args.seed is not None:
         intent["seed"] = args.seed
@@ -381,7 +836,7 @@ def _shot_spec_with_technique_refs(
         args.technique_query,
         store_db=Path(args.technique_store_db),
         limit=args.technique_limit,
-        include_payload=False,
+        include_payload=True,
     )
     refs = _dedupe_refs(
         [
@@ -389,12 +844,42 @@ def _shot_spec_with_technique_refs(
             *technique_refs_from_cards(cards),
         ]
     )
-    return {**shot_spec, "technique_refs": refs}
+    skill_packs = _dedupe_skill_packs(
+        [
+            *list(shot_spec.get("skill_packs") or []),
+            *skill_packs_from_cards(
+                cards,
+                retrieval_query=args.technique_query,
+            ),
+        ]
+    )
+    return {**shot_spec, "technique_refs": refs, "skill_packs": skill_packs}
+
+
+def _shot_spec_with_context_refs(
+    shot_spec: dict[str, Any],
+    args: argparse.Namespace,
+) -> dict[str, Any]:
+    paths = [Path(path) for path in getattr(args, "context_evidence", [])]
+    if not paths:
+        return shot_spec
+    evidence = [_read_json(path) for path in paths]
+    context_refs = _dedupe_context_refs(
+        [
+            *list(shot_spec.get("context_refs") or []),
+            *context_refs_from_evidence(
+                evidence,
+                evidence_paths=[str(path) for path in paths],
+            ),
+        ]
+    )
+    return {**shot_spec, "context_refs": context_refs}
 
 
 def _shot_apply(args: argparse.Namespace) -> dict[str, Any]:
     plan = _read_json(Path(args.plan))
     mcp_client = _execute_client(args)
+    backend_preview = _backend_preview(args, plan)
 
     return run_operation_plan(
         plan,
@@ -402,6 +887,7 @@ def _shot_apply(args: argparse.Namespace) -> dict[str, Any]:
         trace_id=args.trace_id,
         execute=args.execute,
         mcp_client=mcp_client,
+        backend_preview=backend_preview,
     )
 
 
@@ -422,10 +908,50 @@ def _shot_rollback(args: argparse.Namespace) -> dict[str, Any]:
 def _execute_client(args: argparse.Namespace) -> MCPClient | None:
     mcp_client = None
     if args.execute:
+        backend_name = getattr(args, "backend", "")
+        if backend_name:
+            backend = get_backend(
+                backend_name,
+                mcp_url=args.mcp_url,
+                client_factory=MCPClient,
+            )
+            backend.initialize()
+            return backend
         mcp_client = MCPClient(args.mcp_url)
         mcp_client.initialize()
         mcp_client.send_initialized()
     return mcp_client
+
+
+def _backend_preview(
+    args: argparse.Namespace,
+    plan: dict[str, Any],
+) -> dict[str, Any] | None:
+    backend_name = getattr(args, "backend", "")
+    if not backend_name or getattr(args, "execute", False):
+        return None
+
+    backend = get_backend(
+        backend_name,
+        mcp_url=args.mcp_url,
+        client_factory=MCPClient,
+    )
+    calls = []
+    for operation in plan.get("operations") or []:
+        for backend_call in backend.compile(operation):
+            calls.append(
+                {
+                    "kind": operation.get("kind", ""),
+                    "tool": backend_call.tool,
+                    "arguments": backend_call.arguments,
+                    "safety_class": backend_call.safety_class.value,
+                }
+            )
+    return {
+        "backend_id": backend.backend_id,
+        "mode": "dry_run_compile",
+        "calls": calls,
+    }
 
 
 def _read_json(path: Path) -> dict[str, Any]:
@@ -450,6 +976,41 @@ def _dedupe_refs(refs: list[Any]) -> list[str]:
             continue
         seen.add(text)
         result.append(text)
+    return result
+
+
+def _dedupe_skill_packs(packs: list[Any]) -> list[dict[str, Any]]:
+    result: list[dict[str, Any]] = []
+    seen: set[str] = set()
+    for pack in packs:
+        if not isinstance(pack, dict):
+            continue
+        pack_id = str(pack.get("pack_id") or pack.get("card_id") or "")
+        key = pack_id or json.dumps(pack, ensure_ascii=False, sort_keys=True)
+        if key in seen:
+            continue
+        seen.add(key)
+        result.append(pack)
+    return result
+
+
+def _dedupe_context_refs(refs: list[Any]) -> list[dict[str, Any]]:
+    result: list[dict[str, Any]] = []
+    seen: set[str] = set()
+    for ref in refs:
+        if not isinstance(ref, dict):
+            continue
+        key = "|".join(
+            [
+                str(ref.get("source_id") or ""),
+                str(ref.get("query") or ""),
+                str(ref.get("evidence_path") or ""),
+            ]
+        )
+        if key in seen:
+            continue
+        seen.add(key)
+        result.append(ref)
     return result
 
 

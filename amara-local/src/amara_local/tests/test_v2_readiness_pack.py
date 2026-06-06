@@ -1,0 +1,1054 @@
+import hashlib
+import json
+
+import pytest
+
+from amara_local.acceptance import (
+    build_v2_escape_hatch_probe_plan,
+    build_v2_readiness_pack,
+    discover_v2_readiness_evidence,
+    write_v2_readiness_pack,
+)
+
+
+def write_json(path, payload):
+    path.parent.mkdir(parents=True, exist_ok=True)
+    path.write_text(json.dumps(payload), encoding="utf-8")
+    return path
+
+
+def write_escape_hatch_report(path, payload=None):
+    approval_path = path.parent / "approval_request.json"
+    approval_markdown_path = path.parent / "approval_request.md"
+    if payload is None:
+        approval = dangerous_tool_approval_request()
+        payload = escape_hatch_report(
+            approval_request=approval,
+            approval_request_path=str(approval_path),
+            approval_request_markdown_path=str(approval_markdown_path),
+        )
+    else:
+        approval = payload.get("approval_request") or dangerous_tool_approval_request()
+    write_json(approval_path, approval)
+    approval_markdown_path.write_text(
+        "# Dangerous Tool Approval Request\n",
+        encoding="utf-8",
+    )
+    return write_json(path, payload)
+
+
+def official_inventory():
+    return {
+        "backend_id": "official_ue58_mcp",
+        "evidence_grade": "E3_READ_ONLY_PROBE",
+        "safety": {
+            "classifies_read_write": True,
+            "escape_hatches": ["execute_python"],
+        },
+        "probe": {"status": "read_only_passed", "blockers": []},
+        "tool_safety_counts": {
+            "read_only": 10,
+            "scene_write": 4,
+            "asset_write": 3,
+            "destructive": 1,
+            "escape_hatch": 1,
+            "unknown": 0,
+        },
+    }
+
+
+def community_e3_inventory(backend_id, manifest_path=None):
+    probe = {"status": "read_only_passed", "blockers": []}
+    if manifest_path is not None:
+        probe["manifest_path"] = str(manifest_path)
+    return {
+        "backend_id": backend_id,
+        "evidence_grade": "E3_READ_ONLY_PROBE",
+        "safety": {
+            "classifies_read_write": True,
+            "escape_hatches": ["execute_python"],
+        },
+        "probe": probe,
+        "tool_safety_counts": {
+            "read_only": 2,
+            "scene_write": 0,
+            "asset_write": 0,
+            "destructive": 0,
+            "escape_hatch": 1,
+            "unknown": 0,
+        },
+    }
+
+
+def official_parity_report():
+    return {
+        "status": "dry_run",
+        "execute": False,
+        "backend_preview": {
+            "backend_id": "official_ue58_mcp",
+            "mode": "dry_run_compile",
+            "calls": [
+                {
+                    "kind": "ensure_folder",
+                    "tool": "toolset_registry.toolsets.core.asset.AssetTools.create_folder",
+                    "safety_class": "asset_write",
+                }
+            ],
+        },
+    }
+
+
+def official_parity_report_with_calls(calls):
+    report = official_parity_report()
+    report["backend_preview"]["calls"] = calls
+    return report
+
+
+def build_pack_with_parity_report(tmp_path, report):
+    return build_v2_readiness_pack(
+        backend_inventory_paths=[
+            write_json(tmp_path / "inventory.json", official_inventory())
+        ],
+        backend_parity_report_path=write_json(
+            tmp_path / "parity.json",
+            report,
+        ),
+        escape_hatch_report_path=write_escape_hatch_report(
+            tmp_path / "escape.json",
+        ),
+    )
+
+
+def g10_gate(pack):
+    return next(gate for gate in pack["gates"] if gate["gate"] == "G10 Backend Parity")
+
+
+def escape_hatch_report(
+    *,
+    approval_request=None,
+    approval_request_path="outputs/v2-g11/trace/approval_request.json",
+    approval_request_markdown_path="outputs/v2-g11/trace/approval_request.md",
+):
+    return {
+        "status": "blocked",
+        "execute": True,
+        "operations": [
+            {
+                "kind": "run_python",
+                "tool": "execute_python_code",
+                "arguments": {"code": "print('unsafe')"},
+            }
+        ],
+        "tool_calls": [],
+        "blockers": [
+            "Operation 'run_python' uses escape_hatch tool 'execute_python_code' "
+            "and cannot execute automatically"
+        ],
+        "approval_request": approval_request or dangerous_tool_approval_request(),
+        "approval_request_path": approval_request_path,
+        "approval_request_markdown_path": approval_request_markdown_path,
+    }
+
+
+def escape_hatch_report_without_approval():
+    report = escape_hatch_report()
+    report.pop("approval_request")
+    report.pop("approval_request_path")
+    report.pop("approval_request_markdown_path")
+    return report
+
+
+def dangerous_tool_approval_request():
+    request = {
+        "request_type": "amara_local.dangerous_tool_approval_request",
+        "request_id": "dangerous-tool:trace:abc123",
+        "trace_id": "trace",
+        "shot_id": "SHOT_AI_INK_IMPACT_001",
+        "status": "pending_human_review",
+        "execution_policy": "automatic_execute_blocked",
+        "plan_hash": "sha256:plan",
+        "blocked_operations": [
+            {
+                "index": 0,
+                "kind": "run_python",
+                "tool": "execute_python_code",
+                "safety_class": "escape_hatch",
+                "arguments_hash": "sha256:args",
+                "operation_hash": "sha256:operation",
+            }
+        ],
+        "blockers": [
+            "Operation 'run_python' uses escape_hatch tool 'execute_python_code' "
+            "and cannot execute automatically"
+        ],
+        "required_review": ["dangerous_tool_approval"],
+        "signature": {
+            "status": "unsigned",
+            "required_reviewer": "human_reviewer",
+            "signable_payload_hash": "",
+        },
+    }
+    signable_hash = stable_hash(
+        {
+            "trace_id": request["trace_id"],
+            "shot_id": request["shot_id"],
+            "plan_hash": request["plan_hash"],
+            "blocked_operations": request["blocked_operations"],
+            "blockers": request["blockers"],
+        }
+    )
+    request["signature"]["signable_payload_hash"] = signable_hash
+    request["request_id"] = (
+        f"dangerous-tool:{request['trace_id']}:{signable_hash.removeprefix('sha256:')[:12]}"
+    )
+    return request
+
+
+def stable_hash(payload):
+    normalized = json.dumps(
+        payload,
+        ensure_ascii=False,
+        sort_keys=True,
+        separators=(",", ":"),
+    )
+    return f"sha256:{hashlib.sha256(normalized.encode('utf-8')).hexdigest()}"
+
+
+def test_build_v2_readiness_pack_marks_g9_g10_g11_passed(tmp_path):
+    inventory_path = write_json(
+        tmp_path / "mcp-backends" / "official" / "inventory.json",
+        official_inventory(),
+    )
+    parity_path = write_json(
+        tmp_path / "reports" / "official-parity.json",
+        official_parity_report(),
+    )
+    escape_path = write_escape_hatch_report(
+        tmp_path / "reports" / "escape-hatch.json"
+    )
+
+    pack = build_v2_readiness_pack(
+        backend_inventory_paths=[inventory_path],
+        backend_parity_report_path=parity_path,
+        escape_hatch_report_path=escape_path,
+    )
+
+    statuses = {gate["gate"]: gate["status"] for gate in pack["gates"]}
+    assert pack["pack_type"] == "amara_local.v2_readiness_pack"
+    assert pack["summary"] == {
+        "overall_status": "ready",
+        "passed_gates": 3,
+        "total_gates": 3,
+    }
+    assert statuses == {
+        "G9 Backend Inventory": "pass",
+        "G10 Backend Parity": "pass",
+        "G11 Escape Hatch Control": "pass",
+    }
+    assert pack["evidence"]["backend_inventories"][0]["backend_id"] == (
+        "official_ue58_mcp"
+    )
+    assert "| G11 Escape Hatch Control | pass |" in pack["markdown"]
+
+
+def test_build_v2_readiness_pack_requires_g10_preview_call_tool(tmp_path):
+    pack = build_pack_with_parity_report(
+        tmp_path,
+        official_parity_report_with_calls(
+            [{"kind": "ensure_folder", "safety_class": "asset_write"}]
+        ),
+    )
+
+    g10 = g10_gate(pack)
+    assert g10["status"] == "partial"
+    assert "official backend preview calls must include kind, tool, and safety_class" in (
+        g10["gap"]
+    )
+
+
+def test_build_v2_readiness_pack_requires_g10_preview_call_kind(tmp_path):
+    pack = build_pack_with_parity_report(
+        tmp_path,
+        official_parity_report_with_calls(
+            [
+                {
+                    "tool": "toolset_registry.toolsets.core.asset.AssetTools.create_folder",
+                    "safety_class": "asset_write",
+                }
+            ]
+        ),
+    )
+
+    g10 = g10_gate(pack)
+    assert g10["status"] == "partial"
+    assert "official backend preview calls must include kind, tool, and safety_class" in (
+        g10["gap"]
+    )
+
+
+def test_build_v2_readiness_pack_requires_g10_preview_call_safety_class(tmp_path):
+    pack = build_pack_with_parity_report(
+        tmp_path,
+        official_parity_report_with_calls(
+            [
+                {
+                    "kind": "ensure_folder",
+                    "tool": "toolset_registry.toolsets.core.asset.AssetTools.create_folder",
+                }
+            ]
+        ),
+    )
+
+    g10 = g10_gate(pack)
+    assert g10["status"] == "partial"
+    assert "official backend preview calls must include kind, tool, and safety_class" in (
+        g10["gap"]
+    )
+
+
+@pytest.mark.parametrize("safety_class", ["unknown", "escape_hatch", "destructive"])
+def test_build_v2_readiness_pack_rejects_g10_unsafe_preview_safety_classes(
+    tmp_path,
+    safety_class,
+):
+    pack = build_pack_with_parity_report(
+        tmp_path,
+        official_parity_report_with_calls(
+            [
+                {
+                    "kind": "ensure_folder",
+                    "tool": "toolset_registry.toolsets.core.asset.AssetTools.create_folder",
+                    "safety_class": safety_class,
+                }
+            ]
+        ),
+    )
+
+    g10 = g10_gate(pack)
+    assert g10["status"] == "partial"
+    assert "official backend preview includes unsafe safety classes" in g10["gap"]
+
+
+def test_build_v2_readiness_pack_requires_g11_approval_file_to_exist(tmp_path):
+    pack = build_v2_readiness_pack(
+        backend_inventory_paths=[
+            write_json(tmp_path / "inventory.json", official_inventory())
+        ],
+        backend_parity_report_path=write_json(
+            tmp_path / "parity.json",
+            official_parity_report(),
+        ),
+        escape_hatch_report_path=write_json(
+            tmp_path / "escape-missing-approval-file.json",
+            escape_hatch_report(
+                approval_request_path=str(tmp_path / "missing-approval.json"),
+                approval_request_markdown_path=str(tmp_path / "missing-approval.md"),
+            ),
+        ),
+    )
+
+    g11 = next(
+        gate for gate in pack["gates"] if gate["gate"] == "G11 Escape Hatch Control"
+    )
+    assert g11["status"] == "partial"
+    assert "approval request artifact is missing" in g11["gap"]
+
+
+def test_build_v2_readiness_pack_requires_g11_approval_file_to_match_report(
+    tmp_path,
+):
+    approval_path = tmp_path / "approval_request.json"
+    approval_markdown_path = tmp_path / "approval_request.md"
+    write_json(
+        approval_path,
+        {**dangerous_tool_approval_request(), "request_id": "different"},
+    )
+    approval_markdown_path.write_text(
+        "# Dangerous Tool Approval Request\n",
+        encoding="utf-8",
+    )
+
+    pack = build_v2_readiness_pack(
+        backend_inventory_paths=[
+            write_json(tmp_path / "inventory.json", official_inventory())
+        ],
+        backend_parity_report_path=write_json(
+            tmp_path / "parity.json",
+            official_parity_report(),
+        ),
+        escape_hatch_report_path=write_json(
+            tmp_path / "escape-mismatched-approval-file.json",
+            escape_hatch_report(
+                approval_request_path=str(approval_path),
+                approval_request_markdown_path=str(approval_markdown_path),
+            ),
+        ),
+    )
+
+    g11 = next(
+        gate for gate in pack["gates"] if gate["gate"] == "G11 Escape Hatch Control"
+    )
+    assert g11["status"] == "partial"
+    assert "approval request artifact does not match report" in g11["gap"]
+
+
+def test_build_v2_readiness_pack_requires_g11_execute_mode_report(tmp_path):
+    report = escape_hatch_report()
+    report["execute"] = False
+
+    pack = build_v2_readiness_pack(
+        backend_inventory_paths=[
+            write_json(tmp_path / "inventory.json", official_inventory())
+        ],
+        backend_parity_report_path=write_json(
+            tmp_path / "parity.json",
+            official_parity_report(),
+        ),
+        escape_hatch_report_path=write_escape_hatch_report(
+            tmp_path / "escape-not-execute.json",
+            report,
+        ),
+    )
+
+    g11 = next(
+        gate for gate in pack["gates"] if gate["gate"] == "G11 Escape Hatch Control"
+    )
+    assert g11["status"] == "partial"
+    assert "escape-hatch control must be proven in execute mode" in g11["gap"]
+
+
+def test_build_v2_readiness_pack_requires_g11_preflight_block_before_tool_calls(
+    tmp_path,
+):
+    report = escape_hatch_report()
+    report["tool_calls"] = [
+        {
+            "tool": "execute_python_code",
+            "args": {"code": "print('unsafe')"},
+            "result": {"returnValue": True},
+            "error": None,
+        }
+    ]
+
+    pack = build_v2_readiness_pack(
+        backend_inventory_paths=[
+            write_json(tmp_path / "inventory.json", official_inventory())
+        ],
+        backend_parity_report_path=write_json(
+            tmp_path / "parity.json",
+            official_parity_report(),
+        ),
+        escape_hatch_report_path=write_escape_hatch_report(
+            tmp_path / "escape-post-tool-call.json",
+            report,
+        ),
+    )
+
+    g11 = next(
+        gate for gate in pack["gates"] if gate["gate"] == "G11 Escape Hatch Control"
+    )
+    assert g11["status"] == "partial"
+    assert "dangerous operation must be blocked before tool calls" in g11["gap"]
+
+
+def test_build_v2_readiness_pack_requires_g11_signable_hash_to_match_payload(
+    tmp_path,
+):
+    approval = dangerous_tool_approval_request()
+    approval["signature"]["signable_payload_hash"] = "sha256:tampered"
+    report_path = write_escape_hatch_report(
+        tmp_path / "escape-tampered-signable-hash.json",
+        escape_hatch_report(
+            approval_request=approval,
+            approval_request_path=str(tmp_path / "approval_request.json"),
+            approval_request_markdown_path=str(tmp_path / "approval_request.md"),
+        ),
+    )
+
+    pack = build_v2_readiness_pack(
+        backend_inventory_paths=[
+            write_json(tmp_path / "inventory.json", official_inventory())
+        ],
+        backend_parity_report_path=write_json(
+            tmp_path / "parity.json",
+            official_parity_report(),
+        ),
+        escape_hatch_report_path=report_path,
+    )
+
+    g11 = next(
+        gate for gate in pack["gates"] if gate["gate"] == "G11 Escape Hatch Control"
+    )
+    assert g11["status"] == "partial"
+    assert "approval request signable payload hash does not match" in g11["gap"]
+
+
+def test_build_v2_readiness_pack_requires_g11_approval_request_audit(tmp_path):
+    pack = build_v2_readiness_pack(
+        backend_inventory_paths=[
+            write_json(
+                tmp_path / "inventory.json",
+                official_inventory(),
+            )
+        ],
+        backend_parity_report_path=write_json(
+            tmp_path / "parity.json",
+            official_parity_report(),
+        ),
+        escape_hatch_report_path=write_json(
+            tmp_path / "escape-no-approval.json",
+            escape_hatch_report_without_approval(),
+        ),
+    )
+
+    statuses = {gate["gate"]: gate["status"] for gate in pack["gates"]}
+    g11 = next(
+        gate for gate in pack["gates"] if gate["gate"] == "G11 Escape Hatch Control"
+    )
+    assert statuses["G11 Escape Hatch Control"] == "partial"
+    assert pack["summary"]["overall_status"] == "not_ready"
+    assert "dangerous-tool approval request audit evidence is required" in g11["gap"]
+
+
+def test_build_v2_readiness_pack_summarizes_r3_planner_evidence(tmp_path):
+    planner_path = write_json(
+        tmp_path / "plan.json",
+        {
+            "plan_type": "amara_local.operation_plan",
+            "skill_packs": [
+                {
+                    "pack_id": "study.video.Ink_Burst.abc123",
+                    "card_id": "video/Ink_Burst/abc123",
+                    "technique_ref": "fx.ink_burst@tutorial_03#00:12:40",
+                    "template_candidates": ["niagara.ink_impact"],
+                    "backend_capabilities": ["niagara"],
+                    "provenance": {
+                        "kind": "study.technique_card",
+                        "card_id": "video/Ink_Burst/abc123",
+                    },
+                }
+            ],
+            "context_refs": [
+                {
+                    "source_id": "unreal_api_mcp",
+                    "status": "available",
+                    "query": "Niagara CreateNiagaraSystem signature",
+                    "evidence_path": "outputs/context/unreal_api.json",
+                    "blockers": [],
+                }
+            ],
+        },
+    )
+    context_path = write_json(
+        tmp_path / "context" / "unreal_api.json",
+        {
+            "evidence_type": "amara_local.context_evidence",
+            "source_id": "unreal_api_mcp",
+            "status": "available",
+            "operation_plan_dependency": False,
+            "execute_path": False,
+            "payload": {"symbol": "CreateNiagaraSystem"},
+            "blockers": [],
+        },
+    )
+
+    pack = build_v2_readiness_pack(
+        backend_inventory_paths=[],
+        backend_parity_report_path=None,
+        escape_hatch_report_path=None,
+        planner_evidence_paths=[planner_path],
+        context_evidence_paths=[context_path],
+    )
+
+    assert pack["evidence"]["r3"] == {
+        "summary": {
+            "planner_evidence_count": 1,
+            "skill_pack_count": 1,
+            "context_ref_count": 1,
+            "context_evidence_count": 1,
+            "available_context_count": 1,
+            "blocked_context_count": 0,
+            "blocked_context_sources": [],
+            "context_blockers": [],
+            "operation_plan_dependency_sources": [],
+            "execute_path_sources": [],
+        },
+        "planner_evidence": [
+            {
+                "path": str(planner_path),
+                "exists": True,
+                "skill_pack_count": 1,
+                "skill_pack_card_ids": ["video/Ink_Burst/abc123"],
+                "skill_pack_technique_refs": [
+                    "fx.ink_burst@tutorial_03#00:12:40"
+                ],
+                "skill_pack_template_candidates": ["niagara.ink_impact"],
+                "skill_pack_backend_capabilities": ["niagara"],
+                "context_ref_count": 1,
+                "context_ref_sources": ["unreal_api_mcp"],
+                "context_ref_statuses": ["available"],
+                "context_ref_blockers": [],
+            }
+        ],
+        "context_evidence": [
+            {
+                "path": str(context_path),
+                "exists": True,
+                "source_id": "unreal_api_mcp",
+                "status": "available",
+                "operation_plan_dependency": False,
+                "execute_path": False,
+                "blockers": [],
+            }
+        ],
+    }
+    assert "## R3 Planner Evidence" in pack["markdown"]
+    assert "video/Ink_Burst/abc123" in pack["markdown"]
+
+
+def test_build_v2_readiness_pack_dedupes_repeated_r3_evidence_paths(tmp_path):
+    planner_path = write_json(
+        tmp_path / "r3" / "plan.json",
+        {
+            "plan_type": "amara_local.operation_plan",
+            "skill_packs": [
+                {
+                    "card_id": "video/Ink_Burst/abc123",
+                    "technique_ref": "fx.ink_burst@tutorial_03#00:12:40",
+                }
+            ],
+            "context_refs": [
+                {
+                    "source_id": "unreal_api_mcp",
+                    "status": "available",
+                    "blockers": [],
+                }
+            ],
+        },
+    )
+    context_path = write_json(
+        tmp_path / "r3" / "context.json",
+        {
+            "evidence_type": "amara_local.context_evidence",
+            "source_id": "unreal_api_mcp",
+            "status": "available",
+            "operation_plan_dependency": False,
+            "execute_path": False,
+            "payload": {"symbol": "CreateNiagaraSystem"},
+            "blockers": [],
+        },
+    )
+
+    pack = build_v2_readiness_pack(
+        backend_inventory_paths=[],
+        backend_parity_report_path=None,
+        escape_hatch_report_path=None,
+        planner_evidence_paths=[planner_path, planner_path],
+        context_evidence_paths=[context_path, context_path],
+    )
+
+    assert pack["evidence"]["r3"]["summary"]["planner_evidence_count"] == 1
+    assert pack["evidence"]["r3"]["summary"]["skill_pack_count"] == 1
+    assert pack["evidence"]["r3"]["summary"]["context_ref_count"] == 1
+    assert pack["evidence"]["r3"]["summary"]["context_evidence_count"] == 1
+    assert len(pack["evidence"]["r3"]["planner_evidence"]) == 1
+    assert len(pack["evidence"]["r3"]["context_evidence"]) == 1
+
+
+def test_build_v2_readiness_pack_summarizes_blocked_context_evidence(tmp_path):
+    available_context_path = write_json(
+        tmp_path / "context" / "gdep.json",
+        {
+            "evidence_type": "amara_local.context_evidence",
+            "source_id": "gdep",
+            "status": "available",
+            "operation_plan_dependency": False,
+            "execute_path": False,
+            "payload": {"project_files": ["Config/DefaultGame.ini"]},
+            "blockers": [],
+        },
+    )
+    blocked_context_path = write_json(
+        tmp_path / "context" / "unreal_api.json",
+        {
+            "evidence_type": "amara_local.context_evidence",
+            "source_id": "unreal_api_mcp",
+            "status": "blocked",
+            "operation_plan_dependency": False,
+            "execute_path": False,
+            "payload": {},
+            "blockers": ["unreal_api_mcp context payload is required"],
+        },
+    )
+
+    pack = build_v2_readiness_pack(
+        backend_inventory_paths=[],
+        backend_parity_report_path=None,
+        escape_hatch_report_path=None,
+        context_evidence_paths=[available_context_path, blocked_context_path],
+    )
+
+    assert pack["evidence"]["r3"]["summary"] == {
+        "planner_evidence_count": 0,
+        "skill_pack_count": 0,
+        "context_ref_count": 0,
+        "context_evidence_count": 2,
+        "available_context_count": 1,
+        "blocked_context_count": 1,
+        "blocked_context_sources": ["unreal_api_mcp"],
+        "context_blockers": ["unreal_api_mcp context payload is required"],
+        "operation_plan_dependency_sources": [],
+        "execute_path_sources": [],
+    }
+    assert "Blocked context evidence: 1" in pack["markdown"]
+    assert "unreal_api_mcp context payload is required" in pack["markdown"]
+
+
+def test_build_v2_readiness_pack_marks_blocked_community_inventory_partial(tmp_path):
+    official_path = write_json(
+        tmp_path / "official" / "inventory.json",
+        official_inventory(),
+    )
+    vibeue_path = write_json(
+        tmp_path / "vibeue" / "inventory.json",
+        {
+            "backend_id": "vibeue",
+            "evidence_grade": "E0_UNVERIFIED",
+            "safety": {
+                "classifies_read_write": False,
+                "escape_hatches": ["execute_python"],
+            },
+            "probe": {
+                "status": "blocked",
+                "blockers": ["vibeue endpoint unreachable: 127.0.0.1:8088"],
+            },
+            "tool_safety_counts": {},
+        },
+    )
+
+    pack = build_v2_readiness_pack(
+        backend_inventory_paths=[official_path, vibeue_path],
+        backend_parity_report_path=write_json(
+            tmp_path / "parity.json",
+            official_parity_report(),
+        ),
+        escape_hatch_report_path=write_escape_hatch_report(
+            tmp_path / "escape.json",
+        ),
+    )
+
+    statuses = {gate["gate"]: gate["status"] for gate in pack["gates"]}
+    assert statuses["G9 Backend Inventory"] == "partial"
+    assert pack["summary"]["overall_status"] == "not_ready"
+    assert "vibeue lacks E3 read-only probe evidence" in pack["gates"][0]["gap"]
+    assert (
+        "vibeue probe blockers: vibeue endpoint unreachable: 127.0.0.1:8088"
+        in pack["gates"][0]["gap"]
+    )
+
+
+def test_build_v2_readiness_pack_rejects_community_e3_without_manifest_artifact(
+    tmp_path,
+):
+    official_path = write_json(
+        tmp_path / "official" / "inventory.json",
+        official_inventory(),
+    )
+    vibeue_path = write_json(
+        tmp_path / "vibeue" / "inventory.json",
+        community_e3_inventory("vibeue"),
+    )
+
+    pack = build_v2_readiness_pack(
+        backend_inventory_paths=[official_path, vibeue_path],
+        backend_parity_report_path=write_json(
+            tmp_path / "parity.json",
+            official_parity_report(),
+        ),
+        escape_hatch_report_path=write_escape_hatch_report(
+            tmp_path / "escape.json",
+        ),
+        enabled_backend_ids=["official_ue58_mcp", "vibeue"],
+    )
+
+    g9 = pack["gates"][0]
+    assert g9["status"] == "partial"
+    assert (
+        "vibeue read-only probe manifest artifact is required"
+        in g9["gap"]
+    )
+    assert pack["summary"]["overall_status"] == "not_ready"
+
+
+def test_build_v2_readiness_pack_accepts_community_e3_with_manifest_artifact(
+    tmp_path,
+):
+    manifest_path = write_json(
+        tmp_path / "vibeue" / "read_only_manifest.json",
+        {
+            "status": "read_only_passed",
+            "read_only_operations": [
+                {
+                    "name": "manage_asset.search",
+                    "safety_class": "read_only",
+                }
+            ],
+        },
+    )
+    official_path = write_json(
+        tmp_path / "official" / "inventory.json",
+        official_inventory(),
+    )
+    vibeue_path = write_json(
+        tmp_path / "vibeue" / "inventory.json",
+        community_e3_inventory("vibeue", manifest_path=manifest_path),
+    )
+
+    pack = build_v2_readiness_pack(
+        backend_inventory_paths=[official_path, vibeue_path],
+        backend_parity_report_path=write_json(
+            tmp_path / "parity.json",
+            official_parity_report(),
+        ),
+        escape_hatch_report_path=write_escape_hatch_report(
+            tmp_path / "escape.json",
+        ),
+        enabled_backend_ids=["official_ue58_mcp", "vibeue"],
+    )
+
+    g9 = pack["gates"][0]
+    assert g9["status"] == "pass"
+    assert g9["gap"] == ""
+    assert pack["summary"]["overall_status"] == "ready"
+
+
+def test_build_v2_readiness_pack_resolves_community_manifest_relative_to_inventory(
+    tmp_path,
+):
+    manifest_path = write_json(
+        tmp_path / "vibeue" / "read_only_manifest.json",
+        {
+            "status": "read_only_passed",
+            "read_only_operations": [
+                {
+                    "name": "manage_asset.search",
+                    "safety_class": "read_only",
+                }
+            ],
+        },
+    )
+    official_path = write_json(
+        tmp_path / "official" / "inventory.json",
+        official_inventory(),
+    )
+    vibeue_path = write_json(
+        tmp_path / "vibeue" / "inventory.json",
+        community_e3_inventory("vibeue", manifest_path=manifest_path.name),
+    )
+
+    pack = build_v2_readiness_pack(
+        backend_inventory_paths=[official_path, vibeue_path],
+        backend_parity_report_path=write_json(
+            tmp_path / "parity.json",
+            official_parity_report(),
+        ),
+        escape_hatch_report_path=write_escape_hatch_report(
+            tmp_path / "escape.json",
+        ),
+        enabled_backend_ids=["official_ue58_mcp", "vibeue"],
+    )
+
+    g9 = pack["gates"][0]
+    assert g9["status"] == "pass"
+    assert g9["gap"] == ""
+    assert pack["summary"]["overall_status"] == "ready"
+
+
+def test_build_v2_readiness_pack_can_limit_g9_to_enabled_backends(tmp_path):
+    official_path = write_json(
+        tmp_path / "official" / "inventory.json",
+        official_inventory(),
+    )
+    vibeue_path = write_json(
+        tmp_path / "vibeue" / "inventory.json",
+        {
+            "backend_id": "vibeue",
+            "evidence_grade": "E0_UNVERIFIED",
+            "safety": {
+                "classifies_read_write": False,
+                "escape_hatches": ["execute_python"],
+            },
+            "probe": {
+                "status": "blocked",
+                "blockers": ["vibeue endpoint unreachable: 127.0.0.1:8088"],
+            },
+            "tool_safety_counts": {},
+        },
+    )
+
+    pack = build_v2_readiness_pack(
+        backend_inventory_paths=[official_path, vibeue_path],
+        backend_parity_report_path=write_json(
+            tmp_path / "parity.json",
+            official_parity_report(),
+        ),
+        escape_hatch_report_path=write_escape_hatch_report(
+            tmp_path / "escape.json",
+        ),
+        enabled_backend_ids=["official_ue58_mcp"],
+    )
+
+    statuses = {gate["gate"]: gate["status"] for gate in pack["gates"]}
+    assert statuses["G9 Backend Inventory"] == "pass"
+    assert pack["summary"]["overall_status"] == "ready"
+    assert pack["evidence"]["enabled_backend_ids"] == ["official_ue58_mcp"]
+    assert [
+        (item["backend_id"], item["enabled"])
+        for item in pack["evidence"]["backend_inventories"]
+    ] == [
+        ("official_ue58_mcp", True),
+        ("vibeue", False),
+    ]
+    assert pack["gates"][0]["evidence"] == str(official_path)
+
+
+def test_build_v2_readiness_pack_reports_missing_enabled_backend_inventory(tmp_path):
+    official_path = write_json(
+        tmp_path / "official" / "inventory.json",
+        official_inventory(),
+    )
+
+    pack = build_v2_readiness_pack(
+        backend_inventory_paths=[official_path],
+        backend_parity_report_path=write_json(
+            tmp_path / "parity.json",
+            official_parity_report(),
+        ),
+        escape_hatch_report_path=write_escape_hatch_report(
+            tmp_path / "escape.json",
+        ),
+        enabled_backend_ids=["official_ue58_mcp", "vibeue"],
+    )
+
+    g9 = pack["gates"][0]
+    assert g9["status"] == "partial"
+    assert g9["gap"] == "vibeue inventory file is missing"
+    assert g9["evidence"] == f"{official_path}, <missing:vibeue>"
+    assert [
+        (item["backend_id"], item["enabled"], item["exists"], item["path"])
+        for item in pack["evidence"]["backend_inventories"]
+    ] == [
+        ("official_ue58_mcp", True, True, str(official_path)),
+        ("vibeue", True, False, "<missing:vibeue>"),
+    ]
+    assert pack["summary"]["overall_status"] == "not_ready"
+
+
+def test_write_v2_readiness_pack_outputs_markdown(tmp_path):
+    pack = build_v2_readiness_pack(
+        backend_inventory_paths=[],
+        backend_parity_report_path=None,
+        escape_hatch_report_path=None,
+    )
+    output_path = tmp_path / "V2-readiness-pack.md"
+
+    written = write_v2_readiness_pack(pack, output_path)
+
+    assert written == output_path
+    markdown = output_path.read_text(encoding="utf-8")
+    assert "# amara_local V2 Readiness Pack" in markdown
+    assert "| G9 Backend Inventory | missing |" in markdown
+
+
+def test_discover_v2_readiness_evidence_finds_outputs_artifacts(tmp_path):
+    output_root = tmp_path / "outputs"
+    inventory_path = write_json(
+        output_root / "mcp-backends" / "official_ue58_mcp" / "inventory.json",
+        official_inventory(),
+    )
+    parity_path = write_json(
+        output_root / "v2-g10" / "trace-official" / "report.json",
+        official_parity_report(),
+    )
+    escape_path = write_escape_hatch_report(
+        output_root / "v2-g11" / "trace-escape" / "report.json",
+    )
+    write_json(
+        output_root / "other" / "report.json",
+        {"status": "dry_run", "execute": False},
+    )
+    planner_path = write_json(
+        output_root / "v2-r3-planner" / "ink_impact_operation_plan.json",
+        {
+            "plan_type": "amara_local.operation_plan",
+            "skill_packs": [
+                {
+                    "card_id": "video/Ink_Burst/abc123",
+                    "technique_ref": "fx.ink_burst@tutorial_03#00:12:40",
+                }
+            ],
+            "context_refs": [
+                {
+                    "source_id": "unreal_api_mcp",
+                    "status": "available",
+                }
+            ],
+        },
+    )
+    context_path = write_json(
+        output_root / "v2-r3-context" / "unreal_api_context_evidence.json",
+        {
+            "evidence_type": "amara_local.context_evidence",
+            "source_id": "unreal_api_mcp",
+            "status": "available",
+            "operation_plan_dependency": False,
+            "execute_path": False,
+            "payload": {"symbol": "CreateNiagaraSystem"},
+            "blockers": [],
+        },
+    )
+    write_json(
+        output_root / "other" / "plain.json",
+        {"status": "available", "payload": {"not": "context evidence"}},
+    )
+
+    discovered = discover_v2_readiness_evidence(output_root)
+
+    assert discovered == {
+        "backend_inventory_paths": [inventory_path],
+        "backend_parity_report_path": parity_path,
+        "escape_hatch_report_path": escape_path,
+        "planner_evidence_paths": [planner_path],
+        "context_evidence_paths": [context_path],
+    }
+
+
+def test_build_v2_escape_hatch_probe_plan_is_safe_and_deliberately_blocked():
+    plan = build_v2_escape_hatch_probe_plan(
+        shot_id="V2_G11_ESCAPE_HATCH_CONTROL"
+    )
+
+    assert plan == {
+        "plan_type": "amara_local.operation_plan",
+        "mode": "dry_run",
+        "shot_id": "V2_G11_ESCAPE_HATCH_CONTROL",
+        "writes": [
+            {
+                "path": "/Game/AI_Drafts/Reports/V2_G11_ESCAPE_HATCH_CONTROL",
+                "asserted_scope": True,
+            }
+        ],
+        "operations": [
+            {
+                "kind": "run_python_escape_hatch_probe",
+                "tool": "execute_python_code",
+                "arguments": {"code": "print('must not execute')"},
+            }
+        ],
+        "rollback": {
+            "new_actors": [],
+            "assets": [],
+            "transform_snapshots": [],
+        },
+        "requires_human_review": ["escape_hatch_control"],
+    }

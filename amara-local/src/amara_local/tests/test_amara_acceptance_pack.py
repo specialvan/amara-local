@@ -1,6 +1,81 @@
 import json
 
-from amara_local.acceptance import build_acceptance_pack, write_acceptance_pack
+from amara_local.acceptance import (
+    build_acceptance_pack,
+    discover_acceptance_evidence,
+    write_acceptance_pack,
+)
+
+
+def write_plan_with_technique_provenance(path):
+    path.write_text(
+        json.dumps(
+            {
+                "plan_type": "amara_local.operation_plan",
+                "technique_refs": ["fx.ink_burst@tutorial_03#00:12:40"],
+                "skill_packs": [
+                    {
+                        "card_id": "tutorial/ink",
+                        "technique_ref": "fx.ink_burst@tutorial_03#00:12:40",
+                        "provenance": {
+                            "source": {
+                                "path": "tutorials/ink.mp4",
+                                "time_range": "00:12:40-00:14:05",
+                            },
+                        },
+                    }
+                ],
+            }
+        ),
+        encoding="utf-8",
+    )
+
+
+def write_retrieval_result(path):
+    path.write_text(
+        json.dumps(
+            [
+                {
+                    "asset_path": "/Game/Props/SM_Chair",
+                    "reason": "visual signal matched old, wooden, chair",
+                    "thumbnail_path": "thumbs/chair.png",
+                    "bounds": {"x": 80, "y": 80, "z": 120},
+                }
+            ]
+        ),
+        encoding="utf-8",
+    )
+
+
+def write_dry_run_report(path, plan_path):
+    path.parent.mkdir(parents=True, exist_ok=True)
+    path.write_text(
+        json.dumps(
+            {
+                "trace_id": "trace-dry",
+                "status": "dry_run",
+                "execute": False,
+                "plan_path": str(plan_path),
+                "manifest_path": str(path.parent / "manifest.json"),
+                "planned_writes": [
+                    {
+                        "path": "/Game/AI_Drafts/Reports/SHOT",
+                        "asserted_scope": True,
+                    }
+                ],
+                "operations": [
+                    {
+                        "kind": "ensure_folder",
+                        "tool": "toolset_registry.toolsets.core.asset.AssetTools.create_folder",
+                    }
+                ],
+                "tool_calls": [],
+                "blockers": [],
+                "manifest": {"mode": "dry_run"},
+            }
+        ),
+        encoding="utf-8",
+    )
 
 
 def test_build_acceptance_pack_marks_live_gates_missing_without_live_evidence(tmp_path):
@@ -9,6 +84,8 @@ def test_build_acceptance_pack_marks_live_gates_missing_without_live_evidence(tm
     blocker_path = tmp_path / "blockers" / "trace-failure.md"
     retrieval_path = tmp_path / "retrieval.json"
     kb_path = tmp_path / "kb.json"
+    plan_path = tmp_path / "plan.json"
+    dry_run_report_path = tmp_path / "dry-run-report.json"
     screenshot_path.parent.mkdir()
     blocker_path.parent.mkdir()
     manifest_path.write_text(
@@ -24,8 +101,10 @@ def test_build_acceptance_pack_marks_live_gates_missing_without_live_evidence(tm
     )
     screenshot_path.write_bytes(b"png")
     blocker_path.write_text("# Blocker\n\nconnection reset", encoding="utf-8")
-    retrieval_path.write_text('[{"asset_path":"/Game/Props/SM_Chair"}]', encoding="utf-8")
+    write_retrieval_result(retrieval_path)
     kb_path.write_text('[{"card_id":"tutorial/ink"}]', encoding="utf-8")
+    write_plan_with_technique_provenance(plan_path)
+    write_dry_run_report(dry_run_report_path, plan_path)
 
     pack = build_acceptance_pack(
         pytest_result="110 passed",
@@ -35,6 +114,8 @@ def test_build_acceptance_pack_marks_live_gates_missing_without_live_evidence(tm
         blocker_report_paths=[blocker_path],
         retrieval_demo_path=retrieval_path,
         kb_query_path=kb_path,
+        plan_path=plan_path,
+        dry_run_report_path=dry_run_report_path,
         live_execution=False,
     )
 
@@ -53,6 +134,491 @@ def test_build_acceptance_pack_marks_live_gates_missing_without_live_evidence(tm
     assert "live UE execution evidence is required" in pack["markdown"]
 
 
+def test_build_acceptance_pack_marks_evidence_passed_with_live_screenshot(tmp_path):
+    manifest_path = tmp_path / "manifest.json"
+    screenshot_path = tmp_path / "screenshots" / "shot-001.png"
+    blocker_path = tmp_path / "blockers" / "trace-failure.md"
+    retrieval_path = tmp_path / "retrieval.json"
+    kb_path = tmp_path / "kb.json"
+    plan_path = tmp_path / "plan.json"
+    dry_run_report_path = tmp_path / "dry-run-report.json"
+    seed_path = tmp_path / "seed_compare.json"
+    screenshot_path.parent.mkdir()
+    blocker_path.parent.mkdir()
+    manifest_path.write_text(
+        json.dumps(
+            {
+                "trace_id": "trace-live",
+                "mode": "execute",
+                "screenshots": [str(screenshot_path)],
+                "blockers": [],
+            }
+        ),
+        encoding="utf-8",
+    )
+    screenshot_path.write_bytes(b"png")
+    blocker_path.write_text("# Blocker\n\nconnection reset", encoding="utf-8")
+    write_retrieval_result(retrieval_path)
+    kb_path.write_text('[{"card_id":"tutorial/ink"}]', encoding="utf-8")
+    write_plan_with_technique_provenance(plan_path)
+    write_dry_run_report(dry_run_report_path, plan_path)
+    seed_path.write_text('{"status":"passed"}', encoding="utf-8")
+
+    pack = build_acceptance_pack(
+        pytest_result="110 passed",
+        coverage_result="TOTAL 94%",
+        manifest_path=manifest_path,
+        screenshot_paths=[screenshot_path],
+        blocker_report_paths=[blocker_path],
+        retrieval_demo_path=retrieval_path,
+        kb_query_path=kb_path,
+        plan_path=plan_path,
+        dry_run_report_path=dry_run_report_path,
+        seed_comparison_path=seed_path,
+        live_execution=True,
+    )
+
+    statuses = {gate["gate"]: gate["status"] for gate in pack["gates"]}
+    assert statuses["G2 Evidence"] == "pass"
+    assert statuses["G5 End-to-end"] == "pass"
+    assert pack["summary"]["overall_status"] == "ready"
+
+
+def test_build_acceptance_pack_requires_dry_run_report_for_g2(tmp_path):
+    manifest_path = tmp_path / "manifest.json"
+    screenshot_path = tmp_path / "screenshots" / "shot-001.png"
+    blocker_path = tmp_path / "blockers" / "trace-failure.md"
+    retrieval_path = tmp_path / "retrieval.json"
+    kb_path = tmp_path / "kb.json"
+    plan_path = tmp_path / "plan.json"
+    seed_path = tmp_path / "seed_compare.json"
+    screenshot_path.parent.mkdir()
+    blocker_path.parent.mkdir()
+    manifest_path.write_text(
+        json.dumps(
+            {
+                "trace_id": "trace-live",
+                "mode": "execute",
+                "screenshots": [str(screenshot_path)],
+                "blockers": [],
+            }
+        ),
+        encoding="utf-8",
+    )
+    screenshot_path.write_bytes(b"png")
+    blocker_path.write_text("# Blocker\n\nconnection reset", encoding="utf-8")
+    write_retrieval_result(retrieval_path)
+    kb_path.write_text('[{"card_id":"tutorial/ink"}]', encoding="utf-8")
+    write_plan_with_technique_provenance(plan_path)
+    seed_path.write_text('{"status":"passed"}', encoding="utf-8")
+
+    pack = build_acceptance_pack(
+        pytest_result="110 passed",
+        coverage_result="TOTAL 94%",
+        manifest_path=manifest_path,
+        screenshot_paths=[screenshot_path],
+        blocker_report_paths=[blocker_path],
+        retrieval_demo_path=retrieval_path,
+        kb_query_path=kb_path,
+        plan_path=plan_path,
+        seed_comparison_path=seed_path,
+        live_execution=True,
+    )
+
+    g2 = next(gate for gate in pack["gates"] if gate["gate"] == "G2 Evidence")
+    assert g2["status"] == "missing"
+    assert g2["gap"] == "dry-run report evidence is required"
+    assert pack["summary"]["overall_status"] == "not_ready"
+
+
+def test_build_acceptance_pack_rejects_invalid_dry_run_report_for_g2(tmp_path):
+    manifest_path = tmp_path / "manifest.json"
+    screenshot_path = tmp_path / "screenshots" / "shot-001.png"
+    blocker_path = tmp_path / "blockers" / "trace-failure.md"
+    retrieval_path = tmp_path / "retrieval.json"
+    kb_path = tmp_path / "kb.json"
+    plan_path = tmp_path / "plan.json"
+    dry_run_report_path = tmp_path / "dry-run-report.json"
+    seed_path = tmp_path / "seed_compare.json"
+    screenshot_path.parent.mkdir()
+    blocker_path.parent.mkdir()
+    manifest_path.write_text(
+        json.dumps(
+            {
+                "trace_id": "trace-live",
+                "mode": "execute",
+                "screenshots": [str(screenshot_path)],
+                "blockers": [],
+            }
+        ),
+        encoding="utf-8",
+    )
+    screenshot_path.write_bytes(b"png")
+    blocker_path.write_text("# Blocker\n\nconnection reset", encoding="utf-8")
+    write_retrieval_result(retrieval_path)
+    kb_path.write_text('[{"card_id":"tutorial/ink"}]', encoding="utf-8")
+    write_plan_with_technique_provenance(plan_path)
+    dry_run_report_path.write_text(
+        json.dumps(
+            {
+                "trace_id": "trace-dry",
+                "status": "executed",
+                "execute": True,
+                "planned_writes": [
+                    {
+                        "path": "/Game/AI_Drafts/Reports/SHOT",
+                        "asserted_scope": True,
+                    }
+                ],
+                "operations": [{"kind": "ensure_folder"}],
+                "manifest": {"mode": "execute"},
+            }
+        ),
+        encoding="utf-8",
+    )
+    seed_path.write_text('{"status":"passed"}', encoding="utf-8")
+
+    pack = build_acceptance_pack(
+        pytest_result="110 passed",
+        coverage_result="TOTAL 94%",
+        manifest_path=manifest_path,
+        screenshot_paths=[screenshot_path],
+        blocker_report_paths=[blocker_path],
+        retrieval_demo_path=retrieval_path,
+        kb_query_path=kb_path,
+        plan_path=plan_path,
+        dry_run_report_path=dry_run_report_path,
+        seed_comparison_path=seed_path,
+        live_execution=True,
+    )
+
+    g2 = next(gate for gate in pack["gates"] if gate["gate"] == "G2 Evidence")
+    assert g2["status"] == "not_passed"
+    assert g2["gap"] == "dry-run report evidence did not pass"
+    assert pack["summary"]["overall_status"] == "not_ready"
+
+
+def test_build_acceptance_pack_rejects_preview_manifest_as_live_evidence(tmp_path):
+    manifest_path = tmp_path / "manifest.json"
+    screenshot_path = tmp_path / "screenshots" / "shot-001.png"
+    blocker_path = tmp_path / "blockers" / "trace-failure.md"
+    retrieval_path = tmp_path / "retrieval.json"
+    kb_path = tmp_path / "kb.json"
+    seed_path = tmp_path / "seed_compare.json"
+    screenshot_path.parent.mkdir()
+    blocker_path.parent.mkdir()
+    manifest_path.write_text(
+        json.dumps(
+            {
+                "trace_id": "trace-preview",
+                "mode": "preview",
+                "screenshots": [str(screenshot_path)],
+                "blockers": [],
+            }
+        ),
+        encoding="utf-8",
+    )
+    screenshot_path.write_bytes(b"png")
+    blocker_path.write_text("# Blocker\n\nconnection reset", encoding="utf-8")
+    write_retrieval_result(retrieval_path)
+    kb_path.write_text('[{"card_id":"tutorial/ink"}]', encoding="utf-8")
+    seed_path.write_text('{"status":"passed"}', encoding="utf-8")
+
+    pack = build_acceptance_pack(
+        pytest_result="110 passed",
+        coverage_result="TOTAL 94%",
+        manifest_path=manifest_path,
+        screenshot_paths=[screenshot_path],
+        blocker_report_paths=[blocker_path],
+        retrieval_demo_path=retrieval_path,
+        kb_query_path=kb_path,
+        seed_comparison_path=seed_path,
+        live_execution=True,
+    )
+
+    g2 = next(gate for gate in pack["gates"] if gate["gate"] == "G2 Evidence")
+    g5 = next(gate for gate in pack["gates"] if gate["gate"] == "G5 End-to-end")
+    assert g2["status"] == "not_passed"
+    assert g2["gap"] == "execute-mode manifest evidence is required"
+    assert g5["status"] == "not_passed"
+    assert g5["gap"] == "execute-mode manifest evidence is required"
+    assert pack["summary"]["overall_status"] == "not_ready"
+
+
+def test_build_acceptance_pack_rejects_live_manifest_without_screenshot_record(
+    tmp_path,
+):
+    manifest_path = tmp_path / "manifest.json"
+    screenshot_path = tmp_path / "screenshots" / "shot-001.png"
+    blocker_path = tmp_path / "blockers" / "trace-failure.md"
+    retrieval_path = tmp_path / "retrieval.json"
+    kb_path = tmp_path / "kb.json"
+    seed_path = tmp_path / "seed_compare.json"
+    screenshot_path.parent.mkdir()
+    blocker_path.parent.mkdir()
+    manifest_path.write_text(
+        json.dumps(
+            {
+                "trace_id": "trace-live",
+                "mode": "execute",
+                "screenshots": [],
+                "blockers": [],
+            }
+        ),
+        encoding="utf-8",
+    )
+    screenshot_path.write_bytes(b"png")
+    blocker_path.write_text("# Blocker\n\nconnection reset", encoding="utf-8")
+    write_retrieval_result(retrieval_path)
+    kb_path.write_text('[{"card_id":"tutorial/ink"}]', encoding="utf-8")
+    seed_path.write_text('{"status":"passed"}', encoding="utf-8")
+
+    pack = build_acceptance_pack(
+        pytest_result="110 passed",
+        coverage_result="TOTAL 94%",
+        manifest_path=manifest_path,
+        screenshot_paths=[screenshot_path],
+        blocker_report_paths=[blocker_path],
+        retrieval_demo_path=retrieval_path,
+        kb_query_path=kb_path,
+        seed_comparison_path=seed_path,
+        live_execution=True,
+    )
+
+    g2 = next(gate for gate in pack["gates"] if gate["gate"] == "G2 Evidence")
+    g5 = next(gate for gate in pack["gates"] if gate["gate"] == "G5 End-to-end")
+    assert g2["status"] == "not_passed"
+    assert g2["gap"] == "manifest screenshot evidence is required"
+    assert g5["status"] == "not_passed"
+    assert g5["gap"] == "manifest screenshot evidence is required"
+    assert pack["summary"]["overall_status"] == "not_ready"
+
+
+def test_build_acceptance_pack_rejects_failed_seed_comparison(tmp_path):
+    manifest_path = tmp_path / "manifest.json"
+    screenshot_path = tmp_path / "screenshots" / "shot-001.png"
+    blocker_path = tmp_path / "blockers" / "trace-failure.md"
+    retrieval_path = tmp_path / "retrieval.json"
+    kb_path = tmp_path / "kb.json"
+    seed_path = tmp_path / "seed_compare.json"
+    screenshot_path.parent.mkdir()
+    blocker_path.parent.mkdir()
+    manifest_path.write_text(
+        json.dumps(
+            {
+                "trace_id": "trace-live",
+                "mode": "execute",
+                "screenshots": [str(screenshot_path)],
+                "blockers": [],
+            }
+        ),
+        encoding="utf-8",
+    )
+    screenshot_path.write_bytes(b"png")
+    blocker_path.write_text("# Blocker\n\nconnection reset", encoding="utf-8")
+    write_retrieval_result(retrieval_path)
+    kb_path.write_text('[{"card_id":"tutorial/ink"}]', encoding="utf-8")
+    seed_path.write_text(
+        json.dumps(
+            {
+                "status": "failed",
+                "matching": {
+                    "operation_plan": False,
+                    "placements": True,
+                },
+            }
+        ),
+        encoding="utf-8",
+    )
+
+    pack = build_acceptance_pack(
+        pytest_result="110 passed",
+        coverage_result="TOTAL 94%",
+        manifest_path=manifest_path,
+        screenshot_paths=[screenshot_path],
+        blocker_report_paths=[blocker_path],
+        retrieval_demo_path=retrieval_path,
+        kb_query_path=kb_path,
+        seed_comparison_path=seed_path,
+        live_execution=True,
+    )
+
+    statuses = {gate["gate"]: gate["status"] for gate in pack["gates"]}
+    g7 = next(gate for gate in pack["gates"] if gate["gate"] == "G7 Reproducibility")
+    assert statuses["G7 Reproducibility"] == "not_passed"
+    assert g7["gap"] == "seed comparison evidence did not pass"
+    assert pack["summary"]["overall_status"] == "not_ready"
+
+
+def test_build_acceptance_pack_rejects_retrieval_evidence_without_asset_results(
+    tmp_path,
+):
+    manifest_path = tmp_path / "manifest.json"
+    screenshot_path = tmp_path / "screenshots" / "shot-001.png"
+    blocker_path = tmp_path / "blockers" / "trace-failure.md"
+    retrieval_path = tmp_path / "retrieval.json"
+    kb_path = tmp_path / "kb.json"
+    seed_path = tmp_path / "seed_compare.json"
+    screenshot_path.parent.mkdir()
+    blocker_path.parent.mkdir()
+    manifest_path.write_text(
+        json.dumps(
+            {
+                "trace_id": "trace-live",
+                "mode": "execute",
+                "screenshots": [str(screenshot_path)],
+                "blockers": [],
+            }
+        ),
+        encoding="utf-8",
+    )
+    screenshot_path.write_bytes(b"png")
+    blocker_path.write_text("# Blocker\n\nconnection reset", encoding="utf-8")
+    retrieval_path.write_text("[]", encoding="utf-8")
+    kb_path.write_text('[{"card_id":"tutorial/ink"}]', encoding="utf-8")
+    seed_path.write_text('{"status":"passed"}', encoding="utf-8")
+
+    pack = build_acceptance_pack(
+        pytest_result="110 passed",
+        coverage_result="TOTAL 94%",
+        manifest_path=manifest_path,
+        screenshot_paths=[screenshot_path],
+        blocker_report_paths=[blocker_path],
+        retrieval_demo_path=retrieval_path,
+        kb_query_path=kb_path,
+        seed_comparison_path=seed_path,
+        live_execution=True,
+    )
+
+    g3 = next(gate for gate in pack["gates"] if gate["gate"] == "G3 Retrieval")
+    assert g3["status"] == "not_passed"
+    assert g3["gap"] == "retrieval demo evidence did not include asset results with reasons"
+    assert pack["summary"]["overall_status"] == "not_ready"
+
+
+def test_build_acceptance_pack_rejects_retrieval_evidence_without_reasons(
+    tmp_path,
+):
+    retrieval_path = tmp_path / "retrieval.json"
+    retrieval_path.write_text('[{"asset_path":"/Game/Props/SM_Chair"}]', encoding="utf-8")
+
+    pack = build_acceptance_pack(
+        pytest_result="110 passed",
+        coverage_result="TOTAL 94%",
+        retrieval_demo_path=retrieval_path,
+    )
+
+    g3 = next(gate for gate in pack["gates"] if gate["gate"] == "G3 Retrieval")
+    assert g3["status"] == "not_passed"
+    assert g3["gap"] == "retrieval demo evidence did not include asset results with reasons"
+    assert pack["summary"]["overall_status"] == "not_ready"
+
+
+def test_build_acceptance_pack_rejects_kb_evidence_without_technique_cards(
+    tmp_path,
+):
+    manifest_path = tmp_path / "manifest.json"
+    screenshot_path = tmp_path / "screenshots" / "shot-001.png"
+    blocker_path = tmp_path / "blockers" / "trace-failure.md"
+    retrieval_path = tmp_path / "retrieval.json"
+    kb_path = tmp_path / "kb.json"
+    seed_path = tmp_path / "seed_compare.json"
+    screenshot_path.parent.mkdir()
+    blocker_path.parent.mkdir()
+    manifest_path.write_text(
+        json.dumps(
+            {
+                "trace_id": "trace-live",
+                "mode": "execute",
+                "screenshots": [str(screenshot_path)],
+                "blockers": [],
+            }
+        ),
+        encoding="utf-8",
+    )
+    screenshot_path.write_bytes(b"png")
+    blocker_path.write_text("# Blocker\n\nconnection reset", encoding="utf-8")
+    write_retrieval_result(retrieval_path)
+    kb_path.write_text('[{"title":"Ink technique"}]', encoding="utf-8")
+    seed_path.write_text('{"status":"passed"}', encoding="utf-8")
+
+    pack = build_acceptance_pack(
+        pytest_result="110 passed",
+        coverage_result="TOTAL 94%",
+        manifest_path=manifest_path,
+        screenshot_paths=[screenshot_path],
+        blocker_report_paths=[blocker_path],
+        retrieval_demo_path=retrieval_path,
+        kb_query_path=kb_path,
+        seed_comparison_path=seed_path,
+        live_execution=True,
+    )
+
+    g4 = next(gate for gate in pack["gates"] if gate["gate"] == "G4 Knowledge")
+    assert g4["status"] == "not_passed"
+    assert g4["gap"] == "KB query evidence did not include technique cards"
+    assert pack["summary"]["overall_status"] == "not_ready"
+
+
+def test_build_acceptance_pack_requires_plan_with_technique_provenance_for_g4(
+    tmp_path,
+):
+    kb_path = tmp_path / "kb.json"
+    kb_path.write_text('[{"card_id":"tutorial/ink"}]', encoding="utf-8")
+
+    pack = build_acceptance_pack(
+        pytest_result="110 passed",
+        coverage_result="TOTAL 94%",
+        kb_query_path=kb_path,
+    )
+
+    g4 = next(gate for gate in pack["gates"] if gate["gate"] == "G4 Knowledge")
+    assert g4["status"] == "missing"
+    assert g4["gap"] == "plan technique provenance evidence is required"
+    assert pack["summary"]["overall_status"] == "not_ready"
+
+
+def test_build_acceptance_pack_rejects_failed_pytest_quality_evidence():
+    pack = build_acceptance_pack(
+        pytest_result="109 passed, 1 failed",
+        coverage_result="TOTAL 94%",
+    )
+
+    g6 = next(gate for gate in pack["gates"] if gate["gate"] == "G6 Quality")
+    assert g6["status"] == "not_passed"
+    assert g6["gap"] == "pytest evidence did not pass"
+    assert pack["summary"]["overall_status"] == "not_ready"
+
+
+def test_build_acceptance_pack_rejects_coverage_below_threshold():
+    pack = build_acceptance_pack(
+        pytest_result="110 passed",
+        coverage_result="TOTAL 79%",
+    )
+
+    g6 = next(gate for gate in pack["gates"] if gate["gate"] == "G6 Quality")
+    assert g6["status"] == "not_passed"
+    assert g6["gap"] == "coverage evidence is below 80%"
+    assert pack["summary"]["overall_status"] == "not_ready"
+
+
+def test_build_acceptance_pack_rejects_blocker_report_without_failure_context(tmp_path):
+    blocker_path = tmp_path / "blockers" / "trace-failure.md"
+    blocker_path.parent.mkdir()
+    blocker_path.write_text("# Blocker\n\nall good", encoding="utf-8")
+
+    pack = build_acceptance_pack(
+        pytest_result="110 passed",
+        coverage_result="TOTAL 94%",
+        blocker_report_paths=[blocker_path],
+    )
+
+    g8 = next(gate for gate in pack["gates"] if gate["gate"] == "G8 Resilience")
+    assert g8["status"] == "not_passed"
+    assert g8["gap"] == "blocker report evidence did not describe failure handling"
+    assert pack["summary"]["overall_status"] == "not_ready"
+
+
 def test_write_acceptance_pack_outputs_markdown(tmp_path):
     output_path = tmp_path / "V1-acceptance-pack.md"
     pack = build_acceptance_pack(
@@ -67,3 +633,204 @@ def test_write_acceptance_pack_outputs_markdown(tmp_path):
     assert "# amara_local V1 Acceptance Pack" in markdown
     assert "| G5 End-to-end | not_passed |" in markdown
 
+
+def test_discover_acceptance_evidence_finds_v1_live_outputs(tmp_path):
+    output_root = tmp_path / "amara-live-g5"
+    trace_root = output_root / "live-g5-exec-20260606"
+    screenshot_path = trace_root / "screenshots" / "shot-001.png"
+    manifest_path = trace_root / "manifest.json"
+    blocker_path = output_root / "blockers" / "blocker-missing-tool-20260606.md"
+    retrieval_path = output_root / "retrieval_demo_live_g5_20260606.json"
+    kb_path = output_root / "kb_query_live_g5_20260606.json"
+    plan_path = trace_root / "plan.json"
+    dry_run_report_path = output_root / "dry-run-20260606" / "report.json"
+    seed_path = output_root / "seed_compare_live_g5_20260606.json"
+    screenshot_path.parent.mkdir(parents=True)
+    blocker_path.parent.mkdir(parents=True)
+    dry_run_report_path.parent.mkdir(parents=True)
+    screenshot_path.write_bytes(b"png")
+    manifest_path.write_text(
+        json.dumps(
+            {
+                "trace_id": "live-g5-exec-20260606",
+                "mode": "execute",
+                "plan_path": str(plan_path),
+                "screenshots": [str(screenshot_path)],
+                "blockers": [],
+            }
+        ),
+        encoding="utf-8",
+    )
+    blocker_path.write_text("# Blocker\n", encoding="utf-8")
+    write_retrieval_result(retrieval_path)
+    kb_path.write_text('[{"card_id":"tutorial/ink"}]', encoding="utf-8")
+    write_plan_with_technique_provenance(plan_path)
+    write_dry_run_report(dry_run_report_path, plan_path)
+    seed_path.write_text('{"status":"passed"}', encoding="utf-8")
+
+    discovered = discover_acceptance_evidence(output_root)
+
+    assert discovered == {
+        "manifest_path": manifest_path,
+        "screenshot_paths": [screenshot_path],
+        "blocker_report_paths": [blocker_path],
+        "retrieval_demo_path": retrieval_path,
+        "kb_query_path": kb_path,
+        "plan_path": plan_path,
+        "dry_run_report_path": dry_run_report_path,
+        "seed_comparison_path": seed_path,
+    }
+
+
+def test_discover_acceptance_evidence_prefers_valid_gate_json_outputs(tmp_path):
+    output_root = tmp_path / "amara-live-g5"
+    invalid_retrieval_path = output_root / "00_retrieval_demo_stale.json"
+    invalid_kb_path = output_root / "00_kb_query_stale.json"
+    invalid_seed_path = output_root / "00_seed_compare_stale.json"
+    valid_retrieval_path = output_root / "99_retrieval_demo_live.json"
+    valid_kb_path = output_root / "99_kb_query_live.json"
+    valid_seed_path = output_root / "99_seed_compare_live.json"
+    output_root.mkdir()
+    invalid_retrieval_path.write_text("[]", encoding="utf-8")
+    invalid_kb_path.write_text('[{"title":"Ink technique"}]', encoding="utf-8")
+    invalid_seed_path.write_text('{"status":"failed"}', encoding="utf-8")
+    write_retrieval_result(valid_retrieval_path)
+    valid_kb_path.write_text('[{"card_id":"tutorial/ink"}]', encoding="utf-8")
+    valid_seed_path.write_text('{"status":"passed"}', encoding="utf-8")
+
+    discovered = discover_acceptance_evidence(output_root)
+
+    assert discovered["retrieval_demo_path"] == valid_retrieval_path
+    assert discovered["kb_query_path"] == valid_kb_path
+    assert discovered["seed_comparison_path"] == valid_seed_path
+
+
+def test_discover_acceptance_evidence_prefers_execute_manifest_with_existing_screenshots(
+    tmp_path,
+):
+    output_root = tmp_path / "amara-live-g5"
+    stale_manifest = output_root / "00-stale-exec" / "manifest.json"
+    live_manifest = output_root / "99-live-exec" / "manifest.json"
+    live_screenshot = live_manifest.parent / "screenshots" / "shot-001.png"
+    stale_manifest.parent.mkdir(parents=True)
+    live_screenshot.parent.mkdir(parents=True)
+    stale_manifest.write_text(
+        json.dumps(
+            {
+                "trace_id": "00-stale-exec",
+                "mode": "execute",
+                "screenshots": ["screenshots/missing.png"],
+                "blockers": [],
+            }
+        ),
+        encoding="utf-8",
+    )
+    live_screenshot.write_bytes(b"png")
+    live_manifest.write_text(
+        json.dumps(
+            {
+                "trace_id": "99-live-exec",
+                "mode": "execute",
+                "screenshots": ["screenshots/shot-001.png"],
+                "blockers": [],
+            }
+        ),
+        encoding="utf-8",
+    )
+
+    discovered = discover_acceptance_evidence(output_root)
+
+    assert discovered["manifest_path"] == live_manifest
+    assert discovered["screenshot_paths"] == [live_screenshot]
+
+
+def test_discover_acceptance_evidence_falls_back_from_manifest_plan_without_provenance(
+    tmp_path,
+):
+    output_root = tmp_path / "amara-live-g5"
+    manifest_path = output_root / "live-exec" / "manifest.json"
+    invalid_plan = output_root / "live-exec" / "plan.json"
+    valid_plan = output_root / "plan_with_technique_provenance.json"
+    screenshot_path = output_root / "live-exec" / "screenshots" / "shot-001.png"
+    screenshot_path.parent.mkdir(parents=True)
+    screenshot_path.write_bytes(b"png")
+    invalid_plan.write_text(
+        json.dumps(
+            {
+                "plan_type": "amara_local.operation_plan",
+                "technique_refs": ["project/58_Water_Attack/d8b00992a090"],
+            }
+        ),
+        encoding="utf-8",
+    )
+    write_plan_with_technique_provenance(valid_plan)
+    manifest_path.write_text(
+        json.dumps(
+            {
+                "trace_id": "live-exec",
+                "mode": "execute",
+                "plan_path": str(invalid_plan),
+                "screenshots": [str(screenshot_path)],
+            }
+        ),
+        encoding="utf-8",
+    )
+
+    discovered = discover_acceptance_evidence(output_root)
+
+    assert discovered["plan_path"] == valid_plan
+
+
+def test_discover_acceptance_evidence_skips_non_utf8_plan_json(
+    tmp_path,
+):
+    output_root = tmp_path / "amara-live-g5"
+    invalid_plan = output_root / "00_plan_stdout.json"
+    valid_plan = output_root / "99_plan_with_technique_provenance.json"
+    output_root.mkdir()
+    invalid_plan.write_bytes(
+        '{"technique_refs":["project/raw"]}'.encode("utf-16")
+    )
+    write_plan_with_technique_provenance(valid_plan)
+
+    discovered = discover_acceptance_evidence(output_root)
+
+    assert discovered["plan_path"] == valid_plan
+
+
+def test_discover_acceptance_evidence_ignores_v2_backend_dry_run_report(
+    tmp_path,
+):
+    output_root = tmp_path / "amara-live-g5"
+    v2_report = output_root / "00-v2-g10" / "report.json"
+    v1_report = output_root / "99-v1-dry-run" / "report.json"
+    plan_path = output_root / "plan.json"
+    v2_report.parent.mkdir(parents=True)
+    v2_report.write_text(
+        json.dumps(
+            {
+                "status": "dry_run",
+                "execute": False,
+                "planned_writes": [{"path": "/Game/AI_Drafts/Reports/SHOT"}],
+                "operations": [{"kind": "ensure_folder"}],
+                "manifest": {"mode": "dry_run"},
+                "backend_preview": {
+                    "backend_id": "official_ue58_mcp",
+                    "mode": "dry_run_compile",
+                    "calls": [
+                        {
+                            "kind": "ensure_folder",
+                            "tool": "AssetTools.create_folder",
+                            "safety_class": "asset_write",
+                        }
+                    ],
+                },
+            }
+        ),
+        encoding="utf-8",
+    )
+    write_dry_run_report(v1_report, plan_path)
+
+    discovered = discover_acceptance_evidence(output_root)
+
+    assert discovered["dry_run_report_path"] == v1_report
