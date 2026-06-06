@@ -2,7 +2,7 @@
 
 > Opus / Codex 接手入口。本文按“评审先读什么、当前事实、证据在哪里、哪些事不能碰、下一步怎么推进”组织。除非要深挖实现细节，先读本文即可。
 
-最后更新：2026-06-05
+最后更新：2026-06-06
 当前原则：工程/文档/资产轻量路径优先；真实视频转录、OCR、VLM 重任务仍需用户显式授权。
 
 ---
@@ -62,7 +62,7 @@
 - 真实课程视频转录（SG3）仍 deferred。
 - 真实课程帧 OCR（SG4）仍 deferred。
 - narration + OCR + VLM 时间对齐的完整多模态卡（SG5）仍 not yet satisfied。
-- Houdini `.hip` 可信节点图导出仍待 hython/hou。
+- Houdini `.hip` 可信节点图导出仍待 hython/hou；无 hython 时的低置信度 best-effort 已能识别小型 gzip payload 并抽取文本 token。
 - UE asset registry / Niagara / 材质深度导出仍待 headless UE 或 MCP live 能力。
 
 ---
@@ -146,6 +146,7 @@ blocker 证据：
 - 不在未授权情况下启动 Whisper、OCR、VLM 或真实长视频处理。
 - 扫描件/不可读 PDF 只写 blocker，不启动 OCR。
 - Houdini 无 hython 时不伪造节点图；只写 blocker + low-confidence best-effort metadata。
+- `.hip/.hiplc/.hda` gzip 解码只作为 best-effort evidence，不提升 `status` 或 `inspection_confidence`。
 - 失败写 blocker，不伪造 TechniqueCard。
 - runtime/IP 输出留在 `amara-study/study/work`、`amara-study/study/store`、`amara-study/study/outputs` 等 gitignore 路径。
 
@@ -198,6 +199,7 @@ python -m study.cli video batch-acceptance-pack --summary <process_summary.json>
 - 继续轻量扩大 Moon / Ark / G 盘工程包 coverage。
 - 提高 `.uproject` 本地轻量解析的 asset type / plugin / config evidence 质量。
 - 继续清理 Opus P1/P2 代码质量项，例如更清晰区分 Houdini best-effort confidence 与 hython availability。
+- 如需扩大 Houdini 轻量路径，可复跑真实 `.hip/.hiplc/.hda` archive evidence，让新 gzip best-effort 字段进入 blocker/inspection 输出。
 
 需要用户显式授权后才能做的工作：
 

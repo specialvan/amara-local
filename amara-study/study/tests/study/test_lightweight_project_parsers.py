@@ -1,3 +1,4 @@
+import gzip
 import json
 
 from study.parse.project_files import inspect_project_file
@@ -358,6 +359,26 @@ def test_houdini_hip_parser_reports_blocker_without_hython(tmp_path):
     assert result.metadata["best_effort_truncated"] is False
     assert "/obj/water_attack" in result.metadata["best_effort_strings"]
     assert "popnet" in result.metadata["best_effort_strings"]
+
+
+def test_houdini_hip_parser_extracts_strings_from_gzip_payload_without_hython(tmp_path):
+    hip_file = tmp_path / "compressed_scene.hip"
+    payload = (
+        b"\x00/obj/water_attack\x00popnet\x00curlnoise\x00"
+        b'{"type": "attribwrangle", "parm": "amplitude"}'
+    )
+    hip_file.write_bytes(gzip.compress(payload))
+
+    result = inspect_project_file(hip_file, hython_available=False)
+
+    assert result.status == "blocked"
+    assert result.metadata["inspection_confidence"] == "low"
+    assert result.metadata["best_effort_decoded_payloads"][0]["decoder"] == "gzip"
+    assert result.metadata["best_effort_decoded_payloads"][0]["bytes"] == len(payload)
+    assert result.metadata["best_effort_decoded_payloads"][0]["strings_count"] >= 6
+    assert "/obj/water_attack" in result.metadata["best_effort_strings"]
+    assert "attribwrangle" in result.metadata["best_effort_strings"]
+    assert "amplitude" in result.metadata["best_effort_strings"]
 
 
 def test_lightweight_liquigen_parser_extracts_binary_metadata_strings(tmp_path):

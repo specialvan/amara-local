@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+import gzip
 import json
 import re
 import shutil
@@ -440,20 +441,55 @@ def _inspect_houdini(path: Path, *, hython_available: bool | None) -> ProjectFil
     )
 
 
-def _houdini_best_effort_metadata(path: Path, *, hython_available: bool, max_scan_bytes: int = 2_000_000) -> dict[str, object]:
+def _houdini_best_effort_metadata(
+    path: Path,
+    *,
+    hython_available: bool,
+    max_scan_bytes: int = 2_000_000,
+    max_decode_bytes: int = 20_000_000,
+) -> dict[str, object]:
     file_size = path.stat().st_size
     with path.open("rb") as handle:
         data = handle.read(max_scan_bytes)
-    strings = _printable_strings(data)
+    strings = _best_effort_strings(data)
+    decoded_payloads: list[dict[str, object]] = []
+    decoded_data = _gzip_decoded_houdini_payload(path, data, file_size=file_size, max_decode_bytes=max_decode_bytes)
+    if decoded_data is not None:
+        decoded_strings = _best_effort_strings(decoded_data)
+        strings = _dedupe_strings(strings + decoded_strings)
+        decoded_payloads.append(
+            {
+                "decoder": "gzip",
+                "bytes": len(decoded_data),
+                "strings_count": len(decoded_strings),
+            }
+        )
     return {
         "file_size": file_size,
         "hython_available": hython_available,
         "inspection_confidence": "low",
         "best_effort_bytes_scanned": len(data),
         "best_effort_truncated": file_size > len(data),
+        "best_effort_decoded_payloads": decoded_payloads,
         "best_effort_strings_count": len(strings),
         "best_effort_strings": strings[:80],
     }
+
+
+def _gzip_decoded_houdini_payload(
+    path: Path,
+    data: bytes,
+    *,
+    file_size: int,
+    max_decode_bytes: int,
+) -> bytes | None:
+    if not data.startswith(b"\x1f\x8b") or file_size > max_decode_bytes:
+        return None
+    payload = data if file_size <= len(data) else path.read_bytes()
+    try:
+        return gzip.decompress(payload)
+    except (EOFError, OSError):
+        return None
 
 
 def _inspect_liquigen(path: Path) -> ProjectFileInspection:
@@ -483,3 +519,13 @@ def _inspect_liquigen(path: Path) -> ProjectFileInspection:
 def _printable_strings(data: bytes) -> list[str]:
     matches = re.findall(rb"[\x20-\x7E]{3,80}", data)
     return [match.decode("ascii", errors="ignore") for match in matches]
+
+
+def _best_effort_strings(data: bytes) -> list[str]:
+    strings = _printable_strings(data)
+    tokens = [
+        token
+        for value in strings
+        for token in re.findall(r"[A-Za-z_][A-Za-z0-9_./:-]{2,80}", value)
+    ]
+    return _dedupe_strings(strings + tokens)
