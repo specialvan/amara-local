@@ -166,13 +166,15 @@ def _summarize_source_code_files(project_dir: Path, source_code_files: list[str]
     for relative_file in source_code_files:
         path = project_dir / relative_file
         text = path.read_text(encoding="utf-8-sig", errors="replace")
-        details.append(
-            {
-                "relative_path": relative_file,
-                "api_mentions": _source_api_mentions(text),
-                "asset_references": _game_asset_references(text),
-            }
-        )
+        detail: dict[str, object] = {
+            "relative_path": relative_file,
+            "api_mentions": _source_api_mentions(text),
+            "asset_references": _game_asset_references(text),
+        }
+        parameter_signals = _source_parameter_signals(text)
+        if parameter_signals:
+            detail["parameter_signals"] = parameter_signals
+        details.append(detail)
     return details
 
 
@@ -199,6 +201,137 @@ def _source_api_mentions(text: str) -> list[str]:
 
 def _game_asset_references(text: str) -> list[str]:
     return _dedupe_strings(re.findall(r"/Game/[A-Za-z0-9_./-]+", text))
+
+
+_PARAMETER_SIGNAL_APIS = (
+    "SetScalarParameterValue",
+    "SetVectorParameterValue",
+    "SetTextureParameterValue",
+    "SetFloatParameter",
+    "SetVectorParameter",
+    "SetColorParameter",
+    "SetBoolParameter",
+    "SetIntParameter",
+    "SetNiagaraVariableFloat",
+    "SetNiagaraVariableBool",
+    "SetNiagaraVariableInt32",
+    "SetNiagaraVariableVec2",
+    "SetNiagaraVariableVec3",
+    "SetNiagaraVariableVec4",
+    "SetNiagaraVariableLinearColor",
+    "SetNiagaraVariableQuat",
+    "SetNiagaraVariableObject",
+    "SetVariableFloat",
+    "SetVariableBool",
+    "SetVariableInt",
+    "SetVariableInt32",
+    "SetVariableVec2",
+    "SetVariableVec3",
+    "SetVariableVec4",
+    "SetVariableLinearColor",
+    "SetVariableQuat",
+    "SetVariableObject",
+)
+
+
+def _source_parameter_signals(text: str, *, limit: int = 80) -> list[dict[str, str]]:
+    signals: list[dict[str, str]] = []
+    api_pattern = "|".join(re.escape(api) for api in _PARAMETER_SIGNAL_APIS)
+    pattern = re.compile(rf"\b({api_pattern})\s*\(")
+    for match in pattern.finditer(text):
+        arguments_text = _balanced_call_arguments(text, match.end() - 1)
+        if arguments_text is None:
+            continue
+        arguments = _split_top_level_arguments(arguments_text)
+        if len(arguments) < 2:
+            continue
+        name = _argument_string_literal(arguments[0])
+        if not name:
+            continue
+        value = _redact_config_value(name, _compact_expression(arguments[1]))
+        signals.append({"api": match.group(1), "name": name, "value": value})
+        if len(signals) >= limit:
+            break
+    return signals
+
+
+def _balanced_call_arguments(text: str, open_paren_index: int) -> str | None:
+    if open_paren_index >= len(text) or text[open_paren_index] != "(":
+        return None
+    depth = 1
+    quote: str | None = None
+    escaped = False
+    start = open_paren_index + 1
+    for index in range(start, len(text)):
+        char = text[index]
+        if quote:
+            if escaped:
+                escaped = False
+                continue
+            if char == "\\":
+                escaped = True
+                continue
+            if char == quote:
+                quote = None
+            continue
+        if char in {"'", '"'}:
+            quote = char
+            continue
+        if char == "(":
+            depth += 1
+            continue
+        if char == ")":
+            depth -= 1
+            if depth == 0:
+                return text[start:index]
+    return None
+
+
+def _split_top_level_arguments(arguments_text: str) -> list[str]:
+    arguments: list[str] = []
+    quote: str | None = None
+    escaped = False
+    depth = 0
+    start = 0
+    pairs = {"(": ")", "[": "]", "{": "}"}
+    closing = set(pairs.values())
+    for index, char in enumerate(arguments_text):
+        if quote:
+            if escaped:
+                escaped = False
+                continue
+            if char == "\\":
+                escaped = True
+                continue
+            if char == quote:
+                quote = None
+            continue
+        if char in {"'", '"'}:
+            quote = char
+            continue
+        if char in pairs:
+            depth += 1
+            continue
+        if char in closing and depth > 0:
+            depth -= 1
+            continue
+        if char == "," and depth == 0:
+            arguments.append(arguments_text[start:index].strip())
+            start = index + 1
+    tail = arguments_text[start:].strip()
+    if tail:
+        arguments.append(tail)
+    return arguments
+
+
+def _argument_string_literal(argument: str) -> str:
+    strings = _quoted_strings(argument)
+    return strings[0] if strings else ""
+
+
+def _compact_expression(value: str, *, limit: int = 120) -> str:
+    compact = " ".join(value.strip().rstrip(";").split())
+    return compact[:limit]
 
 
 def _rule_string_array(text: str, collection_name: str) -> list[str]:

@@ -256,6 +256,46 @@ def test_lightweight_uproject_parser_summarizes_unreal_cpp_source_files(tmp_path
                 "SetScalarParameterValue",
             ],
             "asset_references": ["/Game/FX/NS_WaterAttack.NS_WaterAttack"],
+            "parameter_signals": [
+                {"api": "SetScalarParameterValue", "name": "FoamAmount", "value": "1.0f"},
+            ],
+        }
+    ]
+
+
+def test_lightweight_uproject_parser_summarizes_unreal_cpp_parameter_signals(tmp_path):
+    project_file = tmp_path / "ParameterProject.uproject"
+    project_file.write_text('{"FileVersion": 3}', encoding="utf-8")
+    source_dir = tmp_path / "Source" / "ParameterProject"
+    source_dir.mkdir(parents=True)
+    (source_dir / "ParameterActor.cpp").write_text(
+        "\n".join(
+            [
+                "void AParameterActor::ApplyFx()",
+                "{",
+                '  Mid->SetScalarParameterValue(TEXT("FoamAmount"), 1.0f);',
+                '  NiagaraComp->SetVariableFloat(TEXT("User.SplashStrength"), 200.0f);',
+                '  NiagaraComp->SetNiagaraVariableVec3(FString("User.Direction"), Direction);',
+                '  Mid->SetScalarParameterValue(TEXT("ApiToken"), 123.0f);',
+                "}",
+            ]
+        ),
+        encoding="utf-8",
+    )
+
+    result = inspect_project_file(project_file)
+
+    assert result.metadata["source_code_details"] == [
+        {
+            "relative_path": "Source/ParameterProject/ParameterActor.cpp",
+            "api_mentions": ["SetScalarParameterValue"],
+            "asset_references": [],
+            "parameter_signals": [
+                {"api": "SetScalarParameterValue", "name": "FoamAmount", "value": "1.0f"},
+                {"api": "SetVariableFloat", "name": "User.SplashStrength", "value": "200.0f"},
+                {"api": "SetNiagaraVariableVec3", "name": "User.Direction", "value": "Direction"},
+                {"api": "SetScalarParameterValue", "name": "ApiToken", "value": "<redacted>"},
+            ],
         }
     ]
 
