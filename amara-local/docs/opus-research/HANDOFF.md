@@ -1,6 +1,6 @@
 # HANDOFF - amara_local V1 / Opus 评审入口
 
-> 2026-06-06 post-Opus update: this file is a historical V1 handoff. Current review should start from `../../OPUS_REVIEW_HANDOFF.md`, then the `opus-review/2026-06-06-*` evidence set. Latest local full-suite evidence is `python -m pytest -q` -> `260 passed`; V1 G1/G2 verify plan and dry-run write-scope boundaries, V1 G2/G5 require blocker-free execute manifests, V1 G3 requires visual retrieval evidence (`score_breakdown.visual`, visual reason, thumbnail, bounds), V1 G6 requires a passed safety-checklist JSON in addition to pytest/coverage, V1 G7 requires structured seed-comparison evidence, and V1 G8 requires blocker status, concrete failure reason, tool/operation context, and argument/parameter context.
+> 2026-06-06 post-Opus update: this file is a historical V1 handoff. Current review should start from `../../OPUS_REVIEW_HANDOFF.md`, then the `opus-review/2026-06-06-*` evidence set. Latest local full-suite evidence is `python -m pytest -q` -> `262 passed`; V1 G1/G2 verify plan and dry-run write-scope boundaries, V1 G2/G5 require blocker-free execute manifests, V1 G3 requires visual retrieval evidence (`score_breakdown.visual`, visual reason, existing thumbnail file, positive bounds), V1 G6 requires a passed safety-checklist JSON in addition to pytest/coverage, V1 G7 requires structured seed-comparison evidence, and V1 G8 requires blocker status, concrete failure reason, tool/operation context, and argument/parameter context.
 
 > 最后更新：2026-06-05。本文件是 Opus 接手 amara_local 评审的当前入口。以当前 git 状态和验证命令为准，不要沿用旧对话或首轮过期评审结论。
 
@@ -116,7 +116,7 @@ python -m pytest -q
 | --- | --- | --- |
 | G1 边界 | 部分通过 | 安全测试覆盖 `/Game/AI_Drafts/` 和保护资产；仍缺 UE live 写入安全证据。 |
 | G2 证据 | 部分通过 | driver 会写 plan/report/manifest/blocker report，并能持久化 MCP 图像 payload；仍缺真实 UE 截图证据。 |
-| G3 检索 | 部分通过 | 已有 hybrid fixture 检索、visual-tag 理由、本地 SQLite embedding store、`retrieve --store-db`；acceptance pack 已拒绝 text-only 检索证据，要求 visual score/reason/thumbnail/bounds；尚未接入真实 bge/CLIP/SigLIP。 |
+| G3 检索 | 部分通过 | 已有 hybrid fixture 检索、visual-tag 理由、本地 SQLite embedding store、`retrieve --store-db`；acceptance pack 已拒绝 text-only 检索证据，要求 visual score/reason、真实缩略图文件、正数 bounds；尚未接入真实 bge/CLIP/SigLIP。 |
 | G4 知识库 | 部分通过 | Study 只读查询与 `kb ingest` handoff 已有；三门真实教程入库证明属于 Study 侧证据，本线未完成。 |
 | G5 端到端 | 未通过 | 尚无 connected UE 证明 NL -> plan -> execute -> draft sequence/Niagara -> screenshot。 |
 | G6 质量 | 当前包通过 | `amara-local/src/amara_local/tests/` 为 116 passed，包覆盖率 95%；仓库默认测试为 168 passed。 |

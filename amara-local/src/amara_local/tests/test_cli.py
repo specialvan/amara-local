@@ -1086,6 +1086,9 @@ def test_acceptance_pack_command_accepts_dry_run_report_for_g2(tmp_path, capsys)
     )
     screenshot_path.write_bytes(b"png")
     write_structured_blocker_report(blocker_path)
+    thumbnail_path = retrieval_path.parent / "thumbs" / "chair.png"
+    thumbnail_path.parent.mkdir(parents=True, exist_ok=True)
+    thumbnail_path.write_bytes(b"png")
     retrieval_path.write_text(
         json.dumps(
             [
@@ -1225,6 +1228,9 @@ def test_acceptance_pack_can_discover_v1_evidence_root(
         encoding="utf-8",
     )
     write_structured_blocker_report(blocker_path, error="missing optional tool")
+    thumbnail_path = retrieval_path.parent / "thumbs" / "chair.png"
+    thumbnail_path.parent.mkdir(parents=True, exist_ok=True)
+    thumbnail_path.write_bytes(b"png")
     retrieval_path.write_text(
         json.dumps(
             [

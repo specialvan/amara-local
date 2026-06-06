@@ -32,6 +32,9 @@ def write_plan_with_technique_provenance(path):
 
 
 def write_retrieval_result(path):
+    thumbnail_path = path.parent / "thumbs" / "chair.png"
+    thumbnail_path.parent.mkdir(parents=True, exist_ok=True)
+    thumbnail_path.write_bytes(b"png")
     path.write_text(
         json.dumps(
             [
@@ -868,6 +871,79 @@ def test_build_acceptance_pack_rejects_retrieval_evidence_without_thumbnail_or_b
                         "visual": ["old", "wooden", "chair"],
                         "text": [],
                     },
+                }
+            ]
+        ),
+        encoding="utf-8",
+    )
+
+    pack = build_acceptance_pack(
+        pytest_result="110 passed",
+        coverage_result="TOTAL 94%",
+        retrieval_demo_path=retrieval_path,
+    )
+
+    g3 = next(gate for gate in pack["gates"] if gate["gate"] == "G3 Retrieval")
+    assert g3["status"] == "not_passed"
+    assert g3["gap"] == "retrieval demo evidence did not include visual asset results"
+    assert pack["summary"]["overall_status"] == "not_ready"
+
+
+def test_build_acceptance_pack_rejects_retrieval_evidence_with_missing_thumbnail_file(
+    tmp_path,
+):
+    retrieval_path = tmp_path / "retrieval.json"
+    retrieval_path.write_text(
+        json.dumps(
+            [
+                {
+                    "asset_path": "/Game/Props/SM_Chair",
+                    "reason": "visual signal matched old, wooden, chair",
+                    "score_breakdown": {
+                        "manual": [],
+                        "visual": ["old", "wooden", "chair"],
+                        "text": [],
+                    },
+                    "thumbnail_path": "thumbs/missing-chair.png",
+                    "bounds": {"x": 80, "y": 80, "z": 120},
+                }
+            ]
+        ),
+        encoding="utf-8",
+    )
+
+    pack = build_acceptance_pack(
+        pytest_result="110 passed",
+        coverage_result="TOTAL 94%",
+        retrieval_demo_path=retrieval_path,
+    )
+
+    g3 = next(gate for gate in pack["gates"] if gate["gate"] == "G3 Retrieval")
+    assert g3["status"] == "not_passed"
+    assert g3["gap"] == "retrieval demo evidence did not include visual asset results"
+    assert pack["summary"]["overall_status"] == "not_ready"
+
+
+def test_build_acceptance_pack_rejects_retrieval_evidence_with_invalid_bounds(
+    tmp_path,
+):
+    retrieval_path = tmp_path / "retrieval.json"
+    thumbnail_path = tmp_path / "thumbs" / "chair.png"
+    thumbnail_path.parent.mkdir()
+    thumbnail_path.write_bytes(b"png")
+    retrieval_path.write_text(
+        json.dumps(
+            [
+                {
+                    "asset_path": "/Game/Props/SM_Chair",
+                    "reason": "visual signal matched old, wooden, chair",
+                    "score_breakdown": {
+                        "manual": [],
+                        "visual": ["old", "wooden", "chair"],
+                        "text": [],
+                    },
+                    "thumbnail_path": "thumbs/chair.png",
+                    "bounds": {"x": 80, "y": "wide", "z": 120},
                 }
             ]
         ),

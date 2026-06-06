@@ -86,7 +86,7 @@ Post-Opus return fix: V1 G8 blocker reports now require blocker status, concrete
 ### 缺口 3（🟡）：G3 检索为 fixture 级 embedding
 `embedder_local.py` 是确定性 local-hash 桥接，非真实 bge-m3/CLIP。形容词/风格查询真实命中质量未验证。V1 可接受（PRD 标注本地优先），标注为 V1.x 待升级。
 
-Post-Opus return fix: V1 G3 acceptance now rejects text-only retrieval demos. Passing evidence must include a visual reason, non-empty `score_breakdown.visual`, thumbnail path, and bounds metadata for at least one asset candidate.
+Post-Opus return fix: V1 G3 acceptance now rejects text-only retrieval demos. Passing evidence must include a visual reason, non-empty `score_breakdown.visual`, an existing thumbnail file, and positive three-axis bounds for at least one asset candidate.
 
 ### 缺口 4（🔧 工程脆弱点·三工程拆分引入）
 `test_backend_inventory.py` 曾用相对路径 `amara-research/backend_inventory.schema.json` 读跨包文件：从 **repo 根**跑全绿（117 passed），从 **`amara-local/` 目录**跑则 `FileNotFoundError` 挂 1 个。拆三包后产生 cwd 耦合。

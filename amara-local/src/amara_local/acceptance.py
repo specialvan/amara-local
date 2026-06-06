@@ -4,6 +4,7 @@ from __future__ import annotations
 
 import hashlib
 import json
+import math
 import re
 from pathlib import Path
 from typing import Any, Iterable
@@ -778,22 +779,23 @@ def _retrieval_demo_passed(evidence: dict[str, Any]) -> bool:
     if not evidence.get("exists"):
         return False
 
-    payload = _load_json(Path(str(evidence.get("path") or "")))
+    retrieval_path = Path(str(evidence.get("path") or ""))
+    payload = _load_json(retrieval_path)
     if not isinstance(payload, list):
         return False
 
     return any(
-        isinstance(item, dict) and _retrieval_item_passed(item)
+        isinstance(item, dict) and _retrieval_item_passed(item, retrieval_path.parent)
         for item in payload
     )
 
 
-def _retrieval_item_passed(item: dict[str, Any]) -> bool:
+def _retrieval_item_passed(item: dict[str, Any], evidence_root: Path) -> bool:
     return (
         _item_has_any_field(item, {"asset_path", "path", "name"})
         and _retrieval_item_has_visual_reason(item)
         and _retrieval_item_has_visual_score(item)
-        and _retrieval_item_has_thumbnail(item)
+        and _retrieval_item_has_thumbnail(item, evidence_root)
         and _retrieval_item_has_bounds(item)
     )
 
@@ -813,16 +815,30 @@ def _retrieval_item_has_visual_score(item: dict[str, Any]) -> bool:
     return bool(_string_list(score_breakdown.get("visual")))
 
 
-def _retrieval_item_has_thumbnail(item: dict[str, Any]) -> bool:
-    return bool(str(item.get("thumbnail_path") or "").strip())
+def _retrieval_item_has_thumbnail(item: dict[str, Any], evidence_root: Path) -> bool:
+    thumbnail_path = str(item.get("thumbnail_path") or "").strip()
+    if not thumbnail_path:
+        return False
+    return _resolve_v1_evidence_path(
+        thumbnail_path,
+        evidence_root,
+        evidence_root,
+    ).is_file()
 
 
 def _retrieval_item_has_bounds(item: dict[str, Any]) -> bool:
     bounds = item.get("bounds")
-    return (
-        (isinstance(bounds, dict) and bool(bounds))
-        or (isinstance(bounds, list) and len(bounds) > 0)
-    )
+    if isinstance(bounds, dict):
+        return all(_is_positive_number(bounds.get(axis)) for axis in ("x", "y", "z"))
+    if isinstance(bounds, list) and len(bounds) >= 3:
+        return all(_is_positive_number(value) for value in bounds[:3])
+    return False
+
+
+def _is_positive_number(value: Any) -> bool:
+    if isinstance(value, bool) or not isinstance(value, (int, float)):
+        return False
+    return math.isfinite(float(value)) and float(value) > 0
 
 
 def _kb_query_passed(evidence: dict[str, Any]) -> bool:
