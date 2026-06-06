@@ -940,6 +940,42 @@ def test_build_v2_readiness_pack_summarizes_backend_risk_register(tmp_path):
     assert "strayspark, ue-mcp" in pack["markdown"]
 
 
+def test_build_v2_readiness_pack_marks_invalid_risk_register_partial(tmp_path):
+    risk_register = build_backend_risk_register()
+    risk_register["entries"][0]["license"]["allowed_for_code_dependency"] = True
+    risk_path = write_json(
+        tmp_path / "backend-risk-register-invalid.json",
+        risk_register,
+    )
+    official_path = write_json(
+        tmp_path / "official" / "inventory.json",
+        official_inventory(),
+    )
+
+    pack = build_v2_readiness_pack(
+        backend_inventory_paths=[official_path],
+        backend_parity_report_path=write_json(
+            tmp_path / "parity.json",
+            official_parity_report(),
+        ),
+        escape_hatch_report_path=write_escape_hatch_report(
+            tmp_path / "escape.json",
+        ),
+        enabled_backend_ids=["official_ue58_mcp"],
+        risk_register_paths=[risk_path],
+    )
+
+    g9 = pack["gates"][0]
+    assert g9["status"] == "partial"
+    assert "risk register invalid: strayspark risk_only entry allows code dependency" in (
+        g9["gap"]
+    )
+    assert pack["evidence"]["risk"]["summary"]["invalid_risk_register_gaps"] == [
+        "strayspark risk_only entry allows code dependency"
+    ]
+    assert pack["summary"]["overall_status"] == "not_ready"
+
+
 def test_build_v2_readiness_pack_blocks_enabled_risk_only_backend(tmp_path):
     official_path = write_json(
         tmp_path / "official" / "inventory.json",

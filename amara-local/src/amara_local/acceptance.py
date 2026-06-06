@@ -1317,7 +1317,14 @@ def _json_path_evidence(path: str | Path | None) -> dict[str, Any]:
 
 def _v2_gates(evidence: dict[str, Any]) -> list[dict[str, str]]:
     return [
-        _v2_g9_backend_inventory_gate(evidence["backend_inventories"]),
+        _v2_g9_backend_inventory_gate(
+            evidence["backend_inventories"],
+            risk_validation_gaps=(
+                evidence.get("risk", {})
+                .get("summary", {})
+                .get("invalid_risk_register_gaps", [])
+            ),
+        ),
         _v2_g10_backend_parity_gate(evidence["backend_parity_report"]),
         _v2_g11_escape_hatch_gate(evidence["escape_hatch_report"]),
     ]
@@ -1457,6 +1464,8 @@ def _load_json(path: Path) -> Any:
 
 def _v2_g9_backend_inventory_gate(
     backend_inventories: list[dict[str, Any]],
+    *,
+    risk_validation_gaps: Iterable[str] | None = None,
 ) -> dict[str, str]:
     enabled_inventories = [
         inventory for inventory in backend_inventories if inventory.get("enabled")
@@ -1469,7 +1478,10 @@ def _v2_g9_backend_inventory_gate(
             "backend inventory evidence is required",
         )
 
-    gaps: list[str] = []
+    gaps = [
+        f"risk register invalid: {gap}"
+        for gap in _string_list(list(risk_validation_gaps or []))
+    ]
     for inventory in enabled_inventories:
         backend_id = str(inventory.get("backend_id") or "<unknown>")
         if inventory.get("risk_only"):
