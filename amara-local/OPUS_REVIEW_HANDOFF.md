@@ -22,6 +22,7 @@
 8. `opus-review/2026-06-06-v2-r2-community-preflight.md`
 9. `opus-review/2026-06-06-v2-r3-context-layer.md`
 10. `opus-review/2026-06-06-v2-r3-readiness-pack.md`
+11. `opus-review/2026-06-06-v2-risk-register.md`
 
 ## Current Review Focus
 
@@ -29,11 +30,13 @@
 - V2 R1 backend abstraction: official UE5.8 backend adapter, backend router, safety classification, and execute preflight blocking for unknown/escape-hatch/destructive tools.
 - V2 R2 community preflight: VibeUE/Monolith inventory scaffolding remains read-only and blocked until loopback, disposable-copy, read-only manifest, and known safety-class evidence exist.
 - V2 R3 context/readiness: context evidence is a planner side channel only, Study-derived skill packs are compact planner metadata, and G9-G11 readiness is generated as a repeatable artifact.
+- V2 license/risk governance: StraySpark and UE-MCP are registered as `risk_only`; they can be reviewed as concepts but cannot become code dependencies, enabled backends, or execute backends.
 
 ## Non-Scope For This Review
 
 - Dirty runtime/project files under `../amara-research` are not part of the `amara-local` review or commits.
 - VibeUE and Monolith are not execute-routable backends.
+- StraySpark and UE-MCP are not code dependencies and are not execute-routable backends.
 - Dangerous tool approval artifacts are audit records only; they do not bypass automatic execute blocking.
 
 ## Verification
@@ -47,5 +50,5 @@ Latest local full-suite evidence:
 
 ```text
 python -m pytest -q
-221 passed
+229 passed
 ```

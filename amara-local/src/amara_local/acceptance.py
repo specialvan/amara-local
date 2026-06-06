@@ -8,6 +8,10 @@ import re
 from pathlib import Path
 from typing import Any, Iterable
 
+from amara_local.backends.risk_registry import (
+    risk_only_backend_ids,
+    validate_backend_risk_register,
+)
 from amara_local.orchestrate.planner import build_operation_plan
 from amara_local.orchestrate.solver import compute_placement
 from amara_local.safety import assert_plan_safe
@@ -137,6 +141,7 @@ def build_v2_readiness_pack(
     enabled_backend_ids: Iterable[str] | None = None,
     planner_evidence_paths: Iterable[str | Path] | None = None,
     context_evidence_paths: Iterable[str | Path] | None = None,
+    risk_register_paths: Iterable[str | Path] | None = None,
 ) -> dict[str, Any]:
     """Build a conservative PRD-v2 G9-G11 readiness summary."""
     evidence = _v2_evidence(
@@ -146,6 +151,7 @@ def build_v2_readiness_pack(
         enabled_backend_ids=enabled_backend_ids,
         planner_evidence_paths=planner_evidence_paths,
         context_evidence_paths=context_evidence_paths,
+        risk_register_paths=risk_register_paths,
     )
     gates = _v2_gates(evidence)
     summary = {
@@ -906,6 +912,7 @@ def _v2_evidence(
     enabled_backend_ids: Iterable[str] | None,
     planner_evidence_paths: Iterable[str | Path] | None,
     context_evidence_paths: Iterable[str | Path] | None,
+    risk_register_paths: Iterable[str | Path] | None,
 ) -> dict[str, Any]:
     enabled_ids = _dedupe_strings(
         str(value) for value in (enabled_backend_ids or []) if str(value)
@@ -919,10 +926,21 @@ def _v2_evidence(
     context_paths = _dedupe_paths(
         Path(path) for path in (context_evidence_paths or [])
     )
+    risk_paths = _dedupe_paths(
+        Path(path) for path in (risk_register_paths or [])
+    )
+    risk_registers = [
+        _risk_register_evidence(path)
+        for path in risk_paths
+    ]
+    risk_summary = _risk_evidence_summary(risk_registers)
+    risk_only_ids = set(risk_summary["risk_only_backend_ids"])
     inventories = [
         _backend_inventory_evidence(path)
         for path in inventory_paths
     ]
+    for inventory in inventories:
+        _apply_risk_only_metadata(inventory, risk_only_ids)
     if enabled_ids:
         for inventory in inventories:
             inventory["enabled"] = inventory.get("backend_id") in enabled_ids
@@ -932,7 +950,10 @@ def _v2_evidence(
             if inventory.get("backend_id")
         }
         inventories.extend(
-            _missing_enabled_backend_inventory_evidence(backend_id)
+            _missing_enabled_backend_inventory_evidence(
+                backend_id,
+                risk_only=backend_id in risk_only_ids,
+            )
             for backend_id in enabled_ids
             if backend_id not in inventoried_backend_ids
         )
@@ -957,6 +978,10 @@ def _v2_evidence(
             "planner_evidence": planner_items,
             "context_evidence": context_items,
         },
+        "risk": {
+            "summary": risk_summary,
+            "registers": risk_registers,
+        },
     }
 
 
@@ -980,13 +1005,18 @@ def _backend_inventory_evidence(path: str | Path) -> dict[str, Any]:
             "classifies_read_write": safety.get("classifies_read_write") is True,
             "escape_hatches": list(safety.get("escape_hatches") or []),
             "unknown_safety_count": int(counts.get("unknown", 0) or 0),
+            "risk_only": False,
         }
     )
     evidence["probe_manifest_gaps"] = _community_probe_manifest_gaps(evidence)
     return evidence
 
 
-def _missing_enabled_backend_inventory_evidence(backend_id: str) -> dict[str, Any]:
+def _missing_enabled_backend_inventory_evidence(
+    backend_id: str,
+    *,
+    risk_only: bool = False,
+) -> dict[str, Any]:
     return {
         "path": f"<missing:{backend_id}>",
         "exists": False,
@@ -1000,6 +1030,45 @@ def _missing_enabled_backend_inventory_evidence(backend_id: str) -> dict[str, An
         "escape_hatches": [],
         "unknown_safety_count": 0,
         "enabled": True,
+        "risk_only": risk_only,
+    }
+
+
+def _apply_risk_only_metadata(
+    inventory: dict[str, Any],
+    risk_only_ids: set[str],
+) -> None:
+    inventory["risk_only"] = inventory.get("backend_id") in risk_only_ids
+
+
+def _risk_register_evidence(path: str | Path) -> dict[str, Any]:
+    evidence = _json_path_evidence(path)
+    payload = evidence.pop("payload", {})
+    if not isinstance(payload, dict):
+        payload = {}
+    gaps = validate_backend_risk_register(payload) if evidence.get("exists") else []
+    evidence.update(
+        {
+            "risk_only_backend_ids": risk_only_backend_ids(payload),
+            "validation_gaps": gaps,
+        }
+    )
+    return evidence
+
+
+def _risk_evidence_summary(registers: list[dict[str, Any]]) -> dict[str, Any]:
+    return {
+        "risk_register_count": len(registers),
+        "risk_only_backend_ids": _dedupe_strings(
+            backend_id
+            for register in registers
+            for backend_id in _string_list(register.get("risk_only_backend_ids"))
+        ),
+        "invalid_risk_register_gaps": _dedupe_strings(
+            gap
+            for register in registers
+            for gap in _string_list(register.get("validation_gaps"))
+        ),
     }
 
 
@@ -1395,6 +1464,8 @@ def _v2_g9_backend_inventory_gate(
     gaps: list[str] = []
     for inventory in enabled_inventories:
         backend_id = str(inventory.get("backend_id") or "<unknown>")
+        if inventory.get("risk_only"):
+            gaps.append(f"{backend_id} is risk_only and cannot be enabled")
         if not inventory.get("exists"):
             gaps.append(f"{backend_id} inventory file is missing")
             continue
@@ -1640,6 +1711,7 @@ def _v2_markdown(pack: dict[str, Any]) -> str:
             )
         )
     lines.extend(_v2_r3_markdown_lines(pack["evidence"].get("r3", {})))
+    lines.extend(_v2_risk_markdown_lines(pack["evidence"].get("risk", {})))
     lines.extend(
         [
             "",
@@ -1705,6 +1777,41 @@ def _v2_r3_markdown_lines(r3_evidence: dict[str, Any]) -> list[str]:
                 path=item.get("path", ""),
                 source=item.get("source_id", ""),
                 status=item.get("status", ""),
+            )
+        )
+    return lines
+
+
+def _v2_risk_markdown_lines(risk_evidence: dict[str, Any]) -> list[str]:
+    summary = (
+        risk_evidence.get("summary")
+        if isinstance(risk_evidence.get("summary"), dict)
+        else {}
+    )
+    registers = list(risk_evidence.get("registers") or [])
+    if not registers:
+        return []
+
+    risk_only_ids = _string_list(summary.get("risk_only_backend_ids"))
+    gaps = _string_list(summary.get("invalid_risk_register_gaps"))
+    lines = [
+        "",
+        "## V2 Backend Risk Register",
+        "",
+        f"- Risk registers: {summary.get('risk_register_count', len(registers))}",
+        f"- Risk-only backends: {', '.join(risk_only_ids) if risk_only_ids else '-'}",
+        f"- Invalid risk entries: {len(gaps)}",
+        "",
+        "| Register | Risk-Only Backends | Validation Gaps |",
+        "| --- | --- | --- |",
+    ]
+    for register in registers:
+        lines.append(
+            "| {path} | {backend_ids} | {gaps} |".format(
+                path=register.get("path", ""),
+                backend_ids=", ".join(register.get("risk_only_backend_ids") or [])
+                or "-",
+                gaps=", ".join(register.get("validation_gaps") or []) or "-",
             )
         )
     return lines

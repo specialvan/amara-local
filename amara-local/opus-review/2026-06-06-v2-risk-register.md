@@ -1,0 +1,63 @@
+# Opus Review - amara_local V2 Risk-Only Backend Register
+
+Date: 2026-06-06
+Executor: Codex
+Scope: PRD-v2 license and policy exclusion handling for community backends that must not become code dependencies or execute backends.
+
+## Result
+
+`amara-local` now has an explicit backend risk register path for PRD-v2 OUT items:
+
+- `strayspark` is recorded as `risk_only` because the package is docs-locked / license-gated.
+- `ue-mcp` is recorded as `risk_only` because the package is BUSL / commercial-license gated.
+- Both may be used only for concept and policy review.
+- Neither can be selected through the backend router.
+- If either is passed as an enabled backend to V2 readiness with a supplied risk register, G9 becomes `partial`.
+
+## Files Changed
+
+| Area | Files |
+| --- | --- |
+| Risk registry | `src/amara_local/backends/risk_registry.py` |
+| Router guard | `src/amara_local/backends/router.py` |
+| Readiness evidence | `src/amara_local/acceptance.py` |
+| CLI | `src/amara_local/cli.py` |
+| Tests | `src/amara_local/tests/test_backend_risk_registry.py`, `src/amara_local/tests/test_v2_readiness_pack.py`, `src/amara_local/tests/test_cli.py` |
+
+## Commands
+
+```bash
+python -m amara_local.cli backend risk-register --output outputs/mcp-backends/risk-register.json --captured-at 2026-06-06T18:00:00Z
+```
+
+Summary fields:
+
+- `risk_only_backend_ids=["strayspark", "ue-mcp"]`
+- `invalid_entries=[]`
+
+```bash
+python -m amara_local.cli acceptance v2-readiness --output outputs/V2-readiness-pack-risk-smoke.md --risk-register outputs/mcp-backends/risk-register.json --enabled-backend strayspark
+```
+
+Expected behavior:
+
+- G9 is `partial`.
+- Gap includes `strayspark is risk_only and cannot be enabled`.
+- The pack includes a `## V2 Backend Risk Register` section.
+
+## Verification
+
+- `python -m pytest src/amara_local/tests/test_backend_risk_registry.py -q`
+  - Result: `4 passed`
+- `python -m pytest src/amara_local/tests/test_v2_readiness_pack.py -q -k "risk_register or risk_only"`
+  - Result: `2 passed, 25 deselected`
+- `python -m pytest src/amara_local/tests/test_cli.py -q -k "risk_register"`
+  - Result: `2 passed, 44 deselected`
+- `python -m pytest -q`
+  - Result: `229 passed`
+
+## Non-Scope
+
+- No StraySpark or UE-MCP package is imported.
+- No protocol client is added for either backend.
+- No execute routing is added for either backend.

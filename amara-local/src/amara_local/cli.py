@@ -28,6 +28,11 @@ from amara_local.backends.monolith import DEFAULT_ENDPOINT as MONOLITH_ENDPOINT
 from amara_local.backends.monolith import build_monolith_preflight_inventory
 from amara_local.backends.official_ue58 import build_official_backend_inventory
 from amara_local.backends.preflight import ReadOnlyProtocolProbe, probe_tcp_endpoint
+from amara_local.backends.risk_registry import (
+    build_backend_risk_register,
+    risk_only_backend_ids,
+    validate_backend_risk_register,
+)
 from amara_local.backends.router import get_backend
 from amara_local.backends.vibeue import DEFAULT_ENDPOINT as VIBEUE_ENDPOINT
 from amara_local.backends.vibeue import build_vibeue_preflight_inventory
@@ -97,6 +102,11 @@ def main(argv: list[str] | None = None) -> int:
 
     if args.command == "backend" and args.backend_command == "inventory":
         summary = _backend_inventory(args)
+        print(json.dumps(summary, ensure_ascii=False, indent=2))
+        return 0
+
+    if args.command == "backend" and args.backend_command == "risk-register":
+        summary = _backend_risk_register(args)
         print(json.dumps(summary, ensure_ascii=False, indent=2))
         return 0
 
@@ -213,6 +223,12 @@ def _build_parser() -> argparse.ArgumentParser:
         dest="context_evidence",
         default=[],
     )
+    acceptance_v2_parser.add_argument(
+        "--risk-register",
+        action="append",
+        dest="risk_registers",
+        default=[],
+    )
     acceptance_v2_parser.add_argument("--backend-parity-report", default="")
     acceptance_v2_parser.add_argument("--escape-hatch-report", default="")
     acceptance_v2_parser.add_argument("--summary-output", default="")
@@ -287,6 +303,10 @@ def _build_parser() -> argparse.ArgumentParser:
             "protocol probe. No live protocol calls are made."
         ),
     )
+
+    backend_risk_parser = backend_subparsers.add_parser("risk-register")
+    backend_risk_parser.add_argument("--output", required=True)
+    backend_risk_parser.add_argument("--captured-at", default="")
 
     context_parser = subparsers.add_parser("context")
     context_subparsers = context_parser.add_subparsers(dest="context_command")
@@ -512,6 +532,7 @@ def _acceptance_v2_readiness(args: argparse.Namespace) -> dict[str, Any]:
         *list(discovered["context_evidence_paths"]),
         *[Path(path) for path in args.context_evidence],
     ]
+    risk_register_paths = [Path(path) for path in args.risk_registers]
     pack = build_v2_readiness_pack(
         backend_inventory_paths=backend_inventory_paths,
         backend_parity_report_path=backend_parity_report_path,
@@ -519,6 +540,7 @@ def _acceptance_v2_readiness(args: argparse.Namespace) -> dict[str, Any]:
         enabled_backend_ids=args.enabled_backends,
         planner_evidence_paths=planner_evidence_paths,
         context_evidence_paths=context_evidence_paths,
+        risk_register_paths=risk_register_paths,
     )
     output_path = write_v2_readiness_pack(pack, Path(args.output))
     summary = {
@@ -539,6 +561,8 @@ def _acceptance_v2_readiness(args: argparse.Namespace) -> dict[str, Any]:
         summary["discovered_evidence"] = _v2_discovered_evidence_summary(
             discovered
         )
+    if risk_register_paths:
+        summary["risk_evidence"] = dict(pack["evidence"]["risk"]["summary"])
     if args.summary_output:
         summary["summary_output_path"] = str(Path(args.summary_output))
         _write_json(Path(args.summary_output), summary)
@@ -676,6 +700,18 @@ def _backend_inventory(args: argparse.Namespace) -> dict[str, Any]:
         "probe_status": inventory["probe"]["status"],
         "mcp_tools": inventory["counts"]["mcp_tools"],
         "evidence_grade": inventory["evidence_grade"],
+    }
+
+
+def _backend_risk_register(args: argparse.Namespace) -> dict[str, Any]:
+    register = build_backend_risk_register(
+        captured_at=args.captured_at,
+    )
+    _write_json(Path(args.output), register)
+    return {
+        "register_path": str(Path(args.output)),
+        "risk_only_backend_ids": risk_only_backend_ids(register),
+        "invalid_entries": validate_backend_risk_register(register),
     }
 
 

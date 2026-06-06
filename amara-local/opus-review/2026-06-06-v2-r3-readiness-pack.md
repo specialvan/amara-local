@@ -37,6 +37,7 @@ This slice advances PRD-v2 R3 by turning G9-G11 into a repeatable local readines
 - R3 adjunct evidence summary
   - Summarizes planner-side `skill_packs` and `context_refs` without making them formal G9-G11 gates.
   - Summarizes context evidence source status, blockers, and execute-path separation.
+  - Summarizes explicit backend risk registers without making them formal G9-G11 gates.
   - Adds a compact `r3.summary` object and CLI `r3_evidence` summary with planner count, skill-pack count, context-ref count, available/blocked context evidence counts, blocked context sources, context blockers, and any context source that incorrectly entered operation-plan dependency or execute-path mode.
   - Evidence discovery only treats JSON with `plan_type=amara_local.operation_plan` plus R3 adjuncts as planner evidence, and JSON with `evidence_type=amara_local.context_evidence` as context evidence; unrelated JSON under `outputs/` is ignored.
   - Pack construction de-duplicates backend inventory, planner evidence, and context evidence paths before reading artifacts.
@@ -54,6 +55,7 @@ This slice advances PRD-v2 R3 by turning G9-G11 into a repeatable local readines
   - `safety.classifies_read_write=true`
   - `tool_safety_counts.unknown=0`
   - every requested `--enabled-backend` id has a matching inventory file; otherwise G9 is `partial` with `<missing:<backend_id>>` evidence.
+  - any backend listed as `risk_only` by a supplied backend risk register cannot be enabled; if requested, G9 is `partial`.
   - blocked enabled backend inventories surface their `probe.blockers` in the G9 gap as `backend_id probe blockers: ...`.
 
 - G10 passes only with an official backend dry-run report containing:
@@ -86,9 +88,9 @@ This slice advances PRD-v2 R3 by turning G9-G11 into a repeatable local readines
 - `python -m pytest src/amara_local/tests/test_backend_inventory.py src/amara_local/tests/test_backend_router.py src/amara_local/tests/test_v2_readiness_pack.py src/amara_local/tests/test_cli.py -q`
   - Result: 83 passed
 - `python -m pytest src/amara_local/tests -q`
-  - Result: 221 passed
+  - Result: 229 passed
 - `python -m pytest -q`
-  - Result: 221 passed
+  - Result: 229 passed
 
 ## Generated Local Pack
 

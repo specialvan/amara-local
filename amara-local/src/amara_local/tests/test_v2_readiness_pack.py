@@ -9,6 +9,7 @@ from amara_local.acceptance import (
     discover_v2_readiness_evidence,
     write_v2_readiness_pack,
 )
+from amara_local.backends.risk_registry import build_backend_risk_register
 
 
 def write_json(path, payload):
@@ -910,6 +911,74 @@ def test_build_v2_readiness_pack_can_limit_g9_to_enabled_backends(tmp_path):
         ("vibeue", False),
     ]
     assert pack["gates"][0]["evidence"] == str(official_path)
+
+
+def test_build_v2_readiness_pack_summarizes_backend_risk_register(tmp_path):
+    risk_path = write_json(
+        tmp_path / "backend-risk-register.json",
+        build_backend_risk_register(captured_at="2026-06-06T18:00:00Z"),
+    )
+
+    pack = build_v2_readiness_pack(
+        backend_inventory_paths=[],
+        backend_parity_report_path=None,
+        escape_hatch_report_path=None,
+        risk_register_paths=[risk_path],
+    )
+
+    assert pack["evidence"]["risk"]["summary"] == {
+        "risk_register_count": 1,
+        "risk_only_backend_ids": ["strayspark", "ue-mcp"],
+        "invalid_risk_register_gaps": [],
+    }
+    assert pack["evidence"]["risk"]["registers"][0]["exists"] is True
+    assert pack["evidence"]["risk"]["registers"][0]["risk_only_backend_ids"] == [
+        "strayspark",
+        "ue-mcp",
+    ]
+    assert "## V2 Backend Risk Register" in pack["markdown"]
+    assert "strayspark, ue-mcp" in pack["markdown"]
+
+
+def test_build_v2_readiness_pack_blocks_enabled_risk_only_backend(tmp_path):
+    official_path = write_json(
+        tmp_path / "official" / "inventory.json",
+        official_inventory(),
+    )
+    risk_path = write_json(
+        tmp_path / "backend-risk-register.json",
+        build_backend_risk_register(),
+    )
+
+    pack = build_v2_readiness_pack(
+        backend_inventory_paths=[official_path],
+        backend_parity_report_path=write_json(
+            tmp_path / "parity.json",
+            official_parity_report(),
+        ),
+        escape_hatch_report_path=write_escape_hatch_report(
+            tmp_path / "escape.json",
+        ),
+        enabled_backend_ids=["official_ue58_mcp", "strayspark"],
+        risk_register_paths=[risk_path],
+    )
+
+    g9 = pack["gates"][0]
+    assert g9["status"] == "partial"
+    assert "strayspark is risk_only and cannot be enabled" in g9["gap"]
+    assert [
+        (
+            item["backend_id"],
+            item["enabled"],
+            item["exists"],
+            item["risk_only"],
+        )
+        for item in pack["evidence"]["backend_inventories"]
+    ] == [
+        ("official_ue58_mcp", True, True, False),
+        ("strayspark", True, False, True),
+    ]
+    assert pack["summary"]["overall_status"] == "not_ready"
 
 
 def test_build_v2_readiness_pack_reports_missing_enabled_backend_inventory(tmp_path):

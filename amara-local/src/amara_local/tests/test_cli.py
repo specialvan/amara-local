@@ -1357,6 +1357,42 @@ def test_acceptance_v2_readiness_command_writes_gate_summary(tmp_path, capsys):
     assert "| G10 Backend Parity | pass |" in markdown
 
 
+def test_acceptance_v2_readiness_command_accepts_backend_risk_register(
+    tmp_path,
+    capsys,
+):
+    from amara_local.backends.risk_registry import build_backend_risk_register
+
+    output_path = tmp_path / "V2-readiness-pack.md"
+    risk_path = tmp_path / "backend-risk-register.json"
+    risk_path.write_text(
+        json.dumps(build_backend_risk_register()),
+        encoding="utf-8",
+    )
+
+    exit_code = cli_module.main(
+        [
+            "acceptance",
+            "v2-readiness",
+            "--output",
+            str(output_path),
+            "--risk-register",
+            str(risk_path),
+        ]
+    )
+
+    summary = json.loads(capsys.readouterr().out)
+    assert exit_code == 0
+    assert summary["risk_evidence"] == {
+        "risk_register_count": 1,
+        "risk_only_backend_ids": ["strayspark", "ue-mcp"],
+        "invalid_risk_register_gaps": [],
+    }
+    assert "## V2 Backend Risk Register" in output_path.read_text(
+        encoding="utf-8"
+    )
+
+
 def test_acceptance_v2_readiness_command_can_discover_outputs_evidence(
     tmp_path,
     capsys,
@@ -2453,6 +2489,39 @@ def test_backend_inventory_command_writes_vibeue_blocked_preflight(
         "vibeue endpoint unreachable: 127.0.0.1:8088"
     ]
     assert probe["network_probe"]["reachable"] is False
+
+
+def test_backend_risk_register_command_writes_default_license_exclusions(
+    tmp_path,
+    capsys,
+):
+    output_path = tmp_path / "mcp-backends" / "risk-register.json"
+
+    exit_code = cli_module.main(
+        [
+            "backend",
+            "risk-register",
+            "--output",
+            str(output_path),
+            "--captured-at",
+            "2026-06-06T18:00:00Z",
+        ]
+    )
+
+    summary = json.loads(capsys.readouterr().out)
+    register = json.loads(output_path.read_text(encoding="utf-8"))
+    assert exit_code == 0
+    assert summary == {
+        "register_path": str(output_path),
+        "risk_only_backend_ids": ["strayspark", "ue-mcp"],
+        "invalid_entries": [],
+    }
+    assert register["register_type"] == "amara_local.backend_risk_register"
+    assert register["captured_at"] == "2026-06-06T18:00:00Z"
+    assert [entry["status"] for entry in register["entries"]] == [
+        "risk_only",
+        "risk_only",
+    ]
 
 
 def test_backend_inventory_command_promotes_vibeue_with_protocol_probe_fixture(

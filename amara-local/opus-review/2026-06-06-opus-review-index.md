@@ -12,6 +12,7 @@ Scope: Current `amara-local` V1/V2 engineering handoff for Opus review.
 4. `opus-review/2026-06-06-v2-r2-community-preflight.md`
 5. `opus-review/2026-06-06-v2-r3-context-layer.md`
 6. `opus-review/2026-06-06-v2-r3-readiness-pack.md`
+7. `opus-review/2026-06-06-v2-risk-register.md`
 
 ## Review Questions
 
@@ -20,16 +21,18 @@ Scope: Current `amara-local` V1/V2 engineering handoff for Opus review.
 - Does V2 R2 keep VibeUE/Monolith constrained to read-only preflight evidence without enabling execute routing?
 - Does V2 R3 preserve context evidence as planner side-channel metadata rather than execution input?
 - Do G9-G11 readiness semantics stay conservative enough for governance-first promotion?
+- Are license-locked backends registered as `risk_only` without code dependency or execute routing?
 
 ## Verification Evidence
 
 ```text
 python -m pytest -q
-221 passed
+229 passed
 ```
 
 ## Explicit Exclusions
 
 - `../amara-research` UE runtime/project dirty files are excluded from this `amara-local` handoff.
 - Community backend execution remains disabled.
+- StraySpark and UE-MCP remain risk-only concept references, not dependencies or backends.
 - Escape-hatch/destructive operations remain blocked automatically.
