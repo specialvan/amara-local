@@ -607,6 +607,59 @@ def test_build_v2_readiness_pack_summarizes_r3_planner_evidence(tmp_path):
     assert "video/Ink_Burst/abc123" in pack["markdown"]
 
 
+def test_build_v2_readiness_pack_blocks_invalid_r3_skill_pack(tmp_path):
+    planner_path = write_json(
+        tmp_path / "plan.json",
+        {
+            "plan_type": "amara_local.operation_plan",
+            "skill_packs": [
+                {
+                    "pack_id": "study.video.Ink_Burst.abc123",
+                    "card_id": "video/Ink_Burst/abc123",
+                    "technique_ref": "fx.ink_burst@tutorial_03#00:12:40",
+                    "provenance": {
+                        "kind": "local.note",
+                        "card_id": "video/Ink_Burst/abc123",
+                    },
+                }
+            ],
+            "context_refs": [],
+        },
+    )
+
+    pack = build_v2_readiness_pack(
+        backend_inventory_paths=[
+            write_json(tmp_path / "inventory.json", official_inventory())
+        ],
+        backend_parity_report_path=write_json(
+            tmp_path / "parity.json",
+            official_parity_report(),
+        ),
+        escape_hatch_report_path=write_escape_hatch_report(
+            tmp_path / "escape.json",
+        ),
+        planner_evidence_paths=[planner_path],
+    )
+
+    assert pack["summary"]["overall_status"] == "not_ready"
+    assert pack["summary"]["policy_gaps"] == [
+        "skill pack missing Study provenance: video/Ink_Burst/abc123",
+        "skill pack lacks template mapping: video/Ink_Burst/abc123",
+        "skill pack lacks backend capability mapping: video/Ink_Burst/abc123",
+    ]
+    assert pack["evidence"]["r3"]["summary"]["skill_pack_policy_gaps"] == [
+        "skill pack missing Study provenance: video/Ink_Burst/abc123",
+        "skill pack lacks template mapping: video/Ink_Burst/abc123",
+        "skill pack lacks backend capability mapping: video/Ink_Burst/abc123",
+    ]
+    assert pack["evidence"]["r3"]["planner_evidence"][0][
+        "skill_pack_policy_gaps"
+    ] == pack["summary"]["policy_gaps"]
+    assert "skill pack missing Study provenance: video/Ink_Burst/abc123" in (
+        pack["markdown"]
+    )
+
+
 def test_build_v2_readiness_pack_dedupes_repeated_r3_evidence_paths(tmp_path):
     planner_path = write_json(
         tmp_path / "r3" / "plan.json",
@@ -614,8 +667,15 @@ def test_build_v2_readiness_pack_dedupes_repeated_r3_evidence_paths(tmp_path):
             "plan_type": "amara_local.operation_plan",
             "skill_packs": [
                 {
+                    "pack_id": "study.video.Ink_Burst.abc123",
                     "card_id": "video/Ink_Burst/abc123",
                     "technique_ref": "fx.ink_burst@tutorial_03#00:12:40",
+                    "template_candidates": ["niagara.ink_impact"],
+                    "backend_capabilities": ["niagara"],
+                    "provenance": {
+                        "kind": "study.technique_card",
+                        "card_id": "video/Ink_Burst/abc123",
+                    },
                 }
             ],
             "context_refs": [

@@ -40,8 +40,8 @@ This slice advances PRD-v2 FR-V2-6 / V2-C7:
 
 - V2 readiness adjunct summary
   - `build_v2_readiness_pack()` now derives `r3.summary` for planner/context side-channel evidence.
-  - The summary records available and blocked context evidence counts, blocked source ids, blocker text, and any context source that incorrectly marks itself as an operation-plan dependency or execute path.
-  - If any context source is blocked, marks itself as an operation-plan dependency, or enters an execute path, V2 readiness emits policy gaps and keeps `overall_status=not_ready`.
+  - The summary records available and blocked context evidence counts, blocked source ids, blocker text, skill-pack policy gaps, and any context source that incorrectly marks itself as an operation-plan dependency or execute path.
+  - If any context source is blocked, marks itself as an operation-plan dependency, enters an execute path, or a planner skill pack lacks Study provenance/template/backend mapping, V2 readiness emits policy gaps and keeps `overall_status=not_ready`.
   - The CLI returns this same object as `r3_evidence`, and markdown shows blocked context evidence counts plus blocker text above the R3 evidence table.
   - `acceptance v2-readiness --evidence-root <outputs>` discovers R3 planner evidence and `amara_local.context_evidence` JSON automatically, using narrow predicates so unrelated runtime JSON is not treated as planner/context evidence.
   - Duplicate discovered/explicit planner and context paths are de-duplicated before summary counts are computed.
@@ -56,11 +56,11 @@ This slice advances PRD-v2 FR-V2-6 / V2-C7:
 ## Verification
 
 - `python -m pytest src/amara_local/tests/test_context_refs.py src/amara_local/tests/test_context_evidence.py src/amara_local/tests/test_planner.py src/amara_local/tests/test_cli.py src/amara_local/tests/test_v2_readiness_pack.py -q`
-  - Result: 97 passed
+  - Result: 99 passed
 - `python -m pytest src/amara_local/tests -q`
-  - Result: 237 passed
+  - Result: 239 passed
 - `python -m pytest -q`
-  - Result: 237 passed
+  - Result: 239 passed
 
 ## Remaining R3 Work
 

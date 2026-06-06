@@ -1158,64 +1158,70 @@ def _r3_planner_evidence(path: str | Path) -> dict[str, Any]:
     if not isinstance(context_refs, list):
         context_refs = []
 
-    evidence.update(
-        {
-            "skill_pack_count": len(skill_packs),
-            "skill_pack_card_ids": _dedupe_strings(
-                [
-                    _skill_pack_card_id(pack)
-                    for pack in skill_packs
-                    if isinstance(pack, dict)
-                ]
-            ),
-            "skill_pack_technique_refs": _dedupe_strings(
-                [
-                    str(pack.get("technique_ref") or "")
-                    for pack in skill_packs
-                    if isinstance(pack, dict)
-                ]
-            ),
-            "skill_pack_template_candidates": _dedupe_strings(
-                [
-                    candidate
-                    for pack in skill_packs
-                    if isinstance(pack, dict)
-                    for candidate in _string_list(pack.get("template_candidates"))
-                ]
-            ),
-            "skill_pack_backend_capabilities": _dedupe_strings(
-                [
-                    capability
-                    for pack in skill_packs
-                    if isinstance(pack, dict)
-                    for capability in _string_list(pack.get("backend_capabilities"))
-                ]
-            ),
-            "context_ref_count": len(context_refs),
-            "context_ref_sources": _dedupe_strings(
-                [
-                    str(ref.get("source_id") or "")
-                    for ref in context_refs
-                    if isinstance(ref, dict)
-                ]
-            ),
-            "context_ref_statuses": _dedupe_strings(
-                [
-                    str(ref.get("status") or "")
-                    for ref in context_refs
-                    if isinstance(ref, dict)
-                ]
-            ),
-            "context_ref_blockers": _dedupe_strings(
-                [
-                    blocker
-                    for ref in context_refs
-                    if isinstance(ref, dict)
-                    for blocker in _string_list(ref.get("blockers"))
-                ]
-            ),
-        }
+    r3_planner_summary = {
+        "skill_pack_count": len(skill_packs),
+        "skill_pack_card_ids": _dedupe_strings(
+            [
+                _skill_pack_card_id(pack)
+                for pack in skill_packs
+                if isinstance(pack, dict)
+            ]
+        ),
+        "skill_pack_technique_refs": _dedupe_strings(
+            [
+                str(pack.get("technique_ref") or "")
+                for pack in skill_packs
+                if isinstance(pack, dict)
+            ]
+        ),
+        "skill_pack_template_candidates": _dedupe_strings(
+            [
+                candidate
+                for pack in skill_packs
+                if isinstance(pack, dict)
+                for candidate in _string_list(pack.get("template_candidates"))
+            ]
+        ),
+        "skill_pack_backend_capabilities": _dedupe_strings(
+            [
+                capability
+                for pack in skill_packs
+                if isinstance(pack, dict)
+                for capability in _string_list(pack.get("backend_capabilities"))
+            ]
+        ),
+        "context_ref_count": len(context_refs),
+        "context_ref_sources": _dedupe_strings(
+            [
+                str(ref.get("source_id") or "")
+                for ref in context_refs
+                if isinstance(ref, dict)
+            ]
+        ),
+        "context_ref_statuses": _dedupe_strings(
+            [
+                str(ref.get("status") or "")
+                for ref in context_refs
+                if isinstance(ref, dict)
+            ]
+        ),
+        "context_ref_blockers": _dedupe_strings(
+            [
+                blocker
+                for ref in context_refs
+                if isinstance(ref, dict)
+                for blocker in _string_list(ref.get("blockers"))
+            ]
+        ),
+    }
+    skill_pack_policy_gaps = _dedupe_strings(
+        gap
+        for pack in skill_packs
+        for gap in _skill_pack_policy_gaps(pack)
     )
+    if skill_pack_policy_gaps:
+        r3_planner_summary["skill_pack_policy_gaps"] = skill_pack_policy_gaps
+    evidence.update(r3_planner_summary)
     return evidence
 
 
@@ -1245,7 +1251,7 @@ def _r3_evidence_summary(
     blocked_context_items = [
         item for item in context_items if item.get("status") == "blocked"
     ]
-    return {
+    summary = {
         "planner_evidence_count": len(planner_items),
         "skill_pack_count": sum(
             int(item.get("skill_pack_count", 0) or 0)
@@ -1280,6 +1286,14 @@ def _r3_evidence_summary(
             if item.get("execute_path")
         ),
     }
+    skill_pack_policy_gaps = _dedupe_strings(
+        gap
+        for item in planner_items
+        for gap in _string_list(item.get("skill_pack_policy_gaps"))
+    )
+    if skill_pack_policy_gaps:
+        summary["skill_pack_policy_gaps"] = skill_pack_policy_gaps
+    return summary
 
 
 def _skill_pack_card_id(pack: dict[str, Any]) -> str:
@@ -1289,6 +1303,41 @@ def _skill_pack_card_id(pack: dict[str, Any]) -> str:
     if isinstance(provenance, dict):
         return str(provenance.get("card_id") or "")
     return ""
+
+
+def _skill_pack_policy_gaps(pack: Any) -> list[str]:
+    if not isinstance(pack, dict):
+        return ["skill pack has invalid shape: unknown"]
+    label = _skill_pack_label(pack)
+    gaps: list[str] = []
+    provenance = pack.get("provenance")
+    provenance_card_id = ""
+    if isinstance(provenance, dict):
+        provenance_card_id = str(provenance.get("card_id") or "")
+    if (
+        not isinstance(provenance, dict)
+        or provenance.get("kind") != "study.technique_card"
+    ):
+        gaps.append(f"skill pack missing Study provenance: {label}")
+    elif (
+        _skill_pack_card_id(pack)
+        and provenance_card_id != _skill_pack_card_id(pack)
+    ):
+        gaps.append(f"skill pack Study provenance card mismatch: {label}")
+    if not _string_list(pack.get("template_candidates")):
+        gaps.append(f"skill pack lacks template mapping: {label}")
+    if not _string_list(pack.get("backend_capabilities")):
+        gaps.append(f"skill pack lacks backend capability mapping: {label}")
+    return gaps
+
+
+def _skill_pack_label(pack: dict[str, Any]) -> str:
+    return (
+        _skill_pack_card_id(pack)
+        or str(pack.get("pack_id") or "")
+        or str(pack.get("technique_ref") or "")
+        or "unknown"
+    )
 
 
 def _string_list(value: Any) -> list[str]:
@@ -1350,6 +1399,7 @@ def _v2_policy_gaps(evidence: dict[str, Any]) -> list[str]:
         else []
     )
     return [
+        *_string_list(r3_summary.get("skill_pack_policy_gaps")),
         *[
             gap
             for item in context_items
