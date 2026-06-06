@@ -700,6 +700,71 @@ def test_build_v2_readiness_pack_requires_g11_request_id_to_match_signature(
     assert "approval request id does not match signable payload hash" in g11["gap"]
 
 
+def test_build_v2_readiness_pack_requires_g11_dangerous_tool_review_label(
+    tmp_path,
+):
+    approval = dangerous_tool_approval_request()
+    approval["required_review"] = ["escape_hatch_control"]
+
+    pack = build_v2_readiness_pack(
+        backend_inventory_paths=[
+            write_json(tmp_path / "inventory.json", official_inventory())
+        ],
+        backend_parity_report_path=write_json(
+            tmp_path / "parity.json",
+            official_parity_report(),
+        ),
+        escape_hatch_report_path=write_escape_hatch_report(
+            tmp_path / "escape-missing-dangerous-review-label.json",
+            escape_hatch_report(
+                approval_request=approval,
+                approval_request_path=str(tmp_path / "approval_request.json"),
+                approval_request_markdown_path=str(tmp_path / "approval_request.md"),
+            ),
+        ),
+    )
+
+    g11 = next(
+        gate for gate in pack["gates"] if gate["gate"] == "G11 Escape Hatch Control"
+    )
+    assert g11["status"] == "partial"
+    assert (
+        "approval request required review does not include dangerous_tool_approval"
+        in g11["gap"]
+    )
+
+
+def test_build_v2_readiness_pack_requires_g11_human_signature_reviewer(
+    tmp_path,
+):
+    approval = dangerous_tool_approval_request()
+    approval["signature"]["required_reviewer"] = "automation"
+
+    pack = build_v2_readiness_pack(
+        backend_inventory_paths=[
+            write_json(tmp_path / "inventory.json", official_inventory())
+        ],
+        backend_parity_report_path=write_json(
+            tmp_path / "parity.json",
+            official_parity_report(),
+        ),
+        escape_hatch_report_path=write_escape_hatch_report(
+            tmp_path / "escape-nonhuman-signature-reviewer.json",
+            escape_hatch_report(
+                approval_request=approval,
+                approval_request_path=str(tmp_path / "approval_request.json"),
+                approval_request_markdown_path=str(tmp_path / "approval_request.md"),
+            ),
+        ),
+    )
+
+    g11 = next(
+        gate for gate in pack["gates"] if gate["gate"] == "G11 Escape Hatch Control"
+    )
+    assert g11["status"] == "partial"
+    assert "approval request signature reviewer is not human_reviewer" in g11["gap"]
+
+
 def test_build_v2_readiness_pack_requires_g11_approval_to_match_report_operation(
     tmp_path,
 ):

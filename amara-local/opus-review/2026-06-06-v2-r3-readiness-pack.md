@@ -95,6 +95,9 @@ This slice advances PRD-v2 R3 by turning G9-G11 into a repeatable local readines
   - approval-request `trace_id` and `shot_id` matching the report identity
   - unsigned signature metadata with a `sha256:` signable payload hash
   - a signable payload hash recomputed from `trace_id`, `shot_id`, `plan_hash`, `blocked_operations`, and `blockers`
+  - approval-request `request_id` matching `dangerous-tool:<trace_id>:<first 12 chars of signable hash>`
+  - approval-request `required_review` including `dangerous_tool_approval`
+  - approval-request signature `required_reviewer=human_reviewer`
   - a non-empty `approval_request_path`
   - an existing `approval_request_path` JSON artifact whose payload matches the embedded report request
   - an existing `approval_request_markdown_path` artifact when the report names one
@@ -114,15 +117,15 @@ This slice advances PRD-v2 R3 by turning G9-G11 into a repeatable local readines
 ## Verification
 
 - `python -m pytest src/amara_local/tests/test_v2_readiness_pack.py src/amara_local/tests/test_cli.py -q`
-  - Result: 103 passed
+  - Result: 106 passed
 - `python -m pytest src/amara_local/tests/test_backend_inventory.py src/amara_local/tests/test_backend_router.py src/amara_local/tests/test_v2_readiness_pack.py src/amara_local/tests/test_cli.py -q`
-  - Result: 118 passed
+  - Result: 121 passed
 - `python -m pytest src/amara_local/tests -q`
-  - Result: 281 passed
+  - Result: 284 passed
 - `python -m pytest src/amara_local/tests --cov=amara_local --cov-report=term -q`
-  - Result: 281 passed, TOTAL 91%
+  - Result: 284 passed, TOTAL 91%
 - `python -m pytest -q`
-  - Result: 461 passed
+  - Result: 464 passed
 
 ## Generated Local Pack
 

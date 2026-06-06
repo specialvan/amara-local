@@ -2407,6 +2407,25 @@ def _v2_g11_escape_hatch_gate(report_evidence: dict[str, Any]) -> dict[str, str]
     else:
         if not _g11_signable_payload_hash_matches(report["approval_request"]):
             gaps.append("approval request signable payload hash does not match")
+        if not _g11_approval_request_id_matches_signature(
+            report["approval_request"]
+        ):
+            gaps.append(
+                "approval request id does not match signable payload hash"
+            )
+        if not _g11_approval_requires_dangerous_tool_review(
+            report["approval_request"]
+        ):
+            gaps.append(
+                "approval request required review does not include "
+                "dangerous_tool_approval"
+            )
+        if not _g11_approval_signature_requires_human_reviewer(
+            report["approval_request"]
+        ):
+            gaps.append(
+                "approval request signature reviewer is not human_reviewer"
+            )
         if not _g11_approval_operations_match_report(report):
             gaps.append(
                 "approval request blocked operations do not match report operations"
@@ -2513,6 +2532,38 @@ def _g11_signable_payload_hash_matches(approval: dict[str, Any]) -> bool:
         }
     )
     return signature.get("signable_payload_hash") == expected_hash
+
+
+def _g11_approval_request_id_matches_signature(approval: dict[str, Any]) -> bool:
+    signature = approval.get("signature")
+    if not isinstance(signature, dict):
+        return False
+    trace_id = str(approval.get("trace_id") or "")
+    signable_hash = str(signature.get("signable_payload_hash") or "")
+    if not trace_id or not signable_hash.startswith("sha256:"):
+        return False
+    expected = (
+        f"dangerous-tool:{trace_id}:"
+        f"{signable_hash.removeprefix('sha256:')[:12]}"
+    )
+    return approval.get("request_id") == expected
+
+
+def _g11_approval_requires_dangerous_tool_review(approval: dict[str, Any]) -> bool:
+    required_review = approval.get("required_review")
+    return isinstance(required_review, list) and "dangerous_tool_approval" in {
+        str(review) for review in required_review
+    }
+
+
+def _g11_approval_signature_requires_human_reviewer(
+    approval: dict[str, Any],
+) -> bool:
+    signature = approval.get("signature")
+    return (
+        isinstance(signature, dict)
+        and signature.get("required_reviewer") == "human_reviewer"
+    )
 
 
 def _g11_approval_operations_match_report(report: dict[str, Any]) -> bool:
