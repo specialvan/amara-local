@@ -105,9 +105,9 @@ This slice advances PRD-v2 R3 by turning G9-G11 into a repeatable local readines
 - `python -m pytest src/amara_local/tests/test_backend_inventory.py src/amara_local/tests/test_backend_router.py src/amara_local/tests/test_v2_readiness_pack.py src/amara_local/tests/test_cli.py -q`
   - Result: 105 passed
 - `python -m pytest src/amara_local/tests -q`
-  - Result: 254 passed
+  - Result: 256 passed
 - `python -m pytest -q`
-  - Result: 254 passed
+  - Result: 256 passed
 
 ## Generated Local Pack
 

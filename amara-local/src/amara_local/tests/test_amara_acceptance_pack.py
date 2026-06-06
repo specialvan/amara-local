@@ -472,6 +472,64 @@ def test_build_acceptance_pack_rejects_live_manifest_without_screenshot_record(
     assert pack["summary"]["overall_status"] == "not_ready"
 
 
+def test_build_acceptance_pack_rejects_execute_manifest_with_blockers(tmp_path):
+    manifest_path = tmp_path / "manifest.json"
+    screenshot_path = tmp_path / "screenshots" / "shot-001.png"
+    blocker_path = tmp_path / "blockers" / "trace-failure.md"
+    retrieval_path = tmp_path / "retrieval.json"
+    kb_path = tmp_path / "kb.json"
+    plan_path = tmp_path / "plan.json"
+    dry_run_report_path = tmp_path / "dry-run-report.json"
+    seed_path = tmp_path / "seed_compare.json"
+    safety_checklist_path = tmp_path / "safety_checklist.json"
+    screenshot_path.parent.mkdir()
+    blocker_path.parent.mkdir()
+    manifest_path.write_text(
+        json.dumps(
+            {
+                "trace_id": "trace-live",
+                "mode": "execute",
+                "screenshots": [str(screenshot_path)],
+                "blockers": [
+                    "toolset_registry.toolsets.core.asset.AssetTools.create_folder failed: connection reset"
+                ],
+            }
+        ),
+        encoding="utf-8",
+    )
+    screenshot_path.write_bytes(b"png")
+    write_structured_blocker_report(blocker_path)
+    write_retrieval_result(retrieval_path)
+    kb_path.write_text('[{"card_id":"tutorial/ink"}]', encoding="utf-8")
+    write_plan_with_technique_provenance(plan_path)
+    write_dry_run_report(dry_run_report_path, plan_path)
+    write_seed_comparison_passed(seed_path)
+    write_safety_checklist_passed(safety_checklist_path)
+
+    pack = build_acceptance_pack(
+        pytest_result="110 passed",
+        coverage_result="TOTAL 94%",
+        manifest_path=manifest_path,
+        screenshot_paths=[screenshot_path],
+        blocker_report_paths=[blocker_path],
+        retrieval_demo_path=retrieval_path,
+        kb_query_path=kb_path,
+        plan_path=plan_path,
+        dry_run_report_path=dry_run_report_path,
+        seed_comparison_path=seed_path,
+        safety_checklist_path=safety_checklist_path,
+        live_execution=True,
+    )
+
+    g2 = next(gate for gate in pack["gates"] if gate["gate"] == "G2 Evidence")
+    g5 = next(gate for gate in pack["gates"] if gate["gate"] == "G5 End-to-end")
+    assert g2["status"] == "not_passed"
+    assert g2["gap"] == "execute manifest contains blockers"
+    assert g5["status"] == "not_passed"
+    assert g5["gap"] == "execute manifest contains blockers"
+    assert pack["summary"]["overall_status"] == "not_ready"
+
+
 def test_build_acceptance_pack_rejects_failed_seed_comparison(tmp_path):
     manifest_path = tmp_path / "manifest.json"
     screenshot_path = tmp_path / "screenshots" / "shot-001.png"
@@ -951,6 +1009,47 @@ def test_discover_acceptance_evidence_prefers_execute_manifest_with_existing_scr
         encoding="utf-8",
     )
     live_screenshot.write_bytes(b"png")
+    live_manifest.write_text(
+        json.dumps(
+            {
+                "trace_id": "99-live-exec",
+                "mode": "execute",
+                "screenshots": ["screenshots/shot-001.png"],
+                "blockers": [],
+            }
+        ),
+        encoding="utf-8",
+    )
+
+    discovered = discover_acceptance_evidence(output_root)
+
+    assert discovered["manifest_path"] == live_manifest
+    assert discovered["screenshot_paths"] == [live_screenshot]
+
+
+def test_discover_acceptance_evidence_prefers_unblocked_execute_manifest(
+    tmp_path,
+):
+    output_root = tmp_path / "amara-live-g5"
+    blocked_manifest = output_root / "00-blocked-exec" / "manifest.json"
+    live_manifest = output_root / "99-live-exec" / "manifest.json"
+    blocked_screenshot = blocked_manifest.parent / "screenshots" / "shot-001.png"
+    live_screenshot = live_manifest.parent / "screenshots" / "shot-001.png"
+    blocked_screenshot.parent.mkdir(parents=True)
+    live_screenshot.parent.mkdir(parents=True)
+    blocked_screenshot.write_bytes(b"png")
+    live_screenshot.write_bytes(b"png")
+    blocked_manifest.write_text(
+        json.dumps(
+            {
+                "trace_id": "00-blocked-exec",
+                "mode": "execute",
+                "screenshots": ["screenshots/shot-001.png"],
+                "blockers": ["connection reset"],
+            }
+        ),
+        encoding="utf-8",
+    )
     live_manifest.write_text(
         json.dumps(
             {

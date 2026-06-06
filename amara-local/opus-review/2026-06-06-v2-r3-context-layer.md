@@ -58,9 +58,9 @@ This slice advances PRD-v2 FR-V2-6 / V2-C7:
 - `python -m pytest src/amara_local/tests/test_context_refs.py src/amara_local/tests/test_context_evidence.py src/amara_local/tests/test_planner.py src/amara_local/tests/test_cli.py src/amara_local/tests/test_v2_readiness_pack.py -q`
   - Result: 107 passed
 - `python -m pytest src/amara_local/tests -q`
-  - Result: 254 passed
+  - Result: 256 passed
 - `python -m pytest -q`
-  - Result: 254 passed
+  - Result: 256 passed
 
 ## Remaining R3 Work
 

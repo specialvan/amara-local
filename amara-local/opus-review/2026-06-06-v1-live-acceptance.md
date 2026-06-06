@@ -30,13 +30,14 @@ Scope: `amara-local` V1 G1-G8 closure evidence after live UE5.8 MCP execute.
 
 `acceptance pack` now supports the same CI pattern as V2 readiness:
 
-- `--evidence-root <path>` discovers standard V1 outputs: dry-run report, live manifest, screenshots, blocker reports, retrieval demo JSON, KB query JSON, plan JSON, and seed comparison JSON.
-- When several manifests are present, discovery prefers execute-mode manifests with existing referenced screenshots, preventing stale execute traces from shadowing the actual live evidence.
+- `--evidence-root <path>` discovers standard V1 outputs: dry-run report, live manifest, screenshots, blocker reports, retrieval demo JSON, KB query JSON, plan JSON, seed comparison JSON, and safety checklist JSON.
+- When several manifests are present, discovery prefers blocker-free execute-mode manifests with existing referenced screenshots, preventing stale or blocked execute traces from shadowing the actual live evidence.
+- Screenshot evidence discovered from an evidence root is bound to the selected manifest; stale screenshots from other traces are not mixed into the active G2/G5 evidence row.
 - Discovery requires a V1 driver-style dry-run `report.json` and ignores V2 backend preview/parity dry-run reports so G10 artifacts cannot satisfy V1 G2.
 - If an execute manifest points at an older plan that lacks source-style technique provenance, discovery now falls back to the first valid plan evidence JSON instead of failing G4 or crashing on stale non-UTF JSON stdout captures.
 - When several retrieval, KB, or seed comparison JSON files are present, discovery prefers the first file that already satisfies the matching gate validator, preventing stale invalid JSON from shadowing current valid evidence.
-- G2 evidence now requires a valid dry-run report (`status=dry_run`, `execute=false`, non-empty planned writes and operations) plus a readable execute-mode manifest and at least one existing screenshot referenced by that manifest.
-- G5 live readiness still requires a readable execute-mode manifest plus screenshot evidence; a preview-mode/malformed manifest or an execute manifest without screenshot evidence is `not_passed` and keeps the pack `not_ready`.
+- G2 evidence now requires a valid dry-run report (`status=dry_run`, `execute=false`, non-empty planned writes and operations) plus a readable blocker-free execute-mode manifest and at least one existing screenshot referenced by that manifest.
+- G5 live readiness still requires a readable blocker-free execute-mode manifest plus screenshot evidence; a preview-mode/malformed manifest, an execute manifest with blockers, or an execute manifest without screenshot evidence is `not_passed` and keeps the pack `not_ready`.
 - G3 retrieval now requires the retrieval demo JSON to include at least one asset result with a non-empty recommendation reason/rationale; an empty, bare-asset, or malformed file is `not_passed` and keeps the pack `not_ready`.
 - G4 knowledge now requires the KB query JSON to include at least one technique-card reference and the plan JSON to include technique provenance (`technique_refs` / `skill_packs` with source-style refs); missing or malformed evidence keeps the pack `not_ready`.
 - G6 quality now parses the evidence content: pytest evidence must show passed tests with no failed/error counts, coverage evidence must include a percentage at or above 80%, and `amara_local.v1_safety_checklist` JSON must pass write-scope, protected-asset, dry-run-default, local-embedding, no-hardcoded-secret, and no-external-egress checks.
@@ -60,16 +61,16 @@ Evidence-root smoke command:
 python -m amara_local.cli acceptance pack --output ..\outputs\amara-live-g5\V1-acceptance-pack-live-20260606.md --summary-output ..\outputs\amara-live-g5\V1-acceptance-summary-live-20260606.json --evidence-root ..\outputs\amara-live-g5 --pytest-result "214 passed" --coverage-result "TOTAL 92%" --live-execution --fail-on-not-ready
 ```
 
-Result: process exit code `0`, `overall_status=ready`, all G1-G8 gates passed, and the JSON summary discovered `plan_with_technique_provenance_live_g5_20260606.json` for G4 while retaining the live execute manifest, screenshot, dry-run report, blocker, retrieval, KB query, and seed evidence.
+Result: process exit code `0`, `overall_status=ready`, all G1-G8 gates passed, and the JSON summary discovered `plan_with_technique_provenance_live_g5_20260606.json` for G4 while retaining the live execute manifest, screenshot, dry-run report, blocker, retrieval, KB query, seed, and safety-checklist evidence.
 
 Verification:
 
 - `python -m pytest src\amara_local\tests\test_amara_acceptance_pack.py src\amara_local\tests\test_cli.py -q`
-  - Result: `81 passed`
+  - Result: `83 passed`
 - `python -m pytest src\amara_local\tests -q`
-  - Result: `254 passed`
+  - Result: `256 passed`
 - `python -m pytest -q`
-  - Result: `254 passed`
+  - Result: `256 passed`
 
 ## Live Execute Summary
 

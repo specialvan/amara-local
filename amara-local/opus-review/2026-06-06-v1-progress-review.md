@@ -77,6 +77,8 @@ Post-Opus return fix: V1 acceptance now rejects bare `{"status":"passed"}` seed 
 
 Post-Opus return fix: V1 G6 no longer passes on pytest and coverage text alone. It now also requires `amara_local.v1_safety_checklist` JSON with write-scope, protected-asset, dry-run-default, local-embedding, no-hardcoded-secret, and no-external-egress checks all passing.
 
+Post-Opus return fix: V1 G2/G5 live evidence now requires a blocker-free execute manifest (`blockers: []`). Evidence-root discovery prefers blocker-free execute manifests and binds screenshot evidence to the selected manifest, so blocked or stale execute traces cannot shadow the live proof.
+
 Post-Opus return fix: V1 G8 blocker reports now require blocker status, concrete failure reason, tool or operation context, and argument/parameter context. Generic failure text such as `# Blocker` plus `connection reset` remains `not_passed`.
 
 ### 缺口 3（🟡）：G3 检索为 fixture 级 embedding

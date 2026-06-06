@@ -306,17 +306,18 @@ def _first_v1_manifest(root: Path) -> Path | None:
     return ranked[0]
 
 
-def _v1_manifest_rank(path: Path, root: Path) -> tuple[int, int]:
+def _v1_manifest_rank(path: Path, root: Path) -> tuple[int, int, int]:
     payload = _load_json(path)
     if not isinstance(payload, dict):
-        return (0, 0)
+        return (0, 0, 0)
     execute_score = 1 if payload.get("mode") == "execute" else 0
+    blocker_free_score = 1 if _manifest_blocker_free(payload) else 0
     screenshot_score = sum(
         1
         for value in _string_list(payload.get("screenshots"))
         if _resolve_v1_evidence_path(value, root, path.parent).exists()
     )
-    return (execute_score, screenshot_score)
+    return (execute_score, blocker_free_score, screenshot_score)
 
 
 def _v1_plan_path(
@@ -348,16 +349,17 @@ def _v1_plan_path(
 def _v1_screenshot_paths(root: Path, manifest_path: Path | None) -> list[Path]:
     paths: list[Path] = []
     if manifest_path is not None:
-            payload = _load_json(manifest_path)
-            if isinstance(payload, dict):
-                for value in _string_list(payload.get("screenshots")):
-                    paths.append(
-                        _resolve_v1_evidence_path(
-                            value,
-                            root,
-                            manifest_path.parent,
-                        )
+        payload = _load_json(manifest_path)
+        if isinstance(payload, dict):
+            for value in _string_list(payload.get("screenshots")):
+                paths.append(
+                    _resolve_v1_evidence_path(
+                        value,
+                        root,
+                        manifest_path.parent,
                     )
+                )
+            return _dedupe_paths(path for path in paths if path.exists())
 
     paths.extend(
         path
@@ -467,7 +469,13 @@ def _gates(
     live_execution: bool,
 ) -> list[dict[str, str]]:
     manifest_exists = evidence["manifest"]["exists"]
-    execute_manifest_passed = _execute_manifest_passed(evidence["manifest"])
+    execute_manifest_mode_passed = _execute_manifest_mode_passed(
+        evidence["manifest"]
+    )
+    manifest_blocker_free = _execute_manifest_blocker_free(evidence["manifest"])
+    execute_manifest_passed = (
+        execute_manifest_mode_passed and manifest_blocker_free
+    )
     manifest_screenshot_passed = _manifest_screenshot_passed(evidence["manifest"])
     screenshot_exists = any(item["exists"] for item in evidence["screenshots"])
     blocker_exists = any(item["exists"] for item in evidence["blocker_reports"])
@@ -497,7 +505,8 @@ def _gates(
         or (bool(coverage_result) and not coverage_passed)
         or (safety_checklist_exists and not safety_checklist_passed)
     )
-    invalid_manifest = manifest_exists and not execute_manifest_passed
+    invalid_manifest = manifest_exists and not execute_manifest_mode_passed
+    blocked_manifest = execute_manifest_mode_passed and not manifest_blocker_free
     invalid_manifest_screenshot = (
         execute_manifest_passed and screenshot_exists and not manifest_screenshot_passed
     )
@@ -529,6 +538,8 @@ def _gates(
                 else NOT_PASSED
                 if invalid_manifest
                 else NOT_PASSED
+                if blocked_manifest
+                else NOT_PASSED
                 if invalid_manifest_screenshot
                 else NOT_PASSED
                 if dry_run_report_exists and not dry_run_report_passed
@@ -548,6 +559,8 @@ def _gates(
                 if live_ready and dry_run_report_passed
                 else "execute-mode manifest evidence is required"
                 if invalid_manifest
+                else "execute manifest contains blockers"
+                if blocked_manifest
                 else "manifest screenshot evidence is required"
                 if invalid_manifest_screenshot
                 else "dry-run report evidence did not pass"
@@ -608,6 +621,8 @@ def _gates(
                 if live_ready
                 else "execute-mode manifest evidence is required"
                 if invalid_manifest
+                else "execute manifest contains blockers"
+                if blocked_manifest
                 else "manifest screenshot evidence is required"
                 if invalid_manifest_screenshot
                 else "live UE execution evidence is required"
@@ -669,11 +684,23 @@ def _gates(
     ]
 
 
-def _execute_manifest_passed(evidence: dict[str, Any]) -> bool:
+def _execute_manifest_mode_passed(evidence: dict[str, Any]) -> bool:
     if not evidence.get("exists"):
         return False
     payload = _load_json(Path(str(evidence.get("path") or "")))
     return isinstance(payload, dict) and payload.get("mode") == "execute"
+
+
+def _execute_manifest_blocker_free(evidence: dict[str, Any]) -> bool:
+    if not evidence.get("exists"):
+        return False
+    payload = _load_json(Path(str(evidence.get("path") or "")))
+    return isinstance(payload, dict) and _manifest_blocker_free(payload)
+
+
+def _manifest_blocker_free(payload: dict[str, Any]) -> bool:
+    blockers = payload.get("blockers")
+    return isinstance(blockers, list) and not blockers
 
 
 def _manifest_screenshot_passed(evidence: dict[str, Any]) -> bool:
