@@ -1205,6 +1205,14 @@ def _r3_planner_evidence(path: str | Path) -> dict[str, Any]:
                 if isinstance(ref, dict)
             ]
         ),
+        "context_ref_evidence_paths": _dedupe_strings(
+            [
+                str(ref.get("evidence_path") or "")
+                for ref in context_refs
+                if isinstance(ref, dict)
+            ]
+        ),
+        "context_ref_path_refs": _context_ref_path_refs(context_refs),
         "context_ref_blockers": _dedupe_strings(
             [
                 blocker
@@ -1362,6 +1370,11 @@ def _r3_context_ref_policy_gaps(
         for item in context_items
         if str(item.get("source_id") or "")
     }
+    evidence_path_keys = {
+        key
+        for item in context_items
+        for key in _path_match_keys(str(item.get("path") or ""))
+    }
     all_gaps: list[str] = []
     for planner_item in planner_items:
         item_gaps = _dedupe_strings(
@@ -1373,6 +1386,20 @@ def _r3_context_ref_policy_gaps(
                         planner_item.get("context_ref_sources")
                     )
                     if source not in evidence_sources
+                ],
+                *[
+                    (
+                        "context ref evidence path not supplied: "
+                        f"{str(ref.get('source_id') or 'unknown')}: "
+                        f"{str(ref.get('evidence_path') or '')}"
+                    )
+                    for ref in _dict_list(planner_item.get("context_ref_path_refs"))
+                    if str(ref.get("status") or "") != "blocked"
+                    and str(ref.get("source_id") or "") in evidence_sources
+                    and not (
+                        _path_match_keys(str(ref.get("evidence_path") or ""))
+                        & evidence_path_keys
+                    )
                 ],
             ]
         )
@@ -1392,6 +1419,50 @@ def _context_ref_policy_gaps(ref: Any) -> list[str]:
     if not blockers:
         return [f"context ref blocked: {source}"]
     return [f"context ref blocked: {source}: {blocker}" for blocker in blockers]
+
+
+def _context_ref_path_refs(context_refs: list[Any]) -> list[dict[str, str]]:
+    result: list[dict[str, str]] = []
+    seen: set[str] = set()
+    for ref in context_refs:
+        if not isinstance(ref, dict):
+            continue
+        evidence_path = str(ref.get("evidence_path") or "")
+        if not evidence_path:
+            continue
+        item = {
+            "source_id": str(ref.get("source_id") or ""),
+            "status": str(ref.get("status") or ""),
+            "evidence_path": evidence_path,
+        }
+        key = "|".join([item["source_id"], item["status"], item["evidence_path"]])
+        if key in seen:
+            continue
+        seen.add(key)
+        result.append(item)
+    return result
+
+
+def _path_match_keys(value: str) -> set[str]:
+    text = str(value or "")
+    if not text:
+        return set()
+    path = Path(text)
+    return {
+        _normalize_path_text(text),
+        _normalize_path_text(str(path)),
+        _normalize_path_text(str(path.resolve(strict=False))),
+    }
+
+
+def _normalize_path_text(value: str) -> str:
+    return str(value).replace("\\", "/")
+
+
+def _dict_list(value: Any) -> list[dict[str, Any]]:
+    if not isinstance(value, list):
+        return []
+    return [item for item in value if isinstance(item, dict)]
 
 
 def _string_list(value: Any) -> list[str]:

@@ -512,6 +512,7 @@ def test_build_v2_readiness_pack_requires_g11_approval_request_audit(tmp_path):
 
 
 def test_build_v2_readiness_pack_summarizes_r3_planner_evidence(tmp_path):
+    context_path = tmp_path / "context" / "unreal_api.json"
     planner_path = write_json(
         tmp_path / "plan.json",
         {
@@ -534,14 +535,14 @@ def test_build_v2_readiness_pack_summarizes_r3_planner_evidence(tmp_path):
                     "source_id": "unreal_api_mcp",
                     "status": "available",
                     "query": "Niagara CreateNiagaraSystem signature",
-                    "evidence_path": "outputs/context/unreal_api.json",
+                    "evidence_path": str(context_path),
                     "blockers": [],
                 }
             ],
         },
     )
     context_path = write_json(
-        tmp_path / "context" / "unreal_api.json",
+        context_path,
         {
             "evidence_type": "amara_local.context_evidence",
             "source_id": "unreal_api_mcp",
@@ -588,6 +589,14 @@ def test_build_v2_readiness_pack_summarizes_r3_planner_evidence(tmp_path):
                 "context_ref_count": 1,
                 "context_ref_sources": ["unreal_api_mcp"],
                 "context_ref_statuses": ["available"],
+                "context_ref_evidence_paths": [str(context_path)],
+                "context_ref_path_refs": [
+                    {
+                        "source_id": "unreal_api_mcp",
+                        "status": "available",
+                        "evidence_path": str(context_path),
+                    }
+                ],
                 "context_ref_blockers": [],
             }
         ],
@@ -714,6 +723,76 @@ def test_build_v2_readiness_pack_blocks_unbacked_context_ref(tmp_path):
         "context_ref_policy_gaps"
     ] == ["context ref missing evidence: unreal_api_mcp"]
     assert "context ref missing evidence: unreal_api_mcp" in pack["markdown"]
+
+
+def test_build_v2_readiness_pack_blocks_context_ref_evidence_path_mismatch(
+    tmp_path,
+):
+    context_path = write_json(
+        tmp_path / "context" / "unreal_api.json",
+        {
+            "evidence_type": "amara_local.context_evidence",
+            "source_id": "unreal_api_mcp",
+            "status": "available",
+            "operation_plan_dependency": False,
+            "execute_path": False,
+            "payload": {"symbol": "CreateNiagaraSystem"},
+            "blockers": [],
+        },
+    )
+    planner_path = write_json(
+        tmp_path / "plan.json",
+        {
+            "plan_type": "amara_local.operation_plan",
+            "skill_packs": [
+                {
+                    "pack_id": "study.video.Ink_Burst.abc123",
+                    "card_id": "video/Ink_Burst/abc123",
+                    "technique_ref": "fx.ink_burst@tutorial_03#00:12:40",
+                    "template_candidates": ["niagara.ink_impact"],
+                    "backend_capabilities": ["niagara"],
+                    "provenance": {
+                        "kind": "study.technique_card",
+                        "card_id": "video/Ink_Burst/abc123",
+                    },
+                }
+            ],
+            "context_refs": [
+                {
+                    "source_id": "unreal_api_mcp",
+                    "status": "available",
+                    "evidence_path": "outputs/context/stale_unreal_api.json",
+                    "blockers": [],
+                }
+            ],
+        },
+    )
+
+    pack = build_v2_readiness_pack(
+        backend_inventory_paths=[
+            write_json(tmp_path / "inventory.json", official_inventory())
+        ],
+        backend_parity_report_path=write_json(
+            tmp_path / "parity.json",
+            official_parity_report(),
+        ),
+        escape_hatch_report_path=write_escape_hatch_report(
+            tmp_path / "escape.json",
+        ),
+        planner_evidence_paths=[planner_path],
+        context_evidence_paths=[context_path],
+    )
+
+    assert pack["summary"]["overall_status"] == "not_ready"
+    assert pack["summary"]["policy_gaps"] == [
+        "context ref evidence path not supplied: unreal_api_mcp: outputs/context/stale_unreal_api.json"
+    ]
+    assert pack["evidence"]["r3"]["summary"]["context_ref_policy_gaps"] == [
+        "context ref evidence path not supplied: unreal_api_mcp: outputs/context/stale_unreal_api.json"
+    ]
+    assert pack["evidence"]["r3"]["planner_evidence"][0][
+        "context_ref_evidence_paths"
+    ] == ["outputs/context/stale_unreal_api.json"]
 
 
 def test_build_v2_readiness_pack_blocks_blocked_context_ref(tmp_path):

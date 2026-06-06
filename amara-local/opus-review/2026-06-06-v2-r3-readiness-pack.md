@@ -40,7 +40,7 @@ This slice advances PRD-v2 R3 by turning G9-G11 into a repeatable local readines
   - Summarizes context evidence source status, blockers, and execute-path separation.
   - Summarizes explicit backend risk registers without making them formal G9-G11 gates.
   - Adds a compact `r3.summary` object and CLI `r3_evidence` summary with planner count, skill-pack count, context-ref count, available/blocked context evidence counts, blocked context sources, context blockers, skill-pack policy gaps, context-ref policy gaps, and any context source that incorrectly entered operation-plan dependency or execute-path mode.
-  - Context evidence policy violations, blocked context source evidence, unbacked/blocked planner context refs, and invalid skill-pack provenance/mapping evidence are emitted as `summary.policy_gaps` and make `overall_status=not_ready`, while preserving the G9-G11 gate count.
+  - Context evidence policy violations, blocked context source evidence, unbacked/blocked planner context refs, context-ref evidence path mismatches, and invalid skill-pack provenance/mapping evidence are emitted as `summary.policy_gaps` and make `overall_status=not_ready`, while preserving the G9-G11 gate count.
   - Evidence discovery only treats JSON with `plan_type=amara_local.operation_plan` plus R3 adjuncts as planner evidence, and JSON with `evidence_type=amara_local.context_evidence` as context evidence; unrelated JSON under `outputs/` is ignored.
   - Pack construction de-duplicates backend inventory, planner evidence, and context evidence paths before reading artifacts.
   - Adds a `## R3 Planner Evidence` markdown section above raw evidence JSON.
@@ -90,6 +90,7 @@ This slice advances PRD-v2 R3 by turning G9-G11 into a repeatable local readines
   - any planner skill pack lacks template candidates
   - any planner skill pack lacks backend capability mapping
   - any planner context ref names a source without supplied ContextEvidence
+  - any planner context ref declares an `evidence_path` that is not supplied in the readiness pack
   - any planner context ref reports `status=blocked`
   - any context evidence source reports `operation_plan_dependency=true`
   - any context evidence source reports `execute_path=true`
@@ -98,13 +99,13 @@ This slice advances PRD-v2 R3 by turning G9-G11 into a repeatable local readines
 ## Verification
 
 - `python -m pytest src/amara_local/tests/test_v2_readiness_pack.py src/amara_local/tests/test_cli.py -q`
-  - Result: 86 passed
+  - Result: 88 passed
 - `python -m pytest src/amara_local/tests/test_backend_inventory.py src/amara_local/tests/test_backend_router.py src/amara_local/tests/test_v2_readiness_pack.py src/amara_local/tests/test_cli.py -q`
-  - Result: 100 passed
+  - Result: 102 passed
 - `python -m pytest src/amara_local/tests -q`
-  - Result: 242 passed
+  - Result: 244 passed
 - `python -m pytest -q`
-  - Result: 242 passed
+  - Result: 244 passed
 
 ## Generated Local Pack
 
