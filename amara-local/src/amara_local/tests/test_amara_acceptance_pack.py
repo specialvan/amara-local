@@ -7,19 +7,24 @@ from amara_local.acceptance import (
 )
 
 
-def write_plan_with_technique_provenance(path):
+def write_plan_with_technique_provenance(
+    path,
+    *,
+    card_id="tutorial/ink",
+    technique_ref="fx.ink_burst@tutorial_03#00:12:40",
+):
     path.write_text(
         json.dumps(
             {
                 "plan_type": "amara_local.operation_plan",
-                "technique_refs": ["fx.ink_burst@tutorial_03#00:12:40"],
+                "technique_refs": [technique_ref],
                 "skill_packs": [
                     {
-                        "card_id": "tutorial/ink",
-                        "technique_ref": "fx.ink_burst@tutorial_03#00:12:40",
+                        "card_id": card_id,
+                        "technique_ref": technique_ref,
                         "provenance": {
                             "kind": "study.technique_card",
-                            "card_id": "tutorial/ink",
+                            "card_id": card_id,
                             "source": {
                                 "path": "tutorials/ink.mp4",
                                 "kind": "video",
@@ -1326,6 +1331,28 @@ def test_discover_acceptance_evidence_prefers_valid_gate_json_outputs(tmp_path):
     assert discovered["kb_query_path"] == valid_kb_path
     assert discovered["seed_comparison_path"] == valid_seed_path
     assert discovered["safety_checklist_path"] == valid_safety_path
+
+
+def test_discover_acceptance_evidence_pairs_kb_query_with_plan_provenance(
+    tmp_path,
+):
+    output_root = tmp_path / "amara-live-g5"
+    stale_kb_path = output_root / "00_kb_query_stale.json"
+    plan_path = output_root / "01_plan_with_technique_provenance.json"
+    matching_kb_path = output_root / "99_kb_query_live.json"
+    output_root.mkdir()
+    stale_kb_path.write_text('[{"card_id":"tutorial/old"}]', encoding="utf-8")
+    write_plan_with_technique_provenance(
+        plan_path,
+        card_id="tutorial/ink",
+        technique_ref="fx.ink_burst@tutorial_03#00:12:40",
+    )
+    matching_kb_path.write_text('[{"card_id":"tutorial/ink"}]', encoding="utf-8")
+
+    discovered = discover_acceptance_evidence(output_root)
+
+    assert discovered["kb_query_path"] == matching_kb_path
+    assert discovered["plan_path"] == plan_path
 
 
 def test_discover_acceptance_evidence_prefers_execute_manifest_with_existing_screenshots(

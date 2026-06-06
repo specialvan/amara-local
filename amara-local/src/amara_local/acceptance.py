@@ -262,7 +262,7 @@ def discover_acceptance_evidence(
     manifest_path = _first_v1_manifest(root)
     json_paths = sorted(root.rglob("*.json"))
     reports = sorted(root.rglob("report.json"))
-    plan_path = _v1_plan_path(root, manifest_path, json_paths)
+    kb_query_path, plan_path = _v1_kb_plan_paths(root, manifest_path, json_paths)
     return {
         "manifest_path": manifest_path,
         "screenshot_paths": _v1_screenshot_paths(root, manifest_path),
@@ -272,11 +272,7 @@ def discover_acceptance_evidence(
             ["retrieval"],
             _retrieval_demo_passed,
         ),
-        "kb_query_path": _first_valid_named_json(
-            json_paths,
-            ["kb_query", "kb-query"],
-            _kb_query_passed,
-        ),
+        "kb_query_path": kb_query_path,
         "plan_path": plan_path,
         "dry_run_report_path": _first_matching_report(
             reports,
@@ -321,10 +317,63 @@ def _v1_manifest_rank(path: Path, root: Path) -> tuple[int, int, int]:
     return (execute_score, blocker_free_score, screenshot_score)
 
 
-def _v1_plan_path(
+def _v1_kb_plan_paths(
     root: Path,
     manifest_path: Path | None,
     json_paths: list[Path],
+) -> tuple[Path | None, Path | None]:
+    kb_paths = _valid_named_json_paths(
+        json_paths,
+        ["kb_query", "kb-query"],
+        _kb_query_passed,
+    )
+    plan_paths = _v1_plan_candidates(root, manifest_path, json_paths)
+    for plan_path in plan_paths:
+        plan_evidence = _path_evidence(plan_path)
+        for kb_path in kb_paths:
+            if _knowledge_card_link_passed(_path_evidence(kb_path), plan_evidence):
+                return kb_path, plan_path
+
+    return (
+        _first_valid_named_json(json_paths, ["kb_query", "kb-query"], _kb_query_passed),
+        plan_paths[0] if plan_paths else _first_v1_plan_match(root, manifest_path, json_paths),
+    )
+
+
+def _v1_plan_candidates(
+    root: Path,
+    manifest_path: Path | None,
+    json_paths: list[Path],
+) -> list[Path]:
+    candidates: list[Path] = []
+    manifest_plan_path = _first_v1_manifest_plan_match(root, manifest_path)
+    if manifest_plan_path is not None:
+        candidates.append(manifest_plan_path)
+    candidates.extend(
+        _valid_named_json_paths(
+            json_paths,
+            ["plan"],
+            _plan_technique_provenance_passed,
+        )
+    )
+    return _dedupe_paths(candidates)
+
+
+def _first_v1_plan_match(
+    root: Path,
+    manifest_path: Path | None,
+    json_paths: list[Path],
+) -> Path | None:
+    return _first_v1_manifest_plan_match(root, manifest_path) or _first_valid_named_json(
+        json_paths,
+        ["plan"],
+        _plan_technique_provenance_passed,
+    )
+
+
+def _first_v1_manifest_plan_match(
+    root: Path,
+    manifest_path: Path | None,
 ) -> Path | None:
     if manifest_path is not None:
         payload = _load_json(manifest_path)
@@ -340,11 +389,7 @@ def _v1_plan_path(
                     _path_evidence(plan_path)
                 ):
                     return plan_path
-    return _first_valid_named_json(
-        json_paths,
-        ["plan"],
-        _plan_technique_provenance_passed,
-    )
+    return None
 
 
 def _v1_screenshot_paths(root: Path, manifest_path: Path | None) -> list[Path]:
@@ -400,6 +445,19 @@ def _first_valid_named_json(
         ):
             return path
     return first_match
+
+
+def _valid_named_json_paths(
+    paths: list[Path],
+    tokens: list[str],
+    validator: Any,
+) -> list[Path]:
+    return [
+        path
+        for path in paths
+        if any(token in path.name.lower() for token in tokens)
+        and validator(_path_evidence(path))
+    ]
 
 
 def _resolve_v1_evidence_path(value: str, root: Path, base: Path) -> Path:
