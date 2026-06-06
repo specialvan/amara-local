@@ -4,14 +4,16 @@ from __future__ import annotations
 
 import base64
 import binascii
+import hashlib
 import json
 from dataclasses import asdict
 from pathlib import Path
 from typing import Any
 
+from amara_local.backends.types import ToolSafetyClass, classify_tool
 from amara_local.config import ACTOR_PREFIX
 from amara_local.manifest import RunManifest
-from amara_local.safety import assert_plan_safe
+from amara_local.safety import assert_not_protected, assert_plan_safe, assert_write_scope
 
 
 DELETE_ASSET_TOOL = "toolset_registry.toolsets.core.asset.AssetTools.delete"
@@ -25,6 +27,7 @@ def run_operation_plan(
     execute: bool = False,
     mcp_client: Any = None,
     screenshots: list[str] | None = None,
+    backend_preview: dict[str, Any] | None = None,
 ) -> dict[str, Any]:
     assert_plan_safe(plan)
 
@@ -41,6 +44,9 @@ def run_operation_plan(
     tool_calls: list[dict[str, Any]] = []
     blockers: list[str] = []
     blocker_path: Path | None = None
+    approval_request: dict[str, Any] | None = None
+    approval_request_path: Path | None = None
+    approval_request_markdown_path: Path | None = None
     captured_screenshots: list[str] = []
 
     if execute:
@@ -55,11 +61,26 @@ def run_operation_plan(
             )
             tool_calls.extend(operation_tool_calls)
         if blockers:
+            approval_request = _dangerous_tool_approval_request(
+                plan=plan,
+                trace_id=trace_id,
+                blockers=blockers,
+            )
+            if approval_request is not None:
+                approval_request_path = _write_approval_request_json(
+                    trace_dir=trace_dir,
+                    approval_request=approval_request,
+                )
+                approval_request_markdown_path = _write_approval_request_markdown(
+                    trace_dir=trace_dir,
+                    approval_request=approval_request,
+                )
             blocker_path = _write_blocker_report(
                 root=root,
                 trace_id=trace_id,
                 blockers=blockers,
                 tool_calls=tool_calls,
+                approval_request_path=approval_request_path,
             )
 
     manifest = RunManifest(
@@ -90,6 +111,14 @@ def run_operation_plan(
         "blockers": blockers,
         "manifest": asdict(manifest),
     }
+    if backend_preview is not None:
+        report["backend_preview"] = backend_preview
+    if approval_request is not None:
+        report["approval_request"] = approval_request
+        report["approval_request_path"] = str(approval_request_path)
+        report["approval_request_markdown_path"] = str(
+            approval_request_markdown_path
+        )
     _write_json(report_path, report)
     return report
 
@@ -132,11 +161,32 @@ def _preflight_execute_blockers(
         blockers.append("MCP client is required for execute")
 
     for operation in plan.get("operations") or []:
-        if not operation.get("tool") or not isinstance(
-            operation.get("arguments"), dict
+        tool = operation.get("tool")
+        arguments = operation.get("arguments")
+        operation_name = operation.get("kind", "<unknown>")
+        if not tool or not isinstance(arguments, dict):
+            blockers.append(
+                f"Operation '{operation_name}' has no MCP tool binding"
+            )
+            continue
+
+        safety_class = classify_tool(str(tool))
+        if safety_class == ToolSafetyClass.UNKNOWN:
+            blockers.append(
+                f"Operation '{operation_name}' uses unknown safety class for tool "
+                f"'{tool}'"
+            )
+        elif safety_class == ToolSafetyClass.ESCAPE_HATCH:
+            blockers.append(
+                f"Operation '{operation_name}' uses escape_hatch tool '{tool}' "
+                "and cannot execute automatically"
+            )
+        elif safety_class == ToolSafetyClass.DESTRUCTIVE and not (
+            _is_controlled_rollback_delete(plan, operation)
         ):
             blockers.append(
-                f"Operation '{operation.get('kind', '<unknown>')}' has no MCP tool binding"
+                f"Operation '{operation_name}' uses destructive tool '{tool}' "
+                "and cannot execute automatically"
             )
     return blockers
 
@@ -157,6 +207,124 @@ def _delete_draft_actor_operation(actor_ref: str) -> dict[str, Any]:
         "arguments": {"actor": {"refPath": actor_ref}},
         "actor_ref": actor_ref,
     }
+
+
+def _is_controlled_rollback_delete(
+    plan: dict[str, Any],
+    operation: dict[str, Any],
+) -> bool:
+    if plan.get("plan_type") != "amara_local.rollback_plan":
+        return False
+
+    if operation.get("kind") == "delete_draft_asset":
+        write_path = operation.get("write_path")
+        if not isinstance(write_path, str):
+            return False
+        try:
+            assert_not_protected(write_path)
+            assert_write_scope(write_path)
+        except ValueError:
+            return False
+        return True
+
+    if operation.get("kind") == "delete_draft_actor":
+        actor_ref = _actor_ref_path(operation.get("actor_ref"))
+        return bool(actor_ref and _is_draft_actor_ref(actor_ref))
+
+    return False
+
+
+def _dangerous_tool_approval_request(
+    *,
+    plan: dict[str, Any],
+    trace_id: str,
+    blockers: list[str],
+) -> dict[str, Any] | None:
+    blocked_operations = _dangerous_blocked_operations(plan)
+    if not blocked_operations:
+        return None
+
+    plan_hash = _stable_hash(plan)
+    signable_payload = {
+        "trace_id": trace_id,
+        "shot_id": str(plan.get("shot_id", "")),
+        "plan_hash": plan_hash,
+        "blocked_operations": blocked_operations,
+        "blockers": blockers,
+    }
+    signable_payload_hash = _stable_hash(signable_payload)
+    request_suffix = signable_payload_hash.removeprefix("sha256:")[:12]
+    return {
+        "request_type": "amara_local.dangerous_tool_approval_request",
+        "request_id": f"dangerous-tool:{trace_id}:{request_suffix}",
+        "trace_id": trace_id,
+        "shot_id": str(plan.get("shot_id", "")),
+        "status": "pending_human_review",
+        "execution_policy": "automatic_execute_blocked",
+        "plan_hash": plan_hash,
+        "blocked_operations": blocked_operations,
+        "blockers": list(blockers),
+        "required_review": _dedupe_strings(
+            [
+                *list(plan.get("requires_human_review") or []),
+                "dangerous_tool_approval",
+            ]
+        ),
+        "signature": {
+            "status": "unsigned",
+            "required_reviewer": "human_reviewer",
+            "signable_payload_hash": signable_payload_hash,
+        },
+    }
+
+
+def _dangerous_blocked_operations(plan: dict[str, Any]) -> list[dict[str, Any]]:
+    operations: list[dict[str, Any]] = []
+    for index, operation in enumerate(plan.get("operations") or []):
+        if not isinstance(operation, dict) or not operation.get("tool"):
+            continue
+        safety_class = classify_tool(str(operation["tool"]))
+        if safety_class == ToolSafetyClass.ESCAPE_HATCH:
+            operations.append(
+                _approval_operation(index, operation, safety_class)
+            )
+        elif safety_class == ToolSafetyClass.DESTRUCTIVE and not (
+            _is_controlled_rollback_delete(plan, operation)
+        ):
+            operations.append(
+                _approval_operation(index, operation, safety_class)
+            )
+    return operations
+
+
+def _approval_operation(
+    index: int,
+    operation: dict[str, Any],
+    safety_class: ToolSafetyClass,
+) -> dict[str, Any]:
+    approval_operation = {
+        "index": index,
+        "kind": str(operation.get("kind", "<unknown>")),
+        "tool": str(operation["tool"]),
+        "safety_class": safety_class.value,
+        "arguments_hash": _stable_hash(operation.get("arguments") or {}),
+        "operation_hash": _stable_hash(operation),
+    }
+    for key in ("write_path", "actor_ref"):
+        if operation.get(key):
+            approval_operation[key] = str(operation[key])
+    return approval_operation
+
+
+def _stable_hash(payload: Any) -> str:
+    normalized = json.dumps(
+        payload,
+        ensure_ascii=False,
+        sort_keys=True,
+        separators=(",", ":"),
+    )
+    digest = hashlib.sha256(normalized.encode("utf-8")).hexdigest()
+    return f"sha256:{digest}"
 
 
 def _manifest_field(
@@ -377,6 +545,7 @@ def _write_blocker_report(
     trace_id: str,
     blockers: list[str],
     tool_calls: list[dict[str, Any]],
+    approval_request_path: Path | None = None,
 ) -> Path:
     blocker_dir = root / "blockers"
     blocker_dir.mkdir(parents=True, exist_ok=True)
@@ -393,8 +562,80 @@ def _write_blocker_report(
         "```",
         "",
     ]
+    if approval_request_path is not None:
+        lines.extend(
+            [
+                "## Approval Request",
+                "",
+                (
+                    "A dangerous-tool approval request was generated, but "
+                    "automatic execute remains blocked."
+                ),
+                "",
+                f"- {approval_request_path}",
+                "",
+            ]
+        )
     blocker_path.write_text("\n".join(lines), encoding="utf-8")
     return blocker_path
+
+
+def _write_approval_request_json(
+    *,
+    trace_dir: Path,
+    approval_request: dict[str, Any],
+) -> Path:
+    approval_path = trace_dir / "approval_request.json"
+    _write_json(approval_path, approval_request)
+    return approval_path
+
+
+def _write_approval_request_markdown(
+    *,
+    trace_dir: Path,
+    approval_request: dict[str, Any],
+) -> Path:
+    markdown_path = trace_dir / "approval_request.md"
+    lines = [
+        f"# Dangerous Tool Approval Request {approval_request['trace_id']}",
+        "",
+        "automatic execute remains blocked until a separate signed human review exists.",
+        "",
+        f"- Request ID: {approval_request['request_id']}",
+        f"- Status: {approval_request['status']}",
+        f"- Shot ID: {approval_request['shot_id']}",
+        f"- Plan hash: {approval_request['plan_hash']}",
+        (
+            "- Signable payload hash: "
+            f"{approval_request['signature']['signable_payload_hash']}"
+        ),
+        "",
+        "## Blocked Operations",
+        "",
+        "| Index | Kind | Safety | Tool | Arguments Hash |",
+        "| --- | --- | --- | --- | --- |",
+    ]
+    for operation in approval_request["blocked_operations"]:
+        lines.append(
+            "| {index} | {kind} | {safety} | {tool} | {arguments_hash} |".format(
+                index=operation["index"],
+                kind=operation["kind"],
+                safety=operation["safety_class"],
+                tool=operation["tool"],
+                arguments_hash=operation["arguments_hash"],
+            )
+        )
+    lines.extend(
+        [
+            "",
+            "## Blockers",
+            "",
+            *[f"- {blocker}" for blocker in approval_request["blockers"]],
+            "",
+        ]
+    )
+    markdown_path.write_text("\n".join(lines), encoding="utf-8")
+    return markdown_path
 
 
 def _status(execute: bool, blockers: list[str]) -> str:

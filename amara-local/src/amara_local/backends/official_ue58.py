@@ -9,10 +9,81 @@ import urllib.parse
 from typing import Any
 
 from amara_local.mcp_client import READ_ONLY_INVENTORY_TOOLSETS
+from amara_local.mcp_client import MCPClient
+from amara_local.backends.types import BackendCall, ToolSafetyClass, classify_tool
 
 
 BACKEND_ID = "official_ue58_mcp"
 SCHEMA_VERSION = "1.1"
+
+
+class OfficialUE58Backend:
+    """Official UE5.8 MCP backend adapter for canonical OperationPlan calls."""
+
+    backend_id = BACKEND_ID
+
+    def __init__(
+        self,
+        *,
+        mcp_url: str,
+        client_factory: Any = MCPClient,
+    ):
+        self.mcp_url = mcp_url
+        self._client_factory = client_factory
+        self._client: Any | None = None
+
+    def initialize(self) -> dict[str, Any]:
+        client = self._client_factory(self.mcp_url)
+        result = client.initialize()
+        client.send_initialized()
+        self._client = client
+        return {
+            "backend_id": self.backend_id,
+            "initialize_result": result,
+            "session_id": getattr(client, "session_id", None),
+        }
+
+    def inventory(self) -> dict[str, Any]:
+        return {
+            "backend_id": self.backend_id,
+            "mcp_url": self.mcp_url,
+        }
+
+    def classify(self, tool_name: str) -> ToolSafetyClass:
+        return classify_tool(tool_name)
+
+    def compile(self, operation: dict[str, Any]) -> list[BackendCall]:
+        tool = operation.get("tool")
+        arguments = operation.get("arguments")
+        if not isinstance(tool, str) or not tool:
+            raise ValueError("operation must include a backend tool")
+        if not isinstance(arguments, dict):
+            raise ValueError("operation arguments must be a dict")
+        return [BackendCall(tool=tool, arguments=arguments)]
+
+    def call(self, backend_call: BackendCall) -> dict[str, Any]:
+        if self._client is None:
+            raise RuntimeError("backend has not been initialized")
+        return self._client.call_tool(backend_call.tool, backend_call.arguments)
+
+    def load_recommended_toolsets(self) -> list[dict[str, Any]]:
+        if self._client is None:
+            raise RuntimeError("backend has not been initialized")
+        return self._client.load_recommended_toolsets()
+
+    def call_tool(
+        self,
+        tool: str,
+        arguments: dict[str, Any] | None = None,
+    ) -> dict[str, Any]:
+        calls = self.compile({"tool": tool, "arguments": arguments or {}})
+        return self.call(calls[0])
+
+    @property
+    def mcp_client(self) -> Any:
+        if self._client is None:
+            raise RuntimeError("backend has not been initialized")
+        return self._client
 
 
 def build_official_backend_inventory(
@@ -46,6 +117,8 @@ def build_official_backend_inventory(
         include_editor_image=include_editor_image,
     )
     tools = list(mcp_client.list_tools())
+    tool_safety_counts = _tool_safety_counts(tools)
+    escape_hatches = _escape_hatches_from_tools(tools)
 
     probe = {
         "backend_id": BACKEND_ID,
@@ -84,14 +157,13 @@ def build_official_backend_inventory(
             "categories": _tool_categories(tools),
             "raw_inventory_path": read_only_probe_path,
         },
-        "tool_safety_counts": {"unknown": len(tools)},
         "safety": {
-            "classifies_read_write": False,
+            "classifies_read_write": tool_safety_counts.get("unknown", 0) == 0,
             "supports_dry_run": False,
             "supports_rollback": False,
             "supports_write_scope_guard": False,
             "supports_source_control_status": False,
-            "escape_hatches": [],
+            "escape_hatches": escape_hatches,
         },
         "claimed_features": _feature_flags_from_tools(tools, read_only_inventory),
         "observed_features": _feature_flags_from_tools(tools, read_only_inventory),
@@ -124,6 +196,7 @@ def build_official_backend_inventory(
             "next_action": "Add safety classification and schema hash before treating tool inventory as execute evidence.",
         },
     }
+    inventory["tool_safety_counts"] = tool_safety_counts
     return inventory, probe
 
 
@@ -220,3 +293,37 @@ def _operation_mapping_from_tools(tools: list[dict[str, Any]]) -> list[dict[str,
                 }
             )
     return mappings
+
+
+def _tool_safety_counts(tools: list[dict[str, Any]]) -> dict[str, int]:
+    counts = {safety_class.value: 0 for safety_class in ToolSafetyClass}
+    for tool in tools:
+        tool_name = str(tool.get("name", ""))
+        counts[classify_tool(tool_name).value] += 1
+    return counts
+
+
+def _escape_hatches_from_tools(tools: list[dict[str, Any]]) -> list[str]:
+    hatches = {
+        _escape_hatch_label(str(tool.get("name", "")))
+        for tool in tools
+        if classify_tool(str(tool.get("name", ""))) == ToolSafetyClass.ESCAPE_HATCH
+    }
+    return sorted(hatch for hatch in hatches if hatch)
+
+
+def _escape_hatch_label(tool_name: str) -> str:
+    normalized = tool_name.lower()
+    if "execute_python" in normalized:
+        return "execute_python"
+    if "slateinspectortoolset" in normalized:
+        return "slate_ui_automation"
+    if "console" in normalized:
+        return "console"
+    if "filesystem" in normalized or "file_system" in normalized:
+        return "filesystem"
+    if "project_settings" in normalized:
+        return "project_settings"
+    if "raw_cpp" in normalized:
+        return "raw_cpp"
+    return "unknown"

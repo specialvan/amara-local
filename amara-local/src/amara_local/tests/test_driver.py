@@ -175,6 +175,137 @@ def test_run_operation_plan_execute_blocks_unbound_operations_before_writes(
     assert manifest.blockers == report["blockers"]
 
 
+def test_run_operation_plan_execute_blocks_escape_hatch_tools_before_loading(
+    tmp_path,
+):
+    client = FakeMCPClient()
+    plan = make_plan(
+        operations=[
+            {
+                "kind": "run_python",
+                "tool": "execute_python_code",
+                "arguments": {"code": "print('unsafe')"},
+            }
+        ]
+    )
+
+    report = run_operation_plan(
+        plan,
+        output_root=tmp_path,
+        trace_id="trace-escape-hatch",
+        execute=True,
+        mcp_client=client,
+    )
+
+    assert report["status"] == "blocked"
+    assert client.loaded_toolsets == []
+    assert client.calls == []
+    assert report["blockers"] == [
+        "Operation 'run_python' uses escape_hatch tool 'execute_python_code' "
+        "and cannot execute automatically"
+    ]
+    approval_path = tmp_path / "trace-escape-hatch" / "approval_request.json"
+    approval_markdown_path = (
+        tmp_path / "trace-escape-hatch" / "approval_request.md"
+    )
+    assert report["approval_request_path"] == str(approval_path)
+    assert report["approval_request_markdown_path"] == str(approval_markdown_path)
+    approval = read_json(approval_path)
+    assert report["approval_request"] == approval
+    assert approval["request_type"] == (
+        "amara_local.dangerous_tool_approval_request"
+    )
+    assert approval["trace_id"] == "trace-escape-hatch"
+    assert approval["status"] == "pending_human_review"
+    assert approval["execution_policy"] == "automatic_execute_blocked"
+    assert approval["signature"]["status"] == "unsigned"
+    assert approval["signature"]["signable_payload_hash"].startswith("sha256:")
+    assert approval["blocked_operations"] == [
+        {
+            "index": 0,
+            "kind": "run_python",
+            "tool": "execute_python_code",
+            "safety_class": "escape_hatch",
+            "arguments_hash": approval["blocked_operations"][0]["arguments_hash"],
+            "operation_hash": approval["blocked_operations"][0]["operation_hash"],
+        }
+    ]
+    assert approval["blocked_operations"][0]["arguments_hash"].startswith("sha256:")
+    assert approval_markdown_path.exists()
+    markdown = approval_markdown_path.read_text(encoding="utf-8")
+    assert "automatic execute remains blocked" in markdown
+    assert "execute_python_code" in markdown
+
+
+def test_run_operation_plan_execute_blocks_arbitrary_destructive_tools(
+    tmp_path,
+):
+    client = FakeMCPClient()
+    plan = make_plan(
+        operations=[
+            {
+                "kind": "delete_any_asset",
+                "tool": "toolset_registry.toolsets.core.asset.AssetTools.delete",
+                "arguments": {
+                    "path": "/Game/AI_Drafts/Sequences/LS_SHOT_AI_INK_IMPACT_001"
+                },
+                "write_path": "/Game/AI_Drafts/Sequences/LS_SHOT_AI_INK_IMPACT_001",
+            }
+        ]
+    )
+
+    report = run_operation_plan(
+        plan,
+        output_root=tmp_path,
+        trace_id="trace-destructive",
+        execute=True,
+        mcp_client=client,
+    )
+
+    assert report["status"] == "blocked"
+    assert client.loaded_toolsets == []
+    assert client.calls == []
+    assert report["blockers"] == [
+        "Operation 'delete_any_asset' uses destructive tool "
+        "'toolset_registry.toolsets.core.asset.AssetTools.delete' "
+        "and cannot execute automatically"
+    ]
+    approval = read_json(tmp_path / "trace-destructive" / "approval_request.json")
+    assert approval["blocked_operations"][0]["safety_class"] == "destructive"
+    assert approval["blocked_operations"][0]["tool"] == (
+        "toolset_registry.toolsets.core.asset.AssetTools.delete"
+    )
+
+
+def test_run_operation_plan_execute_blocks_unknown_backend_tools(tmp_path):
+    client = FakeMCPClient()
+    plan = make_plan(
+        operations=[
+            {
+                "kind": "custom_action",
+                "tool": "Plugin.CustomToolset.DoSomething",
+                "arguments": {},
+            }
+        ]
+    )
+
+    report = run_operation_plan(
+        plan,
+        output_root=tmp_path,
+        trace_id="trace-unknown-tool",
+        execute=True,
+        mcp_client=client,
+    )
+
+    assert report["status"] == "blocked"
+    assert client.loaded_toolsets == []
+    assert client.calls == []
+    assert report["blockers"] == [
+        "Operation 'custom_action' uses unknown safety class for tool "
+        "'Plugin.CustomToolset.DoSomething'"
+    ]
+
+
 def test_run_operation_plan_execute_records_mcp_failure_as_blocker(tmp_path):
     client = FakeMCPClient(failure=RuntimeError("connection reset"))
 
