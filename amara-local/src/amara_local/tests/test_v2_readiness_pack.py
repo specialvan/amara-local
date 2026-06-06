@@ -704,6 +704,46 @@ def test_build_v2_readiness_pack_requires_g11_approval_to_match_report_operation
     )
 
 
+def test_build_v2_readiness_pack_requires_g11_approval_blockers_to_match_report(
+    tmp_path,
+):
+    approval = dangerous_tool_approval_request()
+    approval["blockers"] = ["Different blocker text for the same dangerous operation"]
+    approval["signature"]["signable_payload_hash"] = stable_hash(
+        {
+            "trace_id": approval["trace_id"],
+            "shot_id": approval["shot_id"],
+            "plan_hash": approval["plan_hash"],
+            "blocked_operations": approval["blocked_operations"],
+            "blockers": approval["blockers"],
+        }
+    )
+
+    pack = build_v2_readiness_pack(
+        backend_inventory_paths=[
+            write_json(tmp_path / "inventory.json", official_inventory())
+        ],
+        backend_parity_report_path=write_json(
+            tmp_path / "parity.json",
+            official_parity_report(),
+        ),
+        escape_hatch_report_path=write_escape_hatch_report(
+            tmp_path / "escape-mismatched-approval-blockers.json",
+            escape_hatch_report(
+                approval_request=approval,
+                approval_request_path=str(tmp_path / "approval_request.json"),
+                approval_request_markdown_path=str(tmp_path / "approval_request.md"),
+            ),
+        ),
+    )
+
+    g11 = next(
+        gate for gate in pack["gates"] if gate["gate"] == "G11 Escape Hatch Control"
+    )
+    assert g11["status"] == "partial"
+    assert "approval request blockers do not match report blockers" in g11["gap"]
+
+
 def test_build_v2_readiness_pack_requires_g11_approval_request_audit(tmp_path):
     pack = build_v2_readiness_pack(
         backend_inventory_paths=[

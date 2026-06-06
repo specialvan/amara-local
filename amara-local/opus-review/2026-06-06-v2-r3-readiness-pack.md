@@ -87,6 +87,7 @@ This slice advances PRD-v2 R3 by turning G9-G11 into a repeatable local readines
   - `approval_request.execution_policy=automatic_execute_blocked`
   - at least one blocked operation with `safety_class=escape_hatch` or `destructive`
   - approval-request `blocked_operations` matching the report operations by index, kind, tool, safety class, argument hash, and operation hash
+  - approval-request `blockers` matching the report `blockers`
   - unsigned signature metadata with a `sha256:` signable payload hash
   - a signable payload hash recomputed from `trace_id`, `shot_id`, `plan_hash`, `blocked_operations`, and `blockers`
   - a non-empty `approval_request_path`
@@ -108,13 +109,13 @@ This slice advances PRD-v2 R3 by turning G9-G11 into a repeatable local readines
 ## Verification
 
 - `python -m pytest src/amara_local/tests/test_v2_readiness_pack.py src/amara_local/tests/test_cli.py -q`
-  - Result: 98 passed
+  - Result: 99 passed
 - `python -m pytest src/amara_local/tests/test_backend_inventory.py src/amara_local/tests/test_backend_router.py src/amara_local/tests/test_v2_readiness_pack.py src/amara_local/tests/test_cli.py -q`
-  - Result: 113 passed
+  - Result: 114 passed
 - `python -m pytest src/amara_local/tests -q`
-  - Result: 276 passed
+  - Result: 277 passed
 - `python -m pytest -q`
-  - Result: 454 passed
+  - Result: 455 passed
 
 ## Generated Local Pack
 

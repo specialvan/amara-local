@@ -2411,6 +2411,8 @@ def _v2_g11_escape_hatch_gate(report_evidence: dict[str, Any]) -> dict[str, str]
             gaps.append(
                 "approval request blocked operations do not match report operations"
             )
+        if not _g11_approval_blockers_match_report(report):
+            gaps.append("approval request blockers do not match report blockers")
         gaps.extend(_g11_approval_request_artifact_gaps(report, report_evidence))
 
     passed = not gaps
@@ -2519,6 +2521,15 @@ def _g11_approval_operations_match_report(report: dict[str, Any]) -> bool:
     expected = _g11_expected_blocked_operations(report.get("operations"))
     actual = approval.get("blocked_operations")
     return isinstance(actual, list) and actual == expected and bool(expected)
+
+
+def _g11_approval_blockers_match_report(report: dict[str, Any]) -> bool:
+    approval = report.get("approval_request")
+    if not isinstance(approval, dict):
+        return False
+    report_blockers = report.get("blockers")
+    approval_blockers = approval.get("blockers")
+    return isinstance(report_blockers, list) and approval_blockers == report_blockers
 
 
 def _g11_expected_blocked_operations(operations: Any) -> list[dict[str, Any]]:
