@@ -68,3 +68,27 @@ def test_documented_output_hash_check_rejects_stale_hash(tmp_path: Path) -> None
             [{"report": "report.json", "references": {"README.md": 1}}],
             root=tmp_path,
         )
+
+
+def test_documented_sha256_registry_accepts_registered_hash(tmp_path: Path) -> None:
+    digest = hashlib.sha256(b"registered").hexdigest()
+    (tmp_path / "evidence.latest.json").write_text(
+        json.dumps({"outputs": {"files": [{"sha256": digest}]}}),
+        encoding="utf-8",
+    )
+    (tmp_path / "README.md").write_text(f"documented {digest}\n", encoding="utf-8")
+
+    validator.check_documented_sha256_values_are_registered(root=tmp_path)
+
+
+def test_documented_sha256_registry_rejects_unregistered_hash(tmp_path: Path) -> None:
+    registered = hashlib.sha256(b"registered").hexdigest()
+    stale = hashlib.sha256(b"stale").hexdigest()
+    (tmp_path / "evidence.latest.json").write_text(
+        json.dumps({"outputs": {"files": [{"sha256": registered}]}}),
+        encoding="utf-8",
+    )
+    (tmp_path / "README.md").write_text(f"documented {stale}\n", encoding="utf-8")
+
+    with pytest.raises(SystemExit, match="unregistered SHA-256"):
+        validator.check_documented_sha256_values_are_registered(root=tmp_path)

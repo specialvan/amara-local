@@ -191,6 +191,7 @@ COVERAGE_PATTERNS = {
 
 PLACEHOLDER_PATTERN = re.compile(r"TBD|TODO|FIXME|<placeholder>|搜索关键词|N/A")
 SOURCE_ID_PATTERN = re.compile(r"^\| ([A-Z0-9][A-Z0-9-]+) \|")
+SHA256_PATTERN = re.compile(r"\b[a-f0-9]{64}\b")
 
 DOCUMENTED_OUTPUT_HASH_REQUIREMENTS = [
     {
@@ -291,6 +292,39 @@ def check_documented_output_hashes(
                     f"{actual_count} < {minimum_count}"
                 )
     print(f"DOCUMENTED OUTPUT HASHES OK count={len(requirements)}")
+
+
+def collect_registered_sha256_values(root: Path = ROOT) -> set[str]:
+    registered: set[str] = set()
+
+    def visit(value: object) -> None:
+        if isinstance(value, dict):
+            for key, item in value.items():
+                if key == "sha256" and isinstance(item, str) and SHA256_PATTERN.fullmatch(item):
+                    registered.add(item)
+                else:
+                    visit(item)
+        elif isinstance(value, list):
+            for item in value:
+                visit(item)
+
+    for path in root.rglob("*.json"):
+        visit(json.loads(path.read_text(encoding="utf-8")))
+    return registered
+
+
+def check_documented_sha256_values_are_registered(root: Path = ROOT) -> None:
+    registered = collect_registered_sha256_values(root)
+    offenders: list[str] = []
+    for path in root.rglob("*.md"):
+        text = path.read_text(encoding="utf-8")
+        for match in SHA256_PATTERN.finditer(text):
+            value = match.group(0)
+            if value not in registered:
+                offenders.append(f"{path.relative_to(root)}:{value}")
+    if offenders:
+        fail("unregistered SHA-256 values found in docs:\n" + "\n".join(offenders))
+    print(f"DOCUMENTED SHA-256 REGISTRY OK count={len(registered)}")
 
 
 def check_required_files() -> None:
@@ -1268,6 +1302,7 @@ def main() -> int:
     check_claim_evidence_ids(ids)
     check_candidate_source_ids(ids)
     check_documented_output_hashes()
+    check_documented_sha256_values_are_registered()
     check_coverage()
     check_placeholders()
     print("TOON PACKAGE VALID")
