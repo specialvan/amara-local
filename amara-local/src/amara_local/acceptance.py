@@ -597,7 +597,7 @@ def _gates(
             "gap": (
                 ""
                 if retrieval_passed
-                else "retrieval demo evidence did not include asset results with reasons"
+                else "retrieval demo evidence did not include visual asset results"
                 if retrieval_exists
                 else "retrieval demo output is required"
             ),
@@ -783,10 +783,45 @@ def _retrieval_demo_passed(evidence: dict[str, Any]) -> bool:
         return False
 
     return any(
-        isinstance(item, dict)
-        and _item_has_any_field(item, {"asset_path", "path", "name"})
-        and _item_has_any_field(item, {"reason", "rationale", "recommendation_reason"})
+        isinstance(item, dict) and _retrieval_item_passed(item)
         for item in payload
+    )
+
+
+def _retrieval_item_passed(item: dict[str, Any]) -> bool:
+    return (
+        _item_has_any_field(item, {"asset_path", "path", "name"})
+        and _retrieval_item_has_visual_reason(item)
+        and _retrieval_item_has_visual_score(item)
+        and _retrieval_item_has_thumbnail(item)
+        and _retrieval_item_has_bounds(item)
+    )
+
+
+def _retrieval_item_has_visual_reason(item: dict[str, Any]) -> bool:
+    for field in ("reason", "rationale", "recommendation_reason"):
+        reason = str(item.get(field) or "").strip().lower()
+        if reason and ("visual" in reason or "视觉" in reason):
+            return True
+    return False
+
+
+def _retrieval_item_has_visual_score(item: dict[str, Any]) -> bool:
+    score_breakdown = item.get("score_breakdown")
+    if not isinstance(score_breakdown, dict):
+        return False
+    return bool(_string_list(score_breakdown.get("visual")))
+
+
+def _retrieval_item_has_thumbnail(item: dict[str, Any]) -> bool:
+    return bool(str(item.get("thumbnail_path") or "").strip())
+
+
+def _retrieval_item_has_bounds(item: dict[str, Any]) -> bool:
+    bounds = item.get("bounds")
+    return (
+        (isinstance(bounds, dict) and bool(bounds))
+        or (isinstance(bounds, list) and len(bounds) > 0)
     )
 
 

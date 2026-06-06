@@ -1092,6 +1092,13 @@ def test_acceptance_pack_command_accepts_dry_run_report_for_g2(tmp_path, capsys)
                 {
                     "asset_path": "/Game/Props/SM_Chair",
                     "reason": "visual signal matched old, wooden, chair",
+                    "score_breakdown": {
+                        "manual": [],
+                        "visual": ["old", "wooden", "chair"],
+                        "text": [],
+                    },
+                    "thumbnail_path": "thumbs/chair.png",
+                    "bounds": {"x": 80, "y": 80, "z": 120},
                 }
             ]
         ),
@@ -1224,6 +1231,11 @@ def test_acceptance_pack_can_discover_v1_evidence_root(
                 {
                     "asset_path": "/Game/Props/SM_Chair",
                     "reason": "visual signal matched old, wooden, chair",
+                    "score_breakdown": {
+                        "manual": [],
+                        "visual": ["old", "wooden", "chair"],
+                        "text": [],
+                    },
                     "thumbnail_path": "thumbs/chair.png",
                     "bounds": {"x": 80, "y": 80, "z": 120},
                 }

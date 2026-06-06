@@ -38,7 +38,7 @@ Scope: `amara-local` V1 G1-G8 closure evidence after live UE5.8 MCP execute.
 - When several retrieval, KB, or seed comparison JSON files are present, discovery prefers the first file that already satisfies the matching gate validator, preventing stale invalid JSON from shadowing current valid evidence.
 - G2 evidence now requires a valid dry-run report (`status=dry_run`, `execute=false`, non-empty planned writes and operations) plus a readable blocker-free execute-mode manifest and at least one existing screenshot referenced by that manifest.
 - G5 live readiness still requires a readable blocker-free execute-mode manifest plus screenshot evidence; a preview-mode/malformed manifest, an execute manifest with blockers, or an execute manifest without screenshot evidence is `not_passed` and keeps the pack `not_ready`.
-- G3 retrieval now requires the retrieval demo JSON to include at least one asset result with a non-empty recommendation reason/rationale; an empty, bare-asset, or malformed file is `not_passed` and keeps the pack `not_ready`.
+- G3 retrieval now requires the retrieval demo JSON to include at least one visual asset result: non-empty asset id/path/name, a visual recommendation reason/rationale, non-empty `score_breakdown.visual`, `thumbnail_path`, and `bounds`. Text-only, bare-asset, thumbnail-free, bounds-free, or malformed files are `not_passed` and keep the pack `not_ready`.
 - G4 knowledge now requires the KB query JSON to include at least one technique-card reference and the plan JSON to include technique provenance (`technique_refs` / `skill_packs` with source-style refs); missing or malformed evidence keeps the pack `not_ready`.
 - G6 quality now parses the evidence content: pytest evidence must show passed tests with no failed/error counts, coverage evidence must include a percentage at or above 80%, and `amara_local.v1_safety_checklist` JSON must pass write-scope, protected-asset, dry-run-default, local-embedding, no-hardcoded-secret, and no-external-egress checks.
 - G7 reproducibility now requires structured `amara_local.v1_seed_comparison` evidence: `status=passed`, at least two runs, true `matching.operation_plan` / `matching.placements`, and identical operation-plan and placement hashes across all runs. Bare `{"status":"passed"}` JSON or hash drift is `not_passed` and keeps the pack `not_ready`.
@@ -68,11 +68,11 @@ Result: process exit code `0`, `overall_status=ready`, all G1-G8 gates passed, a
 Verification:
 
 - `python -m pytest src\amara_local\tests\test_amara_acceptance_pack.py src\amara_local\tests\test_cli.py -q`
-  - Result: `85 passed`
+  - Result: `87 passed`
 - `python -m pytest src\amara_local\tests -q`
-  - Result: `258 passed`
+  - Result: `260 passed`
 - `python -m pytest -q`
-  - Result: `258 passed`
+  - Result: `260 passed`
 
 ## Live Execute Summary
 
