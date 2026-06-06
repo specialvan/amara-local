@@ -104,14 +104,13 @@ def _scan_ue_project_manifest(project_dir: Path, *, limit: int = 200) -> dict[st
 
 
 def _source_rule_files(project_dir: Path, *, limit: int | None) -> list[str]:
-    source_dir = project_dir / "Source"
-    if not source_dir.exists():
-        return []
     files = [
         path.relative_to(project_dir).as_posix()
+        for source_dir in _ue_source_roots(project_dir)
         for path in sorted(item for item in source_dir.rglob("*.cs") if item.is_file())
         if path.name.endswith((".Build.cs", ".Target.cs"))
     ]
+    files = sorted(_dedupe_strings(files))
     return files[:limit] if limit is not None else files
 
 
@@ -149,16 +148,30 @@ def _summarize_target_rule(relative_file: str, text: str) -> dict[str, object]:
 
 
 def _source_code_files(project_dir: Path, *, limit: int | None) -> list[str]:
-    source_dir = project_dir / "Source"
-    if not source_dir.exists():
-        return []
     suffixes = {".cpp", ".cc", ".cxx", ".h", ".hpp", ".inl"}
     files = [
         path.relative_to(project_dir).as_posix()
+        for source_dir in _ue_source_roots(project_dir)
         for path in sorted(item for item in source_dir.rglob("*") if item.is_file())
         if path.suffix.lower() in suffixes
     ]
+    files = sorted(_dedupe_strings(files))
     return files[:limit] if limit is not None else files
+
+
+def _ue_source_roots(project_dir: Path) -> list[Path]:
+    roots: list[Path] = []
+    project_source = project_dir / "Source"
+    if project_source.exists():
+        roots.append(project_source)
+    plugins_dir = project_dir / "Plugins"
+    if plugins_dir.exists():
+        roots.extend(
+            path
+            for path in sorted(plugins_dir.rglob("Source"))
+            if path.is_dir()
+        )
+    return roots
 
 
 def _summarize_source_code_files(project_dir: Path, source_code_files: list[str]) -> list[dict[str, object]]:

@@ -263,6 +263,108 @@ def test_lightweight_uproject_parser_summarizes_unreal_cpp_source_files(tmp_path
     ]
 
 
+def test_lightweight_uproject_parser_scans_plugin_source_rule_files(tmp_path):
+    project_file = tmp_path / "PluginSourceProject.uproject"
+    project_file.write_text('{"FileVersion": 3}', encoding="utf-8")
+    plugin_source = tmp_path / "Plugins" / "FXTools" / "Source" / "FXToolsRuntime"
+    plugin_source.mkdir(parents=True)
+    (plugin_source / "FXToolsRuntime.Build.cs").write_text(
+        "\n".join(
+            [
+                "using UnrealBuildTool;",
+                "public class FXToolsRuntime : ModuleRules",
+                "{",
+                "  public FXToolsRuntime(ReadOnlyTargetRules Target) : base(Target)",
+                "  {",
+                '    PublicDependencyModuleNames.AddRange(new string[] { "Core", "Niagara" });',
+                '    PrivateDependencyModuleNames.Add("RenderCore");',
+                "  }",
+                "}",
+            ]
+        ),
+        encoding="utf-8",
+    )
+    (tmp_path / "Plugins" / "FXTools" / "Source" / "FXToolsEditor.Target.cs").write_text(
+        "\n".join(
+            [
+                "using UnrealBuildTool;",
+                "public class FXToolsEditorTarget : TargetRules",
+                "{",
+                "  public FXToolsEditorTarget(TargetInfo Target) : base(Target)",
+                "  {",
+                "    Type = TargetType.Editor;",
+                '    ExtraModuleNames.AddRange(new string[] { "FXToolsRuntime" });',
+                "  }",
+                "}",
+            ]
+        ),
+        encoding="utf-8",
+    )
+
+    result = inspect_project_file(project_file)
+
+    assert result.metadata["source_rule_files"] == [
+        "Plugins/FXTools/Source/FXToolsEditor.Target.cs",
+        "Plugins/FXTools/Source/FXToolsRuntime/FXToolsRuntime.Build.cs",
+    ]
+    assert result.metadata["source_rule_details"] == [
+        {
+            "relative_path": "Plugins/FXTools/Source/FXToolsEditor.Target.cs",
+            "rule_type": "target",
+            "target_name": "FXToolsEditorTarget",
+            "target_type": "Editor",
+            "extra_modules": ["FXToolsRuntime"],
+        },
+        {
+            "relative_path": "Plugins/FXTools/Source/FXToolsRuntime/FXToolsRuntime.Build.cs",
+            "rule_type": "module",
+            "module_name": "FXToolsRuntime",
+            "public_dependencies": ["Core", "Niagara"],
+            "private_dependencies": ["RenderCore"],
+            "dynamic_dependencies": [],
+        },
+    ]
+
+
+def test_lightweight_uproject_parser_scans_plugin_cpp_source_files(tmp_path):
+    project_file = tmp_path / "PluginCppProject.uproject"
+    project_file.write_text('{"FileVersion": 3}', encoding="utf-8")
+    plugin_source = tmp_path / "Plugins" / "FXTools" / "Source" / "FXToolsRuntime" / "Private"
+    plugin_source.mkdir(parents=True)
+    (plugin_source / "FXImpactLibrary.cpp").write_text(
+        "\n".join(
+            [
+                '#include "NiagaraComponent.h"',
+                "void UFXImpactLibrary::Apply(UNiagaraComponent* NiagaraComp)",
+                "{",
+                '  NiagaraComp->SetNiagaraVariableFloat(TEXT("User.ImpactScale"), 3.0f);',
+                '  ConstructorHelpers::FObjectFinder<UStaticMesh> Mesh(TEXT("/Game/Props/SM_ImpactProxy.SM_ImpactProxy"));',
+                "}",
+            ]
+        ),
+        encoding="utf-8",
+    )
+
+    result = inspect_project_file(project_file)
+
+    assert result.metadata["source_code_files"] == [
+        "Plugins/FXTools/Source/FXToolsRuntime/Private/FXImpactLibrary.cpp"
+    ]
+    assert result.metadata["source_code_details"] == [
+        {
+            "relative_path": "Plugins/FXTools/Source/FXToolsRuntime/Private/FXImpactLibrary.cpp",
+            "api_mentions": [
+                "UNiagaraComponent",
+                "UStaticMesh",
+            ],
+            "asset_references": ["/Game/Props/SM_ImpactProxy.SM_ImpactProxy"],
+            "parameter_signals": [
+                {"api": "SetNiagaraVariableFloat", "name": "User.ImpactScale", "value": "3.0f"},
+            ],
+        }
+    ]
+
+
 def test_lightweight_uproject_parser_summarizes_unreal_cpp_parameter_signals(tmp_path):
     project_file = tmp_path / "ParameterProject.uproject"
     project_file.write_text('{"FileVersion": 3}', encoding="utf-8")

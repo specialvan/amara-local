@@ -136,7 +136,7 @@ blocker 证据：
 | `E:\panbaidu\RedefineFX LiquiGen工程` | 7 个工程 zip | 已轻量处理完成 |
 | `E:\panbaidu\月神三彩世界` | 攻击动效视频 + 工程包 | 只处理工程包/文本证据，视频待授权 |
 | `E:\panbaidu\韩国方舟第九期` | 视频 + 工程 + PDF/字幕线索 | PDF 文本层已处理，视频待授权 |
-| `G:\LiquiGen实时流体&UE5` | UE 工程/视频 | `.uproject` 轻量解析已验证，视频待授权 |
+| `G:\LiquiGen实时流体&UE5` | UE 工程/视频 | `.uproject` 轻量解析已验证；已覆盖工程根与插件 `Plugins/**/Source` 的规则/源码文本信号，视频待授权 |
 | `E:\panbaidu\Houdini more特效第五期` | Houdini 视频目录 | duplicate layout 已记录，视频待授权 |
 | `E:\panbaidu\小行星资产` | tif/obj/fbx asset pack | 已编目为 amara_local 共享资产目录 |
 
@@ -197,7 +197,7 @@ python -m study.cli video batch-acceptance-pack --summary <process_summary.json>
 无需用户授权即可继续的工作：
 
 - 继续轻量扩大 Moon / Ark / G 盘工程包 coverage。
-- 提高 `.uproject` 本地轻量解析的 asset type / plugin / config evidence 质量。
+- 继续提高 `.uproject` 本地轻量解析的 asset registry 替代证据、config 关联与真实工程 coverage；插件 `Plugins/**/Source` 规则/源码文本扫描已补齐，仍不执行 C#、UE 或资产二进制读取。
 - 继续清理 Opus P1/P2 代码质量项，例如更清晰区分 Houdini best-effort confidence 与 hython availability。
 - 如需扩大 Houdini 轻量路径，可复跑真实 `.hip/.hiplc/.hda` archive evidence，让新 gzip best-effort 字段进入 blocker/inspection 输出。
 
