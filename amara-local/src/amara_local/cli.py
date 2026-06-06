@@ -181,6 +181,7 @@ def _build_parser() -> argparse.ArgumentParser:
     acceptance_pack_parser.add_argument("--plan", default="")
     acceptance_pack_parser.add_argument("--dry-run-report", default="")
     acceptance_pack_parser.add_argument("--seed-comparison", default="")
+    acceptance_pack_parser.add_argument("--safety-checklist", default="")
     acceptance_pack_parser.add_argument("--live-execution", action="store_true")
     acceptance_pack_parser.add_argument("--summary-output", default="")
     acceptance_pack_parser.add_argument("--fail-on-not-ready", action="store_true")
@@ -433,6 +434,9 @@ def _acceptance_pack(args: argparse.Namespace) -> dict[str, Any]:
         seed_comparison_path=(
             args.seed_comparison or discovered.get("seed_comparison_path")
         ),
+        safety_checklist_path=(
+            args.safety_checklist or discovered.get("safety_checklist_path")
+        ),
         live_execution=args.live_execution,
     )
     output_path = write_acceptance_pack(pack, Path(args.output))
@@ -474,6 +478,9 @@ def _acceptance_discovered_evidence_summary(discovered: dict[str, Any]) -> dict[
             discovered.get("dry_run_report_path")
         ),
         "seed_comparison_path": _optional_path(discovered.get("seed_comparison_path")),
+        "safety_checklist_path": _optional_path(
+            discovered.get("safety_checklist_path")
+        ),
     }
 
 

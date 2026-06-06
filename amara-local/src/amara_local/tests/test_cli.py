@@ -280,6 +280,26 @@ def write_structured_blocker_report(path, *, error="connection reset"):
     )
 
 
+def write_safety_checklist_passed(path):
+    path.write_text(
+        json.dumps(
+            {
+                "evidence_type": "amara_local.v1_safety_checklist",
+                "status": "passed",
+                "checks": {
+                    "write_scope_assertions": True,
+                    "protected_asset_guard": True,
+                    "dry_run_default": True,
+                    "local_embedding_default": True,
+                    "no_hardcoded_secrets": True,
+                    "local_mode_no_external_egress": True,
+                },
+            }
+        ),
+        encoding="utf-8",
+    )
+
+
 def make_catalog_file(tmp_path):
     catalog = [
         {
@@ -966,8 +986,10 @@ def test_kb_ingest_command_writes_handoff_request(tmp_path, capsys):
 def test_acceptance_pack_command_writes_gate_summary(tmp_path, capsys):
     output_path = tmp_path / "V1-acceptance-pack.md"
     blocker_path = tmp_path / "blockers" / "trace-failure.md"
+    safety_checklist_path = tmp_path / "safety_checklist.json"
     blocker_path.parent.mkdir()
     write_structured_blocker_report(blocker_path)
+    write_safety_checklist_passed(safety_checklist_path)
 
     exit_code = cli_module.main(
         [
@@ -981,6 +1003,8 @@ def test_acceptance_pack_command_writes_gate_summary(tmp_path, capsys):
             "TOTAL 94%",
             "--blocker-report",
             str(blocker_path),
+            "--safety-checklist",
+            str(safety_checklist_path),
         ]
     )
 
@@ -1045,6 +1069,7 @@ def test_acceptance_pack_command_accepts_dry_run_report_for_g2(tmp_path, capsys)
     plan_path = tmp_path / "plan.json"
     dry_run_report_path = tmp_path / "dry-run-report.json"
     seed_path = tmp_path / "seed_compare.json"
+    safety_checklist_path = tmp_path / "safety_checklist.json"
     screenshot_path.parent.mkdir()
     blocker_path.parent.mkdir()
     manifest_path.write_text(
@@ -1084,6 +1109,7 @@ def test_acceptance_pack_command_accepts_dry_run_report_for_g2(tmp_path, capsys)
     )
     write_dry_run_report(dry_run_report_path, plan_path)
     write_seed_comparison_passed(seed_path)
+    write_safety_checklist_passed(safety_checklist_path)
 
     exit_code = cli_module.main(
         [
@@ -1111,6 +1137,8 @@ def test_acceptance_pack_command_accepts_dry_run_report_for_g2(tmp_path, capsys)
             str(dry_run_report_path),
             "--seed-comparison",
             str(seed_path),
+            "--safety-checklist",
+            str(safety_checklist_path),
             "--live-execution",
         ]
     )
@@ -1173,6 +1201,7 @@ def test_acceptance_pack_can_discover_v1_evidence_root(
     plan_path = trace_root / "plan.json"
     dry_run_report_path = evidence_root / "dry-run-20260606" / "report.json"
     seed_path = evidence_root / "seed_compare_live_g5_20260606.json"
+    safety_checklist_path = evidence_root / "safety_checklist_live_g5_20260606.json"
     screenshot_path.parent.mkdir(parents=True)
     blocker_path.parent.mkdir(parents=True)
     screenshot_path.write_bytes(b"png")
@@ -1213,6 +1242,7 @@ def test_acceptance_pack_can_discover_v1_evidence_root(
         encoding="utf-8",
     )
     write_seed_comparison_passed(seed_path)
+    write_safety_checklist_passed(safety_checklist_path)
     write_dry_run_report(dry_run_report_path, plan_path)
     pack_path = tmp_path / "V1-acceptance-pack.md"
     summary_path = tmp_path / "V1-acceptance-summary.json"
@@ -1249,9 +1279,13 @@ def test_acceptance_pack_can_discover_v1_evidence_root(
     assert str(plan_path) in markdown
     assert str(dry_run_report_path) in markdown
     assert str(seed_path) in markdown
+    assert str(safety_checklist_path) in markdown
     assert summary["discovered_evidence"]["plan_path"] == str(plan_path)
     assert summary["discovered_evidence"]["dry_run_report_path"] == str(
         dry_run_report_path
+    )
+    assert summary["discovered_evidence"]["safety_checklist_path"] == str(
+        safety_checklist_path
     )
 
 

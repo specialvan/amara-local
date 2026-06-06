@@ -130,6 +130,26 @@ def write_structured_blocker_report(path, *, error="connection reset"):
     )
 
 
+def write_safety_checklist_passed(path):
+    path.write_text(
+        json.dumps(
+            {
+                "evidence_type": "amara_local.v1_safety_checklist",
+                "status": "passed",
+                "checks": {
+                    "write_scope_assertions": True,
+                    "protected_asset_guard": True,
+                    "dry_run_default": True,
+                    "local_embedding_default": True,
+                    "no_hardcoded_secrets": True,
+                    "local_mode_no_external_egress": True,
+                },
+            }
+        ),
+        encoding="utf-8",
+    )
+
+
 def test_build_acceptance_pack_marks_live_gates_missing_without_live_evidence(tmp_path):
     manifest_path = tmp_path / "manifest.json"
     screenshot_path = tmp_path / "screenshots" / "shot-001.png"
@@ -138,6 +158,7 @@ def test_build_acceptance_pack_marks_live_gates_missing_without_live_evidence(tm
     kb_path = tmp_path / "kb.json"
     plan_path = tmp_path / "plan.json"
     dry_run_report_path = tmp_path / "dry-run-report.json"
+    safety_checklist_path = tmp_path / "safety_checklist.json"
     screenshot_path.parent.mkdir()
     blocker_path.parent.mkdir()
     manifest_path.write_text(
@@ -157,6 +178,7 @@ def test_build_acceptance_pack_marks_live_gates_missing_without_live_evidence(tm
     kb_path.write_text('[{"card_id":"tutorial/ink"}]', encoding="utf-8")
     write_plan_with_technique_provenance(plan_path)
     write_dry_run_report(dry_run_report_path, plan_path)
+    write_safety_checklist_passed(safety_checklist_path)
 
     pack = build_acceptance_pack(
         pytest_result="110 passed",
@@ -168,6 +190,7 @@ def test_build_acceptance_pack_marks_live_gates_missing_without_live_evidence(tm
         kb_query_path=kb_path,
         plan_path=plan_path,
         dry_run_report_path=dry_run_report_path,
+        safety_checklist_path=safety_checklist_path,
         live_execution=False,
     )
 
@@ -195,6 +218,7 @@ def test_build_acceptance_pack_marks_evidence_passed_with_live_screenshot(tmp_pa
     plan_path = tmp_path / "plan.json"
     dry_run_report_path = tmp_path / "dry-run-report.json"
     seed_path = tmp_path / "seed_compare.json"
+    safety_checklist_path = tmp_path / "safety_checklist.json"
     screenshot_path.parent.mkdir()
     blocker_path.parent.mkdir()
     manifest_path.write_text(
@@ -215,6 +239,7 @@ def test_build_acceptance_pack_marks_evidence_passed_with_live_screenshot(tmp_pa
     write_plan_with_technique_provenance(plan_path)
     write_dry_run_report(dry_run_report_path, plan_path)
     write_seed_comparison_passed(seed_path)
+    write_safety_checklist_passed(safety_checklist_path)
 
     pack = build_acceptance_pack(
         pytest_result="110 passed",
@@ -227,6 +252,7 @@ def test_build_acceptance_pack_marks_evidence_passed_with_live_screenshot(tmp_pa
         plan_path=plan_path,
         dry_run_report_path=dry_run_report_path,
         seed_comparison_path=seed_path,
+        safety_checklist_path=safety_checklist_path,
         live_execution=True,
     )
 
@@ -701,6 +727,50 @@ def test_build_acceptance_pack_rejects_coverage_below_threshold():
     assert pack["summary"]["overall_status"] == "not_ready"
 
 
+def test_build_acceptance_pack_requires_safety_checklist_for_g6():
+    pack = build_acceptance_pack(
+        pytest_result="110 passed",
+        coverage_result="TOTAL 94%",
+    )
+
+    g6 = next(gate for gate in pack["gates"] if gate["gate"] == "G6 Quality")
+    assert g6["status"] == "missing"
+    assert g6["gap"] == "safety checklist evidence is required"
+    assert pack["summary"]["overall_status"] == "not_ready"
+
+
+def test_build_acceptance_pack_rejects_failed_safety_checklist_for_g6(tmp_path):
+    safety_checklist_path = tmp_path / "safety_checklist.json"
+    safety_checklist_path.write_text(
+        json.dumps(
+            {
+                "evidence_type": "amara_local.v1_safety_checklist",
+                "status": "failed",
+                "checks": {
+                    "write_scope_assertions": True,
+                    "protected_asset_guard": True,
+                    "dry_run_default": True,
+                    "local_embedding_default": True,
+                    "no_hardcoded_secrets": False,
+                    "local_mode_no_external_egress": True,
+                },
+            }
+        ),
+        encoding="utf-8",
+    )
+
+    pack = build_acceptance_pack(
+        pytest_result="110 passed",
+        coverage_result="TOTAL 94%",
+        safety_checklist_path=safety_checklist_path,
+    )
+
+    g6 = next(gate for gate in pack["gates"] if gate["gate"] == "G6 Quality")
+    assert g6["status"] == "not_passed"
+    assert g6["gap"] == "safety checklist evidence did not pass"
+    assert pack["summary"]["overall_status"] == "not_ready"
+
+
 def test_build_acceptance_pack_rejects_blocker_report_without_failure_context(tmp_path):
     blocker_path = tmp_path / "blockers" / "trace-failure.md"
     blocker_path.parent.mkdir()
@@ -790,6 +860,7 @@ def test_discover_acceptance_evidence_finds_v1_live_outputs(tmp_path):
     plan_path = trace_root / "plan.json"
     dry_run_report_path = output_root / "dry-run-20260606" / "report.json"
     seed_path = output_root / "seed_compare_live_g5_20260606.json"
+    safety_checklist_path = output_root / "safety_checklist_live_g5_20260606.json"
     screenshot_path.parent.mkdir(parents=True)
     blocker_path.parent.mkdir(parents=True)
     dry_run_report_path.parent.mkdir(parents=True)
@@ -812,6 +883,7 @@ def test_discover_acceptance_evidence_finds_v1_live_outputs(tmp_path):
     write_plan_with_technique_provenance(plan_path)
     write_dry_run_report(dry_run_report_path, plan_path)
     write_seed_comparison_passed(seed_path)
+    write_safety_checklist_passed(safety_checklist_path)
 
     discovered = discover_acceptance_evidence(output_root)
 
@@ -824,6 +896,7 @@ def test_discover_acceptance_evidence_finds_v1_live_outputs(tmp_path):
         "plan_path": plan_path,
         "dry_run_report_path": dry_run_report_path,
         "seed_comparison_path": seed_path,
+        "safety_checklist_path": safety_checklist_path,
     }
 
 
@@ -832,24 +905,29 @@ def test_discover_acceptance_evidence_prefers_valid_gate_json_outputs(tmp_path):
     invalid_retrieval_path = output_root / "00_retrieval_demo_stale.json"
     invalid_kb_path = output_root / "00_kb_query_stale.json"
     invalid_seed_path = output_root / "00_seed_compare_stale.json"
+    invalid_safety_path = output_root / "00_safety_checklist_stale.json"
     bare_seed_path = output_root / "50_seed_compare_bare.json"
     valid_retrieval_path = output_root / "99_retrieval_demo_live.json"
     valid_kb_path = output_root / "99_kb_query_live.json"
     valid_seed_path = output_root / "99_seed_compare_live.json"
+    valid_safety_path = output_root / "99_safety_checklist_live.json"
     output_root.mkdir()
     invalid_retrieval_path.write_text("[]", encoding="utf-8")
     invalid_kb_path.write_text('[{"title":"Ink technique"}]', encoding="utf-8")
     invalid_seed_path.write_text('{"status":"failed"}', encoding="utf-8")
+    invalid_safety_path.write_text('{"status":"failed"}', encoding="utf-8")
     bare_seed_path.write_text('{"status":"passed"}', encoding="utf-8")
     write_retrieval_result(valid_retrieval_path)
     valid_kb_path.write_text('[{"card_id":"tutorial/ink"}]', encoding="utf-8")
     write_seed_comparison_passed(valid_seed_path)
+    write_safety_checklist_passed(valid_safety_path)
 
     discovered = discover_acceptance_evidence(output_root)
 
     assert discovered["retrieval_demo_path"] == valid_retrieval_path
     assert discovered["kb_query_path"] == valid_kb_path
     assert discovered["seed_comparison_path"] == valid_seed_path
+    assert discovered["safety_checklist_path"] == valid_safety_path
 
 
 def test_discover_acceptance_evidence_prefers_execute_manifest_with_existing_screenshots(

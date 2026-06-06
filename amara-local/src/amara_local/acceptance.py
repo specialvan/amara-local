@@ -36,6 +36,7 @@ def build_acceptance_pack(
     plan_path: str | Path | None = None,
     dry_run_report_path: str | Path | None = None,
     seed_comparison_path: str | Path | None = None,
+    safety_checklist_path: str | Path | None = None,
     live_execution: bool = False,
 ) -> dict[str, Any]:
     """Build a conservative PRD G1-G8 acceptance pack summary."""
@@ -48,6 +49,7 @@ def build_acceptance_pack(
         plan_path=plan_path,
         dry_run_report_path=dry_run_report_path,
         seed_comparison_path=seed_comparison_path,
+        safety_checklist_path=safety_checklist_path,
     )
     gates = _gates(
         pytest_result=pytest_result,
@@ -284,6 +286,11 @@ def discover_acceptance_evidence(
             ["seed_compare", "seed-comparison"],
             _seed_comparison_passed,
         ),
+        "safety_checklist_path": _first_valid_named_json(
+            json_paths,
+            ["safety_checklist", "safety-checklist"],
+            _safety_checklist_passed,
+        ),
     }
 
 
@@ -424,6 +431,7 @@ def _evidence(
     plan_path: str | Path | None,
     dry_run_report_path: str | Path | None,
     seed_comparison_path: str | Path | None,
+    safety_checklist_path: str | Path | None,
 ) -> dict[str, Any]:
     manifest = _path_evidence(manifest_path)
     screenshots = [_path_evidence(path) for path in (screenshot_paths or [])]
@@ -437,6 +445,7 @@ def _evidence(
         "plan": _path_evidence(plan_path),
         "dry_run_report": _path_evidence(dry_run_report_path),
         "seed_comparison": _path_evidence(seed_comparison_path),
+        "safety_checklist": _path_evidence(safety_checklist_path),
     }
 
 
@@ -476,10 +485,18 @@ def _gates(
     dry_run_report_passed = _dry_run_report_passed(evidence["dry_run_report"])
     seed_exists = evidence["seed_comparison"]["exists"]
     seed_passed = _seed_comparison_passed(evidence["seed_comparison"])
-    quality_exists = bool(pytest_result and coverage_result)
+    safety_checklist_exists = evidence["safety_checklist"]["exists"]
+    safety_checklist_passed = _safety_checklist_passed(
+        evidence["safety_checklist"]
+    )
     pytest_passed = _pytest_result_passed(pytest_result)
     coverage_passed = _coverage_result_passed(coverage_result)
-    quality_passed = pytest_passed and coverage_passed
+    quality_passed = pytest_passed and coverage_passed and safety_checklist_passed
+    quality_failed = (
+        (bool(pytest_result) and not pytest_passed)
+        or (bool(coverage_result) and not coverage_passed)
+        or (safety_checklist_exists and not safety_checklist_passed)
+    )
     invalid_manifest = manifest_exists and not execute_manifest_passed
     invalid_manifest_screenshot = (
         execute_manifest_passed and screenshot_exists and not manifest_screenshot_passed
@@ -598,11 +615,25 @@ def _gates(
         },
         {
             "gate": "G6 Quality",
-            "status": PASS if quality_passed else (NOT_PASSED if quality_exists else MISSING),
-            "evidence": f"{pytest_result}; {coverage_result}".strip("; "),
+            "status": (
+                PASS
+                if quality_passed
+                else (NOT_PASSED if quality_failed else MISSING)
+            ),
+            "evidence": "; ".join(
+                item
+                for item in (
+                    pytest_result,
+                    coverage_result,
+                    evidence["safety_checklist"]["path"],
+                )
+                if item
+            ),
             "gap": _quality_gap(
                 pytest_result=pytest_result,
                 coverage_result=coverage_result,
+                safety_checklist_exists=safety_checklist_exists,
+                safety_checklist_passed=safety_checklist_passed,
                 pytest_passed=pytest_passed,
                 coverage_passed=coverage_passed,
             ),
@@ -773,14 +804,42 @@ def _coverage_percent(coverage_result: str) -> float | None:
     return float(matches[-1])
 
 
+def _safety_checklist_passed(evidence: dict[str, Any]) -> bool:
+    if not evidence.get("exists"):
+        return False
+    payload = _load_json(Path(str(evidence.get("path") or "")))
+    if not isinstance(payload, dict):
+        return False
+    if payload.get("evidence_type") != "amara_local.v1_safety_checklist":
+        return False
+    if payload.get("status") != "passed":
+        return False
+    checks = payload.get("checks")
+    if not isinstance(checks, dict):
+        return False
+    return all(checks.get(key) is True for key in _REQUIRED_SAFETY_CHECKS)
+
+
+_REQUIRED_SAFETY_CHECKS = {
+    "write_scope_assertions",
+    "protected_asset_guard",
+    "dry_run_default",
+    "local_embedding_default",
+    "no_hardcoded_secrets",
+    "local_mode_no_external_egress",
+}
+
+
 def _quality_gap(
     *,
     pytest_result: str,
     coverage_result: str,
+    safety_checklist_exists: bool,
+    safety_checklist_passed: bool,
     pytest_passed: bool,
     coverage_passed: bool,
 ) -> str:
-    if pytest_passed and coverage_passed:
+    if pytest_passed and coverage_passed and safety_checklist_passed:
         return ""
     if not pytest_result or not coverage_result:
         return "pytest and coverage results are required"
@@ -788,7 +847,11 @@ def _quality_gap(
         return "pytest evidence did not pass"
     if _coverage_percent(coverage_result) is None:
         return "coverage evidence did not include a percentage"
-    return "coverage evidence is below 80%"
+    if not coverage_passed:
+        return "coverage evidence is below 80%"
+    if not safety_checklist_exists:
+        return "safety checklist evidence is required"
+    return "safety checklist evidence did not pass"
 
 
 def _blocker_report_passed(evidence: dict[str, Any]) -> bool:

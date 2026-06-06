@@ -24,7 +24,7 @@ Scope: `amara-local` V1 G1-G8 closure evidence after live UE5.8 MCP execute.
 | Technique provenance plan | `outputs/amara-live-g5/plan_with_technique_provenance_live_g5_20260606.json` |
 | Seed reproducibility | `outputs/amara-live-g5/seed_compare_live_g5_20260605.json` |
 | Resilience blocker | `outputs/amara-live-g5/blockers/blocker-missing-tool-20260606.md` |
-| Quality | `214 passed`; `TOTAL 92%` coverage |
+| Quality | `214 passed`; `TOTAL 92%` coverage; passed V1 safety checklist |
 
 ## CI Acceptance Controls
 
@@ -39,7 +39,7 @@ Scope: `amara-local` V1 G1-G8 closure evidence after live UE5.8 MCP execute.
 - G5 live readiness still requires a readable execute-mode manifest plus screenshot evidence; a preview-mode/malformed manifest or an execute manifest without screenshot evidence is `not_passed` and keeps the pack `not_ready`.
 - G3 retrieval now requires the retrieval demo JSON to include at least one asset result with a non-empty recommendation reason/rationale; an empty, bare-asset, or malformed file is `not_passed` and keeps the pack `not_ready`.
 - G4 knowledge now requires the KB query JSON to include at least one technique-card reference and the plan JSON to include technique provenance (`technique_refs` / `skill_packs` with source-style refs); missing or malformed evidence keeps the pack `not_ready`.
-- G6 quality now parses the evidence content: pytest evidence must show passed tests with no failed/error counts, and coverage evidence must include a percentage at or above 80%.
+- G6 quality now parses the evidence content: pytest evidence must show passed tests with no failed/error counts, coverage evidence must include a percentage at or above 80%, and `amara_local.v1_safety_checklist` JSON must pass write-scope, protected-asset, dry-run-default, local-embedding, no-hardcoded-secret, and no-external-egress checks.
 - G7 reproducibility now requires structured `amara_local.v1_seed_comparison` evidence: `status=passed`, at least two runs, true `matching.operation_plan` / `matching.placements`, and identical operation-plan and placement hashes across all runs. Bare `{"status":"passed"}` JSON or hash drift is `not_passed` and keeps the pack `not_ready`.
 - G8 resilience now validates blocker report content; an empty, success-like, or generic failure-only blocker file is `not_passed`. Passing G8 evidence must include blocker status, a concrete failure reason, tool or operation context, and argument/parameter context.
 - `--summary-output <path>` writes the compact JSON summary to disk.
@@ -65,11 +65,11 @@ Result: process exit code `0`, `overall_status=ready`, all G1-G8 gates passed, a
 Verification:
 
 - `python -m pytest src\amara_local\tests\test_amara_acceptance_pack.py src\amara_local\tests\test_cli.py -q`
-  - Result: `79 passed`
+  - Result: `81 passed`
 - `python -m pytest src\amara_local\tests -q`
-  - Result: `252 passed`
+  - Result: `254 passed`
 - `python -m pytest -q`
-  - Result: `252 passed`
+  - Result: `254 passed`
 
 ## Live Execute Summary
 

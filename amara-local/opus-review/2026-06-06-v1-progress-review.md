@@ -42,7 +42,7 @@
 | **G3 检索** | 🟢 通过 | 三路加权 + 理由（AC-2）；仍 fixture 级 local-hash embedding，PRD 本地优先下可接受，标注 V1.x 待升级真实 bge/CLIP |
 | **G4 知识库** | 🟢 通过 | 只读消费 study store；plan 含技法溯源字段（AC-3） |
 | **G5 端到端** | 🔴 **未通过** | **零真实 execute**。`outputs/amara-live-g5/live-g5-dry-20260605/` 为 `mode:dry_run`、`execute:false`、`tool_calls:[]`、`screenshots:[]`。`acceptance.py` 自判 `live_ready=False → G5 not_passed`。**V1 唯一硬阻塞** |
-| **G6 质量** | 🟢 通过 | repo 根目录 **117 passed / 94% 覆盖**（Opus 实跑确认，非自述） |
+| **G6 质量** | 🟢 通过 | repo 根目录 **117 passed / 94% 覆盖**（Opus 实跑确认，非自述）；post-return 已收紧为 pytest/coverage + safety checklist |
 | **G7 可复现** | 🟡 部分 | `solver.py` seeded 确定性有单测；**缺两次 seed 对比 acceptance 证据文件** |
 | **G8 韧性** | 🟢 通过 | MCP 断连 / toolset 加载失败 / 未绑定操作 / 坏截图 payload 均有 blocker 测试；post-return 已收紧 blocker 报告，裸 `connection reset` 或缺参数上下文不再通过 |
 
@@ -74,6 +74,8 @@
 solver 确定性有单测，但未生成「同 seed 两次 run 输出一致」的 acceptance 产物文件。
 
 Post-Opus return fix: V1 acceptance now rejects bare `{"status":"passed"}` seed JSON. G7 only passes structured `amara_local.v1_seed_comparison` evidence with at least two runs, true operation-plan/placement matching flags, and identical operation-plan plus placement hashes across runs.
+
+Post-Opus return fix: V1 G6 no longer passes on pytest and coverage text alone. It now also requires `amara_local.v1_safety_checklist` JSON with write-scope, protected-asset, dry-run-default, local-embedding, no-hardcoded-secret, and no-external-egress checks all passing.
 
 Post-Opus return fix: V1 G8 blocker reports now require blocker status, concrete failure reason, tool or operation context, and argument/parameter context. Generic failure text such as `# Blocker` plus `connection reset` remains `not_passed`.
 
