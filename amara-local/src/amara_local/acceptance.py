@@ -1340,12 +1340,22 @@ def _v2_gates(evidence: dict[str, Any]) -> list[dict[str, str]]:
 
 
 def _v2_policy_gaps(evidence: dict[str, Any]) -> list[str]:
-    r3_summary = (
-        evidence.get("r3", {}).get("summary", {})
-        if isinstance(evidence.get("r3"), dict)
-        else {}
+    r3 = evidence.get("r3") if isinstance(evidence.get("r3"), dict) else {}
+    r3_summary = r3.get("summary", {}) if isinstance(r3, dict) else {}
+    if not isinstance(r3_summary, dict):
+        r3_summary = {}
+    context_items = (
+        r3.get("context_evidence", [])
+        if isinstance(r3.get("context_evidence"), list)
+        else []
     )
     return [
+        *[
+            gap
+            for item in context_items
+            if isinstance(item, dict) and item.get("status") == "blocked"
+            for gap in _blocked_context_policy_gaps(item)
+        ],
         *[
             f"context evidence entered OperationPlan dependency: {source}"
             for source in _string_list(
@@ -1357,6 +1367,14 @@ def _v2_policy_gaps(evidence: dict[str, Any]) -> list[str]:
             for source in _string_list(r3_summary.get("execute_path_sources"))
         ],
     ]
+
+
+def _blocked_context_policy_gaps(item: dict[str, Any]) -> list[str]:
+    source = str(item.get("source_id") or "unknown")
+    blockers = _string_list(item.get("blockers"))
+    if not blockers:
+        return [f"context evidence blocked: {source}"]
+    return [f"context evidence blocked: {source}: {blocker}" for blocker in blockers]
 
 
 def _first_matching_report(

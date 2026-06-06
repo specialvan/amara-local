@@ -29,7 +29,7 @@
 - V1 live acceptance hardening: G1-G8 pack evidence discovery, dry-run/live manifest checks, screenshot evidence, and CI fail-on-not-ready behavior.
 - V2 R1 backend abstraction: official UE5.8 backend adapter, backend router, safety classification, and execute preflight blocking for unknown/escape-hatch/destructive tools.
 - V2 R2 community preflight: VibeUE/Monolith inventory scaffolding remains read-only and blocked until loopback, disposable-copy, read-only manifest, and known safety-class evidence exist.
-- V2 R3 context/readiness: context evidence is a planner side channel only, Study-derived skill packs are compact planner metadata, and G9-G11 readiness is generated as a repeatable artifact.
+- V2 R3 context/readiness: context evidence is a planner side channel only, Study-derived skill packs are compact planner metadata, blocked context evidence becomes a readiness policy gap, and G9-G11 readiness is generated as a repeatable artifact.
 - V2 license/risk governance: StraySpark and UE-MCP are registered as `risk_only`; they can be reviewed as concepts but cannot become code dependencies, enabled backends, or execute backends.
 
 ## Non-Scope For This Review
@@ -50,5 +50,5 @@ Latest local full-suite evidence:
 
 ```text
 python -m pytest -q
-235 passed
+237 passed
 ```

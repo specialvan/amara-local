@@ -748,6 +748,44 @@ def test_build_v2_readiness_pack_blocks_context_policy_violations(tmp_path):
     assert "context evidence entered execute path: unreal_api_mcp" in pack["markdown"]
 
 
+def test_build_v2_readiness_pack_blocks_blocked_context_evidence(tmp_path):
+    context_path = write_json(
+        tmp_path / "context" / "blocked_context.json",
+        {
+            "evidence_type": "amara_local.context_evidence",
+            "source_id": "unreal_api_mcp",
+            "status": "blocked",
+            "operation_plan_dependency": False,
+            "execute_path": False,
+            "payload": {},
+            "blockers": ["unreal_api_mcp endpoint unreachable"],
+        },
+    )
+
+    pack = build_v2_readiness_pack(
+        backend_inventory_paths=[
+            write_json(tmp_path / "inventory.json", official_inventory())
+        ],
+        backend_parity_report_path=write_json(
+            tmp_path / "parity.json",
+            official_parity_report(),
+        ),
+        escape_hatch_report_path=write_escape_hatch_report(
+            tmp_path / "escape.json",
+        ),
+        context_evidence_paths=[context_path],
+    )
+
+    assert pack["summary"]["overall_status"] == "not_ready"
+    assert pack["summary"]["policy_gaps"] == [
+        "context evidence blocked: unreal_api_mcp: unreal_api_mcp endpoint unreachable"
+    ]
+    assert pack["evidence"]["r3"]["summary"]["blocked_context_sources"] == [
+        "unreal_api_mcp"
+    ]
+    assert "context evidence blocked: unreal_api_mcp" in pack["markdown"]
+
+
 def test_build_v2_readiness_pack_marks_blocked_community_inventory_partial(tmp_path):
     official_path = write_json(
         tmp_path / "official" / "inventory.json",

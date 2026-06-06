@@ -19,7 +19,7 @@ Scope: Current `amara-local` V1/V2 engineering handoff for Opus review.
 - Does V1 G1-G8 live acceptance now require enough real evidence to prevent stale or malformed artifacts from passing?
 - Does V2 R1 keep the official UE5.8 MCP backend compatible while adding explicit routing and safety classification?
 - Does V2 R2 keep VibeUE/Monolith constrained to read-only preflight evidence without enabling execute routing?
-- Does V2 R3 preserve context evidence as planner side-channel metadata rather than execution input?
+- Does V2 R3 preserve context evidence as planner side-channel metadata while treating blocked context evidence as a readiness policy gap?
 - Do G9-G11 readiness semantics stay conservative enough for governance-first promotion?
 - Are license-locked backends registered as `risk_only` without code dependency or execute routing?
 
@@ -27,7 +27,7 @@ Scope: Current `amara-local` V1/V2 engineering handoff for Opus review.
 
 ```text
 python -m pytest -q
-235 passed
+237 passed
 ```
 
 ## Explicit Exclusions
