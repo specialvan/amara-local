@@ -38,6 +38,7 @@
 - [16-mature-ue5-animation-casebook.md](16-mature-ue5-animation-casebook.md)：补充 Gundam RFV、Secret Level、War Is Over、Spice Frontier、BellyFant、Daughter 等成熟 UE5 动画/风格化 production case，把最终帧、layout/previs、hybrid 2D、small-team throughput 和本地 S17-S20 gates 分开判定。
 - [17-2026-market-pipeline-addendum.md](17-2026-market-pipeline-addendum.md)：补充 OddBot、Malanca、M2、Silly Crocodile、Odyssey 免费 Fab 插件等 2026 市场证据，并把它们压成 S17/S18A/S18B/S18C/S19 本地 gates。
 - [validate_toon_package.py](validate_toon_package.py)：本研究包的重复验证脚本，检查 schema、fixture、source IDs、coverage 和 placeholder。
+- [test_validate_toon_package.py](test_validate_toon_package.py)：验证 `validate_toon_package.py` 的 hash gate，覆盖输出文件 hash、叙述文档 hash 和未登记 SHA-256。
 - [vfx_candidate_registry.schema.json](vfx_candidate_registry.schema.json)：VFX/NPR 候选采购和复现登记的 JSON Schema。
 - [vfx_candidate_registry.seed.json](vfx_candidate_registry.seed.json)：可查询的 R0-R4 候选清单，绑定 source IDs、score、adoption decision 和候选 primitives。
 - [toon_styleboard.schema.json](toon_styleboard.schema.json)：NPR/VFX styleboard 数据合同，约束 lighting/material/outline/animation/VFX/render。
@@ -104,6 +105,7 @@
 
 ```bash
 python toon/validate_toon_package.py
+python -m pytest toon/test_validate_toon_package.py -q
 python toon/probe_local_ue_environment.py --write toon/local_ue_environment.latest.json
 ```
 

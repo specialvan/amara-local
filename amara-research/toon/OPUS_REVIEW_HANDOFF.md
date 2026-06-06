@@ -22,6 +22,11 @@ This is the review entry for `amara-research/toon/`. It is separate from the roo
 7. `source-registry.md`
 8. `claim-register.seed.json`
 
+## Follow-Up Review
+
+- Initial Opus review: `../../claude-review/amara-research-toon/2026-06-06/opus-review-toon-research-package.md`
+- Response and fixed-gate evidence: `../../claude-review/amara-research-toon/2026-06-06/opus-review-toon-research-package-response.md`
+
 ## Verification
 
 ```bash

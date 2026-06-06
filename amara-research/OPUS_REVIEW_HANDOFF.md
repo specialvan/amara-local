@@ -29,6 +29,11 @@ For the toon/anime production-line package, read:
 6. `toon/17-2026-market-pipeline-addendum.md`
 7. `toon/07-amara-local-implementation-handoff.md`
 
+For the Opus follow-up response, read:
+
+1. `../claude-review/amara-research-toon/2026-06-06/opus-review-toon-research-package.md`
+2. `../claude-review/amara-research-toon/2026-06-06/opus-review-toon-research-package-response.md`
+
 ## Verification
 
 ```bash
