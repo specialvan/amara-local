@@ -90,6 +90,7 @@
 - [source-registry.md](source-registry.md)：来源、证据等级、关键事实和使用边界。
 - [claim-register.seed.json](claim-register.seed.json)：本轮核心 claim 的机器可读登记，供后续 Opus/PRD 逐条复核。
 - [OPUS_REVIEW_HANDOFF.md](OPUS_REVIEW_HANDOFF.md)：本 `toon/` 包提交 Opus 评审时的读序、验证命令和重点边界。
+- [reviews/opus/2026-06-06-toon-review-closure.md](reviews/opus/2026-06-06-toon-review-closure.md)：Opus 打回后的复评闭环清单，集中列出必修项、validator 增强、提交证据和复验命令。
 
 ## 推荐落地顺序
 

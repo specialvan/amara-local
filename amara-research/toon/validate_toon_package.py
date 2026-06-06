@@ -26,6 +26,7 @@ ROOT = Path(__file__).resolve().parent
 REQUIRED_FILES = [
     "README.md",
     "OPUS_REVIEW_HANDOFF.md",
+    "reviews/opus/2026-06-06-toon-review-closure.md",
     "test_validate_toon_package.py",
     "01-cn-ue5-anime-production-lines.md",
     "02-production-npr-toolchain.md",

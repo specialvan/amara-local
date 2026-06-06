@@ -26,6 +26,7 @@ This is the review entry for `amara-research/toon/`. It is separate from the roo
 
 - Initial Opus review: `../../claude-review/amara-research-toon/2026-06-06/opus-review-toon-research-package.md`
 - Response and fixed-gate evidence: `../../claude-review/amara-research-toon/2026-06-06/opus-review-toon-research-package-response.md`
+- Closure checklist for second-pass review: `reviews/opus/2026-06-06-toon-review-closure.md`
 
 ## Verification
 
