@@ -2,6 +2,7 @@ from __future__ import annotations
 
 import hashlib
 import json
+import re
 from pathlib import Path
 
 import pytest
@@ -125,3 +126,16 @@ def test_markdown_link_validation_root_includes_research_handoff() -> None:
 
     assert validation_root == validator.ROOT.parent
     assert (validation_root / "OPUS_REVIEW_HANDOFF.md").is_file()
+
+
+def test_closure_review_signals_do_not_pin_variable_counts() -> None:
+    closure = validator.ROOT / "reviews/opus/2026-06-06-toon-review-closure.md"
+    text = closure.read_text(encoding="utf-8")
+
+    for signal in [
+        "MARKDOWN LOCAL LINKS OK",
+        "DOCUMENTED OUTPUT HASHES OK",
+        "DOCUMENTED SHA-256 REGISTRY OK",
+    ]:
+        assert signal in text
+    assert not re.search(r"(OK count=\d+|\b\d+\s+passed\b)", text)

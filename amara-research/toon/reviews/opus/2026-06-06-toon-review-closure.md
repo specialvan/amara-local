@@ -26,20 +26,20 @@ history.
 | Suggested: validator should compare report hashes with local output files when outputs are visible. | Implemented as an automatic check, while preserving static review portability when outputs are absent. | `../../validate_toon_package.py` function `check_output_file_hashes()`. | Called for S17 and S19 reports during `python toon/validate_toon_package.py`. |
 | Suggested: validator should catch stale hashes left in narrative markdown. | Implemented as an automatic package-wide markdown scan for full SHA-256 values. | `../../validate_toon_package.py` function `check_documented_sha256_values_are_registered()`. | Fails when a markdown file contains a full SHA-256 value not registered in JSON evidence. |
 | Follow-up hardening: second-pass review links should not drift. | Implemented as an automatic local Markdown link check across the full `amara-research/` package, including root and Toon handoff files. | `../../validate_toon_package.py` functions `markdown_link_validation_root()` and `check_markdown_local_links()`. | Reports `MARKDOWN LOCAL LINKS OK` during `python toon/validate_toon_package.py`. |
-| Validator enhancement should be tested. | Implemented with nine focused pytest cases. | `../../test_validate_toon_package.py`. | `python -m pytest toon/test_validate_toon_package.py -q`. |
+| Validator enhancement should be tested. | Implemented with focused pytest coverage for hash gates, SHA registration, local links, and the package-level link root. | `../../test_validate_toon_package.py`. | `python -m pytest toon/test_validate_toon_package.py -q`. |
 
 ## Non-Regression Checks From The Original Review
 
 | Review focus | Current boundary |
 | --- | --- |
-| Claim evidence IDs must exist in `source-registry.md`. | Validator still reports `CLAIMS OK count=40`; this remains a source-registry cross-check, not a subjective read-through. |
+| Claim evidence IDs must exist in `source-registry.md`. | Validator still reports `CLAIMS OK`; the live count is intentionally owned by the command output, not pinned in this closure file. |
 | S17/S19 must remain debug-layer output evidence, not final toon quality. | README, local probe docs, source registry, and claim language continue to describe S17 as command-line MRQ nonblack PNG/hash evidence and S19 as two-card debug 2D FX library PNG/hash evidence. |
 | S11 must remain toolchain-blocked wrapper source evidence. | `12-local-environment-probe.md` and validator output keep the MSVC `14.43.34808` UBT blocker; this is not compiled wrapper or populated NiagaraSystem proof. |
 | S18A must remain clean-room proxy/cache sequence binding evidence. | The package continues to describe S18A as proxy/cache governance and Sequencer binding, not real FBX or Alembic import. |
 | S18 Data Channel work must remain listener-contract evidence. | `ue_ndc_toon_impact_bridge.latest.json` remains the authority; it does not claim runtime Niagara population, MRQ frame output, or final quality. |
 | S20 must stay aligned with render-budget manifest and private sample topology review. | The package keeps S20 as a render-budget/private-topology planning gate; removed impact-slash timing bridge artifacts are not current package claims. |
 
-## Commit Evidence
+## Selected Commit Evidence
 
 | Commit | Scope |
 | --- | --- |
@@ -50,6 +50,7 @@ history.
 | `8987a5d` | Exposed the follow-up review and response entry points in package handoff docs. |
 | `d8acf7e` | Added this second-pass closure checklist and made it a required package file. |
 | `e6efc85` | Added local Markdown link validation for Toon review links and synced the response record. |
+| `061f132` | Extended local Markdown link validation to the root `amara-research/` entry point. |
 
 ## Commands For Second-Pass Review
 
@@ -65,10 +66,10 @@ python -m json.tool amara-research\toon\ue_mrq_commandline_preview_hash.latest.j
 Expected validator signals:
 
 - `TOON PACKAGE VALID`
-- `MARKDOWN LOCAL LINKS OK count=224`
-- `DOCUMENTED OUTPUT HASHES OK count=2`
-- `DOCUMENTED SHA-256 REGISTRY OK count=3`
-- Pytest reports `9 passed`
+- `MARKDOWN LOCAL LINKS OK`
+- `DOCUMENTED OUTPUT HASHES OK`
+- `DOCUMENTED SHA-256 REGISTRY OK`
+- Pytest reports all tests passing.
 
 ## What Still Must Not Be Claimed
 
