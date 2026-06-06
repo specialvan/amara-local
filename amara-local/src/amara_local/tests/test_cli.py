@@ -97,6 +97,45 @@ def make_plan_file(tmp_path):
     return plan_path
 
 
+def official_backend_parity_report():
+    create_folder_tool = "toolset_registry.toolsets.core.asset.AssetTools.create_folder"
+    return {
+        "status": "dry_run",
+        "execute": False,
+        "planned_writes": [
+            {
+                "path": "/Game/AI_Drafts/Sequences/",
+                "asserted_scope": True,
+            }
+        ],
+        "operations": [
+            {
+                "kind": "ensure_folder",
+                "tool": create_folder_tool,
+                "arguments": {"path": "/Game/AI_Drafts/Sequences/"},
+                "write_path": "/Game/AI_Drafts/Sequences/",
+            }
+        ],
+        "blockers": [],
+        "backend_preview": {
+            "backend_id": "official_ue58_mcp",
+            "mode": "dry_run_compile",
+            "calls": [
+                {
+                    "kind": "ensure_folder",
+                    "tool": create_folder_tool,
+                    "arguments": {"path": "/Game/AI_Drafts/Sequences/"},
+                    "safety_class": "asset_write",
+                }
+            ],
+        },
+    }
+
+
+def write_official_backend_parity_report(path):
+    path.write_text(json.dumps(official_backend_parity_report()), encoding="utf-8")
+
+
 def make_manifest_file(tmp_path):
     manifest = {
         "trace_id": "trace-cli-execute",
@@ -1417,26 +1456,7 @@ def test_acceptance_v2_readiness_command_writes_gate_summary(tmp_path, capsys):
         ),
         encoding="utf-8",
     )
-    parity_path.write_text(
-        json.dumps(
-            {
-                "status": "dry_run",
-                "execute": False,
-                "backend_preview": {
-                    "backend_id": "official_ue58_mcp",
-                    "mode": "dry_run_compile",
-                    "calls": [
-                        {
-                            "kind": "ensure_folder",
-                            "tool": "toolset_registry.toolsets.core.asset.AssetTools.create_folder",
-                            "safety_class": "asset_write",
-                        }
-                    ],
-                },
-            }
-        ),
-        encoding="utf-8",
-    )
+    write_official_backend_parity_report(parity_path)
     write_escape_hatch_report(escape_path)
 
     exit_code = cli_module.main(
@@ -1555,26 +1575,7 @@ def test_acceptance_v2_readiness_command_marks_invalid_risk_register_not_ready(
         ),
         encoding="utf-8",
     )
-    parity_path.write_text(
-        json.dumps(
-            {
-                "status": "dry_run",
-                "execute": False,
-                "backend_preview": {
-                    "backend_id": "official_ue58_mcp",
-                    "mode": "dry_run_compile",
-                    "calls": [
-                        {
-                            "kind": "ensure_folder",
-                            "tool": "toolset_registry.toolsets.core.asset.AssetTools.create_folder",
-                            "safety_class": "asset_write",
-                        }
-                    ],
-                },
-            }
-        ),
-        encoding="utf-8",
-    )
+    write_official_backend_parity_report(parity_path)
     write_escape_hatch_report(escape_path)
 
     exit_code = cli_module.main(
@@ -1633,26 +1634,7 @@ def test_acceptance_v2_readiness_command_blocks_builtin_risk_only_backend(
         ),
         encoding="utf-8",
     )
-    parity_path.write_text(
-        json.dumps(
-            {
-                "status": "dry_run",
-                "execute": False,
-                "backend_preview": {
-                    "backend_id": "official_ue58_mcp",
-                    "mode": "dry_run_compile",
-                    "calls": [
-                        {
-                            "kind": "ensure_folder",
-                            "tool": "toolset_registry.toolsets.core.asset.AssetTools.create_folder",
-                            "safety_class": "asset_write",
-                        }
-                    ],
-                },
-            }
-        ),
-        encoding="utf-8",
-    )
+    write_official_backend_parity_report(parity_path)
     write_escape_hatch_report(escape_path)
 
     exit_code = cli_module.main(
@@ -1710,26 +1692,7 @@ def test_acceptance_v2_readiness_command_reports_context_policy_gap(
         ),
         encoding="utf-8",
     )
-    parity_path.write_text(
-        json.dumps(
-            {
-                "status": "dry_run",
-                "execute": False,
-                "backend_preview": {
-                    "backend_id": "official_ue58_mcp",
-                    "mode": "dry_run_compile",
-                    "calls": [
-                        {
-                            "kind": "ensure_folder",
-                            "tool": "toolset_registry.toolsets.core.asset.AssetTools.create_folder",
-                            "safety_class": "asset_write",
-                        }
-                    ],
-                },
-            }
-        ),
-        encoding="utf-8",
-    )
+    write_official_backend_parity_report(parity_path)
     context_path.write_text(
         json.dumps(
             {
@@ -1804,26 +1767,7 @@ def test_acceptance_v2_readiness_command_reports_blocked_context_policy_gap(
         ),
         encoding="utf-8",
     )
-    parity_path.write_text(
-        json.dumps(
-            {
-                "status": "dry_run",
-                "execute": False,
-                "backend_preview": {
-                    "backend_id": "official_ue58_mcp",
-                    "mode": "dry_run_compile",
-                    "calls": [
-                        {
-                            "kind": "ensure_folder",
-                            "tool": "toolset_registry.toolsets.core.asset.AssetTools.create_folder",
-                            "safety_class": "asset_write",
-                        }
-                    ],
-                },
-            }
-        ),
-        encoding="utf-8",
-    )
+    write_official_backend_parity_report(parity_path)
     context_path.write_text(
         json.dumps(
             {
@@ -1894,26 +1838,7 @@ def test_acceptance_v2_readiness_command_reports_skill_pack_policy_gap(
         ),
         encoding="utf-8",
     )
-    parity_path.write_text(
-        json.dumps(
-            {
-                "status": "dry_run",
-                "execute": False,
-                "backend_preview": {
-                    "backend_id": "official_ue58_mcp",
-                    "mode": "dry_run_compile",
-                    "calls": [
-                        {
-                            "kind": "ensure_folder",
-                            "tool": "toolset_registry.toolsets.core.asset.AssetTools.create_folder",
-                            "safety_class": "asset_write",
-                        }
-                    ],
-                },
-            }
-        ),
-        encoding="utf-8",
-    )
+    write_official_backend_parity_report(parity_path)
     planner_path.write_text(
         json.dumps(
             {
@@ -2000,26 +1925,7 @@ def test_acceptance_v2_readiness_command_reports_unlinked_skill_pack_gap(
         ),
         encoding="utf-8",
     )
-    parity_path.write_text(
-        json.dumps(
-            {
-                "status": "dry_run",
-                "execute": False,
-                "backend_preview": {
-                    "backend_id": "official_ue58_mcp",
-                    "mode": "dry_run_compile",
-                    "calls": [
-                        {
-                            "kind": "ensure_folder",
-                            "tool": "toolset_registry.toolsets.core.asset.AssetTools.create_folder",
-                            "safety_class": "asset_write",
-                        }
-                    ],
-                },
-            }
-        ),
-        encoding="utf-8",
-    )
+    write_official_backend_parity_report(parity_path)
     planner_path.write_text(
         json.dumps(
             {
@@ -2104,26 +2010,7 @@ def test_acceptance_v2_readiness_command_reports_context_ref_policy_gap(
         ),
         encoding="utf-8",
     )
-    parity_path.write_text(
-        json.dumps(
-            {
-                "status": "dry_run",
-                "execute": False,
-                "backend_preview": {
-                    "backend_id": "official_ue58_mcp",
-                    "mode": "dry_run_compile",
-                    "calls": [
-                        {
-                            "kind": "ensure_folder",
-                            "tool": "toolset_registry.toolsets.core.asset.AssetTools.create_folder",
-                            "safety_class": "asset_write",
-                        }
-                    ],
-                },
-            }
-        ),
-        encoding="utf-8",
-    )
+    write_official_backend_parity_report(parity_path)
     planner_path.write_text(
         json.dumps(
             {
@@ -2216,26 +2103,7 @@ def test_acceptance_v2_readiness_command_reports_context_ref_path_mismatch(
         ),
         encoding="utf-8",
     )
-    parity_path.write_text(
-        json.dumps(
-            {
-                "status": "dry_run",
-                "execute": False,
-                "backend_preview": {
-                    "backend_id": "official_ue58_mcp",
-                    "mode": "dry_run_compile",
-                    "calls": [
-                        {
-                            "kind": "ensure_folder",
-                            "tool": "toolset_registry.toolsets.core.asset.AssetTools.create_folder",
-                            "safety_class": "asset_write",
-                        }
-                    ],
-                },
-            }
-        ),
-        encoding="utf-8",
-    )
+    write_official_backend_parity_report(parity_path)
     planner_path.write_text(
         json.dumps(
             {
@@ -2350,26 +2218,7 @@ def test_acceptance_v2_readiness_command_can_discover_outputs_evidence(
         ),
         encoding="utf-8",
     )
-    parity_path.write_text(
-        json.dumps(
-            {
-                "status": "dry_run",
-                "execute": False,
-                "backend_preview": {
-                    "backend_id": "official_ue58_mcp",
-                    "mode": "dry_run_compile",
-                    "calls": [
-                        {
-                            "kind": "ensure_folder",
-                            "tool": "toolset_registry.toolsets.core.asset.AssetTools.create_folder",
-                            "safety_class": "asset_write",
-                        }
-                    ],
-                },
-            }
-        ),
-        encoding="utf-8",
-    )
+    write_official_backend_parity_report(parity_path)
     write_escape_hatch_report(escape_path)
     planner_path = output_root / "v2-r3-planner" / "ink_impact_operation_plan.json"
     context_path = output_root / "v2-r3-context" / "unreal_api_context_evidence.json"
@@ -2500,26 +2349,7 @@ def test_acceptance_v2_readiness_can_filter_to_enabled_backend(
         ),
         encoding="utf-8",
     )
-    parity_path.write_text(
-        json.dumps(
-            {
-                "status": "dry_run",
-                "execute": False,
-                "backend_preview": {
-                    "backend_id": "official_ue58_mcp",
-                    "mode": "dry_run_compile",
-                    "calls": [
-                        {
-                            "kind": "ensure_folder",
-                            "tool": "toolset_registry.toolsets.core.asset.AssetTools.create_folder",
-                            "safety_class": "asset_write",
-                        }
-                    ],
-                },
-            }
-        ),
-        encoding="utf-8",
-    )
+    write_official_backend_parity_report(parity_path)
     write_escape_hatch_report(escape_path)
     pack_path = tmp_path / "V2-readiness-pack.md"
 
@@ -2571,26 +2401,7 @@ def test_acceptance_v2_readiness_reports_missing_enabled_backend_inventory(
         ),
         encoding="utf-8",
     )
-    parity_path.write_text(
-        json.dumps(
-            {
-                "status": "dry_run",
-                "execute": False,
-                "backend_preview": {
-                    "backend_id": "official_ue58_mcp",
-                    "mode": "dry_run_compile",
-                    "calls": [
-                        {
-                            "kind": "ensure_folder",
-                            "tool": "toolset_registry.toolsets.core.asset.AssetTools.create_folder",
-                            "safety_class": "asset_write",
-                        }
-                    ],
-                },
-            }
-        ),
-        encoding="utf-8",
-    )
+    write_official_backend_parity_report(parity_path)
     write_escape_hatch_report(escape_path)
     pack_path = tmp_path / "V2-readiness-pack.md"
 
@@ -2646,26 +2457,7 @@ def test_acceptance_v2_readiness_can_fail_process_when_not_ready(
         ),
         encoding="utf-8",
     )
-    parity_path.write_text(
-        json.dumps(
-            {
-                "status": "dry_run",
-                "execute": False,
-                "backend_preview": {
-                    "backend_id": "official_ue58_mcp",
-                    "mode": "dry_run_compile",
-                    "calls": [
-                        {
-                            "kind": "ensure_folder",
-                            "tool": "toolset_registry.toolsets.core.asset.AssetTools.create_folder",
-                            "safety_class": "asset_write",
-                        }
-                    ],
-                },
-            }
-        ),
-        encoding="utf-8",
-    )
+    write_official_backend_parity_report(parity_path)
     write_escape_hatch_report(escape_path)
     pack_path = tmp_path / "V2-readiness-pack.md"
 
@@ -2719,26 +2511,7 @@ def test_acceptance_v2_readiness_writes_summary_output_before_ci_failure(
         ),
         encoding="utf-8",
     )
-    parity_path.write_text(
-        json.dumps(
-            {
-                "status": "dry_run",
-                "execute": False,
-                "backend_preview": {
-                    "backend_id": "official_ue58_mcp",
-                    "mode": "dry_run_compile",
-                    "calls": [
-                        {
-                            "kind": "ensure_folder",
-                            "tool": "toolset_registry.toolsets.core.asset.AssetTools.create_folder",
-                            "safety_class": "asset_write",
-                        }
-                    ],
-                },
-            }
-        ),
-        encoding="utf-8",
-    )
+    write_official_backend_parity_report(parity_path)
     write_escape_hatch_report(escape_path)
     pack_path = tmp_path / "V2-readiness-pack.md"
     summary_path = tmp_path / "V2-readiness-summary.json"
@@ -2817,26 +2590,7 @@ def test_acceptance_v2_readiness_surfaces_enabled_backend_probe_blockers(
         ),
         encoding="utf-8",
     )
-    parity_path.write_text(
-        json.dumps(
-            {
-                "status": "dry_run",
-                "execute": False,
-                "backend_preview": {
-                    "backend_id": "official_ue58_mcp",
-                    "mode": "dry_run_compile",
-                    "calls": [
-                        {
-                            "kind": "ensure_folder",
-                            "tool": "toolset_registry.toolsets.core.asset.AssetTools.create_folder",
-                            "safety_class": "asset_write",
-                        }
-                    ],
-                },
-            }
-        ),
-        encoding="utf-8",
-    )
+    write_official_backend_parity_report(parity_path)
     write_escape_hatch_report(escape_path)
     pack_path = tmp_path / "V2-readiness-pack.md"
 
@@ -2896,26 +2650,7 @@ def test_acceptance_v2_readiness_accepts_r3_planner_and_context_evidence(
         ),
         encoding="utf-8",
     )
-    parity_path.write_text(
-        json.dumps(
-            {
-                "status": "dry_run",
-                "execute": False,
-                "backend_preview": {
-                    "backend_id": "official_ue58_mcp",
-                    "mode": "dry_run_compile",
-                    "calls": [
-                        {
-                            "kind": "ensure_folder",
-                            "tool": "toolset_registry.toolsets.core.asset.AssetTools.create_folder",
-                            "safety_class": "asset_write",
-                        }
-                    ],
-                },
-            }
-        ),
-        encoding="utf-8",
-    )
+    write_official_backend_parity_report(parity_path)
     write_escape_hatch_report(escape_path)
     plan_path.write_text(
         json.dumps(
