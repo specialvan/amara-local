@@ -20,7 +20,7 @@ Scope: Current `amara-local` V1/V2 engineering handoff for Opus review.
 - Does V2 R1 keep the official UE5.8 MCP backend compatible while adding explicit routing, safety classification, and G10 dry-run parity rejection for blocked reports, incomplete operation evidence, backend-preview calls not linked to report operation kind/tool/arguments, unsafe planned-write evidence, unsafe backend-preview write arguments, unsafe compiled calls, or declared safety classes that do not match the current classifier?
 - Does V2 R2 keep VibeUE/Monolith constrained to read-only preflight evidence without enabling execute routing?
 - Does V2 R3 preserve context evidence as planner side-channel metadata while requiring planner context refs to be backed by matching ContextEvidence artifacts, requiring skill-pack `technique_ref` values to be linked through OperationPlan top-level `technique_refs`, and treating blocked/invalid adjunct evidence as readiness policy gaps?
-- Do G9-G11 readiness semantics stay conservative enough for governance-first promotion?
+- Do G9-G11 readiness semantics stay conservative enough for governance-first promotion, including G11 approval-request blocked operations matching the report's dangerous operations?
 - Are license-locked backends registered as `risk_only` without code dependency or execute routing?
 - Did the post-`f77996c` remediation remove the test dependency on dirty `../amara-research/backend_inventory.schema.json` by using the local `amara-local` schema contract?
 
@@ -28,7 +28,7 @@ Scope: Current `amara-local` V1/V2 engineering handoff for Opus review.
 
 ```text
 python -m pytest -q
-453 passed
+454 passed
 ```
 
 Post-Opus return note: `claude-review/docs/v2/2026-06-06-opus-deep-review.md` is preserved as the rejection snapshot. Current review should use the closure evidence in `OPUS_REVIEW_HANDOFF.md`, including G1/G2 boundary-evidence hardening, G2 dry-run manifest link hardening, G2/G5 blocker-free manifest hardening, G3 visual retrieval hardening, G4 KB-to-plan provenance hardening, G6 safety-checklist hardening, G7 seed evidence hardening, and G8 blocker-detail hardening, plus the updated R2/R3 notes below.

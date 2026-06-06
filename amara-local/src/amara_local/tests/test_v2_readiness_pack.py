@@ -177,6 +177,11 @@ def escape_hatch_report_without_approval():
 
 
 def dangerous_tool_approval_request():
+    operation = {
+        "kind": "run_python",
+        "tool": "execute_python_code",
+        "arguments": {"code": "print('unsafe')"},
+    }
     request = {
         "request_type": "amara_local.dangerous_tool_approval_request",
         "request_id": "dangerous-tool:trace:abc123",
@@ -191,8 +196,8 @@ def dangerous_tool_approval_request():
                 "kind": "run_python",
                 "tool": "execute_python_code",
                 "safety_class": "escape_hatch",
-                "arguments_hash": "sha256:args",
-                "operation_hash": "sha256:operation",
+                "arguments_hash": stable_hash(operation["arguments"]),
+                "operation_hash": stable_hash(operation),
             }
         ],
         "blockers": [
@@ -639,6 +644,64 @@ def test_build_v2_readiness_pack_requires_g11_signable_hash_to_match_payload(
     )
     assert g11["status"] == "partial"
     assert "approval request signable payload hash does not match" in g11["gap"]
+
+
+def test_build_v2_readiness_pack_requires_g11_approval_to_match_report_operation(
+    tmp_path,
+):
+    approval = dangerous_tool_approval_request()
+    approval["blocked_operations"] = [
+        {
+            "index": 0,
+            "kind": "run_python",
+            "tool": "execute_python_code",
+            "safety_class": "escape_hatch",
+            "arguments_hash": stable_hash({"code": "print('different')"}),
+            "operation_hash": stable_hash(
+                {
+                    "kind": "run_python",
+                    "tool": "execute_python_code",
+                    "arguments": {"code": "print('different')"},
+                }
+            ),
+        }
+    ]
+    approval["signature"]["signable_payload_hash"] = stable_hash(
+        {
+            "trace_id": approval["trace_id"],
+            "shot_id": approval["shot_id"],
+            "plan_hash": approval["plan_hash"],
+            "blocked_operations": approval["blocked_operations"],
+            "blockers": approval["blockers"],
+        }
+    )
+
+    pack = build_v2_readiness_pack(
+        backend_inventory_paths=[
+            write_json(tmp_path / "inventory.json", official_inventory())
+        ],
+        backend_parity_report_path=write_json(
+            tmp_path / "parity.json",
+            official_parity_report(),
+        ),
+        escape_hatch_report_path=write_escape_hatch_report(
+            tmp_path / "escape-mismatched-approval-operation.json",
+            escape_hatch_report(
+                approval_request=approval,
+                approval_request_path=str(tmp_path / "approval_request.json"),
+                approval_request_markdown_path=str(tmp_path / "approval_request.md"),
+            ),
+        ),
+    )
+
+    g11 = next(
+        gate for gate in pack["gates"] if gate["gate"] == "G11 Escape Hatch Control"
+    )
+    assert g11["status"] == "partial"
+    assert (
+        "approval request blocked operations do not match report operations"
+        in g11["gap"]
+    )
 
 
 def test_build_v2_readiness_pack_requires_g11_approval_request_audit(tmp_path):

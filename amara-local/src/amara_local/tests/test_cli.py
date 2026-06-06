@@ -6,6 +6,7 @@ import tomllib
 
 import pytest
 
+from amara_local.backends.types import classify_tool
 import amara_local.cli as cli_module
 
 
@@ -173,17 +174,18 @@ def make_escape_hatch_report(
         "Operation 'run_python' uses escape_hatch tool "
         "'execute_python_code' and cannot execute automatically"
     )
-    approval_request = approval_request or make_approval_request(blocker)
+    operations = [
+        {
+            "kind": "run_python",
+            "tool": "execute_python_code",
+            "arguments": {"code": "print('unsafe')"},
+        }
+    ]
+    approval_request = approval_request or make_approval_request(blocker, operations)
     return {
         "status": "blocked",
         "execute": True,
-        "operations": [
-            {
-                "kind": "run_python",
-                "tool": "execute_python_code",
-                "arguments": {"code": "print('unsafe')"},
-            }
-        ],
+        "operations": operations,
         "tool_calls": [],
         "blockers": [blocker],
         "approval_request": approval_request,
@@ -192,7 +194,8 @@ def make_escape_hatch_report(
     }
 
 
-def make_approval_request(blocker):
+def make_approval_request(blocker, operations=None):
+    operations = operations or []
     request = {
         "request_type": "amara_local.dangerous_tool_approval_request",
         "request_id": "dangerous-tool:trace:abc123",
@@ -201,16 +204,7 @@ def make_approval_request(blocker):
         "status": "pending_human_review",
         "execution_policy": "automatic_execute_blocked",
         "plan_hash": "sha256:plan",
-        "blocked_operations": [
-            {
-                "index": 0,
-                "kind": "run_python",
-                "tool": "execute_python_code",
-                "safety_class": "escape_hatch",
-                "arguments_hash": "sha256:args",
-                "operation_hash": "sha256:operation",
-            }
-        ],
+        "blocked_operations": approval_blocked_operations_for(operations),
         "blockers": [blocker],
         "required_review": ["dangerous_tool_approval"],
         "signature": {
@@ -233,6 +227,29 @@ def make_approval_request(blocker):
         f"dangerous-tool:{request['trace_id']}:{signable_hash.removeprefix('sha256:')[:12]}"
     )
     return request
+
+
+def approval_blocked_operations_for(operations):
+    blocked = []
+    for index, operation in enumerate(operations):
+        if not operation.get("tool"):
+            continue
+        safety_class = classify_tool(operation["tool"]).value
+        if safety_class not in {"escape_hatch", "destructive"}:
+            continue
+        blocked_operation = {
+            "index": index,
+            "kind": str(operation.get("kind", "<unknown>")),
+            "tool": str(operation["tool"]),
+            "safety_class": safety_class,
+            "arguments_hash": stable_hash(operation.get("arguments") or {}),
+            "operation_hash": stable_hash(operation),
+        }
+        for key in ("write_path", "actor_ref"):
+            if operation.get(key):
+                blocked_operation[key] = str(operation[key])
+        blocked.append(blocked_operation)
+    return blocked
 
 
 def stable_hash(payload):

@@ -48,13 +48,13 @@ Artifact: `outputs/v2-g10-backend-dryrun/official-backend-dryrun-20260606/report
 
 ```bash
 python -m pytest src\amara_local\tests -q
-# 275 passed in 1.89s
+# 276 passed in 1.89s
 
 python -m pytest src\amara_local\tests --cov=amara_local --cov-report=term -q
-# 275 passed in 4.37s, TOTAL 91%
+# 276 passed in 4.25s, TOTAL 91%
 
 python -m pytest -q
-# 453 passed in 3.72s
+# 454 passed in 3.95s
 
 git diff --check
 # exit code 0, no output

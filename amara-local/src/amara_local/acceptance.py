@@ -2407,6 +2407,10 @@ def _v2_g11_escape_hatch_gate(report_evidence: dict[str, Any]) -> dict[str, str]
     else:
         if not _g11_signable_payload_hash_matches(report["approval_request"]):
             gaps.append("approval request signable payload hash does not match")
+        if not _g11_approval_operations_match_report(report):
+            gaps.append(
+                "approval request blocked operations do not match report operations"
+            )
         gaps.extend(_g11_approval_request_artifact_gaps(report, report_evidence))
 
     passed = not gaps
@@ -2505,6 +2509,43 @@ def _g11_signable_payload_hash_matches(approval: dict[str, Any]) -> bool:
         }
     )
     return signature.get("signable_payload_hash") == expected_hash
+
+
+def _g11_approval_operations_match_report(report: dict[str, Any]) -> bool:
+    approval = report.get("approval_request")
+    if not isinstance(approval, dict):
+        return False
+
+    expected = _g11_expected_blocked_operations(report.get("operations"))
+    actual = approval.get("blocked_operations")
+    return isinstance(actual, list) and actual == expected and bool(expected)
+
+
+def _g11_expected_blocked_operations(operations: Any) -> list[dict[str, Any]]:
+    if not isinstance(operations, list):
+        return []
+
+    blocked: list[dict[str, Any]] = []
+    for index, operation in enumerate(operations):
+        if not isinstance(operation, dict) or not operation.get("tool"):
+            continue
+        safety_class = classify_tool(str(operation.get("tool")))
+        safety_value = safety_class.value
+        if safety_value not in {"escape_hatch", "destructive"}:
+            continue
+        approval_operation = {
+            "index": index,
+            "kind": str(operation.get("kind", "<unknown>")),
+            "tool": str(operation.get("tool")),
+            "safety_class": safety_value,
+            "arguments_hash": _stable_hash(operation.get("arguments") or {}),
+            "operation_hash": _stable_hash(operation),
+        }
+        for key in ("write_path", "actor_ref"):
+            if operation.get(key):
+                approval_operation[key] = str(operation[key])
+        blocked.append(approval_operation)
+    return blocked
 
 
 def _g11_approval_request_artifact_gaps(
