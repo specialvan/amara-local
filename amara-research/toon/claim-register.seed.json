@@ -477,6 +477,15 @@
       "boundary": "This proves only single-job command-line MRQ runtime time-driven atlas playback frames, two output hashes, decoded nonblack pixel analysis, visible focus/slash color regions, and frame-index estimates `[0,1]`; it does not prove Sequencer-driven material parameter animation, runtime Data Channel receipt, visible Niagara, true render layers, AOV output, production compositing quality, or final toon quality."
     },
     {
+      "claim_id": "LOCAL-UE58-FLIPBOOK-ATLAS-SEQUENCER-PARAMETER-MRQ",
+      "statement": "The local UE58McpProbe project can key the S29 FrameIndex scalar through Sequencer material parameter tracks for two atlas-backed 2D cards, render the sequence through a single command-line MRQ job, and verify distinct PNG hashes, decoded pixel deltas, and frame-index estimates.",
+      "evidence_ids": ["AMARA-INTERNAL-UE-FLIPBOOK-ATLAS-SEQUENCER-PARAMETER-MRQ", "AMARA-INTERNAL-UE-FLIPBOOK-ATLAS-RUNTIME-PLAYBACK-MRQ", "AMARA-INTERNAL-UE-FLIPBOOK-ATLAS-FRAME-INDEX-MATERIAL", "AMARA-INTERNAL-UE-FLIPBOOK-ATLAS-CARD-MRQ", "AMARA-INTERNAL-UE-FLIPBOOK-ATLAS-MATERIAL-IMPORT", "AMARA-INTERNAL-UE-FLIPBOOK-ATLAS-SOURCE"],
+      "grade": "A",
+      "production_segments": ["local_probe", "hybrid_2d_fx", "flipbook_atlas_sequencer_parameter", "sequencer_material_track", "mrq", "single_job", "render_hash"],
+      "local_reproduction_value": "Promote S32 from S31 runtime time-node playback to explicit Sequencer-driven material parameter animation evidence, while keeping runtime Data Channel receipt, visible Niagara, and true render-layer/AOV validation as later gates.",
+      "boundary": "This proves only Sequencer material-parameter keyframes for `FrameIndex`, a single command-line MRQ job, two output hashes, decoded nonblack pixel analysis, visible focus/slash color regions, and frame-index estimates `[0,1]`; it does not prove runtime Data Channel receipt, visible Niagara, true render layers, AOV output, production compositing quality, or final toon quality."
+    },
+    {
       "claim_id": "LOCAL-UE58-NDC-TOON-IMPACT-BRIDGE",
       "statement": "The local UE58McpProbe project can execute an NDC toon impact bridge gate up to listener-asset and payload-manifest evidence: detect the local Niagara Data Channel Python surface, create or load `NDC_ToonImpact`, generate 20 structured hit payloads, and bind the manifest to `LS_Shot_020_Impact`.",
       "evidence_ids": ["AMARA-INTERNAL-UE-NDC-TOON-IMPACT-BRIDGE", "AMARA-INTERNAL-NDC-TOON-IMPACT", "UE-NIAGARA-DATA-CHANNELS", "UE-NIAGARA-EXAMPLES-IMPACTS"],

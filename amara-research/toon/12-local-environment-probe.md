@@ -330,9 +330,9 @@ S11 新增 `UE58McpProbe/Plugins/AmaraToonNiagaraAuthoring` editor-only C++ plug
 
 边界：S11 只证明 wrapper 源码和验证合同已经就位，并证明当前机器缺少 UE 5.8 可接受的 C++ toolchain；它不证明 plugin 已编译、Python class 已暴露、`NiagaraSystem` 内已有 emitter handle、可见 toon FX、Sim Cache、多帧、Baker、Sequencer 绑定、Data Channel payload、rollback manifest 或 MRQ 输出。
 
-## S12-S31 后续本地 gate 摘要
+## S12-S32 后续本地 gate 摘要
 
-S12-S31 继续沿用 editor-environment `-ExecutePythonScript`、受控 commandlet、command-line MRQ 或 Unreal 外 project-owned source/adherence/layer/flipbook manifest generator 路径，所有输出都写入 `toon/*.latest.json` 并由 [validate_toon_package.py](validate_toon_package.py) 校验。
+S12-S32 继续沿用 editor-environment `-ExecutePythonScript`、受控 commandlet、command-line MRQ 或 Unreal 外 project-owned source/adherence/layer/flipbook manifest generator 路径，所有输出都写入 `toon/*.latest.json` 并由 [validate_toon_package.py](validate_toon_package.py) 校验。
 
 | Gate | 报告 | 当前 evidence | 已证明 | 未证明 |
 | --- | --- | --- | --- | --- |
@@ -355,6 +355,7 @@ S12-S31 继续沿用 editor-environment `-ExecutePythonScript`、受控 commandl
 | S29 flipbook atlas frame-index material | [ue_flipbook_atlas_frame_index_material.latest.json](ue_flipbook_atlas_frame_index_material.latest.json) | `ue_flipbook_atlas_frame_index_material_graph_bound` | UE 5.8 内创建/加载两套 `*_FrameIndex` parent material 与 material instance；material graph 记录 `FrameIndexAtlasUV` custom UV node、`FrameIndex` scalar、TextureCoordinate、TextureSampleParameter2D，并绑定 `FlipbookTexture` 与 atlas layout scalar；`frame_index_material_count=2`、`frame_index_graph_bound_count=2`、`frame_index_parameter_binding_count=2`、`playback_verified=false`、`frames_rendered=0`、`mrq_frames_rendered=0` | flipbook playback、rendered frame-index animation、MRQ output、runtime Data Channel receipt、visible Niagara、true render layers、AOV output、production compositing quality、最终质量 |
 | S30 flipbook atlas frame-index state MRQ | [ue_flipbook_atlas_frame_index_state_mrq.latest.json](ue_flipbook_atlas_frame_index_state_mrq.latest.json) | `flipbook_atlas_frame_index_state_delta_mrq_frames` | UE 5.8 内把 S29 两套 frame-index material instance 应用到 2D cards，并通过 command-line `MoviePipelinePythonHostExecutor` 输出两个离散 `FrameIndex` 状态；SHA-256 `24d494cefb48c6854d2abfc38afcf93a2cce648fe6f185c97d4fde1706e29aca` 与 `4baf7d75ad38055d9633021bcccc85b96fbe16a105606a0357cc3124365a7c60`，两帧均 decoded nonblack 且可见 `cyan_focus` 与 `magenta_slash`；`unique_output_hash_count=2`、`frame_index_state_delta_verified=true`、`sequencer_animation_verified=false` | continuous Sequencer-driven animation、runtime Data Channel receipt、visible Niagara、true render layers、AOV output、production compositing quality、最终质量 |
 | S31 flipbook atlas runtime playback MRQ | [ue_flipbook_atlas_runtime_playback_mrq.latest.json](ue_flipbook_atlas_runtime_playback_mrq.latest.json) | `flipbook_atlas_runtime_frame_index_playback_mrq_frames` | UE 5.8 内把 runtime time-driven atlas material instances 应用到 2D cards，并通过单个 command-line `MoviePipelinePythonHostExecutor` MRQ job 输出两个 runtime playback frame；SHA-256 `24d494cefb48c6854d2abfc38afcf93a2cce648fe6f185c97d4fde1706e29aca` 与 `0e502e565295f0acf8366bb8f27b21beac15675109cabaf2730603ef828cb2f4`，两帧均 decoded nonblack 且可见 `cyan_focus` 与 `magenta_slash`；`frame_index_values=[0,1]`、`runtime_playback_verified=true`、`single_mrq_job_verified=true`、`sequencer_animation_verified=false` | Sequencer-driven material parameter animation、runtime Data Channel receipt、visible Niagara、true render layers、AOV output、production compositing quality、最终质量 |
+| S32 flipbook atlas Sequencer parameter MRQ | [ue_flipbook_atlas_sequencer_parameter_mrq.latest.json](ue_flipbook_atlas_sequencer_parameter_mrq.latest.json) | `flipbook_atlas_sequencer_parameter_mrq_frames` | UE 5.8 内把 S29 两套 frame-index material instance 应用到 2D cards，在 `LS_S32_FlipbookAtlasSequencerParameterMRQProbe` 中创建 2 条 Sequencer material parameter tracks，并为 `FrameIndex` 写入 0/1 keyframes；单个 command-line `MoviePipelinePythonHostExecutor` MRQ job 输出两个 Sequencer-driven frame；SHA-256 `24d494cefb48c6854d2abfc38afcf93a2cce648fe6f185c97d4fde1706e29aca` 与 `0e502e565295f0acf8366bb8f27b21beac15675109cabaf2730603ef828cb2f4`，两帧均 decoded nonblack 且可见 `cyan_focus` 与 `magenta_slash`；`frame_index_values=[0,1]`、`sequencer_animation_verified=true`、`material_parameter_keyframes_verified=true`、`single_mrq_job_verified=true` | runtime Data Channel receipt、visible Niagara、true render layers、AOV output、production compositing quality、最终质量 |
 
 S18A 已执行命令：
 
@@ -619,7 +620,34 @@ S31 已执行两步命令：
 - SHA-256 分别为 `24d494cefb48c6854d2abfc38afcf93a2cce648fe6f185c97d4fde1706e29aca` 与 `0e502e565295f0acf8366bb8f27b21beac15675109cabaf2730603ef828cb2f4`；pixel analysis 均为 `640x360` decoded nonblack frame，且均可见 `cyan_focus` 与 `magenta_slash`。
 - `runtime_playback_verified=true`、`single_mrq_job_verified=true`、`frame_index_values=[0,1]` 只限定为 runtime material time-node atlas playback MRQ evidence；`sequencer_animation_verified=false`、`render_layer_aov_output=false`，所以 S31 不证明 Sequencer-driven material parameter animation、visible project-owned Niagara、runtime Data Channel receipt、true render layers/AOV 或 final toon quality。
 
-结论：**研究包、UE 工程载体、UE 5.8 editor、UE Python commandlet smoke、S2 Sequencer sandbox、S3 Niagara placeholder assets、S4 API surface、S5 asset-shell apply、S6 preview component/capture attempt、S7 template-source duplication/capture attempt、S8 lifecycle/capture diagnostics、S9 editor-environment/D3D12 immediate Sim Cache、S10 project-owned Niagara asset shell authoring、S12 MRG manifest surface、S13 2D FX layer binding、S16 MRQ request/no-output blocker、S17 command-line MRQ 非黑 PNG/hash、S18A proxy/cache sequence ingest、S18 NDC listener/payload binding manifest、S19 two-card 2D FX library 非黑 PNG/hash、S20 texture-source 2D FX PNG/hash、S21 source-bound texture/material adherence manifest、S22 UE Texture2D/material binding asset、S23 texture-backed 2D card MRQ 非黑 PNG/hash、S24 beauty/debug proxy split manifest、S25 flipbook tile policy manifest、S26 flipbook atlas source PNG/hash、S27 UE atlas Texture2D/material parameter binding、S28 静态 atlas-backed 2D card command-line MRQ PNG/hash、S29 frame-index atlas material graph/parameter setup、S30 离散 FrameIndex state-delta MRQ PNG/hash、S31 单个 MRQ job runtime time-driven atlas playback PNG/hash 都已有结构化证据；S11 wrapper 仍被本机 C++ toolchain 阻塞。下一步优先级是 true MRQ/MRG beauty/debug render-layer 或 AOV output，其次是 S18 NDC runtime write/receipt、S18A 的真实 FBX/Alembic 或 transform curve materialization。**
+S32 已执行两步命令：
+
+```powershell
+& 'G:\SteamLibrary\UE_5.8\Engine\Binaries\Win64\UnrealEditor-Cmd.exe' `
+  'D:\workspace\ue5-niagara\amara-research\UE58McpProbe\UE58McpProbe.uproject' `
+  -ExecutePythonScript='D:\workspace\ue5-niagara\amara-research\toon\ue_scripts\toon_probe_flipbook_atlas_sequencer_parameter_mrq.py' `
+  -unattended -nop4 -nosplash
+
+& 'G:\SteamLibrary\UE_5.8\Engine\Binaries\Win64\UnrealEditor-Cmd.exe' `
+  'D:\workspace\ue5-niagara\amara-research\UE58McpProbe\UE58McpProbe.uproject' `
+  '/Game/Amara/Toon/Preview/LV_FlipbookAtlasSequencerParameterMRQProbe' `
+  '-game' `
+  '-MoviePipelineLocalExecutorClass=/Script/MovieRenderPipelineCore.MoviePipelinePythonHostExecutor' `
+  '-AmaraToonExecutor=S32SequencerParameter' `
+  '-LevelSequence=/Game/Amara/Toon/Sequencer/LS_S32_FlipbookAtlasSequencerParameterMRQProbe.LS_S32_FlipbookAtlasSequencerParameterMRQProbe' `
+  '-AmaraToonMap=/Game/Amara/Toon/Preview/LV_FlipbookAtlasSequencerParameterMRQProbe' `
+  '-windowed' '-resx=640' '-resy=360' '-unattended' '-nop4' '-nosplash' '-stdout' '-FullStdOutLogOutput'
+```
+
+- [ue_flipbook_atlas_sequencer_parameter_mrq.latest.json](ue_flipbook_atlas_sequencer_parameter_mrq.latest.json) 已写出并通过 [ue_flipbook_atlas_sequencer_parameter_mrq.schema.json](ue_flipbook_atlas_sequencer_parameter_mrq.schema.json)。
+- 已创建/加载 `/Game/Amara/Toon/Preview/LV_FlipbookAtlasSequencerParameterMRQProbe` 与 `/Game/Amara/Toon/Sequencer/LS_S32_FlipbookAtlasSequencerParameterMRQProbe`。
+- `toon_probe_flipbook_atlas_sequencer_parameter_mrq.py` 在 Sequencer 中为两张 card 创建 material parameter tracks，并把 `FrameIndex` 在 frame 0/1 keyed 为 0/1。
+- `AmaraToonS32SequencerParameterMRQExecutor` 在 `-game` command-line MRQ 中使用单个 job 输出 Sequencer material parameter playback frames。
+- 已输出 [../outputs/toon/mrq/s32/s32_LS_S32_FlipbookAtlasSequencerParameterMRQProbe_0000.png](../outputs/toon/mrq/s32/s32_LS_S32_FlipbookAtlasSequencerParameterMRQProbe_0000.png) 与 [../outputs/toon/mrq/s32/s32_LS_S32_FlipbookAtlasSequencerParameterMRQProbe_0001.png](../outputs/toon/mrq/s32/s32_LS_S32_FlipbookAtlasSequencerParameterMRQProbe_0001.png)。
+- SHA-256 分别为 `24d494cefb48c6854d2abfc38afcf93a2cce648fe6f185c97d4fde1706e29aca` 与 `0e502e565295f0acf8366bb8f27b21beac15675109cabaf2730603ef828cb2f4`；pixel analysis 均为 `640x360` decoded nonblack frame，且均可见 `cyan_focus` 与 `magenta_slash`。
+- `sequencer_animation_verified=true`、`material_parameter_keyframes_verified=true`、`single_mrq_job_verified=true`、`frame_index_values=[0,1]` 只限定为 Sequencer material parameter MRQ evidence；`runtime_data_channel_receipt=false`、`visible_niagara=false`、`render_layer_aov_output=false`，所以 S32 不证明 visible project-owned Niagara、runtime Data Channel receipt、true render layers/AOV 或 final toon quality。
+
+结论：**研究包、UE 工程载体、UE 5.8 editor、UE Python commandlet smoke、S2 Sequencer sandbox、S3 Niagara placeholder assets、S4 API surface、S5 asset-shell apply、S6 preview component/capture attempt、S7 template-source duplication/capture attempt、S8 lifecycle/capture diagnostics、S9 editor-environment/D3D12 immediate Sim Cache、S10 project-owned Niagara asset shell authoring、S12 MRG manifest surface、S13 2D FX layer binding、S16 MRQ request/no-output blocker、S17 command-line MRQ 非黑 PNG/hash、S18A proxy/cache sequence ingest、S18 NDC listener/payload binding manifest、S19 two-card 2D FX library 非黑 PNG/hash、S20 texture-source 2D FX PNG/hash、S21 source-bound texture/material adherence manifest、S22 UE Texture2D/material binding asset、S23 texture-backed 2D card MRQ 非黑 PNG/hash、S24 beauty/debug proxy split manifest、S25 flipbook tile policy manifest、S26 flipbook atlas source PNG/hash、S27 UE atlas Texture2D/material parameter binding、S28 静态 atlas-backed 2D card command-line MRQ PNG/hash、S29 frame-index atlas material graph/parameter setup、S30 离散 FrameIndex state-delta MRQ PNG/hash、S31 单个 MRQ job runtime time-driven atlas playback PNG/hash、S32 Sequencer material parameter MRQ PNG/hash 都已有结构化证据；S11 wrapper 仍被本机 C++ toolchain 阻塞。下一步优先级是 true MRQ/MRG beauty/debug render-layer 或 AOV output，其次是 S18 NDC runtime write/receipt、S18A 的真实 FBX/Alembic 或 transform curve materialization。**
 
 ## 下一步环境门槛
 
