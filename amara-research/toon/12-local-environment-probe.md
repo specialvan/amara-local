@@ -330,9 +330,9 @@ S11 新增 `UE58McpProbe/Plugins/AmaraToonNiagaraAuthoring` editor-only C++ plug
 
 边界：S11 只证明 wrapper 源码和验证合同已经就位，并证明当前机器缺少 UE 5.8 可接受的 C++ toolchain；它不证明 plugin 已编译、Python class 已暴露、`NiagaraSystem` 内已有 emitter handle、可见 toon FX、Sim Cache、多帧、Baker、Sequencer 绑定、Data Channel payload、rollback manifest 或 MRQ 输出。
 
-## S12-S20 后续本地 gate 摘要
+## S12-S31 后续本地 gate 摘要
 
-S12-S20 继续沿用 editor-environment `-ExecutePythonScript`、受控 commandlet、command-line MRQ 或 Unreal 外 project-owned source generator 路径，所有输出都写入 `toon/*.latest.json` 并由 [validate_toon_package.py](validate_toon_package.py) 校验。
+S12-S31 继续沿用 editor-environment `-ExecutePythonScript`、受控 commandlet、command-line MRQ 或 Unreal 外 project-owned source/adherence/layer/flipbook manifest generator 路径，所有输出都写入 `toon/*.latest.json` 并由 [validate_toon_package.py](validate_toon_package.py) 校验。
 
 | Gate | 报告 | 当前 evidence | 已证明 | 未证明 |
 | --- | --- | --- | --- | --- |
@@ -344,6 +344,17 @@ S12-S20 继续沿用 editor-environment `-ExecutePythonScript`、受控 commandl
 | S18 NDC toon impact bridge | [ue_ndc_toon_impact_bridge.latest.json](ue_ndc_toon_impact_bridge.latest.json) | `ndc_listener_asset_written` | Niagara Data Channel Python surface、`/Game/Amara/Toon/FX/Niagara/NDC_ToonImpact` listener asset、20 个 `ndc_toon_impact_v1` payload、`LS_Shot_020_Impact` binding manifest | runtime Data Channel write/receipt、可见 Niagara listener、MRQ impact frame、最终质量 |
 | S19 two-card 2D FX library | [ue_two_card_fx_library.latest.json](ue_two_card_fx_library.latest.json) | `two_card_nonblack_render_frame` | `LV_TwoCardFXLibraryProbe`、`LS_S19_TwoCardFXLibraryProbe`、focus burst/sword slash 两张 project-owned debug card、command-line MRQ PNG/hash；SHA-256 `d00e67734fa3792c78abfeff05a09d7a7dd74b7bfe0b877b24877008fbfc3cda`，`non_black_pixels=78575`、`unique_color_count=607`、`cyan_focus=57104`、`magenta_slash=21471` | 最终 toon 合成质量、Odyssey/Image Plate parity、project-owned Niagara 可见、Data Channel payload |
 | S20 texture-source 2D FX | [ue_texture_source_2d_fx.latest.json](ue_texture_source_2d_fx.latest.json) | `project_owned_texture_source_png_hashes` | Unreal 外生成两张 project-owned procedural PNG source：focus burst SHA-256 `df0ee9eb984ebab4fe1ff2035690db76195ccaefb350dbf5c2c19932f5ad60bd`，sword slash SHA-256 `d117288fb1956de9054b47000d4445908a9471b8f5fed98109052f076c31434b` | UE Texture2D import、flipbook playback、MRQ output、runtime Data Channel receipt、最终质量 |
+| S21 texture/material adherence | [ue_texture_material_adherence.latest.json](ue_texture_material_adherence.latest.json) | `project_owned_texture_material_adherence_manifest` | Unreal 外把 S20 两张 source PNG/hash 映射到 planned Texture2D/material targets，记录 2 个 planned material binding entries，并验证 `transparent_source_pixel_count=458688` 与 source metadata 一致 | UE Texture2D import、material instance binding、Sequencer placement、MRQ output、flipbook playback、最终质量 |
+| S22 texture/material import | [ue_texture_material_import.latest.json](ue_texture_material_import.latest.json) | `ue_texture2d_material_binding_assets` | UE 内导入/加载 `TX_FocusBurst_Source`、`TX_SwordSlashArc_Source` 两个 Texture2D，创建 `M_MangaFocusBurst2D_Texture` / `MI_MangaFocusBurst2D_Texture` 与 `M_SwordSlashArc2D_Texture` / `MI_SwordSlashArc2D_Texture`，并绑定 `FXTexture` 参数 | Sequencer placement、MRQ output、flipbook playback、visible Niagara、最终质量 |
+| S23 texture-card MRQ | [ue_texture_card_mrq.latest.json](ue_texture_card_mrq.latest.json) | `texture_card_nonblack_render_frame` | UE 内创建/加载 `LV_TextureCardMRQProbe` 与 `LS_S23_TextureCardMRQProbe`，把 S22 两个 material instance 应用到两张 texture-backed card，并通过 command-line MRQ 输出 1 张 PNG/hash；SHA-256 `4ade456a3f97c472708ab11a165e5ecb889f7694f23b610a29da50c0f4949747`，`non_black_pixels=28348`、`unique_color_count=10039`、可见 `cyan_focus` 与 `magenta_slash` | 最终 toon 合成质量、beauty/debug 分层、flipbook playback、visible Niagara、runtime Data Channel receipt |
+| S24 texture-card layer split | [ue_texture_card_layer_split.latest.json](ue_texture_card_layer_split.latest.json) | `beauty_debug_proxy_split_manifest` | Unreal 外把 S23 texture-backed MRQ frame 登记为 `beauty_proxy`，把 S19 debug-card MRQ frame 登记为 `debug_proxy`，两层均覆盖 focus burst / sword slash 两个 primitive 和可见 color regions；hashes 为 `4ade456a3f97c472708ab11a165e5ecb889f7694f23b610a29da50c0f4949747`、`d00e67734fa3792c78abfeff05a09d7a7dd74b7bfe0b877b24877008fbfc3cda` | true UE render layers、AOV output、production compositing quality、flipbook playback、visible Niagara、runtime Data Channel receipt |
+| S25 flipbook tile policy | [ue_flipbook_tile_policy.latest.json](ue_flipbook_tile_policy.latest.json) | `flipbook_tile_policy_manifest` | Unreal 外把 S20 source PNG/hash、S23 texture-card MRQ 和 S24 proxy split evidence 映射成 planned flipbook tile policy；两张 source texture 均为 `4x4` tiles、`128x128` tile size、`12` fps，planned frame count 分别为 `8` 与 `6`；`generated_atlas_count=0`、`playback_verified=false`、`new_frames_rendered=0` | generated atlas texture、Flipbook Baker output、UE material playback、MRQ output、runtime Data Channel receipt、visible Niagara、最终质量 |
+| S26 flipbook atlas source | [ue_flipbook_atlas_source.latest.json](ue_flipbook_atlas_source.latest.json) | `flipbook_atlas_source_png_hashes` | Unreal 外按 S25 tile policy 生成两张 project-owned atlas PNG/hash：focus atlas SHA-256 `04793930ae68bbb7307132397055dd4cc000b3b9c3ff67e1fe7104d192d3f4fe`，sword slash atlas SHA-256 `c557f9ad3a7bc761de6135078c12e3579c50cec4d511be7c7c814bc9fd908b7b`；`generated_atlas_count=2`、`ue_imported=false`、`playback_verified=false`、`baker_output=false`、`mrq_frames_rendered=0` | UE Texture2D import、Flipbook Baker output、UE material playback、MRQ output、runtime Data Channel receipt、visible Niagara、最终质量 |
+| S27 flipbook atlas material import | [ue_flipbook_atlas_material_import.latest.json](ue_flipbook_atlas_material_import.latest.json) | `ue_flipbook_atlas_texture_material_binding_assets` | UE 5.8 内导入/加载两张 S26 atlas PNG 为 Texture2D，并创建/加载两套 flipbook material instance；绑定 `FlipbookTexture`、`FlipbookColumns`、`FlipbookRows`、`FlipbookFrameCount`、`FlipbookFPS`；`texture_imports_created=2`、`materials_bound_in_ue=2`、`atlas_parameter_binding_count=2`、`playback_verified=false`、`frames_rendered=0`、`mrq_frames_rendered=0` | flipbook playback、MRQ output、runtime Data Channel receipt、visible Niagara、true render layers、AOV output、production compositing quality、最终质量 |
+| S28 flipbook atlas card MRQ | [ue_flipbook_atlas_card_mrq.latest.json](ue_flipbook_atlas_card_mrq.latest.json) | `flipbook_atlas_card_nonblack_render_frame` | UE 5.8 内把 S27 两套 atlas material instance 应用到静态 2D cards，并通过 command-line `MoviePipelinePythonHostExecutor` 输出 1 张 `640x360` PNG/hash；SHA-256 `24d494cefb48c6854d2abfc38afcf93a2cce648fe6f185c97d4fde1706e29aca`，`non_black_pixels=24541`、`unique_color_count=9740`，可见 `cyan_focus` 与 `magenta_slash`；`playback_verified=false`、`frame_index_driven=false` | flipbook playback、frame-index animation、runtime Data Channel receipt、visible Niagara、true render layers、AOV output、production compositing quality、最终质量 |
+| S29 flipbook atlas frame-index material | [ue_flipbook_atlas_frame_index_material.latest.json](ue_flipbook_atlas_frame_index_material.latest.json) | `ue_flipbook_atlas_frame_index_material_graph_bound` | UE 5.8 内创建/加载两套 `*_FrameIndex` parent material 与 material instance；material graph 记录 `FrameIndexAtlasUV` custom UV node、`FrameIndex` scalar、TextureCoordinate、TextureSampleParameter2D，并绑定 `FlipbookTexture` 与 atlas layout scalar；`frame_index_material_count=2`、`frame_index_graph_bound_count=2`、`frame_index_parameter_binding_count=2`、`playback_verified=false`、`frames_rendered=0`、`mrq_frames_rendered=0` | flipbook playback、rendered frame-index animation、MRQ output、runtime Data Channel receipt、visible Niagara、true render layers、AOV output、production compositing quality、最终质量 |
+| S30 flipbook atlas frame-index state MRQ | [ue_flipbook_atlas_frame_index_state_mrq.latest.json](ue_flipbook_atlas_frame_index_state_mrq.latest.json) | `flipbook_atlas_frame_index_state_delta_mrq_frames` | UE 5.8 内把 S29 两套 frame-index material instance 应用到 2D cards，并通过 command-line `MoviePipelinePythonHostExecutor` 输出两个离散 `FrameIndex` 状态；SHA-256 `24d494cefb48c6854d2abfc38afcf93a2cce648fe6f185c97d4fde1706e29aca` 与 `4baf7d75ad38055d9633021bcccc85b96fbe16a105606a0357cc3124365a7c60`，两帧均 decoded nonblack 且可见 `cyan_focus` 与 `magenta_slash`；`unique_output_hash_count=2`、`frame_index_state_delta_verified=true`、`sequencer_animation_verified=false` | continuous Sequencer-driven animation、runtime Data Channel receipt、visible Niagara、true render layers、AOV output、production compositing quality、最终质量 |
+| S31 flipbook atlas runtime playback MRQ | [ue_flipbook_atlas_runtime_playback_mrq.latest.json](ue_flipbook_atlas_runtime_playback_mrq.latest.json) | `flipbook_atlas_runtime_frame_index_playback_mrq_frames` | UE 5.8 内把 runtime time-driven atlas material instances 应用到 2D cards，并通过单个 command-line `MoviePipelinePythonHostExecutor` MRQ job 输出两个 runtime playback frame；SHA-256 `24d494cefb48c6854d2abfc38afcf93a2cce648fe6f185c97d4fde1706e29aca` 与 `0e502e565295f0acf8366bb8f27b21beac15675109cabaf2730603ef828cb2f4`，两帧均 decoded nonblack 且可见 `cyan_focus` 与 `magenta_slash`；`frame_index_values=[0,1]`、`runtime_playback_verified=true`、`single_mrq_job_verified=true`、`sequencer_animation_verified=false` | Sequencer-driven material parameter animation、runtime Data Channel receipt、visible Niagara、true render layers、AOV output、production compositing quality、最终质量 |
 
 S18A 已执行命令：
 
@@ -419,7 +430,196 @@ python toon/scripts/toon_generate_texture_source_2d_fx.py
 - 已生成 [../outputs/toon/textures/s20/tx_sword_slash_arc_source_v1.png](../outputs/toon/textures/s20/tx_sword_slash_arc_source_v1.png)，SHA-256 为 `d117288fb1956de9054b47000d4445908a9471b8f5fed98109052f076c31434b`，`non_transparent_pixels=20733`。
 - 当前仍未导入 UE Texture2D，没有 flipbook playback、MRQ output、runtime Data Channel receipt 或最终 toon quality。
 
-结论：**研究包、UE 工程载体、UE 5.8 editor、UE Python commandlet smoke、S2 Sequencer sandbox、S3 Niagara placeholder assets、S4 API surface、S5 asset-shell apply、S6 preview component/capture attempt、S7 template-source duplication/capture attempt、S8 lifecycle/capture diagnostics、S9 editor-environment/D3D12 immediate Sim Cache、S10 project-owned Niagara asset shell authoring、S12 MRG manifest surface、S13 2D FX layer binding、S16 MRQ request/no-output blocker、S17 command-line MRQ 非黑 PNG/hash、S18A proxy/cache sequence ingest、S18 NDC listener/payload binding manifest、S19 two-card 2D FX library 非黑 PNG/hash、S20 texture-source 2D FX PNG/hash 都已有结构化证据；S11 wrapper 仍被本机 C++ toolchain 阻塞。下一步优先级是 Texture2D import/flipbook 和 render budget manifest，其次是 S18 NDC runtime write/receipt、S18A 的真实 FBX/Alembic 或 transform curve materialization。**
+S21 已执行命令：
+
+```powershell
+python toon/scripts/toon_probe_texture_material_adherence.py
+```
+
+- [ue_texture_material_adherence.latest.json](ue_texture_material_adherence.latest.json) 已写出并通过 [ue_texture_material_adherence.schema.json](ue_texture_material_adherence.schema.json)。
+- 该 manifest 复用 S20 两张 source PNG/hash，生成 `matbind_fx_manga_focus_burst_v1` 与 `matbind_fx_sword_slash_arc_v1` 两个 planned material binding entries。
+- 当前仍未执行 UE Texture2D import、material instance binding、Sequencer placement、MRQ output、flipbook playback 或最终 toon quality 验证。
+
+S22 已执行命令：
+
+```powershell
+& 'G:\SteamLibrary\UE_5.8\Engine\Binaries\Win64\UnrealEditor-Cmd.exe' `
+  'D:\workspace\ue5-niagara\amara-research\UE58McpProbe\UE58McpProbe.uproject' `
+  -ExecutePythonScript='D:\workspace\ue5-niagara\amara-research\toon\ue_scripts\toon_probe_texture_material_import.py' `
+  -unattended -nop4 -nosplash
+```
+
+- [ue_texture_material_import.latest.json](ue_texture_material_import.latest.json) 已写出并通过 [ue_texture_material_import.schema.json](ue_texture_material_import.schema.json)。
+- 已导入/加载 `/Game/Amara/Toon/Textures/FX/TX_FocusBurst_Source` 与 `/Game/Amara/Toon/Textures/FX/TX_SwordSlashArc_Source`，asset class 均为 `Texture2D`。
+- 已创建 `M_MangaFocusBurst2D_Texture`、`MI_MangaFocusBurst2D_Texture`、`M_SwordSlashArc2D_Texture`、`MI_SwordSlashArc2D_Texture`，并通过 `MaterialEditingLibrary.set_material_instance_texture_parameter_value` 绑定 `FXTexture`。
+- 当前仍未把 material instance 放入 S19/S13 card 或 Image Plate，未执行 MRQ output、flipbook playback、visible Niagara 或最终 toon quality 验证。
+
+S23 已执行两步命令：
+
+```powershell
+& 'G:\SteamLibrary\UE_5.8\Engine\Binaries\Win64\UnrealEditor-Cmd.exe' `
+  'D:\workspace\ue5-niagara\amara-research\UE58McpProbe\UE58McpProbe.uproject' `
+  -ExecutePythonScript='D:\workspace\ue5-niagara\amara-research\toon\ue_scripts\toon_probe_texture_card_mrq.py' `
+  -unattended -nop4 -nosplash -NoSound -stdout -FullStdOutLogOutput
+
+& 'G:\SteamLibrary\UE_5.8\Engine\Binaries\Win64\UnrealEditor-Cmd.exe' `
+  'D:\workspace\ue5-niagara\amara-research\UE58McpProbe\UE58McpProbe.uproject' `
+  '/Game/Amara/Toon/Preview/LV_TextureCardMRQProbe' `
+  '-game' `
+  '-MoviePipelineLocalExecutorClass=/Script/MovieRenderPipelineCore.MoviePipelinePythonHostExecutor' `
+  '-AmaraToonExecutor=S23TextureCard' `
+  '-LevelSequence=/Game/Amara/Toon/Sequencer/LS_S23_TextureCardMRQProbe.LS_S23_TextureCardMRQProbe' `
+  '-AmaraToonMap=/Game/Amara/Toon/Preview/LV_TextureCardMRQProbe' `
+  '-windowed' '-resx=640' '-resy=360' '-unattended' '-nop4' '-nosplash'
+```
+
+- [ue_texture_card_mrq.latest.json](ue_texture_card_mrq.latest.json) 已写出并通过 [ue_texture_card_mrq.schema.json](ue_texture_card_mrq.schema.json)。
+- 已创建/加载 `/Game/Amara/Toon/Preview/LV_TextureCardMRQProbe` 与 `/Game/Amara/Toon/Sequencer/LS_S23_TextureCardMRQProbe`，并创建 camera cut 与 2 个 card sequence binding。
+- 已把 `/Game/Amara/Toon/Materials/FX2D/MI_MangaFocusBurst2D_Texture` 与 `/Game/Amara/Toon/Materials/FX2D/MI_SwordSlashArc2D_Texture` 应用到两张 texture-backed card；S23 card 的 `source_sha256` 与 S22 source hash 列表一致。
+- [../outputs/toon/mrq/s23/s23_LS_S23_TextureCardMRQProbe_0000.png](../outputs/toon/mrq/s23/s23_LS_S23_TextureCardMRQProbe_0000.png) 已输出，SHA-256 为 `4ade456a3f97c472708ab11a165e5ecb889f7694f23b610a29da50c0f4949747`。
+- decoded pixel analysis 为 `non_black_pixels=28348`、`unique_color_count=10039`，可见 color regions 为 `cyan_focus` 与 `magenta_slash`，因此 evidence level 升级为 `texture_card_nonblack_render_frame`。
+- [../outputs/toon/mrq/s23/s23_texture_card_render_manifest.json](../outputs/toon/mrq/s23/s23_texture_card_render_manifest.json) 已记录 S23 render budget：`frames_rendered=1`、`seconds_per_frame=0.48`、`output_total_bytes=125725`。
+- 当前仍未证明最终 toon 合成质量、beauty/debug render-layer split、flipbook playback、visible project-owned Niagara、runtime Data Channel receipt 或 final-frame production readiness。
+
+S24 已执行命令：
+
+```powershell
+python toon/scripts/toon_probe_texture_card_layer_split.py
+```
+
+- [ue_texture_card_layer_split.latest.json](ue_texture_card_layer_split.latest.json) 已写出并通过 [ue_texture_card_layer_split.schema.json](ue_texture_card_layer_split.schema.json)。
+- `beauty_proxy` 复用 S23 texture-backed MRQ PNG/hash：`4ade456a3f97c472708ab11a165e5ecb889f7694f23b610a29da50c0f4949747`。
+- `debug_proxy` 复用 S19 debug-card MRQ PNG/hash：`d00e67734fa3792c78abfeff05a09d7a7dd74b7bfe0b877b24877008fbfc3cda`。
+- `new_frames_rendered=0`，所以 S24 只证明 beauty/debug proxy split manifest，不证明 true UE render layers、AOV output、production compositing quality、flipbook playback、visible project-owned Niagara、runtime Data Channel receipt 或 final toon quality。
+
+S25 已执行命令：
+
+```powershell
+python toon/scripts/toon_probe_flipbook_tile_policy.py
+```
+
+- [ue_flipbook_tile_policy.latest.json](ue_flipbook_tile_policy.latest.json) 已写出并通过 [ue_flipbook_tile_policy.schema.json](ue_flipbook_tile_policy.schema.json)。
+- `fx_manga_focus_burst_v1` policy 复用 S20 `tx_focus_burst_source_v1` PNG/hash `df0ee9eb984ebab4fe1ff2035690db76195ccaefb350dbf5c2c19932f5ad60bd`，planned tile grid 为 `4x4`、tile size 为 `128x128`、planned frame count 为 `8`、planned fps 为 `12`。
+- `fx_sword_slash_arc_v1` policy 复用 S20 `tx_sword_slash_arc_source_v1` PNG/hash `d117288fb1956de9054b47000d4445908a9471b8f5fed98109052f076c31434b`，planned tile grid 为 `4x4`、tile size 为 `128x128`、planned frame count 为 `6`、planned fps 为 `12`。
+- `generated_atlas_count=0`、`playback_verified=false`、`new_frames_rendered=0`，所以 S25 只证明 planned flipbook tile policy manifest，不证明 generated atlas、Flipbook Baker output、UE material playback、MRQ output、visible project-owned Niagara、runtime Data Channel receipt 或 final toon quality。
+
+S26 已执行命令：
+
+```powershell
+python toon/scripts/toon_generate_flipbook_atlas_source.py
+```
+
+- [ue_flipbook_atlas_source.latest.json](ue_flipbook_atlas_source.latest.json) 已写出并通过 [ue_flipbook_atlas_source.schema.json](ue_flipbook_atlas_source.schema.json)。
+- 已生成 [../outputs/toon/textures/s26/fba_tx_focus_burst_source_v1_source_v1.png](../outputs/toon/textures/s26/fba_tx_focus_burst_source_v1_source_v1.png)，SHA-256 为 `04793930ae68bbb7307132397055dd4cc000b3b9c3ff67e1fe7104d192d3f4fe`，`non_transparent_pixels=21007`。
+- 已生成 [../outputs/toon/textures/s26/fba_tx_sword_slash_arc_source_v1_source_v1.png](../outputs/toon/textures/s26/fba_tx_sword_slash_arc_source_v1_source_v1.png)，SHA-256 为 `c557f9ad3a7bc761de6135078c12e3579c50cec4d511be7c7c814bc9fd908b7b`，`non_transparent_pixels=7560`。
+- 两张 atlas 均按 S25 `4x4` tile grid、`128x128` tile size、`12` fps policy 生成；focus planned frame count 为 `8`，sword slash planned frame count 为 `6`。
+- `ue_imported=false`、`playback_verified=false`、`baker_output=false`、`mrq_frames_rendered=0`，所以 S26 只证明 generated atlas source PNG/hash，不证明 UE Texture2D import、Flipbook Baker output、UE material playback、MRQ output、visible project-owned Niagara、runtime Data Channel receipt 或 final toon quality。
+
+S27 已执行命令：
+
+```powershell
+& 'G:\SteamLibrary\UE_5.8\Engine\Binaries\Win64\UnrealEditor-Cmd.exe' `
+  'D:\workspace\ue5-niagara\amara-research\UE58McpProbe\UE58McpProbe.uproject' `
+  -ExecutePythonScript='D:\workspace\ue5-niagara\amara-research\toon\ue_scripts\toon_probe_flipbook_atlas_material_import.py' `
+  -unattended -nop4 -nosplash
+```
+
+- [ue_flipbook_atlas_material_import.latest.json](ue_flipbook_atlas_material_import.latest.json) 已写出并通过 [ue_flipbook_atlas_material_import.schema.json](ue_flipbook_atlas_material_import.schema.json)。
+- 已导入/加载 `/Game/Amara/Toon/Textures/FX/Flipbooks/TX_FocusBurst_Atlas` 与 `/Game/Amara/Toon/Textures/FX/Flipbooks/TX_SwordSlashArc_Atlas`。
+- 已创建/加载 `/Game/Amara/Toon/Materials/FX2D/MI_MangaFocusBurst2D_Flipbook` 与 `/Game/Amara/Toon/Materials/FX2D/MI_SwordSlashArc2D_Flipbook`，并绑定 `FlipbookTexture` 与四个 atlas scalar 参数。
+- `playback_verified=false`、`frames_rendered=0`、`mrq_frames_rendered=0`，所以 S27 只证明 UE atlas Texture2D import/material parameter binding，不证明 flipbook playback、MRQ output、visible project-owned Niagara、runtime Data Channel receipt、true render layers/AOV 或 final toon quality。
+
+S28 已执行命令：
+
+```powershell
+& 'G:\SteamLibrary\UE_5.8\Engine\Binaries\Win64\UnrealEditor-Cmd.exe' `
+  'D:\workspace\ue5-niagara\amara-research\UE58McpProbe\UE58McpProbe.uproject' `
+  -ExecutePythonScript='D:\workspace\ue5-niagara\amara-research\toon\ue_scripts\toon_probe_flipbook_atlas_card_mrq.py' `
+  -unattended -nop4 -nosplash -NoSound -stdout -FullStdOutLogOutput
+
+& 'G:\SteamLibrary\UE_5.8\Engine\Binaries\Win64\UnrealEditor-Cmd.exe' `
+  'D:\workspace\ue5-niagara\amara-research\UE58McpProbe\UE58McpProbe.uproject' `
+  '/Game/Amara/Toon/Preview/LV_FlipbookAtlasCardMRQProbe' `
+  '-game' `
+  '-MoviePipelineLocalExecutorClass=/Script/MovieRenderPipelineCore.MoviePipelinePythonHostExecutor' `
+  '-AmaraToonExecutor=S28AtlasCard' `
+  '-LevelSequence=/Game/Amara/Toon/Sequencer/LS_S28_FlipbookAtlasCardMRQProbe.LS_S28_FlipbookAtlasCardMRQProbe' `
+  '-AmaraToonMap=/Game/Amara/Toon/Preview/LV_FlipbookAtlasCardMRQProbe' `
+  '-windowed' '-resx=640' '-resy=360' '-unattended' '-nop4' '-nosplash' '-stdout' '-FullStdOutLogOutput'
+```
+
+- [ue_flipbook_atlas_card_mrq.latest.json](ue_flipbook_atlas_card_mrq.latest.json) 已写出并通过 [ue_flipbook_atlas_card_mrq.schema.json](ue_flipbook_atlas_card_mrq.schema.json)。
+- 已创建/加载 `/Game/Amara/Toon/Preview/LV_FlipbookAtlasCardMRQProbe` 与 `/Game/Amara/Toon/Sequencer/LS_S28_FlipbookAtlasCardMRQProbe`。
+- 已把 `/Game/Amara/Toon/Materials/FX2D/MI_MangaFocusBurst2D_Flipbook` 与 `/Game/Amara/Toon/Materials/FX2D/MI_SwordSlashArc2D_Flipbook` 应用到两张静态 2D cards，并由 `AmaraToonS28FlipbookAtlasCardMRQExecutor` 输出 [../outputs/toon/mrq/s28/s28_LS_S28_FlipbookAtlasCardMRQProbe_0000.png](../outputs/toon/mrq/s28/s28_LS_S28_FlipbookAtlasCardMRQProbe_0000.png)。
+- SHA-256 `24d494cefb48c6854d2abfc38afcf93a2cce648fe6f185c97d4fde1706e29aca`；pixel analysis 为 `640x360`、`non_black_pixels=24541`、`unique_color_count=9740`，可见 `cyan_focus` 与 `magenta_slash`；`playback_verified=false`、`frame_index_driven=false`，所以 S28 只证明静态 atlas-backed 2D card MRQ PNG/hash，不证明 flipbook playback、frame-index animation、visible project-owned Niagara、runtime Data Channel receipt、true render layers/AOV 或 final toon quality。
+
+S29 已执行命令：
+
+```powershell
+& 'G:\SteamLibrary\UE_5.8\Engine\Binaries\Win64\UnrealEditor-Cmd.exe' `
+  'D:\workspace\ue5-niagara\amara-research\UE58McpProbe\UE58McpProbe.uproject' `
+  -ExecutePythonScript='D:\workspace\ue5-niagara\amara-research\toon\ue_scripts\toon_probe_flipbook_atlas_frame_index_material.py' `
+  -unattended -nop4 -nosplash
+```
+
+- [ue_flipbook_atlas_frame_index_material.latest.json](ue_flipbook_atlas_frame_index_material.latest.json) 已写出并通过 [ue_flipbook_atlas_frame_index_material.schema.json](ue_flipbook_atlas_frame_index_material.schema.json)。
+- 已创建/加载 `/Game/Amara/Toon/Materials/FX2D/M_MangaFocusBurst2D_FrameIndex`、`MI_MangaFocusBurst2D_FrameIndex`、`M_SwordSlashArc2D_FrameIndex` 与 `MI_SwordSlashArc2D_FrameIndex`。
+- 两套 material graph 均记录 `MaterialExpressionTextureSampleParameter2D`、`MaterialExpressionScalarParameter.FrameIndex`、`MaterialExpressionTextureCoordinate` 与 `MaterialExpressionCustom.FrameIndexAtlasUV`；material instance 绑定 `FlipbookTexture`、`FrameIndex`、`FlipbookColumns`、`FlipbookRows`、`FlipbookFrameCount` 与 `FlipbookFPS`。
+- `highest_evidence_level=ue_flipbook_atlas_frame_index_material_graph_bound`、`frame_index_material_count=2`、`frame_index_graph_bound_count=2`、`frame_index_parameter_binding_count=2`；`playback_verified=false`、`frames_rendered=0`、`mrq_frames_rendered=0`，所以 S29 只证明 frame-index atlas material graph/parameter setup，不证明 flipbook playback、rendered frame-index animation、visible project-owned Niagara、runtime Data Channel receipt、true render layers/AOV 或 final toon quality。
+
+S30 已执行两步命令：
+
+```powershell
+& 'G:\SteamLibrary\UE_5.8\Engine\Binaries\Win64\UnrealEditor-Cmd.exe' `
+  'D:\workspace\ue5-niagara\amara-research\UE58McpProbe\UE58McpProbe.uproject' `
+  -ExecutePythonScript='D:\workspace\ue5-niagara\amara-research\toon\ue_scripts\toon_probe_flipbook_atlas_frame_index_state_mrq.py' `
+  -unattended -nop4 -nosplash
+
+& 'G:\SteamLibrary\UE_5.8\Engine\Binaries\Win64\UnrealEditor-Cmd.exe' `
+  'D:\workspace\ue5-niagara\amara-research\UE58McpProbe\UE58McpProbe.uproject' `
+  '/Game/Amara/Toon/Preview/LV_FlipbookAtlasFrameIndexMRQProbe' `
+  '-game' `
+  '-MoviePipelineLocalExecutorClass=/Script/MovieRenderPipelineCore.MoviePipelinePythonHostExecutor' `
+  '-AmaraToonExecutor=S30FrameIndexState' `
+  '-LevelSequence=/Game/Amara/Toon/Sequencer/LS_S30_FlipbookAtlasFrameIndexMRQProbe.LS_S30_FlipbookAtlasFrameIndexMRQProbe' `
+  '-AmaraToonMap=/Game/Amara/Toon/Preview/LV_FlipbookAtlasFrameIndexMRQProbe' `
+  '-windowed' '-resx=640' '-resy=360' '-unattended' '-nop4' '-nosplash' '-stdout' '-FullStdOutLogOutput'
+```
+
+- [ue_flipbook_atlas_frame_index_state_mrq.latest.json](ue_flipbook_atlas_frame_index_state_mrq.latest.json) 已写出并通过 [ue_flipbook_atlas_frame_index_state_mrq.schema.json](ue_flipbook_atlas_frame_index_state_mrq.schema.json)。
+- 已创建/加载 `/Game/Amara/Toon/Preview/LV_FlipbookAtlasFrameIndexMRQProbe` 与 `/Game/Amara/Toon/Sequencer/LS_S30_FlipbookAtlasFrameIndexMRQProbe`。
+- `AmaraToonS30FrameIndexStateMRQExecutor` 在 `-game` command-line MRQ 中避开 editor-only `EditorAssetLibrary` / `MaterialEditingLibrary` 路径，改用 runtime dynamic material instance 对两张 card 设置离散 `FrameIndex` 状态。
+- 已输出 [../outputs/toon/mrq/s30/s30_LS_S30_FlipbookAtlasFrameIndexMRQProbe_frame_index_state_000_0000.png](../outputs/toon/mrq/s30/s30_LS_S30_FlipbookAtlasFrameIndexMRQProbe_frame_index_state_000_0000.png) 与 [../outputs/toon/mrq/s30/s30_LS_S30_FlipbookAtlasFrameIndexMRQProbe_frame_index_state_001_0001.png](../outputs/toon/mrq/s30/s30_LS_S30_FlipbookAtlasFrameIndexMRQProbe_frame_index_state_001_0001.png)。
+- SHA-256 分别为 `24d494cefb48c6854d2abfc38afcf93a2cce648fe6f185c97d4fde1706e29aca` 与 `4baf7d75ad38055d9633021bcccc85b96fbe16a105606a0357cc3124365a7c60`；pixel analysis 均为 `640x360` decoded nonblack frame，且均可见 `cyan_focus` 与 `magenta_slash`。
+- `frame_index_state_delta_verified=true`、`playback_verified=true` 只限定为离散 FrameIndex state-delta MRQ evidence；`sequencer_animation_verified=false`、`render_layer_aov_output=false`，所以 S30 不证明 continuous Sequencer-driven animation、visible project-owned Niagara、runtime Data Channel receipt、true render layers/AOV 或 final toon quality。
+
+S31 已执行两步命令：
+
+```powershell
+& 'G:\SteamLibrary\UE_5.8\Engine\Binaries\Win64\UnrealEditor-Cmd.exe' `
+  'D:\workspace\ue5-niagara\amara-research\UE58McpProbe\UE58McpProbe.uproject' `
+  -ExecutePythonScript='D:\workspace\ue5-niagara\amara-research\toon\ue_scripts\toon_probe_flipbook_atlas_runtime_playback_mrq.py' `
+  -unattended -nop4 -nosplash
+
+& 'G:\SteamLibrary\UE_5.8\Engine\Binaries\Win64\UnrealEditor-Cmd.exe' `
+  'D:\workspace\ue5-niagara\amara-research\UE58McpProbe\UE58McpProbe.uproject' `
+  '/Game/Amara/Toon/Preview/LV_FlipbookAtlasRuntimePlaybackMRQProbe' `
+  '-game' `
+  '-MoviePipelineLocalExecutorClass=/Script/MovieRenderPipelineCore.MoviePipelinePythonHostExecutor' `
+  '-AmaraToonExecutor=S31RuntimePlayback' `
+  '-LevelSequence=/Game/Amara/Toon/Sequencer/LS_S31_FlipbookAtlasRuntimePlaybackMRQProbe.LS_S31_FlipbookAtlasRuntimePlaybackMRQProbe' `
+  '-AmaraToonMap=/Game/Amara/Toon/Preview/LV_FlipbookAtlasRuntimePlaybackMRQProbe' `
+  '-windowed' '-resx=640' '-resy=360' '-unattended' '-nop4' '-nosplash' '-stdout' '-FullStdOutLogOutput'
+```
+
+- [ue_flipbook_atlas_runtime_playback_mrq.latest.json](ue_flipbook_atlas_runtime_playback_mrq.latest.json) 已写出并通过 [ue_flipbook_atlas_runtime_playback_mrq.schema.json](ue_flipbook_atlas_runtime_playback_mrq.schema.json)。
+- 已创建/加载 `/Game/Amara/Toon/Preview/LV_FlipbookAtlasRuntimePlaybackMRQProbe` 与 `/Game/Amara/Toon/Sequencer/LS_S31_FlipbookAtlasRuntimePlaybackMRQProbe`。
+- `AmaraToonS31RuntimePlaybackMRQExecutor` 在 `-game` command-line MRQ 中使用单个 job 输出 runtime time-driven atlas playback frames；setup material graph 使用 `MaterialExpressionTime` 与 `MaterialExpressionCustom.RuntimeFrameIndexAtlasUV`，不创建 Sequencer material parameter tracks。
+- 已输出 [../outputs/toon/mrq/s31/s31_LS_S31_FlipbookAtlasRuntimePlaybackMRQProbe_0000.png](../outputs/toon/mrq/s31/s31_LS_S31_FlipbookAtlasRuntimePlaybackMRQProbe_0000.png) 与 [../outputs/toon/mrq/s31/s31_LS_S31_FlipbookAtlasRuntimePlaybackMRQProbe_0001.png](../outputs/toon/mrq/s31/s31_LS_S31_FlipbookAtlasRuntimePlaybackMRQProbe_0001.png)。
+- SHA-256 分别为 `24d494cefb48c6854d2abfc38afcf93a2cce648fe6f185c97d4fde1706e29aca` 与 `0e502e565295f0acf8366bb8f27b21beac15675109cabaf2730603ef828cb2f4`；pixel analysis 均为 `640x360` decoded nonblack frame，且均可见 `cyan_focus` 与 `magenta_slash`。
+- `runtime_playback_verified=true`、`single_mrq_job_verified=true`、`frame_index_values=[0,1]` 只限定为 runtime material time-node atlas playback MRQ evidence；`sequencer_animation_verified=false`、`render_layer_aov_output=false`，所以 S31 不证明 Sequencer-driven material parameter animation、visible project-owned Niagara、runtime Data Channel receipt、true render layers/AOV 或 final toon quality。
+
+结论：**研究包、UE 工程载体、UE 5.8 editor、UE Python commandlet smoke、S2 Sequencer sandbox、S3 Niagara placeholder assets、S4 API surface、S5 asset-shell apply、S6 preview component/capture attempt、S7 template-source duplication/capture attempt、S8 lifecycle/capture diagnostics、S9 editor-environment/D3D12 immediate Sim Cache、S10 project-owned Niagara asset shell authoring、S12 MRG manifest surface、S13 2D FX layer binding、S16 MRQ request/no-output blocker、S17 command-line MRQ 非黑 PNG/hash、S18A proxy/cache sequence ingest、S18 NDC listener/payload binding manifest、S19 two-card 2D FX library 非黑 PNG/hash、S20 texture-source 2D FX PNG/hash、S21 source-bound texture/material adherence manifest、S22 UE Texture2D/material binding asset、S23 texture-backed 2D card MRQ 非黑 PNG/hash、S24 beauty/debug proxy split manifest、S25 flipbook tile policy manifest、S26 flipbook atlas source PNG/hash、S27 UE atlas Texture2D/material parameter binding、S28 静态 atlas-backed 2D card command-line MRQ PNG/hash、S29 frame-index atlas material graph/parameter setup、S30 离散 FrameIndex state-delta MRQ PNG/hash、S31 单个 MRQ job runtime time-driven atlas playback PNG/hash 都已有结构化证据；S11 wrapper 仍被本机 C++ toolchain 阻塞。下一步优先级是 true MRQ/MRG beauty/debug render-layer 或 AOV output，其次是 S18 NDC runtime write/receipt、S18A 的真实 FBX/Alembic 或 transform curve materialization。**
 
 ## 下一步环境门槛
 
@@ -429,7 +629,7 @@ python toon/scripts/toon_generate_texture_source_2d_fx.py
 4. 把 `fx_manga_focus_burst_v1`、`fx_sword_slash_arc_v1`、`ndc_toon_impact_v1`、`fx_aura_loop_v1`、`fx_magic_circle_ground_v1` 绑定到对应 shot。
 5. 让 S18A 从 proxy JSON cache 升级到私有授权 FBX/Alembic 或稳定 transform curve materialization。
 6. 生成 skip-render manifest，记录 sequence assets、primitive placeholders、cache/bake assets、ingest source hash、rollback entries。
-7. 把 S17/S19 nonblack command-line MRQ gate 继续复用到 project-owned texture/flipbook、beauty/debug split 和 render budget manifest。
+7. 把 S24 proxy split / S28 static atlas-card gate / S30 discrete FrameIndex state-delta gate 升级到 true MRQ/MRG beauty/debug render-layer 或 AOV output，并把 S30 继续升级到 continuous Sequencer/runtime-driven playback evidence，再复用到 Data Channel impact frame 和更完整的 render budget manifest。
 8. 继续把输出 hash、像素统计和可见性诊断写入 render manifest。
 
 ## 不应声称的内容
@@ -437,8 +637,8 @@ python toon/scripts/toon_generate_texture_source_2d_fx.py
 - 不应声称 `toon/` 自身包含 UE `.uasset`；`.uasset` 只在 `UE58McpProbe/Content/Amara/Toon/` sandbox 下生成。
 - 不应声称 3-shot spike 已渲染。
 - 不应声称 runtime Data Channel write、listener receipt counter 或 impact-frame MRQ 输出已在 editor 中验证；S18 当前只证明 listener asset、payload contract 和 binding manifest。
-- 不应声称 MRQ 已输出最终 toon FX 或最终合成质量；S17 只证明 command-line 非黑 debug 2D layer PNG/hash，S19 只证明 two-card debug 2D FX library PNG/hash，S20 只证明 procedural source PNG/hash。
+- 不应声称 MRQ 已输出最终 toon FX 或最终合成质量；S17 只证明 command-line 非黑 debug 2D layer PNG/hash，S19 只证明 two-card debug 2D FX library PNG/hash，S20 只证明 procedural source PNG/hash，S21 只证明 source-bound planned material adherence manifest，S22 只证明 UE Texture2D import/material instance texture binding assets，S23 只证明 texture-backed 2D card command-line MRQ PNG/hash，S24 只证明 beauty/debug proxy split manifest，S25 只证明 planned flipbook tile policy manifest，S26 只证明 generated atlas source PNG/hash，S27 只证明 UE atlas Texture2D/material parameter binding，S28 只证明静态 atlas-backed 2D card command-line MRQ PNG/hash，S29 只证明 frame-index atlas material graph/parameter setup，S30 只证明两个离散 FrameIndex 状态的 MRQ PNG/hash/pixel delta。
 - 不应声称 S18A 已导入真实 FBX/Alembic、真实骨骼动画或稳定 transform curves；当前只是 project-owned JSON proxy cache、actor binding、source hash 和 rollback manifest。
 - 不应声称 commandlet/NullRHI 路径已经能产生 Sim Cache 帧；S9 的正向证据只来自 editor-environment + D3D12。
 - 不应声称 S11 C++ wrapper 已编译或已在 Unreal Python 中可见；当前只证明 wrapper 源码存在，且本机 MSVC `14.43.34808` 被 UE 5.8 UBT 拒绝。
-- 不应声称 project-owned toon Niagara FX、multi-frame Sim Cache、Flipbook Baker 可用 texture/static mesh、Lightweight emitter 可见 FX、SVT/VDB 导入、Substrate material、Sequencer cache 绑定或最终 MRQ 成片已完成；当前只证明 API surface、asset shells、preview world、component spawn/tick、engine template source duplication、commandlet lifecycle blocker、editor-exec 下 template-derived immediate Sim Cache 1 帧、project-owned NiagaraEmitter/NiagaraSystem asset shell 写入、S11 wrapper build blocker、S17 nonblack debug-layer MRQ hash，以及 S19 two-card debug 2D FX MRQ hash。
+- 不应声称 project-owned toon Niagara FX、multi-frame Sim Cache、Flipbook Baker 可用 texture/static mesh、Lightweight emitter 可见 FX、SVT/VDB 导入、Substrate material、Sequencer cache 绑定或最终 MRQ 成片已完成；当前只证明 API surface、asset shells、preview world、component spawn/tick、engine template source duplication、commandlet lifecycle blocker、editor-exec 下 template-derived immediate Sim Cache 1 帧、project-owned NiagaraEmitter/NiagaraSystem asset shell 写入、S11 wrapper build blocker、S17 nonblack debug-layer MRQ hash、S19 two-card debug 2D FX MRQ hash、S23 texture-backed 2D card MRQ hash、S24 beauty/debug proxy split manifest、S25 planned flipbook tile policy manifest、S26 generated atlas source PNG/hash、S27 UE atlas Texture2D/material parameter binding、S28 静态 atlas-backed 2D card MRQ hash、S29 frame-index atlas material graph/parameter setup，以及 S30 两个离散 FrameIndex 状态的 MRQ hash/pixel delta。

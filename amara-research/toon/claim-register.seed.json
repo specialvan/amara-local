@@ -1,5 +1,5 @@
 {
-  "generated_at": "2026-06-06",
+  "generated_at": "2026-06-07",
   "scope": "UE5 toon/anime production-line and VFX local-reproduction research",
   "evidence_grades": {
     "A": "official, primary, filing, or project-owner source",
@@ -263,11 +263,11 @@
     {
       "claim_id": "LOCAL-VFX-LANDING-ORDER-MANIFEST-FIRST",
       "statement": "The next local UE toon/VFX engineering order should be manifest-first: finish MRG/MRQ render manifests and a project-owned 2D FX layer before pushing project-owned Niagara graph authoring, Sim Cache, Flipbook Baker, and private sample dissection.",
-      "evidence_ids": ["UE-ACOM-SAMPLE-NEWS", "UE-MRG-CALLBACKS", "UE-NIAGARA-SIM-CACHE", "UE-NIAGARA-FLIPBOOK-BAKER", "UE-NIAGARA-LIGHTWEIGHT-EMITTERS", "UE-NIAGARA-EXAMPLES-NEWS", "AMARA-INTERNAL-UE-MRG-MANIFEST-PROBE", "AMARA-INTERNAL-UE-MRQ-PREVIEW-RENDER-HASH", "AMARA-INTERNAL-UE-MRQ-COMMANDLINE-PREVIEW-HASH", "AMARA-INTERNAL-UE-TWO-CARD-FX-LIBRARY", "AMARA-INTERNAL-UE-NIAGARA-EDITOR-EXEC-CAPTURE", "AMARA-INTERNAL-UE-NIAGARA-PROJECT-WRAPPER"],
+      "evidence_ids": ["UE-ACOM-SAMPLE-NEWS", "UE-MRG-CALLBACKS", "UE-NIAGARA-SIM-CACHE", "UE-NIAGARA-FLIPBOOK-BAKER", "UE-NIAGARA-LIGHTWEIGHT-EMITTERS", "UE-NIAGARA-EXAMPLES-NEWS", "AMARA-INTERNAL-UE-MRG-MANIFEST-PROBE", "AMARA-INTERNAL-UE-MRQ-PREVIEW-RENDER-HASH", "AMARA-INTERNAL-UE-MRQ-COMMANDLINE-PREVIEW-HASH", "AMARA-INTERNAL-UE-TWO-CARD-FX-LIBRARY", "AMARA-INTERNAL-UE-TEXTURE-CARD-MRQ", "AMARA-INTERNAL-UE-NIAGARA-EDITOR-EXEC-CAPTURE", "AMARA-INTERNAL-UE-NIAGARA-PROJECT-WRAPPER"],
       "grade": "A",
       "production_segments": ["local_reproduction_order", "render_manifest", "hybrid_2d_fx", "niagara_authoring", "sim_cache", "flipbook_bake", "private_sample_dissection"],
-      "local_reproduction_value": "Use S13, S16, S17, and S19 to separate PIE executor lifecycle limits from command-line nonblack debug-layer output while S11 remains toolchain-blocked; then resume project-owned Niagara and cache/bake gates once a visible authored system exists.",
-      "boundary": "This is an implementation ordering claim; S17 proves single debug-layer command-line PNG/hash output and S19 proves two-card debug 2D FX command-line PNG/hash output, but neither proves visible project-owned Niagara, cache/bake outputs, final compositing quality, or private sample imports."
+      "local_reproduction_value": "Use S13, S16, S17, S19, and S23 to separate PIE executor lifecycle limits from command-line nonblack 2D-layer output while S11 remains toolchain-blocked; then resume project-owned Niagara and cache/bake gates once a visible authored system exists.",
+      "boundary": "This is an implementation ordering claim; S17 proves single debug-layer command-line PNG/hash output, S19 proves two-card debug 2D FX command-line PNG/hash output, and S23 proves texture-backed two-card command-line PNG/hash output, but they do not prove visible project-owned Niagara, cache/bake outputs, final compositing quality, or private sample imports."
     },
     {
       "claim_id": "LOCAL-UE58-IMAGE-PLATE-2D-FX-LAYER",
@@ -308,11 +308,11 @@
     {
       "claim_id": "LOCAL-HYBRID-2D-FX-FIRST-ROUTE",
       "statement": "The most defensible near-term local VFX route is hybrid 2D/3D FX plus render governance: project-owned 2D cards/image plates, MRQ/MRG hashes, Data Channel impact payloads, then project-owned visible Niagara after the S11/S15 blockers are cleared.",
-      "evidence_ids": ["UE-ACOM-SAMPLE-NEWS", "PRAXINOS-ODYSSEY-ACOM", "UE-SPICE-FRONTIER", "UE-YUKI7", "UE-NIAGARA-EXAMPLES-IMPACTS", "AMARA-INTERNAL-UE-IMAGE-PLATE-2D-FX", "AMARA-INTERNAL-UE-MRQ-PREVIEW-RENDER-HASH", "AMARA-INTERNAL-UE-MRQ-COMMANDLINE-PREVIEW-HASH", "AMARA-INTERNAL-UE-TWO-CARD-FX-LIBRARY", "AMARA-INTERNAL-UE-NDC-TOON-IMPACT-BRIDGE"],
+      "evidence_ids": ["UE-ACOM-SAMPLE-NEWS", "PRAXINOS-ODYSSEY-ACOM", "UE-SPICE-FRONTIER", "UE-YUKI7", "UE-NIAGARA-EXAMPLES-IMPACTS", "AMARA-INTERNAL-UE-IMAGE-PLATE-2D-FX", "AMARA-INTERNAL-UE-MRQ-PREVIEW-RENDER-HASH", "AMARA-INTERNAL-UE-MRQ-COMMANDLINE-PREVIEW-HASH", "AMARA-INTERNAL-UE-TWO-CARD-FX-LIBRARY", "AMARA-INTERNAL-UE-TEXTURE-CARD-MRQ", "AMARA-INTERNAL-UE-NDC-TOON-IMPACT-BRIDGE"],
       "grade": "A",
       "production_segments": ["local_route", "hybrid_2d_3d_fx", "image_plate", "mrq_manifest", "data_channel", "niagara_later"],
-      "local_reproduction_value": "Use S19 as the first two-card extension of the nonblack 2D FX render gate, then move the next implementation slice to NDC listener proof, texture/flipbook upgrades, and render budget reporting before expanding hero Niagara work.",
-      "boundary": "S17 proves command-line nonblack debug-layer MRQ PNG/hash output, S19 proves two debug 2D cards can render in the same command-line gate, and S18 proves an NDC listener asset plus payload binding manifest; this route still does not prove runtime Data Channel writes, visible project-owned Niagara, populated Sim Cache, final 2D compositing quality, or final-frame readiness today."
+      "local_reproduction_value": "Use S19 and S23 as the two-card debug/texture-backed extensions of the nonblack 2D FX render gate, then move the next implementation slice to NDC runtime receipt, flipbook upgrades, beauty/debug split, and render budget reporting before expanding hero Niagara work.",
+      "boundary": "S17 proves command-line nonblack debug-layer MRQ PNG/hash output, S19 proves two debug 2D cards can render in the same command-line gate, S23 proves two texture-backed 2D cards can render in that gate, and S18 proves an NDC listener asset plus payload binding manifest; this route still does not prove runtime Data Channel writes, visible project-owned Niagara, populated Sim Cache, final 2D compositing quality, or final-frame readiness today."
     },
     {
       "claim_id": "UE-2026-KIDS-ANIMATION-MARKET-PATTERN",
@@ -344,11 +344,11 @@
     {
       "claim_id": "LOCAL-S17-S18-PIPELINE-ORDER-UPDATE",
       "statement": "The new 2026 market evidence changes the next local sequence from 'more VFX research' to 'render hash first, DCC/cache ingest second, private 2D tooling report third, then Data Channel, texture/flipbook, and render budget gates'.",
-      "evidence_ids": ["UE-MALANCA-CLOUD", "UE-M2-PYTHON-CG-PIPELINE", "UE-ODYSSEY-FREE-FAB", "UE-KIDS-ANIMATION-WAVE-2026", "AMARA-INTERNAL-UE-MRQ-PREVIEW-RENDER-HASH", "AMARA-INTERNAL-UE-MRQ-COMMANDLINE-PREVIEW-HASH", "AMARA-INTERNAL-UE-TWO-CARD-FX-LIBRARY", "AMARA-INTERNAL-UE-NDC-TOON-IMPACT-BRIDGE"],
+      "evidence_ids": ["UE-MALANCA-CLOUD", "UE-M2-PYTHON-CG-PIPELINE", "UE-ODYSSEY-FREE-FAB", "UE-KIDS-ANIMATION-WAVE-2026", "AMARA-INTERNAL-UE-MRQ-PREVIEW-RENDER-HASH", "AMARA-INTERNAL-UE-MRQ-COMMANDLINE-PREVIEW-HASH", "AMARA-INTERNAL-UE-TWO-CARD-FX-LIBRARY", "AMARA-INTERNAL-UE-TEXTURE-CARD-MRQ", "AMARA-INTERNAL-UE-TEXTURE-CARD-LAYER-SPLIT", "AMARA-INTERNAL-UE-NDC-TOON-IMPACT-BRIDGE"],
       "grade": "A",
       "production_segments": ["local_reproduction_order", "render_hash", "dcc_ingest", "hybrid_2d_fx", "data_channel", "asset_library"],
-      "local_reproduction_value": "Update the engineering roadmap with S18A/S18B/S18C/S19 gates while treating S17/S19 as command-line nonblack hash proof and preserving final-quality composition as a later render-quality blocker.",
-      "boundary": "This is an ordering decision based on evidence; S17 produced a hashed nonblack debug-layer PNG, S19 produced a hashed two-card debug 2D PNG, and S18 wrote an NDC listener asset plus payload binding manifest, but they do not prove runtime Data Channel write/receipt, project-owned visible Niagara, texture/flipbook, or final-quality composition yet."
+      "local_reproduction_value": "Update the engineering roadmap with S18A/S18B/S18C/S19/S23/S24 gates while treating S17/S19/S23 as command-line nonblack hash proof, S24 as a beauty/debug proxy split manifest, and preserving final-quality composition as a later render-quality blocker.",
+      "boundary": "This is an ordering decision based on evidence; S17 produced a hashed nonblack debug-layer PNG, S19 produced a hashed two-card debug 2D PNG, S23 produced a hashed texture-backed two-card PNG, S24 registered S23/S19 hashes as a proxy split manifest, and S18 wrote an NDC listener asset plus payload binding manifest, but they do not prove runtime Data Channel write/receipt, true UE render layers or AOV output, project-owned visible Niagara, flipbook playback, or final-quality composition yet."
     },
     {
       "claim_id": "LOCAL-UE58-FBX-CACHE-SEQUENCE-INGEST",
@@ -376,6 +376,105 @@
       "production_segments": ["local_probe", "hybrid_2d_fx", "texture_source", "source_hash", "asset_library", "clean_room_procedural"],
       "local_reproduction_value": "Promote S20 from a roadmap placeholder to verified source-art/hash evidence, then use the next gate to import the PNGs as UE Texture2D assets, bind material instances, rerun S19 MRQ, and add beauty/debug split.",
       "boundary": "This proves project-owned procedural PNG source generation, SHA-256 hashes, dimensions, alpha coverage, and linkage to the S19 primitive IDs only; it does not prove UE Texture2D import, flipbook playback, material binding, MRQ output, visible project-owned Niagara, runtime Data Channel receipt, final compositing quality, or final-frame readiness."
+    },
+    {
+      "claim_id": "LOCAL-UE58-TEXTURE-MATERIAL-ADHERENCE-SOURCE-BOUND",
+      "statement": "The local package can bind the S20 project-owned procedural PNG source/hash records to planned texture and material targets while preserving alpha metadata and overclaim guards outside Unreal.",
+      "evidence_ids": ["AMARA-INTERNAL-UE-TEXTURE-MATERIAL-ADHERENCE", "AMARA-INTERNAL-UE-TEXTURE-SOURCE-2D-FX", "AMARA-INTERNAL-FX-MANGA-FOCUS-BURST", "AMARA-INTERNAL-FX-SWORD-SLASH-ARC"],
+      "grade": "A",
+      "production_segments": ["local_probe", "hybrid_2d_fx", "texture_source", "material_planning", "source_hash", "clean_room_procedural"],
+      "local_reproduction_value": "Use S21 as the governance bridge between source PNG/hash evidence and the next UE import/material binding gate, without treating planned bindings as completed UE assets.",
+      "boundary": "This proves source-bound material adherence manifest consistency only; it does not prove UE Texture2D import, material instance binding in Unreal, Sequencer placement, MRQ output, flipbook playback, visible project-owned Niagara, or final-frame readiness."
+    },
+    {
+      "claim_id": "LOCAL-UE58-TEXTURE-MATERIAL-IMPORT-BOUND",
+      "statement": "The local UE58McpProbe project can import or load the S20 project-owned procedural PNG sources as Texture2D assets and bind them to project-owned material instances through the FXTexture parameter.",
+      "evidence_ids": ["AMARA-INTERNAL-UE-TEXTURE-MATERIAL-IMPORT", "AMARA-INTERNAL-UE-TEXTURE-MATERIAL-ADHERENCE", "AMARA-INTERNAL-UE-TEXTURE-SOURCE-2D-FX", "AMARA-INTERNAL-FX-MANGA-FOCUS-BURST", "AMARA-INTERNAL-FX-SWORD-SLASH-ARC"],
+      "grade": "A",
+      "production_segments": ["local_probe", "hybrid_2d_fx", "texture_import", "material_binding", "asset_library", "clean_room_procedural"],
+      "local_reproduction_value": "Promote S22 from planned adherence to actual UE Texture2D/material-instance asset evidence; S23 is the separate next gate that applies those material instances to two cards and reruns MRQ/render-budget validation.",
+      "boundary": "This proves UE Texture2D import/loading and material instance texture-parameter binding for two project-owned procedural sources only; S23 separately proves texture-card MRQ output, but this S22 claim does not prove flipbook playback, visible project-owned Niagara, runtime Data Channel receipt, final compositing quality, or final-frame readiness."
+    },
+    {
+      "claim_id": "LOCAL-UE58-TEXTURE-CARD-MRQ-NONBLACK",
+      "statement": "The local UE58McpProbe project can apply the S22 texture-backed material instances to two project-owned 2D cards and render a nonblack command-line MRQ PNG with SHA-256 and decoded pixel evidence.",
+      "evidence_ids": ["AMARA-INTERNAL-UE-TEXTURE-CARD-MRQ", "AMARA-INTERNAL-UE-TEXTURE-MATERIAL-IMPORT", "AMARA-INTERNAL-UE-TEXTURE-MATERIAL-ADHERENCE", "AMARA-INTERNAL-UE-TEXTURE-SOURCE-2D-FX", "AMARA-INTERNAL-UE-TWO-CARD-FX-LIBRARY", "AMARA-INTERNAL-FX-MANGA-FOCUS-BURST", "AMARA-INTERNAL-FX-SWORD-SLASH-ARC"],
+      "grade": "A",
+      "production_segments": ["local_probe", "hybrid_2d_fx", "texture_card", "mrq", "render_hash", "nonblack_texture_cards", "clean_room_procedural"],
+      "local_reproduction_value": "Promote S23 from material-binding evidence to texture-backed 2D card render evidence, then reuse the same command-line gate for beauty/debug render-layer separation, flipbook tile policy, Data Channel impact-frame validation, and richer render-budget manifests.",
+      "boundary": "This proves texture-backed 2D card placement, material application, command-line MRQ execution, one nonblack PNG output, SHA-256 hashing, decoded pixel analysis, and visible focus/slash color regions only; it does not prove final toon compositing quality, beauty/debug render-layer split, flipbook playback, visible project-owned Niagara, runtime Data Channel receipt, Sim Cache playback, or final-frame readiness."
+    },
+    {
+      "claim_id": "LOCAL-UE58-TEXTURE-CARD-LAYER-SPLIT-PROXY",
+      "statement": "The local package can build an outside-Unreal beauty/debug proxy split manifest by pairing the S23 texture-backed MRQ frame as a beauty proxy with the S19 debug-card MRQ frame as a debug proxy, without rendering new frames.",
+      "evidence_ids": ["AMARA-INTERNAL-UE-TEXTURE-CARD-LAYER-SPLIT", "AMARA-INTERNAL-UE-TEXTURE-CARD-MRQ", "AMARA-INTERNAL-UE-TWO-CARD-FX-LIBRARY"],
+      "grade": "A",
+      "production_segments": ["local_probe", "hybrid_2d_fx", "beauty_debug_proxy", "render_manifest", "no_new_render"],
+      "local_reproduction_value": "Promote S24 as a governance bridge toward true MRQ/MRG beauty/debug render-layer or AOV output while preserving the distinction between proxy split manifests and production compositing.",
+      "boundary": "This proves only a proxy split manifest over existing S23/S19 output hashes; it does not prove true UE render layers, AOV output, production compositing quality, flipbook playback, visible project-owned Niagara, runtime Data Channel receipt, or final toon quality."
+    },
+    {
+      "claim_id": "LOCAL-UE58-FLIPBOOK-TILE-POLICY-MANIFEST",
+      "statement": "The local package can build an outside-Unreal flipbook tile policy manifest that maps the S20 project-owned source PNG/hash records into planned atlas tiles while preserving S23/S24 render/proxy evidence boundaries.",
+      "evidence_ids": ["AMARA-INTERNAL-UE-FLIPBOOK-TILE-POLICY", "AMARA-INTERNAL-UE-TEXTURE-SOURCE-2D-FX", "AMARA-INTERNAL-UE-TEXTURE-CARD-MRQ", "AMARA-INTERNAL-UE-TEXTURE-CARD-LAYER-SPLIT"],
+      "grade": "A",
+      "production_segments": ["local_probe", "hybrid_2d_fx", "flipbook_policy", "source_hash", "render_manifest", "no_new_render"],
+      "local_reproduction_value": "Promote S25 as the governance bridge between static texture-card evidence and the later generated flipbook atlas/playback/MRQ gate without treating planned tile policy as visual playback proof.",
+      "boundary": "This proves only a planned flipbook tile policy manifest over existing source PNG/hash and render/proxy evidence; it does not prove generated atlas texture, Flipbook Baker output, UE material playback, MRQ output, runtime Data Channel receipt, visible project-owned Niagara, true render layers, AOV output, production compositing quality, or final toon quality."
+    },
+    {
+      "claim_id": "LOCAL-UE58-FLIPBOOK-ATLAS-SOURCE-PNG-HASHES",
+      "statement": "The local package can generate outside-Unreal project-owned flipbook atlas source PNG/hash evidence from the S20 source recipes and S25 tile policy while keeping UE import, playback, Baker, and MRQ claims out of scope.",
+      "evidence_ids": ["AMARA-INTERNAL-UE-FLIPBOOK-ATLAS-SOURCE", "AMARA-INTERNAL-UE-FLIPBOOK-TILE-POLICY", "AMARA-INTERNAL-UE-TEXTURE-SOURCE-2D-FX"],
+      "grade": "A",
+      "production_segments": ["local_probe", "hybrid_2d_fx", "flipbook_atlas_source", "source_hash", "no_ue_import", "no_render"],
+      "local_reproduction_value": "Promote S26 from planned tile policy to concrete atlas source PNG/hash governance; S27 separately covers UE import/material binding, while playback and MRQ evidence remain later gates.",
+      "boundary": "This proves only generated atlas source PNG files, SHA-256 hashes, S20/S25 provenance, tile dimensions, and zero UE/playback/render counters; it does not prove UE Texture2D import, Flipbook Baker output, UE material playback, MRQ output, runtime Data Channel receipt, visible project-owned Niagara, true render layers, AOV output, production compositing quality, or final toon quality."
+    },
+    {
+      "claim_id": "LOCAL-UE58-FLIPBOOK-ATLAS-MATERIAL-IMPORT-BOUND",
+      "statement": "The local UE58McpProbe project can import or load the S26 project-owned flipbook atlas PNGs as Texture2D assets and bind them to flipbook material instances through a texture parameter and scalar atlas-layout parameters.",
+      "evidence_ids": ["AMARA-INTERNAL-UE-FLIPBOOK-ATLAS-MATERIAL-IMPORT", "AMARA-INTERNAL-UE-FLIPBOOK-ATLAS-SOURCE", "AMARA-INTERNAL-UE-FLIPBOOK-TILE-POLICY", "AMARA-INTERNAL-UE-TEXTURE-SOURCE-2D-FX"],
+      "grade": "A",
+      "production_segments": ["local_probe", "hybrid_2d_fx", "flipbook_atlas_import", "texture_import", "material_binding", "no_render"],
+      "local_reproduction_value": "Promote S27 from atlas source PNG/hash evidence to UE Texture2D and material-parameter binding evidence, leaving playback, MRQ output, and render-layer validation as the next gates.",
+      "boundary": "This proves only UE atlas Texture2D import/loading and material instance binding for `FlipbookTexture`, `FlipbookColumns`, `FlipbookRows`, `FlipbookFrameCount`, and `FlipbookFPS`; it does not prove flipbook playback, MRQ output, runtime Data Channel receipt, visible project-owned Niagara, true render layers, AOV output, production compositing quality, or final toon quality."
+    },
+    {
+      "claim_id": "LOCAL-UE58-FLIPBOOK-ATLAS-CARD-MRQ-NONBLACK",
+      "statement": "The local UE58McpProbe project can apply the S27 atlas material instances to two project-owned 2D cards and render a nonblack command-line MRQ PNG with SHA-256 and decoded pixel evidence.",
+      "evidence_ids": ["AMARA-INTERNAL-UE-FLIPBOOK-ATLAS-CARD-MRQ", "AMARA-INTERNAL-UE-FLIPBOOK-ATLAS-MATERIAL-IMPORT", "AMARA-INTERNAL-UE-FLIPBOOK-ATLAS-SOURCE", "AMARA-INTERNAL-UE-FLIPBOOK-TILE-POLICY", "AMARA-INTERNAL-UE-TEXTURE-CARD-MRQ"],
+      "grade": "A",
+      "production_segments": ["local_probe", "hybrid_2d_fx", "flipbook_atlas_card", "mrq", "render_hash", "nonblack_static_atlas_cards"],
+      "local_reproduction_value": "Promote S28 from UE atlas material binding to static atlas-backed card MRQ visibility evidence, while keeping animated frame-index playback and true render-layer/AOV validation as later gates.",
+      "boundary": "This proves static atlas-backed 2D card placement, material application, command-line MRQ execution, one nonblack PNG output, SHA-256 hashing, decoded pixel analysis, and visible focus/slash color regions only; it does not prove flipbook playback, frame-index animation, runtime Data Channel receipt, visible Niagara, true render layers, AOV output, production compositing quality, or final toon quality."
+    },
+    {
+      "claim_id": "LOCAL-UE58-FLIPBOOK-ATLAS-FRAME-INDEX-MATERIAL-GRAPH",
+      "statement": "The local UE58McpProbe project can create or load frame-index atlas parent materials and material instances for the two S27/S28 atlas-backed primitives, with a UE material graph and parameters prepared for FrameIndex-driven atlas UV sampling.",
+      "evidence_ids": ["AMARA-INTERNAL-UE-FLIPBOOK-ATLAS-FRAME-INDEX-MATERIAL", "AMARA-INTERNAL-UE-FLIPBOOK-ATLAS-CARD-MRQ", "AMARA-INTERNAL-UE-FLIPBOOK-ATLAS-MATERIAL-IMPORT", "AMARA-INTERNAL-UE-FLIPBOOK-ATLAS-SOURCE", "AMARA-INTERNAL-UE-FLIPBOOK-TILE-POLICY"],
+      "grade": "A",
+      "production_segments": ["local_probe", "hybrid_2d_fx", "flipbook_atlas_frame_index", "material_graph", "parameter_binding", "no_render"],
+      "local_reproduction_value": "Promote S29 from static atlas-card MRQ evidence toward playback readiness by proving UE material graph/parameter setup for FrameIndex atlas sampling; the next gate must render two or more FrameIndex states and verify hash or pixel deltas before claiming playback.",
+      "boundary": "This proves only UE material graph setup and material instance parameter binding for two frame-index atlas materials, with `playback_verified=false`, `frames_rendered=0`, and `mrq_frames_rendered=0`; it does not prove flipbook playback, rendered frame-index animation, runtime Data Channel receipt, visible Niagara, true render layers, AOV output, production compositing quality, or final toon quality."
+    },
+    {
+      "claim_id": "LOCAL-UE58-FLIPBOOK-ATLAS-FRAME-INDEX-STATE-MRQ",
+      "statement": "The local UE58McpProbe project can render two discrete FrameIndex states for the S29 atlas materials through command-line MRQ and verify distinct PNG hashes plus decoded pixel deltas.",
+      "evidence_ids": ["AMARA-INTERNAL-UE-FLIPBOOK-ATLAS-FRAME-INDEX-STATE-MRQ", "AMARA-INTERNAL-UE-FLIPBOOK-ATLAS-FRAME-INDEX-MATERIAL", "AMARA-INTERNAL-UE-FLIPBOOK-ATLAS-CARD-MRQ", "AMARA-INTERNAL-UE-FLIPBOOK-ATLAS-MATERIAL-IMPORT", "AMARA-INTERNAL-UE-FLIPBOOK-ATLAS-SOURCE"],
+      "grade": "A",
+      "production_segments": ["local_probe", "hybrid_2d_fx", "flipbook_atlas_frame_index", "mrq", "state_delta", "render_hash"],
+      "local_reproduction_value": "Promote S30 from frame-index material graph setup to MRQ-rendered state-delta evidence, while keeping continuous Sequencer/runtime animation and true render-layer/AOV validation as later gates.",
+      "boundary": "This proves only two discrete command-line MRQ-rendered FrameIndex states, two output hashes, decoded nonblack pixel analysis, and visible focus/slash color regions; it does not prove continuous Sequencer-driven animation, runtime Data Channel receipt, visible Niagara, true render layers, AOV output, production compositing quality, or final toon quality."
+    },
+    {
+      "claim_id": "LOCAL-UE58-FLIPBOOK-ATLAS-RUNTIME-PLAYBACK-MRQ",
+      "statement": "The local UE58McpProbe project can render runtime time-driven atlas material playback for the two S29/S30 atlas-backed primitives through a single command-line MRQ job and verify distinct PNG hashes, decoded pixel deltas, and frame-index estimates.",
+      "evidence_ids": ["AMARA-INTERNAL-UE-FLIPBOOK-ATLAS-RUNTIME-PLAYBACK-MRQ", "AMARA-INTERNAL-UE-FLIPBOOK-ATLAS-FRAME-INDEX-STATE-MRQ", "AMARA-INTERNAL-UE-FLIPBOOK-ATLAS-FRAME-INDEX-MATERIAL", "AMARA-INTERNAL-UE-FLIPBOOK-ATLAS-CARD-MRQ", "AMARA-INTERNAL-UE-FLIPBOOK-ATLAS-MATERIAL-IMPORT", "AMARA-INTERNAL-UE-FLIPBOOK-ATLAS-SOURCE"],
+      "grade": "A",
+      "production_segments": ["local_probe", "hybrid_2d_fx", "flipbook_atlas_runtime_playback", "mrq", "single_job", "render_hash"],
+      "local_reproduction_value": "Promote S31 from discrete executor-driven FrameIndex state deltas to runtime material time-node atlas playback inside one MRQ job, while keeping Sequencer-driven parameter animation, Data Channel receipt, and true render-layer/AOV validation as later gates.",
+      "boundary": "This proves only single-job command-line MRQ runtime time-driven atlas playback frames, two output hashes, decoded nonblack pixel analysis, visible focus/slash color regions, and frame-index estimates `[0,1]`; it does not prove Sequencer-driven material parameter animation, runtime Data Channel receipt, visible Niagara, true render layers, AOV output, production compositing quality, or final toon quality."
     },
     {
       "claim_id": "LOCAL-UE58-NDC-TOON-IMPACT-BRIDGE",
