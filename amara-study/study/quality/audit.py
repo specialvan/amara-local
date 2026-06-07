@@ -1107,6 +1107,7 @@ def _default_expected_evidence(project_root: Path) -> list[Path]:
     video_base = outputs_dir / "video"
     return [
         base / "all_sources_summary.json",
+        base / "all_sources_queue.json",
         base / "amara_local_integration_evidence.json",
         base / "amara_local_all_sources_asset_query.json",
         base / "g_liquigen_azielarts_payload_query.json",
