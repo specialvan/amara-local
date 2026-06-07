@@ -14,8 +14,9 @@
 - `728273a fix(study): 限制反馈失败检索降权下限` 已关闭下文 SG7 中指出的 `_feedback_score` 负分无下限低风险项：失败反馈仍降权，但最低反馈分数限制为 `-5.0`。
 - `24e68a7 fix(study): 按资产匹配目录预览图` 已关闭下文 SG6 中指出的 `_preview_refs` 全局首图低风险项：static mesh 现在按同目录、同名/token、preview hint 与目录距离独立选择预览图。
 - `4638e44 fix(study): 限制检索断字压缩范围` 已关闭下文 SG7 中指出的 `_searchable_text` Unicode compact 低风险项：断字压缩仅跨 ASCII 字母数字，保留英文 PDF 断字兼容，不再跨 CJK 普通空格拼接。
-- 当前 Study 包级复验：`python -m pytest amara-study\study\tests\study -q` 为 `150 passed`。
-- 当前仓库级复验：`python -m pytest -q` 为 `494 passed`。
+- `8b982a0 fix(study): 收窄本地卡片向量文本输入` 已关闭下文 SG5 中指出的 `_card_text` 整卡 JSON 序列化低风险项：`local-hash` 现在只消费有界语义字段，并限制 assets / asset_details 尾部噪声。
+- 当前 Study 包级复验：`python -m pytest amara-study\study\tests\study -q` 为 `152 passed`。
+- 当前仓库级复验：`python -m pytest -q` 为 `496 passed`。
 - 当前审计/验收包复验：`study audit` 为 `status=pass`，`study acceptance-pack` 为 `evidence_issues=[]`。
 - P1 Houdini best-effort gzip 项已补齐：`.hip/.hiplc/.hda` 无 hython 时可抽取 whole-file gzip 与 embedded gzip member 文本信号，但仍保持 `status=blocked`、`inspection_confidence=low`。
 - P2 store 观测项已补齐：新增 `study kb stats --output` / `study.store.stats.summarize_store()`，可输出并写出卡片来源、置信度、review、tool/template、typed `asset_details` source/type、embedding 覆盖与 feedback 聚合；`study kb query --output --asset-details-limit --payload-field --asset-detail-source --asset-detail-type` 可生成紧凑/过滤 typed asset payload 证据；真实 `store_stats_summary.json` 当前记录 `asset_details_total=201`，`typed_asset_details_query.json` 记录 Config `EditorStartupMap` 的 1/1 filtered-from-201 map reference。
@@ -37,7 +38,7 @@
 | SG6 资产馈送 | ✅ 通过 | 小行星 74 条 + 全源合并 199 条；amara_local 可读 |
 | SG7 检索 API | ✅ 通过 | 严格匹配 + 本地 embedding 兜底；跨工程联调已验证 |
 | SG8 持续学习 | ✅ 通过 | 内容哈希增量；首次吸收/二次跳过/源卡刷新已验证 |
-| SG9 质量/IP | ✅ 通过 | Study tests 150 passed；full repo 494 passed；审计 pass；blocker 完整 |
+| SG9 质量/IP | ✅ 通过 | Study tests 152 passed；full repo 496 passed；审计 pass；blocker 完整 |
 
 **总体结论**：轻量路径（工程文件/文档/资产/检索/增量/质量）执行质量高，代码工程化程度好。重任务（转录/OCR/VLM）按用户指令正确暂缓，未伪造。Houdini 深度解析正确封锁于无 hython。
 
@@ -160,7 +161,7 @@
 
 2. **已关闭：文档卡 PDF text-layer 参数表置信度**：轻量文档路径仍不能产出高置信度可执行知识；当前仅当 PDF 文本层包含参数表/参数值行时升为 `"mid"`，普通文档与普通 PDF 仍保持 `"low"`。
 
-3. **`_card_text` 使用 `sort_keys=True` 可能过度序列化** (embeddings.py:63)：整个 card 序列化为 JSON 再 tokenize——对于存有大量 ue_assets 的工程卡可能产生很长的 token 序列，但 64 维 BLAKE2b 哈希聚合对字符长度不敏感。
+3. **已关闭：`_card_text` 使用 `sort_keys=True` 可能过度序列化** (embeddings.py)：`8b982a0` 已移除整卡 JSON 序列化，改为有界语义字段抽取：保留 title/source/tools/tags/templates、narration/screen_ocr/vlm_notes 关键字段、project_graph 标量值，并限制 assets 与 asset_details 输入数量，避免大型工程卡的低信号资产尾部主导本地占位向量。
 
 **判决：🟡 未满足完整 SG5。** 轻量工程/文档卡可用（tags + templates + embedding），但缺少 narration+OCR+VLM 时间对齐的多模态卡。验收包正确标记为 `not_yet_satisfied`。
 
@@ -259,10 +260,10 @@
 
 ```
 python -m pytest amara-study\study\tests\study -q
-150 passed
+152 passed
 
 python -m pytest -q
-494 passed
+496 passed
 
 历史 expanded coverage snapshot：281 passed，覆盖率 91%
 ```
@@ -386,7 +387,7 @@ cli.py (536行, 命令路由)
 | `parse/project_files.py` | 486 | ✅ | 覆盖面广，安全脱敏 |
 | `parse/documents.py` | 312 | ✅ | PDF/HTML/多编码支持 |
 | `cards/lightweight.py` | 262 | ✅ | 规则驱动推断 |
-| `cards/embeddings.py` | 68 | ✅ | 本地确定性占位 |
+| `cards/embeddings.py` | 104 | ✅ | 本地确定性占位；输入已收窄为有界语义字段 |
 | `cards/refresh.py` | 118 | ✅ | 稳定字段保护 |
 | `assets/catalog_feed.py` | 120 | ✅ | 去重正确 |
 | `assets/catalog_schema.py` | 27 | ✅ | Schema 对齐 V1 PRD |
