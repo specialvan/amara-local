@@ -200,7 +200,7 @@ def _tokens(query: str) -> list[str]:
 
 def _searchable_text(value: str) -> str:
     lowered = value.replace("\\n", "\n").replace("\\r", "\r").replace("\\t", "\t").lower()
-    compact = re.sub(r"(?<=\w)\s+(?=\w)", "", lowered)
+    compact = re.sub(r"(?<=[a-z0-9])\s+(?=[a-z0-9])", "", lowered)
     return f"{lowered} {compact}"
 
 

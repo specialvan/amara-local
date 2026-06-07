@@ -136,6 +136,30 @@ def test_query_cards_matches_fragmented_pdf_text_tokens(tmp_path):
     assert "narration" in results[0].matched_fields
 
 
+def test_query_cards_does_not_compact_cjk_tokens_across_plain_spaces(tmp_path):
+    store = StudyStore(tmp_path / "study.sqlite")
+    store.initialize()
+    store.upsert_card(
+        TechniqueCard(
+            card_id="doc/cjk-spaced",
+            title="CJK spaced notes",
+            source={"path": "study/work/cjk.txt", "kind": "doc"},
+            content_hash="sha256:" + "e" * 64,
+            narration=[
+                {
+                    "t": "doc",
+                    "text": "水 攻 uses separate labels here, followed by spray impact notes",
+                }
+            ],
+            executable_confidence="low",
+        )
+    )
+
+    results = query_cards(tmp_path / "study.sqlite", "水攻", limit=3)
+
+    assert results == []
+
+
 def test_query_cards_searches_template_candidates_and_asset_refs(tmp_path):
     store = StudyStore(tmp_path / "study.sqlite")
     store.initialize()
