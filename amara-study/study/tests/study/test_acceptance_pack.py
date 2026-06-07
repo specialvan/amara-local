@@ -213,6 +213,8 @@ def test_acceptance_pack_cli_generates_sg_evidence_markdown(tmp_path, capsys):
                 "asset_details_total": 2,
                 "by_asset_detail_source": {"config": 1, "content": 1},
                 "by_asset_detail_inferred_type": {"material": 1, "texture": 1},
+                "by_embedding_ref_provider": {"local-hash": 2, "bge-m3": 1},
+                "by_persisted_embedding_ref_provider": {"local-hash": 2},
             }
         ),
         encoding="utf-8",
@@ -374,6 +376,7 @@ def test_acceptance_pack_cli_generates_sg_evidence_markdown(tmp_path, capsys):
         "Store typed asset details: total=2; sources: config=1, content=1; "
         "inferred types: material=1, texture=1."
     ) in markdown
+    assert "Embedding provider coverage: refs: bge-m3=1, local-hash=2; persisted: local-hash=2." in markdown
     assert "Local embedding refs: `vec://study/local-hash/project/Water/abc`, `vec://study/local-hash/doc/C02/pdf`, `vec://study/local-hash/project/AzielArts_Material/be4b24c519e3`" in markdown
     assert "Sensitive evidence redaction: 7 JSON evidence file(s) checked" in markdown
     assert "Store stats observability: Store stats artifact is observable: 3 card(s), 2 asset detail(s)" in markdown

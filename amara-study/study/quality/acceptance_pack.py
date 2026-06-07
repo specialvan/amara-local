@@ -216,6 +216,12 @@ def _render_markdown(
     asset_detail_types = _format_count_map(
         store_stats.get("by_asset_detail_inferred_type", {}) if isinstance(store_stats, dict) else {}
     )
+    embedding_ref_providers = _format_count_map(
+        store_stats.get("by_embedding_ref_provider", {}) if isinstance(store_stats, dict) else {}
+    )
+    persisted_embedding_ref_providers = _format_count_map(
+        store_stats.get("by_persisted_embedding_ref_provider", {}) if isinstance(store_stats, dict) else {}
+    )
     ue_card = _string(ue_learning.get("card_id", "missing")) if isinstance(ue_learning, dict) else "missing"
     ue_metadata = _first_nested(ue_manifest, ["metadata"], {}, expected=dict)
     if not ue_metadata:
@@ -324,6 +330,7 @@ def _render_markdown(
             f"- Store typed asset details: total={_number(store_stats, 'asset_details_total')}; "
             f"sources: {asset_detail_sources}; inferred types: {asset_detail_types}."
         ),
+        f"- Embedding provider coverage: refs: {embedding_ref_providers}; persisted: {persisted_embedding_ref_providers}.",
         f"- Local embedding refs: {_format_code_list(template_embedding_refs)}.",
         "- Existing cards are not full narration/OCR/VLM timeline-aligned multimodal cards.",
         "",
