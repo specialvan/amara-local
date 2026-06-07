@@ -26,11 +26,13 @@
   - `68a7284 docs(study): 同步UE资产采样修复评审材料`
   - `b1f6b20 docs(study): 固化Opus交接提交索引`
   - `1451c82 fix(study): 避免混用非本地向量检索兜底`
+  - `49bb3cc feat(study): 统计卡片向量来源分布`
 - `e2096d4` centralizes LiquiGen project-card inference into rule tables and adds lightweight template candidates for fountain and pipe/pipeline signals.
 - New regression coverage: `test_build_project_card_infers_liquigen_fountain_and_pipe_templates` verifies a local `44_Fountain_Pipeline.liquigen` sample maps to `fx.water_fountain` / `fx.pipe_flow` and `niagara.water_fountain` / `niagara.pipe_flow`.
 - Boundary for Opus: this is still Study lightweight template-candidate inference. It does not claim UE execution, Niagara asset generation, MRQ output, video transcription, OCR/VLM, or SG5 multimodal completion.
 - `a88b77e` keeps the `ue_assets_limit=200` payload cap, but changes truncated `.uproject` Content sampling to `sorted_prefix_with_type_representatives`, so a large sorted prefix cannot completely hide rare inferred asset types such as tail-position Niagara systems or maps.
 - `1451c82` tightens local vector fallback boundaries: `query_cards()` now only applies `local_text_embedding(query)` similarity to cards whose `embedding_ref` starts with `vec://study/local-hash/`, so future bge-m3/sentence-transformers vectors will not be accidentally compared with the placeholder hash query vector. Regression coverage: `test_query_cards_skips_non_local_hash_vectors_for_local_embedding_fallback`.
+- `49bb3cc` extends `study kb stats` / `study.store.stats.summarize_store()` with `by_embedding_ref_provider` and `by_persisted_embedding_ref_provider`, making local-hash versus future bge-m3/sentence-transformers coverage observable without ad hoc SQL.
 - Boundary for Opus: this does not claim semantic embedding replacement is complete; it only prevents provider-mismatched fallback while the explicit `local-hash` placeholder remains in use.
 
 ## 2026-06-07 Opus Review Delta

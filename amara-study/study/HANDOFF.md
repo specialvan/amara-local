@@ -11,9 +11,9 @@
 
 建议按以下顺序审查本轮变更：
 
-1. **Embedding provider 边界修复**
+1. **Embedding provider 边界与观测**
    入口：`amara-study/study/cards/embeddings.py`、`amara-study/study/store/retrieval.py`、`amara-study/study/tests/study/test_kb_query.py`。
-   重点：`1451c82` 让 `query_cards()` 的 embedding fallback 只消费 `vec://study/local-hash/` 前缀的卡片向量，避免未来 bge-m3 / sentence-transformers 向量被 `local_text_embedding(query)` 误比对；这不等于语义 embedding 已替换完成。
+   重点：`1451c82` 让 `query_cards()` 的 embedding fallback 只消费 `vec://study/local-hash/` 前缀的卡片向量，避免未来 bge-m3 / sentence-transformers 向量被 `local_text_embedding(query)` 误比对；`49bb3cc` 让 `study kb stats` 输出 `by_embedding_ref_provider` 与 `by_persisted_embedding_ref_provider`。这不等于语义 embedding 已替换完成。
 
 2. **UE 资产截断采样修复**
    入口：`amara-study/study/parse/project_files.py`、`amara-study/study/tests/study/test_lightweight_project_parsers.py`。
@@ -43,6 +43,7 @@
 
 | Commit | 内容 |
 | --- | --- |
+| `49bb3cc` | `feat(study): 统计卡片向量来源分布` |
 | `1451c82` | `fix(study): 避免混用非本地向量检索兜底` |
 | `b1f6b20` | `docs(study): 固化Opus交接提交索引` |
 | `a88b77e` | `fix(study): 保留UE资产截断样本稀有类型` |
@@ -76,7 +77,7 @@
 - 六源轻量盘点、队列、解包、文档/工程轻量解析。
 - RedefineFX / Moon / Ark / G 盘工程包轻量学习证据。
 - TechniqueCard 本地 SQLite store、local-hash embedding、KB query；embedding fallback 只对 `vec://study/local-hash/` 卡片向量启用，避免 provider 混用。
-- `study kb stats` store 观测命令，可统计卡片来源、置信度、review、tool/template、typed `asset_details` source/type、embedding 与反馈复利信号。
+- `study kb stats` store 观测命令，可统计卡片来源、置信度、review、tool/template、typed `asset_details` source/type、embedding ref/provider 覆盖与反馈复利信号。
 - LiquiGen 工程卡轻量模板候选已覆盖 water attack、portal、bubble、gravity、boat/wake、fountain、pipe/pipeline 等本地字符串信号；新增喷泉/管道覆盖只产 `maps_to_templates` 候选，不执行 UE 或生成 Niagara 资产。
 - `.uproject` Content 资产 payload 截断仍受 200 条上限约束，但采样策略已从纯排序前缀改为 `sorted_prefix_with_type_representatives`，保留全量 inferred asset type 的代表项并继续输出 `ue_assets_count` / `ue_assets_truncated` / `ue_asset_type_summary`。
 - 文本层 PDF 若含参数表/参数值行，可升为 `executable_confidence="mid"`；普通轻量文档仍保持低置信度。
@@ -144,7 +145,7 @@ KB / asset / amara_local 证据：
 - `amara-study/study/outputs/lightweight/g_liquigen_azielarts_payload_query.json`：UE 工程卡 payload 查询，敏感值 redacted。
 - `amara-study/study/outputs/lightweight/redefinefx_template_query_water_attack.json`：LiquiGen 水攻击卡映射 `niagara.water_attack`。
 - `amara-study/study/outputs/lightweight/ark_pdf_template_query_vat_houdini.json`：Ark 文本层 PDF 命中 Houdini VAT 模板候选。
-- `study kb stats --store-db <study.sqlite> --output <stats.json> --json`：无需 ad hoc SQL，直接查看并写出 store 卡片分布、typed `asset_details` source/type 覆盖、embedding 覆盖与 feedback 聚合；真实证据 `amara-study/study/outputs/lightweight/store_stats_summary.json` 当前为 `asset_details_total=201`、`by_asset_detail_source={content: 200, config: 1}`，并记录 asset/audio/blueprint/map/material/material_function/material_instance/pcg_graph/static_mesh/texture inferred type 分布；测试覆盖位于 `study/tests/study/test_kb_query.py`。
+- `study kb stats --store-db <study.sqlite> --output <stats.json> --json`：无需 ad hoc SQL，直接查看并写出 store 卡片分布、typed `asset_details` source/type 覆盖、embedding ref/provider 覆盖与 feedback 聚合；真实证据 `amara-study/study/outputs/lightweight/store_stats_summary.json` 当前为 `asset_details_total=201`、`by_asset_detail_source={content: 200, config: 1}`、`by_embedding_ref_provider={local-hash: 12}`，并记录 asset/audio/blueprint/map/material/material_function/material_instance/pcg_graph/static_mesh/texture inferred type 分布；新字段 `by_embedding_ref_provider` / `by_persisted_embedding_ref_provider` 用于观察 local-hash 与后续语义 provider 迁移覆盖；测试覆盖位于 `study/tests/study/test_kb_query.py`。
 - `study kb query --output --asset-details-limit <N> --payload-field asset_details --asset-detail-source <source> --asset-detail-type <type>`：生成紧凑 typed asset payload 证据；真实 `typed_asset_details_query.json` 为 `config entries` 命中 `project/AzielArts_Material/be4b24c519e3`，返回 Config `EditorStartupMap` 的 1/1 filtered-from-201 map reference，且 `asset_details_truncated=false`。
 - `study kb query --include-payload`：工程卡 payload 现在返回 searchable `asset_details`，把 Content、Config、源码 `/Game/...` 引用的 `reference`、`source`、`inferred_type` 和上下文 file/section/key 暴露给 amara_local 等只读消费者，同时保留原 `assets` 字符串列表兼容性。
 
