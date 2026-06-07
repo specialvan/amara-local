@@ -224,4 +224,4 @@ def _feedback_score(summary: dict[str, object]) -> float:
     uses = int(summary["uses"])
     passes = int(summary["review_passes"])
     failures = int(summary["review_failures"])
-    return uses * 0.5 + passes * 3.0 - failures * 2.0
+    return max(uses * 0.5 + passes * 3.0 - failures * 2.0, -5.0)

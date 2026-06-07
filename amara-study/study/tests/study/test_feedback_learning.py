@@ -35,6 +35,30 @@ def test_feedback_boosts_matching_card_ranking_and_marks_curated(tmp_path):
     assert reloaded.review_status == "curated"
 
 
+def test_feedback_failures_apply_bounded_penalty_without_hiding_matching_cards(tmp_path):
+    store_db = tmp_path / "study.sqlite"
+    store = StudyStore(store_db)
+    store.initialize()
+    first = _card("doc/a", "Alpha Water")
+    second = _card("doc/b", "Beta Water")
+    store.upsert_card(first)
+    store.upsert_card(second)
+    for index in range(50):
+        store.record_feedback(
+            second.card_id,
+            template_id="niagara.water_attack",
+            used=False,
+            review_passed=False,
+            note=f"failed local review {index}",
+        )
+
+    results = query_cards(store_db, "water", limit=2)
+
+    assert [result.card.card_id for result in results] == [first.card_id, second.card_id]
+    assert results[1].feedback_score == -5.0
+    assert results[1].score > -10.0
+
+
 def test_feedback_cli_records_event_and_outputs_summary(tmp_path, capsys):
     store_db = tmp_path / "study.sqlite"
     store = StudyStore(store_db)
