@@ -307,6 +307,16 @@ def test_acceptance_pack_cli_generates_sg_evidence_markdown(tmp_path, capsys):
                         "status": "pass",
                         "detail": "2 blocker report(s) include source, kind, content_hash, and reason.",
                     },
+                    {
+                        "name": "all_sources_queue_lightweight_scope",
+                        "status": "pass",
+                        "detail": "All-source lightweight queue excludes heavy media: 2 item(s); kinds: asset=1, project_zip=1.",
+                    },
+                    {
+                        "name": "all_sources_queue_integrity",
+                        "status": "pass",
+                        "detail": "All-source lightweight queue items are well-formed: 2 item(s); unique item_id=2; kinds: asset=1, project_zip=1.",
+                    },
                         {
                             "name": "sensitive_evidence_redacted",
                             "status": "pass",
@@ -373,6 +383,8 @@ def test_acceptance_pack_cli_generates_sg_evidence_markdown(tmp_path, capsys):
     assert printed["sg_statuses"]["SG5"] == "not_yet_satisfied"
     assert "3 files; 1 duplicates" in markdown
     assert "all_sources_queue.json`: 2 lightweight item(s); kinds: asset=1, project_zip=1." in markdown
+    assert "Queue lightweight scope: All-source lightweight queue excludes heavy media: 2 item(s); kinds: asset=1, project_zip=1." in markdown
+    assert "Queue integrity: All-source lightweight queue items are well-formed: 2 item(s); unique item_id=2; kinds: asset=1, project_zip=1." in markdown
     assert (
         "houdini_duplicate_layout_report.json`: status=layout_size_match; evidence=relative_path_ext_size; "
         "left/right/common=2/2/2; bytes=1234/1234."
@@ -407,6 +419,8 @@ def test_acceptance_pack_cli_generates_sg_evidence_markdown(tmp_path, capsys):
     assert "Embedding provider coverage: refs: bge-m3=1, local-hash=2; persisted: local-hash=2." in markdown
     assert "Local embedding refs: `vec://study/local-hash/project/Water/abc`, `vec://study/local-hash/doc/C02/pdf`, `vec://study/local-hash/project/AzielArts_Material/be4b24c519e3`" in markdown
     assert "Sensitive evidence redaction: 7 JSON evidence file(s) checked" in markdown
+    assert "Queue lightweight scope: All-source lightweight queue excludes heavy media: 2 item(s)" in markdown
+    assert "Queue integrity: All-source lightweight queue items are well-formed: 2 item(s)" in markdown
     assert "Store stats observability: Store stats artifact is observable: 3 card(s), 2 asset detail(s)" in markdown
     assert "Typed asset query compactness: Typed asset query artifact is compact: 1 result(s), 1 asset detail(s)" in markdown
     assert "Combined asset catalog query: 198 records; `fountain fbx` -> `/Game/AI_Assets/fountain`." in markdown

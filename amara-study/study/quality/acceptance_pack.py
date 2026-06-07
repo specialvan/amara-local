@@ -243,6 +243,8 @@ def _render_markdown(
     map_reference_count = len(map_references) if isinstance(map_references, list) else 0
     houdini_summary = _houdini_best_effort_summary(houdini_best_effort)
     blockers_detail = _audit_detail(audit, "blocker_reports_complete")
+    queue_scope_detail = _audit_detail(audit, "all_sources_queue_lightweight_scope")
+    queue_integrity_detail = _audit_detail(audit, "all_sources_queue_integrity")
     sensitive_detail = _audit_detail(audit, "sensitive_evidence_redacted")
     incremental_detail = _audit_detail(audit, "incremental_summary_pair_consistent")
     refresh_detail = _audit_detail(audit, "store_refresh_summary_consistent")
@@ -283,6 +285,8 @@ def _render_markdown(
         "Evidence:",
         f"- `all_sources_summary.json`: {total_files} files; {duplicates} duplicates; {project_zips} project_zip; {pdf_count} pdf; {videos} video.",
         f"- `all_sources_queue.json`: {_queue_summary(all_sources_queue)}.",
+        f"- Queue lightweight scope: {queue_scope_detail}",
+        f"- Queue integrity: {queue_integrity_detail}",
         f"- `houdini_duplicate_layout_report.json`: {_duplicate_layout_summary(houdini_duplicate_layout)}",
         "",
         "Remaining:",
@@ -374,8 +378,10 @@ def _render_markdown(
         f"Status: {sg_statuses['SG9']}.",
         "",
         "Evidence:",
-        "- `study audit` checks local-first, external API disabled, VLM disabled, runtime paths, gitignore runtime/IP protection, source dirs, expected evidence, store refresh consistency, store stats observability, typed query compactness, Video V2 batch evidence, and blocker reports.",
+        "- `study audit` checks local-first, external API disabled, VLM disabled, runtime paths, gitignore runtime/IP protection, source dirs, queue scope/integrity, expected evidence, store refresh consistency, store stats observability, typed query compactness, Video V2 batch evidence, and blocker reports.",
         f"- Blocker report completeness: {blockers_detail}",
+        f"- Queue lightweight scope: {queue_scope_detail}",
+        f"- Queue integrity: {queue_integrity_detail}",
         f"- Sensitive evidence redaction: {sensitive_detail}",
         f"- Store stats observability: {store_stats_detail}",
         f"- Typed asset query compactness: {typed_asset_compact_detail}",
