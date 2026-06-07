@@ -12,6 +12,34 @@ from study.parse.documents import DocumentExtraction
 from study.parse.project_files import ProjectFileInspection
 from study.store.models import TechniqueCard
 
+_LIQUIGEN_TECHNIQUE_RULES: tuple[tuple[str, tuple[tuple[str, ...], ...]], ...] = (
+    ("fx.water_attack", (("water", "attack"),)),
+    ("fx.water_portal", (("portal",),)),
+    ("fx.bubbles", (("bubble",),)),
+    ("fx.gravity", (("gravity",),)),
+    ("fx.water_wake", (("boat",), ("wake",))),
+    ("fx.water_fountain", (("fountain",),)),
+    ("fx.pipe_flow", (("pipe",), ("pipeline",))),
+)
+
+_PROJECT_TEMPLATE_BY_TAG: dict[str, str] = {
+    "fx.water_attack": "niagara.water_attack",
+    "fx.water_portal": "niagara.water_portal",
+    "fx.bubbles": "niagara.bubbles_underwater",
+    "fx.gravity": "niagara.gravity_field",
+    "fx.water_wake": "niagara.water_wake",
+    "fx.water_fountain": "niagara.water_fountain",
+    "fx.pipe_flow": "niagara.pipe_flow",
+    "ue.niagara": "niagara.fx_system",
+    "ue.materials": "ue.material_lookdev",
+    "ue.maps": "ue.level_map_setup",
+    "ue.ray_tracing": "ue.render_ray_tracing",
+    "ue.blueprints": "ue.blueprint_setup",
+    "ue.textures": "ue.texture_material_pipeline",
+    "ue.audio": "ue.audio_cue_setup",
+    "ue.pcg": "ue.pcg_scatter",
+}
+
 
 def build_project_card(inspection: ProjectFileInspection, *, content_hash: str) -> TechniqueCard:
     card_id = _card_id("project", inspection.path, content_hash)
@@ -67,16 +95,7 @@ def _project_technique_tags(inspection: ProjectFileInspection) -> list[str]:
     tags = [f"project.{inspection.project_type}"]
     text = _inspection_text(inspection)
     if inspection.project_type == "liquigen":
-        if "water" in text and "attack" in text:
-            tags.append("fx.water_attack")
-        if "portal" in text:
-            tags.append("fx.water_portal")
-        if "bubble" in text:
-            tags.append("fx.bubbles")
-        if "gravity" in text:
-            tags.append("fx.gravity")
-        if "boat" in text:
-            tags.append("fx.water_wake")
+        tags.extend(_liquigen_technique_tags(text))
     if inspection.project_type == "ue_project":
         asset_types = _ue_asset_type_counts(inspection)
         if "niagara" in text or _has_any_asset_type(asset_types, {"niagara_system", "niagara_emitter"}):
@@ -106,33 +125,23 @@ def _project_technique_tags(inspection: ProjectFileInspection) -> list[str]:
 
 def _project_template_candidates(inspection: ProjectFileInspection, technique_tags: list[str]) -> list[str]:
     candidates: list[str] = []
-    if "fx.water_attack" in technique_tags:
-        candidates.append("niagara.water_attack")
-    if "fx.water_portal" in technique_tags:
-        candidates.append("niagara.water_portal")
-    if "fx.bubbles" in technique_tags:
-        candidates.append("niagara.bubbles_underwater")
-    if "fx.gravity" in technique_tags:
-        candidates.append("niagara.gravity_field")
-    if "fx.water_wake" in technique_tags:
-        candidates.append("niagara.water_wake")
-    if "ue.niagara" in technique_tags:
-        candidates.append("niagara.fx_system")
-    if "ue.materials" in technique_tags:
-        candidates.append("ue.material_lookdev")
-    if "ue.maps" in technique_tags:
-        candidates.append("ue.level_map_setup")
-    if "ue.ray_tracing" in technique_tags:
-        candidates.append("ue.render_ray_tracing")
-    if "ue.blueprints" in technique_tags:
-        candidates.append("ue.blueprint_setup")
-    if "ue.textures" in technique_tags:
-        candidates.append("ue.texture_material_pipeline")
-    if "ue.audio" in technique_tags:
-        candidates.append("ue.audio_cue_setup")
-    if "ue.pcg" in technique_tags:
-        candidates.append("ue.pcg_scatter")
+    tag_set = set(technique_tags)
+    for tag, template in _PROJECT_TEMPLATE_BY_TAG.items():
+        if tag in tag_set:
+            candidates.append(template)
     return _dedupe(candidates)
+
+
+def _liquigen_technique_tags(text: str) -> list[str]:
+    tags: list[str] = []
+    for tag, term_groups in _LIQUIGEN_TECHNIQUE_RULES:
+        if _matches_any_term_group(text, term_groups):
+            tags.append(tag)
+    return tags
+
+
+def _matches_any_term_group(text: str, term_groups: tuple[tuple[str, ...], ...]) -> bool:
+    return any(all(term in text for term in term_group) for term_group in term_groups)
 
 
 def _project_assets(inspection: ProjectFileInspection) -> list[str]:

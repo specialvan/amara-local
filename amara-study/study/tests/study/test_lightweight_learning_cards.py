@@ -27,6 +27,27 @@ def test_build_project_card_from_liquigen_inspection(tmp_path):
     assert card.embedding_ref == f"vec://study/local-hash/{card.card_id}"
 
 
+def test_build_project_card_infers_liquigen_fountain_and_pipe_templates(tmp_path):
+    project_file = tmp_path / "44_Fountain_Pipeline.liquigen"
+    project_file.write_bytes(
+        b"\x00app_id\x00liquigen\x00app_version\x001.0.0-pre-release\x00"
+        b"water_fountain emitter pipe_flow pipeline velocity"
+    )
+    inspection = inspect_project_file(project_file)
+
+    card = build_project_card(inspection, content_hash=sha256_file(project_file))
+
+    assert card.technique_tags == [
+        "project.liquigen",
+        "fx.water_fountain",
+        "fx.pipe_flow",
+    ]
+    assert card.maps_to_templates == [
+        "niagara.water_fountain",
+        "niagara.pipe_flow",
+    ]
+
+
 def test_build_project_card_infers_ue_template_candidates_from_lightweight_manifest(tmp_path):
     project_file = tmp_path / "AzielArts_Material.uproject"
     project_file.write_text(
