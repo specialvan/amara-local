@@ -6,6 +6,7 @@ import gzip
 import json
 import re
 import shutil
+import zlib
 from collections import Counter
 from dataclasses import dataclass, field
 from pathlib import Path
@@ -72,6 +73,8 @@ def _scan_ue_project_manifest(project_dir: Path, *, limit: int = 200) -> dict[st
     source_code_files = _source_code_files(project_dir, limit=limit)
     ue_asset_paths = _relative_files(project_dir / "Content", project_dir, {".uasset", ".umap"}, limit=None)
     config_summary = _summarize_ini_configs(project_dir, config_files)
+    config_asset_references = _config_asset_references(config_summary["entries"])
+    source_code_details = _summarize_source_code_files(project_dir, source_code_files)
     ue_assets = [
         {
             "relative_path": relative_path,
@@ -91,9 +94,12 @@ def _scan_ue_project_manifest(project_dir: Path, *, limit: int = 200) -> dict[st
         "source_rule_files": source_rule_files,
         "source_rule_details": _summarize_source_rule_files(project_dir, source_rule_files),
         "source_code_files": source_code_files,
-        "source_code_details": _summarize_source_code_files(project_dir, source_code_files),
+        "source_code_details": source_code_details,
+        "source_asset_type_summary": _source_asset_type_summary(source_code_details),
         "config_summary": config_summary,
         "map_references": _map_references(config_summary["entries"]),
+        "config_asset_references": config_asset_references,
+        "config_asset_type_summary": _config_asset_type_summary(config_asset_references),
         "ue_assets": ue_assets,
         "ue_assets_count": len(ue_asset_paths),
         "ue_assets_limit": limit,
@@ -179,11 +185,15 @@ def _summarize_source_code_files(project_dir: Path, source_code_files: list[str]
     for relative_file in source_code_files:
         path = project_dir / relative_file
         text = path.read_text(encoding="utf-8-sig", errors="replace")
+        asset_references = _game_asset_references(text)
         detail: dict[str, object] = {
             "relative_path": relative_file,
             "api_mentions": _source_api_mentions(text),
-            "asset_references": _game_asset_references(text),
+            "asset_references": asset_references,
         }
+        asset_reference_details = _asset_reference_details(asset_references)
+        if asset_reference_details:
+            detail["asset_reference_details"] = asset_reference_details
         parameter_signals = _source_parameter_signals(text)
         if parameter_signals:
             detail["parameter_signals"] = parameter_signals
@@ -214,6 +224,16 @@ def _source_api_mentions(text: str) -> list[str]:
 
 def _game_asset_references(text: str) -> list[str]:
     return _dedupe_strings(re.findall(r"/Game/[A-Za-z0-9_./-]+", text))
+
+
+def _asset_reference_details(references: list[str]) -> list[dict[str, str]]:
+    return [
+        {
+            "reference": reference,
+            "inferred_type": _infer_ue_asset_type(reference),
+        }
+        for reference in references
+    ]
 
 
 _PARAMETER_SIGNAL_APIS = (
@@ -502,10 +522,58 @@ def _map_references(entries: list[dict[str, str]]) -> list[dict[str, str]]:
     references: list[dict[str, str]] = []
     for entry in entries:
         key = entry["key"].lower().lstrip("+-")
-        value = entry["value"]
-        if "map" in key or value.startswith("/Game/"):
+        if "map" in key or any(
+            _infer_ue_asset_type(reference) == "map" for reference in _game_asset_references(entry["value"])
+        ):
             references.append(entry)
     return references
+
+
+def _config_asset_references(entries: list[dict[str, str]]) -> list[dict[str, str]]:
+    references: list[dict[str, str]] = []
+    seen: set[tuple[str, str, str, str]] = set()
+    for entry in entries:
+        for reference in _game_asset_references(entry["value"]):
+            key = (entry["file"], entry["section"], entry["key"], reference)
+            if key in seen:
+                continue
+            seen.add(key)
+            references.append(
+                {
+                    **entry,
+                    "reference": reference,
+                    "inferred_type": _infer_ue_asset_type(reference),
+                }
+            )
+    return references
+
+
+def _config_asset_type_summary(references: list[dict[str, str]]) -> dict[str, int]:
+    counts = Counter(_infer_ue_asset_type(reference["reference"]) for reference in references)
+    return {asset_type: counts[asset_type] for asset_type in sorted(counts)}
+
+
+def _source_asset_type_summary(details: list[dict[str, object]]) -> dict[str, int]:
+    counts: Counter[str] = Counter()
+    for detail in details:
+        asset_reference_details = detail.get("asset_reference_details", [])
+        if isinstance(asset_reference_details, list) and asset_reference_details:
+            for reference_detail in asset_reference_details:
+                if not isinstance(reference_detail, dict):
+                    continue
+                inferred_type = reference_detail.get("inferred_type")
+                if isinstance(inferred_type, str):
+                    counts[inferred_type] += 1
+                    continue
+                reference = reference_detail.get("reference")
+                if isinstance(reference, str):
+                    counts[_infer_ue_asset_type(reference)] += 1
+            continue
+        asset_references = detail.get("asset_references", [])
+        if not isinstance(asset_references, list):
+            continue
+        counts.update(_infer_ue_asset_type(reference) for reference in asset_references if isinstance(reference, str))
+    return {asset_type: counts[asset_type] for asset_type in sorted(counts)}
 
 
 def _ue_asset_type_summary(relative_paths: list[str]) -> dict[str, int]:
@@ -521,6 +589,8 @@ def _infer_ue_asset_type(relative_path: str) -> str:
 
     name = path.stem.lower()
     normalized_path = path.as_posix().lower()
+    if "/maps/" in normalized_path or "/map/" in normalized_path:
+        return "map"
     if name.startswith("ne_"):
         return "niagara_emitter"
     if name.startswith("ns_") or ("niagara" in normalized_path and "emitter" not in normalized_path):
@@ -612,13 +682,18 @@ def _houdini_best_effort_metadata(
         data = handle.read(max_scan_bytes)
     strings = _best_effort_strings(data)
     decoded_payloads: list[dict[str, object]] = []
-    decoded_data = _gzip_decoded_houdini_payload(path, data, file_size=file_size, max_decode_bytes=max_decode_bytes)
-    if decoded_data is not None:
+    for offset, decoded_data in _gzip_decoded_houdini_payloads(
+        path,
+        data,
+        file_size=file_size,
+        max_decode_bytes=max_decode_bytes,
+    ):
         decoded_strings = _best_effort_strings(decoded_data)
         strings = _dedupe_strings(strings + decoded_strings)
         decoded_payloads.append(
             {
                 "decoder": "gzip",
+                "offset": offset,
                 "bytes": len(decoded_data),
                 "strings_count": len(decoded_strings),
             }
@@ -639,20 +714,40 @@ def _houdini_best_effort_metadata(
     }
 
 
-def _gzip_decoded_houdini_payload(
+def _gzip_decoded_houdini_payloads(
     path: Path,
     data: bytes,
     *,
     file_size: int,
     max_decode_bytes: int,
-) -> bytes | None:
-    if not data.startswith(b"\x1f\x8b") or file_size > max_decode_bytes:
-        return None
-    payload = data if file_size <= len(data) else path.read_bytes()
+    max_payloads: int = 4,
+) -> list[tuple[int, bytes]]:
+    if file_size <= max_decode_bytes and file_size > len(data):
+        data = path.read_bytes()
+    payloads: list[tuple[int, bytes]] = []
+    for match in re.finditer(rb"\x1f\x8b", data):
+        decoded = _decode_gzip_member(data[match.start() :], max_decode_bytes=max_decode_bytes)
+        if decoded is None:
+            continue
+        payloads.append((match.start(), decoded))
+        if len(payloads) >= max_payloads:
+            break
+    return payloads
+
+
+def _decode_gzip_member(data: bytes, *, max_decode_bytes: int) -> bytes | None:
     try:
-        return gzip.decompress(payload)
+        decoded = gzip.decompress(data)
     except (EOFError, OSError):
+        try:
+            decompressor = zlib.decompressobj(16 + zlib.MAX_WBITS)
+            decoded = decompressor.decompress(data, max_decode_bytes + 1)
+            decoded += decompressor.flush()
+        except zlib.error:
+            return None
+    if len(decoded) > max_decode_bytes:
         return None
+    return decoded
 
 
 def _inspect_liquigen(path: Path) -> ProjectFileInspection:

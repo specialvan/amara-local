@@ -109,6 +109,46 @@ def test_lightweight_uproject_parser_scans_adjacent_project_manifest(tmp_path):
     } in result.metadata["config_summary"]["entries"]
 
 
+def test_lightweight_uproject_parser_extracts_config_asset_references(tmp_path):
+    project_file = tmp_path / "ConfigAssetProject.uproject"
+    project_file.write_text('{"FileVersion": 3}', encoding="utf-8")
+    (tmp_path / "Config").mkdir()
+    (tmp_path / "Config" / "DefaultGame.ini").write_text(
+        "\n".join(
+            [
+                "[/Script/ConfigAssetProject.FxDefaults]",
+                "SplashSystem=/Game/FX/NS_Splash.NS_Splash",
+                "WaterMaterial=/Game/Materials/M_Water.M_Water",
+                "SecurityToken=/Game/Secrets/DoNotExpose.DoNotExpose",
+            ]
+        ),
+        encoding="utf-8",
+    )
+
+    result = inspect_project_file(project_file)
+
+    assert result.metadata["config_asset_references"] == [
+        {
+            "file": "Config/DefaultGame.ini",
+            "section": "/Script/ConfigAssetProject.FxDefaults",
+            "key": "SplashSystem",
+            "value": "/Game/FX/NS_Splash.NS_Splash",
+            "reference": "/Game/FX/NS_Splash.NS_Splash",
+            "inferred_type": "niagara_system",
+        },
+        {
+            "file": "Config/DefaultGame.ini",
+            "section": "/Script/ConfigAssetProject.FxDefaults",
+            "key": "WaterMaterial",
+            "value": "/Game/Materials/M_Water.M_Water",
+            "reference": "/Game/Materials/M_Water.M_Water",
+            "inferred_type": "material",
+        },
+    ]
+    assert result.metadata["config_asset_type_summary"] == {"material": 1, "niagara_system": 1}
+    assert result.metadata["map_references"] == []
+
+
 def test_lightweight_uproject_parser_summarizes_local_uplugin_descriptors(tmp_path):
     project_file = tmp_path / "PluginProject.uproject"
     project_file.write_text('{"FileVersion": 3}', encoding="utf-8")
@@ -256,6 +296,12 @@ def test_lightweight_uproject_parser_summarizes_unreal_cpp_source_files(tmp_path
                 "SetScalarParameterValue",
             ],
             "asset_references": ["/Game/FX/NS_WaterAttack.NS_WaterAttack"],
+            "asset_reference_details": [
+                {
+                    "reference": "/Game/FX/NS_WaterAttack.NS_WaterAttack",
+                    "inferred_type": "niagara_system",
+                },
+            ],
             "parameter_signals": [
                 {"api": "SetScalarParameterValue", "name": "FoamAmount", "value": "1.0f"},
             ],
@@ -358,11 +404,44 @@ def test_lightweight_uproject_parser_scans_plugin_cpp_source_files(tmp_path):
                 "UStaticMesh",
             ],
             "asset_references": ["/Game/Props/SM_ImpactProxy.SM_ImpactProxy"],
+            "asset_reference_details": [
+                {
+                    "reference": "/Game/Props/SM_ImpactProxy.SM_ImpactProxy",
+                    "inferred_type": "static_mesh",
+                },
+            ],
             "parameter_signals": [
                 {"api": "SetNiagaraVariableFloat", "name": "User.ImpactScale", "value": "3.0f"},
             ],
         }
     ]
+    assert result.metadata["source_asset_type_summary"] == {"static_mesh": 1}
+
+
+def test_lightweight_uproject_parser_summarizes_source_asset_reference_types(tmp_path):
+    project_file = tmp_path / "SourceAssetProject.uproject"
+    project_file.write_text('{"FileVersion": 3}', encoding="utf-8")
+    source_dir = tmp_path / "Source" / "SourceAssetProject"
+    source_dir.mkdir(parents=True)
+    (source_dir / "AssetPathRegistry.cpp").write_text(
+        "\n".join(
+            [
+                "void RegisterAssetPaths()",
+                "{",
+                '  const TCHAR* Splash = TEXT("/Game/FX/NS_SourceSplash.NS_SourceSplash");',
+                '  const TCHAR* Proxy = TEXT("/Game/Props/SM_SourceProxy.SM_SourceProxy");',
+                "}",
+            ]
+        ),
+        encoding="utf-8",
+    )
+
+    result = inspect_project_file(project_file)
+
+    assert result.metadata["source_asset_type_summary"] == {
+        "niagara_system": 1,
+        "static_mesh": 1,
+    }
 
 
 def test_lightweight_uproject_parser_summarizes_unreal_cpp_parameter_signals(tmp_path):
@@ -542,6 +621,26 @@ def test_houdini_hip_parser_extracts_strings_from_gzip_payload_without_hython(tm
     assert "/obj/water_attack" in result.metadata["best_effort_strings"]
     assert "attribwrangle" in result.metadata["best_effort_strings"]
     assert "amplitude" in result.metadata["best_effort_strings"]
+
+
+def test_houdini_hip_parser_extracts_strings_from_embedded_gzip_payload_without_hython(tmp_path):
+    hip_file = tmp_path / "container_scene.hiplc"
+    payload = (
+        b"\x00/obj/container_water\x00pyro_solver\x00"
+        b'{"node": "volumewrangle", "parm": "density_scale"}'
+    )
+    hip_file.write_bytes(b"HouLC\x00metadata\x00" + gzip.compress(payload) + b"\x00trailer")
+
+    result = inspect_project_file(hip_file, hython_available=False)
+
+    assert result.status == "blocked"
+    assert result.metadata["inspection_confidence"] == "low"
+    assert result.metadata["best_effort_decoded_payloads"][0]["decoder"] == "gzip"
+    assert result.metadata["best_effort_decoded_payloads"][0]["offset"] > 0
+    assert result.metadata["best_effort_decoded_payloads"][0]["bytes"] == len(payload)
+    assert "/obj/container_water" in result.metadata["best_effort_strings"]
+    assert "volumewrangle" in result.metadata["best_effort_strings"]
+    assert "density_scale" in result.metadata["best_effort_strings"]
 
 
 def test_lightweight_liquigen_parser_extracts_binary_metadata_strings(tmp_path):

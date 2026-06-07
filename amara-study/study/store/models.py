@@ -21,6 +21,7 @@ class TechniqueCard(BaseModel):
     vlm_notes: list[dict[str, Any]] = Field(default_factory=list)
     project_graph: dict[str, Any] = Field(default_factory=dict)
     assets: list[str] = Field(default_factory=list)
+    asset_details: list[dict[str, Any]] = Field(default_factory=list)
     maps_to_templates: list[str] = Field(default_factory=list)
     executable_confidence: Literal["high", "mid", "low"]
     review_status: Literal["auto", "curated"] = "auto"

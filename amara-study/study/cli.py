@@ -28,11 +28,25 @@ from study.quality.audit import run_quality_audit, write_audit_json, write_audit
 from study.quality.video_batch_acceptance import build_video_batch_acceptance_pack
 from study.quality.video_acceptance import build_video_acceptance_pack
 from study.store.retrieval import query_cards
+from study.store.stats import summarize_store
 from study.store.sqlite_store import StudyStore
 from study.video.pipeline import run_phase_v1_video_job
 from study.video.batch import plan_video_batch, process_video_batch
 from study.video.queue import build_video_job, write_video_job
 from study.watch.incremental import run_incremental_ingest
+
+
+PAYLOAD_FIELD_CHOICES = [
+    "narration",
+    "screen_ocr",
+    "vlm_notes",
+    "project_graph",
+    "assets",
+    "asset_details",
+    "maps_to_templates",
+    "review_status",
+    "embedding_ref",
+]
 
 
 def main(argv: Sequence[str] | None = None) -> int:
@@ -195,7 +209,37 @@ def main(argv: Sequence[str] | None = None) -> int:
     kb_query_parser.add_argument("--store-db", default="", help="SQLite DB path. Defaults to study/store/study.sqlite.")
     kb_query_parser.add_argument("--limit", type=int, default=5, help="Maximum result count.")
     kb_query_parser.add_argument("--include-payload", action="store_true", help="Include card project/narration payload fields.")
+    kb_query_parser.add_argument(
+        "--asset-details-limit",
+        type=int,
+        default=-1,
+        help="When --include-payload is set, cap returned asset_details and report total/truncation metadata.",
+    )
+    kb_query_parser.add_argument(
+        "--payload-field",
+        action="append",
+        choices=PAYLOAD_FIELD_CHOICES,
+        default=[],
+        help="Payload field to include. Can be repeated and implies --include-payload for selected fields.",
+    )
+    kb_query_parser.add_argument(
+        "--asset-detail-source",
+        action="append",
+        default=[],
+        help="Filter returned asset_details by source. Can be repeated.",
+    )
+    kb_query_parser.add_argument(
+        "--asset-detail-type",
+        action="append",
+        default=[],
+        help="Filter returned asset_details by inferred_type. Can be repeated.",
+    )
+    kb_query_parser.add_argument("--output", default="", help="Optional JSON output path.")
     kb_query_parser.add_argument("--json", action="store_true", help="Print JSON payload.")
+    kb_stats_parser = kb_subparsers.add_parser("stats", help="Summarize local TechniqueCard store composition.")
+    kb_stats_parser.add_argument("--store-db", default="", help="SQLite DB path. Defaults to study/store/study.sqlite.")
+    kb_stats_parser.add_argument("--output", default="", help="Optional JSON output path.")
+    kb_stats_parser.add_argument("--json", action="store_true", help="Print JSON payload.")
 
     feedback_parser = subparsers.add_parser("feedback", help="Feedback learning loop commands.")
     feedback_subparsers = feedback_parser.add_subparsers(dest="feedback_command", required=True)
@@ -486,12 +530,44 @@ def main(argv: Sequence[str] | None = None) -> int:
         return 0
     if args.command == "kb" and args.kb_command == "query":
         results = query_cards(_store_db_path(args.store_db), args.query, limit=int(args.limit))
-        payload = {"query": args.query, "results": [result.to_dict(include_payload=bool(args.include_payload)) for result in results]}
+        if int(args.asset_details_limit) < -1:
+            raise ValueError("--asset-details-limit must be >= 0")
+        asset_details_limit = int(args.asset_details_limit) if int(args.asset_details_limit) >= 0 else None
+        payload_fields = set(args.payload_field) if args.payload_field else None
+        asset_detail_sources = set(args.asset_detail_source) if args.asset_detail_source else None
+        asset_detail_types = set(args.asset_detail_type) if args.asset_detail_type else None
+        include_payload = bool(args.include_payload or payload_fields)
+        payload = {
+            "query": args.query,
+            "results": [
+                result.to_dict(
+                    include_payload=include_payload,
+                    asset_details_limit=asset_details_limit,
+                    asset_detail_sources=asset_detail_sources,
+                    asset_detail_types=asset_detail_types,
+                    payload_fields=payload_fields,
+                )
+                for result in results
+            ],
+        }
+        _write_json_if_requested(args.output, payload)
         if args.json:
             print(json.dumps(payload, ensure_ascii=False, indent=2))
         else:
             for result in results:
                 print(f"{result.card.card_id}\t{result.score:.2f}\t{result.card.title}")
+        return 0
+    if args.command == "kb" and args.kb_command == "stats":
+        payload = summarize_store(_store_db_path(args.store_db))
+        _write_json_if_requested(args.output, payload)
+        if args.json:
+            print(json.dumps(payload, ensure_ascii=False, indent=2))
+        else:
+            print(f"cards_total: {payload['cards_total']}")
+            print(f"embeddings: {payload['persisted_embeddings_total']}/{payload['cards_total']}")
+            print(f"source_kinds: {json.dumps(payload['by_source_kind'], ensure_ascii=False)}")
+            print(f"confidence: {json.dumps(payload['by_executable_confidence'], ensure_ascii=False)}")
+            print(f"feedback: {json.dumps(payload['feedback'], ensure_ascii=False)}")
         return 0
     if args.command == "feedback" and args.feedback_command == "record":
         if args.review_passed and args.review_failed:

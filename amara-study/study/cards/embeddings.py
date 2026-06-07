@@ -58,6 +58,7 @@ def _card_text(card: TechniqueCard) -> str:
         "vlm_notes": card.vlm_notes,
         "project_graph": card.project_graph,
         "assets": card.assets,
+        "asset_details": card.asset_details,
         "maps_to_templates": card.maps_to_templates,
     }
     return json.dumps(payload, ensure_ascii=False, sort_keys=True)

@@ -30,6 +30,7 @@ def build_project_card(inspection: ProjectFileInspection, *, content_hash: str) 
             "blocker": inspection.blocker,
         },
         assets=_project_assets(inspection),
+        asset_details=_project_asset_details(inspection),
         maps_to_templates=_project_template_candidates(inspection, technique_tags),
         executable_confidence="high" if inspection.status == "done" else "low",
         review_status="auto",
@@ -51,7 +52,7 @@ def build_document_card(extraction: DocumentExtraction, *, content_hash: str) ->
         technique_tags=technique_tags,
         narration=extraction.segments if extraction.segments else [{"t": "doc", "text": extraction.text}],
         maps_to_templates=_document_template_candidates(technique_tags),
-        executable_confidence="low",
+        executable_confidence=_document_executable_confidence(extraction),
         review_status="auto",
         embedding_ref=local_embedding_ref(card_id),
     )
@@ -141,6 +142,11 @@ def _project_assets(inspection: ProjectFileInspection) -> list[str]:
         for asset in assets:
             if isinstance(asset, dict) and isinstance(asset.get("relative_path"), str):
                 relative_paths.append(asset["relative_path"])
+    config_references = inspection.metadata.get("config_asset_references", [])
+    if isinstance(config_references, list):
+        for reference in config_references:
+            if isinstance(reference, dict) and isinstance(reference.get("reference"), str):
+                relative_paths.append(reference["reference"])
     source_details = inspection.metadata.get("source_code_details", [])
     if isinstance(source_details, list):
         for detail in source_details:
@@ -151,6 +157,92 @@ def _project_assets(inspection: ProjectFileInspection) -> list[str]:
                 continue
             relative_paths.extend(reference for reference in asset_references if isinstance(reference, str))
     return _dedupe(relative_paths)
+
+
+def _project_asset_details(inspection: ProjectFileInspection) -> list[dict[str, str]]:
+    details: list[dict[str, str]] = []
+    seen: set[tuple[str, str, str, str, str]] = set()
+
+    assets = inspection.metadata.get("ue_assets", [])
+    if isinstance(assets, list):
+        for asset in assets:
+            if not isinstance(asset, dict) or not isinstance(asset.get("relative_path"), str):
+                continue
+            detail = {
+                "reference": asset["relative_path"],
+                "source": "content",
+            }
+            if isinstance(asset.get("inferred_type"), str):
+                detail["inferred_type"] = asset["inferred_type"]
+            _append_asset_detail(details, seen, detail)
+
+    config_references = inspection.metadata.get("config_asset_references", [])
+    if isinstance(config_references, list):
+        for reference in config_references:
+            if not isinstance(reference, dict) or not isinstance(reference.get("reference"), str):
+                continue
+            detail = {
+                "reference": reference["reference"],
+                "source": "config",
+            }
+            for key in ("inferred_type", "file", "section", "key"):
+                if isinstance(reference.get(key), str):
+                    detail[key] = reference[key]
+            _append_asset_detail(details, seen, detail)
+
+    source_details = inspection.metadata.get("source_code_details", [])
+    if isinstance(source_details, list):
+        for source_detail in source_details:
+            if not isinstance(source_detail, dict):
+                continue
+            source_file = source_detail.get("relative_path")
+            asset_reference_details = source_detail.get("asset_reference_details", [])
+            if isinstance(asset_reference_details, list) and asset_reference_details:
+                for reference_detail in asset_reference_details:
+                    if not isinstance(reference_detail, dict) or not isinstance(reference_detail.get("reference"), str):
+                        continue
+                    detail = {
+                        "reference": reference_detail["reference"],
+                        "source": "source_code",
+                    }
+                    if isinstance(reference_detail.get("inferred_type"), str):
+                        detail["inferred_type"] = reference_detail["inferred_type"]
+                    if isinstance(source_file, str):
+                        detail["file"] = source_file
+                    _append_asset_detail(details, seen, detail)
+                continue
+            asset_references = source_detail.get("asset_references", [])
+            if not isinstance(asset_references, list):
+                continue
+            for reference in asset_references:
+                if not isinstance(reference, str):
+                    continue
+                detail = {
+                    "reference": reference,
+                    "source": "source_code",
+                }
+                if isinstance(source_file, str):
+                    detail["file"] = source_file
+                _append_asset_detail(details, seen, detail)
+    return details
+
+
+def _append_asset_detail(
+    details: list[dict[str, str]],
+    seen: set[tuple[str, str, str, str, str]],
+    detail: dict[str, str],
+) -> None:
+    key = (
+        detail.get("reference", ""),
+        detail.get("source", ""),
+        detail.get("file", ""),
+        detail.get("section", ""),
+        detail.get("key", ""),
+    )
+    if key in seen:
+        return
+    seen.add(key)
+    details.append(detail)
 
 
 def _document_tools(extraction: DocumentExtraction) -> list[str]:
@@ -202,6 +294,36 @@ def _document_template_candidates(technique_tags: list[str]) -> list[str]:
     return _dedupe(candidates)
 
 
+def _document_executable_confidence(extraction: DocumentExtraction) -> str:
+    if extraction.kind == "pdf" and _pdf_has_parameter_table_signal(extraction.text):
+        return "mid"
+    return "low"
+
+
+def _pdf_has_parameter_table_signal(text: str) -> bool:
+    normalized = _searchable_text(text)
+    has_header = ("parameter" in normalized and "value" in normalized) or ("参数" in text and "值" in text)
+    if not has_header:
+        return False
+    rows = [
+        line
+        for line in text.splitlines()
+        if line.strip() and not {"parameter", "value"}.issubset(set(_word_tokens(line)))
+    ]
+    return sum(1 for line in rows if _looks_like_parameter_table_row(line)) >= 2
+
+
+def _looks_like_parameter_table_row(line: str) -> bool:
+    normalized = _searchable_text(line)
+    if re.search(r"\b[-+]?\d+(?:\.\d+)?\b", normalized):
+        return True
+    if re.search(r"\b[\w.-]+\.(?:exr|png|jpg|jpeg|tga|fbx|uasset|umap|usd)\b", normalized):
+        return True
+    if re.search(r"\b(?:true|false|on|off)\b", normalized):
+        return True
+    return False
+
+
 def _document_search_text(extraction: DocumentExtraction) -> tuple[str, str]:
     text = _searchable_text(extraction.text)
     compact = re.sub(r"[\W_]+", "", text)
@@ -232,13 +354,14 @@ def _map_reference_count(inspection: ProjectFileInspection) -> int:
 
 
 def _ue_asset_type_counts(inspection: ProjectFileInspection) -> dict[str, int]:
-    summary = inspection.metadata.get("ue_asset_type_summary", {})
-    if not isinstance(summary, dict):
-        return {}
     counts: dict[str, int] = {}
-    for key, value in summary.items():
-        if isinstance(key, str) and isinstance(value, int):
-            counts[key] = value
+    for summary_key in ("ue_asset_type_summary", "config_asset_type_summary", "source_asset_type_summary"):
+        summary = inspection.metadata.get(summary_key, {})
+        if not isinstance(summary, dict):
+            continue
+        for key, value in summary.items():
+            if isinstance(key, str) and isinstance(value, int):
+                counts[key] = counts.get(key, 0) + value
     return counts
 
 

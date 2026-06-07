@@ -4,7 +4,7 @@ from study import cli
 from study.cards.lightweight import build_document_card, build_project_card
 from study.cards.refresh import refresh_store_cards
 from study.ingest.inventory import sha256_file
-from study.parse.documents import extract_document_text
+from study.parse.documents import DocumentExtraction, extract_document_text
 from study.parse.project_files import inspect_project_file
 from study.store.models import TechniqueCard
 from study.store.sqlite_store import StudyStore
@@ -182,6 +182,136 @@ def test_build_project_card_uses_unreal_cpp_source_signals_for_template_candidat
     assert "/Game/FX/NS_WaterAttack.NS_WaterAttack" in card.assets
 
 
+def test_build_project_card_infers_unreal_templates_from_source_asset_types(tmp_path):
+    project_file = tmp_path / "SourceAssetProject.uproject"
+    project_file.write_text('{"FileVersion": 3}', encoding="utf-8")
+    source_dir = tmp_path / "Source" / "SourceAssetProject"
+    source_dir.mkdir(parents=True)
+    (source_dir / "AssetPathRegistry.cpp").write_text(
+        "\n".join(
+            [
+                "void RegisterAssetPaths()",
+                "{",
+                '  const TCHAR* Splash = TEXT("/Game/FX/NS_SourceSplash.NS_SourceSplash");',
+                "}",
+            ]
+        ),
+        encoding="utf-8",
+    )
+    inspection = inspect_project_file(project_file)
+
+    card = build_project_card(inspection, content_hash=sha256_file(project_file))
+
+    assert "ue.niagara" in card.technique_tags
+    assert card.maps_to_templates == ["niagara.fx_system"]
+
+
+def test_build_project_card_includes_unreal_config_asset_references(tmp_path):
+    project_file = tmp_path / "ConfigAssetProject.uproject"
+    project_file.write_text('{"FileVersion": 3}', encoding="utf-8")
+    (tmp_path / "Config").mkdir()
+    (tmp_path / "Config" / "DefaultGame.ini").write_text(
+        "\n".join(
+            [
+                "[/Script/ConfigAssetProject.FxDefaults]",
+                "SplashSystem=/Game/FX/NS_Splash.NS_Splash",
+                "WaterMaterial=/Game/Materials/M_Water.M_Water",
+            ]
+        ),
+        encoding="utf-8",
+    )
+    inspection = inspect_project_file(project_file)
+
+    card = build_project_card(inspection, content_hash=sha256_file(project_file))
+
+    assert card.assets == [
+        "/Game/FX/NS_Splash.NS_Splash",
+        "/Game/Materials/M_Water.M_Water",
+    ]
+
+
+def test_build_project_card_exposes_unreal_asset_details_for_consumers(tmp_path):
+    project_file = tmp_path / "AssetDetailProject.uproject"
+    project_file.write_text('{"FileVersion": 3}', encoding="utf-8")
+    content_dir = tmp_path / "Content" / "FX"
+    content_dir.mkdir(parents=True)
+    (content_dir / "NS_ContentSplash.uasset").write_bytes(b"")
+    (tmp_path / "Config").mkdir()
+    (tmp_path / "Config" / "DefaultGame.ini").write_text(
+        "\n".join(
+            [
+                "[/Script/AssetDetailProject.FxDefaults]",
+                "ConfigSplash=/Game/FX/NS_ConfigSplash.NS_ConfigSplash",
+            ]
+        ),
+        encoding="utf-8",
+    )
+    source_dir = tmp_path / "Source" / "AssetDetailProject"
+    source_dir.mkdir(parents=True)
+    (source_dir / "AssetRegistry.cpp").write_text(
+        "\n".join(
+            [
+                "void RegisterAssetPaths()",
+                "{",
+                '  const TCHAR* SourceSplash = TEXT("/Game/FX/NS_SourceSplash.NS_SourceSplash");',
+                "}",
+            ]
+        ),
+        encoding="utf-8",
+    )
+    inspection = inspect_project_file(project_file)
+
+    card = build_project_card(inspection, content_hash=sha256_file(project_file))
+
+    assert card.assets == [
+        "Content/FX/NS_ContentSplash.uasset",
+        "/Game/FX/NS_ConfigSplash.NS_ConfigSplash",
+        "/Game/FX/NS_SourceSplash.NS_SourceSplash",
+    ]
+    assert card.asset_details == [
+        {
+            "reference": "Content/FX/NS_ContentSplash.uasset",
+            "source": "content",
+            "inferred_type": "niagara_system",
+        },
+        {
+            "reference": "/Game/FX/NS_ConfigSplash.NS_ConfigSplash",
+            "source": "config",
+            "inferred_type": "niagara_system",
+            "file": "Config/DefaultGame.ini",
+            "section": "/Script/AssetDetailProject.FxDefaults",
+            "key": "ConfigSplash",
+        },
+        {
+            "reference": "/Game/FX/NS_SourceSplash.NS_SourceSplash",
+            "source": "source_code",
+            "inferred_type": "niagara_system",
+            "file": "Source/AssetDetailProject/AssetRegistry.cpp",
+        },
+    ]
+
+
+def test_build_project_card_infers_unreal_templates_from_config_asset_types(tmp_path):
+    project_file = tmp_path / "ConfigFxProject.uproject"
+    project_file.write_text('{"FileVersion": 3}', encoding="utf-8")
+    (tmp_path / "Config").mkdir()
+    (tmp_path / "Config" / "DefaultGame.ini").write_text(
+        "\n".join(
+            [
+                "[/Script/ConfigFxProject.FxDefaults]",
+                "SplashSystem=/Game/FX/NS_Splash.NS_Splash",
+            ]
+        ),
+        encoding="utf-8",
+    )
+    inspection = inspect_project_file(project_file)
+
+    card = build_project_card(inspection, content_hash=sha256_file(project_file))
+
+    assert "ue.niagara" in card.technique_tags
+    assert card.maps_to_templates == ["niagara.fx_system"]
+
+
 def test_build_document_card_from_extracted_text(tmp_path):
     document = tmp_path / "water_notes.md"
     document.write_text("# Water Notes\nCurl noise shapes the splash.", encoding="utf-8")
@@ -235,6 +365,29 @@ def test_build_document_card_infers_vat_from_fragmented_pdf_text(tmp_path):
 
     assert "fx.vertex_animation_texture" in card.technique_tags
     assert "houdini.vertex_animation_texture" in card.maps_to_templates
+
+
+def test_build_pdf_document_card_raises_confidence_for_parameter_table(tmp_path):
+    document = tmp_path / "vat_parameters.pdf"
+    extracted = DocumentExtraction(
+        path=document,
+        kind="pdf",
+        title="VAT Parameters",
+        text="\n".join(
+            [
+                "Houdini Vertex Animation Texture",
+                "Parameter Value",
+                "Position Texture VAT_Pos.exr",
+                "Rotation Texture VAT_Rot.exr",
+                "Frame Count 128",
+            ]
+        ),
+    )
+
+    card = build_document_card(extracted, content_hash="sha256:" + "5" * 64)
+
+    assert card.executable_confidence == "mid"
+    assert "fx.vertex_animation_texture" in card.technique_tags
 
 
 def test_learn_project_cli_writes_card_to_store(tmp_path, capsys):

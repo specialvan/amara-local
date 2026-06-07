@@ -4,6 +4,7 @@ from study import cli
 from study.cards.embeddings import local_card_embedding
 from study.store.models import TechniqueCard
 from study.store.retrieval import query_cards
+from study.store.stats import summarize_store
 from study.store.sqlite_store import StudyStore
 
 
@@ -161,6 +162,197 @@ def test_query_cards_searches_template_candidates_and_asset_refs(tmp_path):
     assert "assets" in asset_results[0].matched_fields
 
 
+def test_query_cards_searches_and_returns_asset_details_for_consumers(tmp_path, capsys):
+    store = StudyStore(tmp_path / "study.sqlite")
+    store.initialize()
+    store.upsert_card(
+        TechniqueCard(
+            card_id="project/typed-assets",
+            title="Typed Asset Project",
+            source={"path": "study/work/TypedAssetProject.uproject", "kind": "project_file"},
+            content_hash="sha256:" + "a" * 64,
+            technique_tags=["project.ue_project"],
+            asset_details=[
+                {
+                    "reference": "/Game/FX/NS_ConfigSplash.NS_ConfigSplash",
+                    "source": "config",
+                    "inferred_type": "niagara_system",
+                    "file": "Config/DefaultGame.ini",
+                }
+            ],
+            executable_confidence="low",
+        )
+    )
+
+    results = query_cards(tmp_path / "study.sqlite", "niagara_system DefaultGame", limit=3)
+
+    assert [result.card.card_id for result in results] == ["project/typed-assets"]
+    assert "asset_details" in results[0].matched_fields
+
+    exit_code = cli.main(
+        [
+            "kb",
+            "query",
+            "--store-db",
+            str(tmp_path / "study.sqlite"),
+            "--query",
+            "niagara_system DefaultGame",
+            "--include-payload",
+            "--json",
+        ]
+    )
+
+    payload = json.loads(capsys.readouterr().out)
+
+    assert exit_code == 0
+    assert payload["results"][0]["asset_details"] == [
+        {
+            "reference": "/Game/FX/NS_ConfigSplash.NS_ConfigSplash",
+            "source": "config",
+            "inferred_type": "niagara_system",
+            "file": "Config/DefaultGame.ini",
+        }
+    ]
+
+
+def test_kb_query_cli_can_write_compact_asset_details_payload(tmp_path, capsys):
+    store = StudyStore(tmp_path / "study.sqlite")
+    store.initialize()
+    store.upsert_card(
+        TechniqueCard(
+            card_id="project/typed-assets",
+            title="Typed Asset Project",
+            source={"path": "study/work/TypedAssetProject.uproject", "kind": "project_file"},
+            content_hash="sha256:" + "b" * 64,
+            technique_tags=["project.ue_project"],
+            project_graph={"metadata": {"config_asset_type_summary": {"niagara_system": 1}}},
+            asset_details=[
+                {
+                    "reference": "/Game/FX/NS_ConfigSplash.NS_ConfigSplash",
+                    "source": "config",
+                    "inferred_type": "niagara_system",
+                },
+                {
+                    "reference": "Content/Materials/M_ConfigSplash.uasset",
+                    "source": "content",
+                    "inferred_type": "material",
+                },
+            ],
+            maps_to_templates=["niagara.fx_system"],
+            executable_confidence="low",
+        )
+    )
+    output = tmp_path / "typed_asset_query.json"
+
+    exit_code = cli.main(
+        [
+            "kb",
+            "query",
+            "--store-db",
+            str(tmp_path / "study.sqlite"),
+            "--query",
+            "config niagara_system",
+            "--include-payload",
+            "--asset-details-limit",
+            "1",
+            "--payload-field",
+            "asset_details",
+            "--payload-field",
+            "maps_to_templates",
+            "--output",
+            str(output),
+            "--json",
+        ]
+    )
+
+    payload = json.loads(capsys.readouterr().out)
+    output_payload = json.loads(output.read_text(encoding="utf-8"))
+    result = payload["results"][0]
+
+    assert exit_code == 0
+    assert output_payload == payload
+    assert "project_graph" not in result
+    assert "assets" not in result
+    assert result["maps_to_templates"] == ["niagara.fx_system"]
+    assert result["asset_details_total"] == 2
+    assert result["asset_details_truncated"] is True
+    assert result["asset_details"] == [
+        {
+            "reference": "/Game/FX/NS_ConfigSplash.NS_ConfigSplash",
+            "source": "config",
+            "inferred_type": "niagara_system",
+        }
+    ]
+
+
+def test_kb_query_cli_can_filter_asset_details_by_source_and_type(tmp_path, capsys):
+    store = StudyStore(tmp_path / "study.sqlite")
+    store.initialize()
+    store.upsert_card(
+        TechniqueCard(
+            card_id="project/typed-assets",
+            title="Typed Asset Project",
+            source={"path": "study/work/TypedAssetProject.uproject", "kind": "project_file"},
+            content_hash="sha256:" + "c" * 64,
+            technique_tags=["project.ue_project"],
+            project_graph={"metadata": {"config_summary": {"entries_count": 2}}},
+            asset_details=[
+                {
+                    "reference": "/Game/Maps/L_Example.L_Example",
+                    "source": "config",
+                    "inferred_type": "map",
+                    "file": "Config/DefaultEngine.ini",
+                },
+                {
+                    "reference": "Content/Materials/M_ConfigSplash.uasset",
+                    "source": "content",
+                    "inferred_type": "material",
+                },
+                {
+                    "reference": "/Game/FX/NS_ConfigSplash.NS_ConfigSplash",
+                    "source": "config",
+                    "inferred_type": "niagara_system",
+                },
+            ],
+            executable_confidence="low",
+        )
+    )
+
+    exit_code = cli.main(
+        [
+            "kb",
+            "query",
+            "--store-db",
+            str(tmp_path / "study.sqlite"),
+            "--query",
+            "config entries",
+            "--payload-field",
+            "asset_details",
+            "--asset-detail-source",
+            "config",
+            "--asset-detail-type",
+            "map",
+            "--json",
+        ]
+    )
+
+    payload = json.loads(capsys.readouterr().out)
+    result = payload["results"][0]
+
+    assert exit_code == 0
+    assert result["asset_details_total"] == 3
+    assert result["asset_details_filtered_total"] == 1
+    assert result["asset_details_truncated"] is False
+    assert result["asset_details"] == [
+        {
+            "reference": "/Game/Maps/L_Example.L_Example",
+            "source": "config",
+            "inferred_type": "map",
+            "file": "Config/DefaultEngine.ini",
+        }
+    ]
+
+
 def test_query_cards_uses_local_embedding_fallback_when_strict_tokens_do_not_all_match(tmp_path):
     store = StudyStore(tmp_path / "study.sqlite")
     store.initialize()
@@ -171,6 +363,18 @@ def test_query_cards_uses_local_embedding_fallback_when_strict_tokens_do_not_all
         content_hash="sha256:" + "1" * 64,
         tools=["LiquiGen"],
         technique_tags=["project.liquigen", "fx.water_attack"],
+        asset_details=[
+            {
+                "reference": "/Game/FX/NS_WaterAttack.NS_WaterAttack",
+                "source": "config",
+                "inferred_type": "niagara_system",
+            },
+            {
+                "reference": "Content/Materials/M_Water.uasset",
+                "source": "content",
+                "inferred_type": "material",
+            },
+        ],
         maps_to_templates=["niagara.water_attack"],
         executable_confidence="high",
         embedding_ref="vec://study/local-hash/project/water",
@@ -193,3 +397,127 @@ def test_query_cards_uses_local_embedding_fallback_when_strict_tokens_do_not_all
 
     assert [result.card.card_id for result in results] == ["project/water"]
     assert "embedding" in results[0].matched_fields
+
+
+def test_summarize_store_reports_card_distribution_embedding_and_feedback(tmp_path):
+    store_db = tmp_path / "study.sqlite"
+    store = StudyStore(store_db)
+    store.initialize()
+    project_card = TechniqueCard(
+        card_id="project/water",
+        title="58_Water_Attack",
+        source={"path": "study/work/58_Water_Attack.liquigen", "kind": "project_file"},
+        content_hash="sha256:" + "1" * 64,
+        tools=["LiquiGen"],
+        technique_tags=["project.liquigen", "fx.water_attack"],
+        asset_details=[
+            {
+                "reference": "/Game/FX/NS_WaterAttack.NS_WaterAttack",
+                "source": "config",
+                "inferred_type": "niagara_system",
+            },
+            {
+                "reference": "Content/Materials/M_Water.uasset",
+                "source": "content",
+                "inferred_type": "material",
+            },
+        ],
+        maps_to_templates=["niagara.water_attack"],
+        executable_confidence="high",
+        embedding_ref="vec://study/local-hash/project/water",
+    )
+    doc_card = TechniqueCard(
+        card_id="doc/vat",
+        title="VAT Houdini PDF",
+        source={"path": "study/work/vat.pdf", "kind": "pdf"},
+        content_hash="sha256:" + "2" * 64,
+        tools=["Houdini"],
+        technique_tags=["doc.lightweight", "fx.vertex_animation_texture"],
+        maps_to_templates=["houdini.vertex_animation_texture"],
+        executable_confidence="low",
+    )
+    video_card = TechniqueCard(
+        card_id="video/water",
+        title="Water Attack Video Segment",
+        source={"path": "study/work/video_fixture/lesson.mp4", "kind": "video"},
+        content_hash="sha256:" + "3" * 64,
+        tools=["UE5", "Niagara"],
+        technique_tags=["video.phase_v1", "fx.water_attack"],
+        maps_to_templates=["niagara.water_attack"],
+        screen_ocr=[{"t": "00:00:02", "text": "Curl Noise Strength 200"}],
+        executable_confidence="mid",
+        embedding_ref="vec://study/local-hash/video/water",
+    )
+    store.upsert_card(project_card, embedding=local_card_embedding(project_card))
+    store.upsert_card(doc_card)
+    store.upsert_card(video_card, embedding=local_card_embedding(video_card))
+    store.record_feedback(
+        "project/water",
+        template_id="niagara.water_attack",
+        used=True,
+        review_passed=True,
+        note="passed",
+    )
+
+    stats = summarize_store(store_db)
+
+    assert stats["cards_total"] == 3
+    assert stats["by_source_kind"] == {"pdf": 1, "project_file": 1, "video": 1}
+    assert stats["by_executable_confidence"] == {"high": 1, "low": 1, "mid": 1}
+    assert stats["by_review_status"] == {"auto": 2, "curated": 1}
+    assert stats["by_tool"] == {"Houdini": 1, "LiquiGen": 1, "Niagara": 1, "UE5": 1}
+    assert stats["by_template"] == {"houdini.vertex_animation_texture": 1, "niagara.water_attack": 2}
+    assert stats["asset_details_total"] == 2
+    assert stats["cards_with_asset_details"] == 1
+    assert stats["by_asset_detail_source"] == {"config": 1, "content": 1}
+    assert stats["by_asset_detail_inferred_type"] == {"material": 1, "niagara_system": 1}
+    assert stats["embedding_refs_total"] == 2
+    assert stats["persisted_embeddings_total"] == 2
+    assert stats["cards_missing_embedding_ref"] == 1
+    assert stats["cards_missing_persisted_embedding"] == 1
+    assert stats["feedback"] == {
+        "cards_with_feedback": 1,
+        "uses": 1,
+        "review_passes": 1,
+        "review_failures": 0,
+    }
+
+
+def test_kb_stats_cli_returns_store_observability_json(tmp_path, capsys):
+    store_db = tmp_path / "study.sqlite"
+    store = StudyStore(store_db)
+    store.initialize()
+    store.upsert_card(
+        TechniqueCard(
+            card_id="project/gravity",
+            title="57_gravity",
+            source={"path": "study/work/57_gravity.liquigen", "kind": "project_file"},
+            content_hash="sha256:" + "4" * 64,
+            tools=["LiquiGen"],
+            technique_tags=["project.liquigen", "fx.gravity"],
+            asset_details=[
+                {
+                    "reference": "/Game/FX/NS_Gravity.NS_Gravity",
+                    "source": "source_code",
+                    "inferred_type": "niagara_system",
+                }
+            ],
+            maps_to_templates=["niagara.gravity_field"],
+            executable_confidence="high",
+        )
+    )
+
+    output = tmp_path / "stats.json"
+
+    exit_code = cli.main(["kb", "stats", "--store-db", str(store_db), "--output", str(output), "--json"])
+
+    payload = json.loads(capsys.readouterr().out)
+    output_payload = json.loads(output.read_text(encoding="utf-8"))
+
+    assert exit_code == 0
+    assert payload["cards_total"] == 1
+    assert payload["by_source_kind"] == {"project_file": 1}
+    assert payload["asset_details_total"] == 1
+    assert payload["by_asset_detail_source"] == {"source_code": 1}
+    assert output_payload == payload
+    assert payload["by_template"] == {"niagara.gravity_field": 1}
