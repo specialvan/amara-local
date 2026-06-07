@@ -132,6 +132,7 @@ def run_quality_audit(
         _check_sources(settings),
         _check_blocker_reports(settings.outputs_dir / "blockers"),
         _check_sensitive_evidence_redacted(settings.outputs_dir),
+        _check_all_sources_queue_scope(settings.outputs_dir / "lightweight" / "all_sources_queue.json"),
         _check_incremental_summary_pair(
             settings.outputs_dir / "lightweight" / "g_liquigen_incremental_summary_first.json",
             settings.outputs_dir / "lightweight" / "g_liquigen_incremental_summary_second.json",
@@ -414,6 +415,67 @@ def _expected_evidence_json_root_type(path: Path) -> type:
     if path.name == "all_sources_queue.json":
         return list
     return dict
+
+
+def _format_count_map(value: dict[str, int]) -> str:
+    if not value:
+        return "missing"
+    return ", ".join(f"{key}={value[key]}" for key in sorted(value))
+
+
+def _check_all_sources_queue_scope(path: Path) -> AuditCheck:
+    name = "all_sources_queue_lightweight_scope"
+    if not path.exists():
+        return AuditCheck(
+            name=name,
+            status="pass",
+            detail="All-source lightweight queue is not present; expected evidence handles required coverage.",
+            evidence=[str(path)],
+        )
+    try:
+        payload = json.loads(path.read_text(encoding="utf-8-sig", errors="replace"))
+    except json.JSONDecodeError as exc:
+        return AuditCheck(
+            name=name,
+            status="fail",
+            detail=f"All-source lightweight queue must be valid JSON: {exc.msg}.",
+            evidence=[str(path)],
+        )
+    if not isinstance(payload, list):
+        return AuditCheck(
+            name=name,
+            status="fail",
+            detail="All-source lightweight queue must be a JSON array.",
+            evidence=[str(path)],
+        )
+    by_kind: dict[str, int] = {}
+    heavy_media_items: list[str] = []
+    for index, item in enumerate(payload):
+        if not isinstance(item, dict):
+            heavy_media_items.append(f"index {index}: non-object item")
+            continue
+        kind = item.get("kind")
+        if not isinstance(kind, str) or not kind:
+            heavy_media_items.append(f"index {index}: missing kind")
+            continue
+        by_kind[kind] = by_kind.get(kind, 0) + 1
+        if kind in {"audio", "video"}:
+            item_id = item.get("item_id", f"index {index}")
+            heavy_media_items.append(f"{item_id}: {kind}")
+    if heavy_media_items:
+        return AuditCheck(
+            name=name,
+            status="fail",
+            detail="All-source lightweight queue must exclude default-deferred heavy media: "
+            + ", ".join(str(item) for item in heavy_media_items),
+            evidence=[str(path)],
+        )
+    return AuditCheck(
+        name=name,
+        status="pass",
+        detail=f"All-source lightweight queue excludes heavy media: {len(payload)} item(s); kinds: {_format_count_map(by_kind)}.",
+        evidence=[str(path)],
+    )
 
 
 def _check_typed_asset_query_payload(path: Path) -> AuditCheck:
