@@ -12,8 +12,8 @@
 
 - `e2096d4 fix(study): 扩展LiquiGen轻量模板推断` 已关闭下文 SG5 中指出的 LiquiGen 关键词推断硬编码低风险项：工程卡推断已集中到规则表，并新增 `fountain` / `pipe|pipeline` 到 `fx.water_fountain` / `fx.pipe_flow` 与 `niagara.water_fountain` / `niagara.pipe_flow` 的轻量候选映射。
 - `a88b77e fix(study): 保留UE资产截断样本稀有类型` 已关闭下文 SG2 中指出的 `ue_assets_limit=200` 排序前缀截断风险：payload 上限仍保持 200，但截断样本会保留每个全量 inferred asset type 的代表项，避免尾部 Niagara system / map 等关键类型完全消失。
-- 当前 Study 包级复验：`python -m pytest amara-study\study\tests\study -q` 为 `154 passed`。
-- 当前仓库级复验：`python -m pytest -q` 为 `498 passed`。
+- 当前 Study 包级复验：`python -m pytest amara-study\study\tests\study -q` 为 `155 passed`。
+- 当前仓库级复验：`python -m pytest -q` 为 `499 passed`。
 - 边界保持不变：该项只增强 Study 轻量模板候选推断，不代表 UE 执行、Niagara 资产生成、MRQ 输出、真实视频转录、OCR/VLM 或完整 SG5 多模态完成。
 
 ### 2026-06-07 复审补充
@@ -44,7 +44,7 @@
 | SG6 资产馈送 | ✅ 通过 | 小行星 74 条 + 全源合并 199 条；amara_local 可读 |
 | SG7 检索 API | ✅ 通过 | 严格匹配 + 本地 embedding 兜底；跨工程联调已验证 |
 | SG8 持续学习 | ✅ 通过 | 内容哈希增量；首次吸收/二次跳过/源卡刷新已验证 |
-| SG9 质量/IP | ✅ 通过 | Study tests 154 passed；full repo 498 passed；审计 pass；blocker 完整 |
+| SG9 质量/IP | ✅ 通过 | Study tests 155 passed；full repo 499 passed；审计 pass；blocker 完整 |
 
 **总体结论**：轻量路径（工程文件/文档/资产/检索/增量/质量）执行质量高，代码工程化程度好。重任务（转录/OCR/VLM）按用户指令正确暂缓，未伪造。Houdini 深度解析正确封锁于无 hython。
 
@@ -269,10 +269,10 @@
 
 ```
 python -m pytest amara-study\study\tests\study -q
-154 passed
+155 passed
 
 python -m pytest -q
-498 passed
+499 passed
 
 历史 expanded coverage snapshot：281 passed，覆盖率 91%
 ```

@@ -65,17 +65,17 @@ Commands below assume the repository root (`D:\workspace\ue5-niagara`) as cwd. F
 ```bash
 python -m pytest amara-study/study/tests/study -q
 python -m study.cli audit --project-root . --json
-python -m study.cli acceptance-pack --project-root . --output amara-study\study\outputs\STUDY-acceptance-pack.md --pytest-result "154 passed" --coverage-result "full repo pytest: 498 passed; study package pytest: 154 passed" --json
+python -m study.cli acceptance-pack --project-root . --output amara-study\study\outputs\STUDY-acceptance-pack.md --pytest-result "155 passed" --coverage-result "full repo pytest: 499 passed; study package pytest: 155 passed" --json
 ```
 
 Current evidence snapshot:
 
 ```text
 python -m pytest amara-study\study\tests\study -q
-154 passed
+155 passed
 
 python -m pytest -q
-498 passed
+499 passed
 
 python -m study.cli audit --project-root . --json
 status=pass
