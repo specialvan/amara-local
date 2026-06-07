@@ -19,6 +19,7 @@
 ## 2026-06-08 Opus Review Delta
 
 - Latest Study-focused commits prepared for Opus:
+  - `2ef48c9 test(study): 门禁队列与盘点摘要一致性`
   - `8be8588 test(study): 在验收包呈现期望证据门禁`
   - `43db83e test(study): 在验收包呈现队列审计细节`
   - `7b9c70c test(study): 门禁轻量队列结构完整性`
@@ -51,6 +52,7 @@
 - `7b9c70c` adds an `all_sources_queue_integrity` audit gate so the default lightweight queue fails on malformed items, duplicate `item_id`, missing `content_hash`, or unsupported lightweight `kind`.
 - `43db83e` renders both queue audit details directly in the main `study acceptance-pack` SG1 and SG9 sections, so Opus can review the queue boundary without opening `STUDY-audit.json`.
 - `8be8588` renders `expected_evidence_present` directly in the main `study acceptance-pack` SG9 section, so the 25-artifact evidence gate is visible in the handoff pack.
+- `2ef48c9` adds `all_sources_queue_summary_consistent`, checking that queue item counts and kinds do not exceed the all-source inventory summary, and renders that detail in SG1 and SG9.
 - Boundary for Opus: this does not claim semantic embedding replacement is complete; it only prevents provider-mismatched fallback while the explicit `local-hash` placeholder remains in use.
 
 ## 2026-06-07 Opus Review Delta
@@ -85,17 +87,17 @@ Commands below assume the repository root (`D:\workspace\ue5-niagara`) as cwd. F
 ```bash
 python -m pytest amara-study/study/tests/study -q
 python -m study.cli audit --project-root . --json
-python -m study.cli acceptance-pack --project-root . --output amara-study\study\outputs\STUDY-acceptance-pack.md --pytest-result "159 passed" --coverage-result "full repo pytest: 503 passed; study package pytest: 159 passed" --json
+python -m study.cli acceptance-pack --project-root . --output amara-study\study\outputs\STUDY-acceptance-pack.md --pytest-result "160 passed" --coverage-result "full repo pytest: 504 passed; study package pytest: 160 passed" --json
 ```
 
 Current evidence snapshot:
 
 ```text
 python -m pytest amara-study\study\tests\study -q
-159 passed
+160 passed
 
 python -m pytest -q
-503 passed
+504 passed
 
 python -m study.cli audit --project-root . --json
 status=pass
