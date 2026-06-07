@@ -259,6 +259,62 @@ def test_quality_audit_fails_when_store_stats_payload_is_not_observable(tmp_path
     assert "feedback.uses must be a non-negative integer" in check.detail
 
 
+def test_quality_audit_requires_embedding_provider_distributions(tmp_path):
+    source = tmp_path / "source"
+    source.mkdir()
+    (tmp_path / ".gitignore").write_text(
+        "\n".join(
+            [
+                "outputs/",
+                "study/work/",
+                "study/store/*.sqlite",
+                "study/store/*.sqlite-*",
+                "study/cache/",
+                "study/frames/",
+            ]
+        ),
+        encoding="utf-8",
+    )
+    store_stats = tmp_path / "study" / "outputs" / "lightweight" / "store_stats_summary.json"
+    store_stats.parent.mkdir(parents=True)
+    store_stats.write_text(
+        json.dumps(
+            {
+                "cards_total": 2,
+                "by_source_kind": {"project_file": 1, "video": 1},
+                "by_executable_confidence": {"high": 1, "mid": 1},
+                "by_review_status": {"auto": 2},
+                "by_tool": {"LiquiGen": 1, "Niagara": 1},
+                "by_template": {"niagara.water_attack": 2},
+                "asset_details_total": 1,
+                "cards_with_asset_details": 1,
+                "by_asset_detail_source": {"config": 1},
+                "by_asset_detail_inferred_type": {"niagara_system": 1},
+                "embedding_refs_total": 2,
+                "persisted_embeddings_total": 2,
+                "cards_missing_embedding_ref": 0,
+                "cards_missing_persisted_embedding": 0,
+                "feedback": {
+                    "cards_with_feedback": 0,
+                    "uses": 0,
+                    "review_passes": 0,
+                    "review_failures": 0,
+                },
+            }
+        ),
+        encoding="utf-8",
+    )
+    settings = StudySettings.from_project_root(tmp_path, source_dirs=[source])
+
+    report = run_quality_audit(settings, expected_evidence=[store_stats])
+    check = next(item for item in report.checks if item.name == "store_stats_observability_payload")
+
+    assert report.status == "fail"
+    assert check.status == "fail"
+    assert "by_embedding_ref_provider must be an object" in check.detail
+    assert "by_persisted_embedding_ref_provider must be an object" in check.detail
+
+
 def test_quality_audit_fails_when_store_refresh_summary_is_inconsistent(tmp_path):
     source = tmp_path / "source"
     source.mkdir()
@@ -721,6 +777,8 @@ def test_quality_audit_cli_writes_json_and_markdown(tmp_path, capsys):
                         "by_asset_detail_inferred_type": {"map": 1},
                         "embedding_refs_total": 1,
                         "persisted_embeddings_total": 1,
+                        "by_embedding_ref_provider": {"local-hash": 1},
+                        "by_persisted_embedding_ref_provider": {"local-hash": 1},
                         "cards_missing_embedding_ref": 0,
                         "cards_missing_persisted_embedding": 0,
                         "feedback": {

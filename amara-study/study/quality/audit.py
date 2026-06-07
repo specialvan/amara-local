@@ -28,6 +28,8 @@ _STORE_STATS_COUNT_MAP_FIELDS = {
     "by_template",
     "by_asset_detail_source",
     "by_asset_detail_inferred_type",
+    "by_embedding_ref_provider",
+    "by_persisted_embedding_ref_provider",
 }
 _STORE_STATS_CARD_TOTAL_MAP_FIELDS = {
     "by_source_kind",
@@ -38,6 +40,8 @@ _STORE_STATS_ASSET_DETAIL_TOTAL_MAP_FIELDS = {
     "by_asset_detail_source",
     "by_asset_detail_inferred_type",
 }
+_STORE_STATS_EMBEDDING_REF_TOTAL_MAP_FIELDS = {"by_embedding_ref_provider"}
+_STORE_STATS_PERSISTED_EMBEDDING_TOTAL_MAP_FIELDS = {"by_persisted_embedding_ref_provider"}
 _STORE_STATS_FEEDBACK_INT_FIELDS = {
     "cards_with_feedback",
     "uses",
@@ -753,6 +757,15 @@ def _check_store_stats_payload(path: Path) -> AuditCheck:
             "cards_total",
             issues,
         )
+        embedding_refs_total = payload.get("embedding_refs_total")
+        if _is_non_negative_int(embedding_refs_total):
+            _require_map_total(
+                payload,
+                _STORE_STATS_EMBEDDING_REF_TOTAL_MAP_FIELDS,
+                embedding_refs_total,
+                "embedding_refs_total",
+                issues,
+            )
         _require_complement_total(
             payload,
             "persisted_embeddings_total",
@@ -761,6 +774,15 @@ def _check_store_stats_payload(path: Path) -> AuditCheck:
             "cards_total",
             issues,
         )
+        persisted_embeddings_total = payload.get("persisted_embeddings_total")
+        if _is_non_negative_int(persisted_embeddings_total):
+            _require_map_total(
+                payload,
+                _STORE_STATS_PERSISTED_EMBEDDING_TOTAL_MAP_FIELDS,
+                persisted_embeddings_total,
+                "persisted_embeddings_total",
+                issues,
+            )
     if _is_non_negative_int(asset_details_total):
         _require_map_total(
             payload,
