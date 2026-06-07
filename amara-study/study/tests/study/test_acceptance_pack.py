@@ -206,6 +206,41 @@ def test_acceptance_pack_cli_generates_sg_evidence_markdown(tmp_path, capsys):
         json.dumps({"cards_total": 3, "cards_refreshed": 2, "cards_skipped": 1}),
         encoding="utf-8",
     )
+    (evidence_dir / "store_stats_summary.json").write_text(
+        json.dumps(
+            {
+                "cards_total": 3,
+                "asset_details_total": 2,
+                "by_asset_detail_source": {"config": 1, "content": 1},
+                "by_asset_detail_inferred_type": {"material": 1, "texture": 1},
+            }
+        ),
+        encoding="utf-8",
+    )
+    (evidence_dir / "typed_asset_details_query.json").write_text(
+        json.dumps(
+            {
+                "query": "config niagara_system",
+                "results": [
+                    {
+                        "card_id": "project/AzielArts_Material/be4b24c519e3",
+                        "asset_details_total": 2,
+                        "asset_details_filtered_total": 1,
+                        "asset_details_truncated": False,
+                        "asset_details": [
+                            {
+                                "reference": "/Game/FX/NS_ConfigSplash.NS_ConfigSplash",
+                                "source": "config",
+                                "inferred_type": "niagara_system",
+                                "key": "SystemMap",
+                            }
+                        ],
+                    }
+                ],
+            }
+        ),
+        encoding="utf-8",
+    )
     video_dir = tmp_path / "study" / "outputs" / "video"
     video_dir.mkdir(parents=True)
     (video_dir / "phase_v2_batch_process_mixed_summary.json").write_text(
@@ -222,15 +257,19 @@ def test_acceptance_pack_cli_generates_sg_evidence_markdown(tmp_path, capsys):
     )
     (video_dir / "VIDEO-V2-batch-acceptance-pack.md").write_text(
         "\n".join(
-            [
-                "# Video Phase V2 Batch Acceptance Pack",
-                "",
-                "| `BVSG1` | `pass` | summary jobs_total=2 queue_items=2 |",
-                "| `BVSG6` | `pass` | blocked jobs with blocker files=1/1 |",
-                "| `BVSG7` | `pass` | vlm_calls=0 |",
-            ]
-        ),
-        encoding="utf-8",
+                [
+                    "# Video Phase V2 Batch Acceptance Pack",
+                    "",
+                    "| `BVSG1` | `pass` | summary jobs_total=2 queue_items=2 |",
+                    "| `BVSG2` | `pass` | jobs_selected=2 max_jobs=2 |",
+                    "| `BVSG3` | `pass` | per-job summaries found=2/2 |",
+                    "| `BVSG4` | `pass` | done cards found in store=1/1 |",
+                    "| `BVSG5` | `pass` | status_counts={\"blocked\": 1, \"done\": 1} |",
+                    "| `BVSG6` | `pass` | blocked jobs with blocker files=1/1 |",
+                    "| `BVSG7` | `pass` | vlm_calls=0 |",
+                ]
+            ),
+            encoding="utf-8",
     )
     audit = tmp_path / "study" / "outputs" / "STUDY-audit.json"
     audit.write_text(
@@ -243,11 +282,41 @@ def test_acceptance_pack_cli_generates_sg_evidence_markdown(tmp_path, capsys):
                         "status": "pass",
                         "detail": "2 blocker report(s) include source, kind, content_hash, and reason.",
                     },
+                        {
+                            "name": "sensitive_evidence_redacted",
+                            "status": "pass",
+                            "detail": "7 JSON evidence file(s) checked for sensitive value redaction.",
+                        },
+                        {
+                            "name": "incremental_summary_pair_consistent",
+                            "status": "pass",
+                            "detail": "Incremental summary pair is consistent: first new_items=2, second skipped_existing=2.",
+                        },
+                        {
+                            "name": "store_refresh_summary_consistent",
+                            "status": "pass",
+                            "detail": "Store refresh summary is consistent: refreshed=2/3, skipped=1, pruned=0.",
+                        },
+                        {
+                            "name": "store_stats_observability_payload",
+                            "status": "pass",
+                            "detail": "Store stats artifact is observable: 3 card(s), 2 asset detail(s), 2 embedding ref(s), 2 persisted embedding(s).",
+                    },
                     {
-                        "name": "sensitive_evidence_redacted",
+                        "name": "typed_asset_query_payload_compact",
                         "status": "pass",
-                        "detail": "7 JSON evidence file(s) checked for sensitive value redaction.",
-                    }
+                        "detail": "Typed asset query artifact is compact: 1 result(s), 1 asset detail(s), no heavyweight result fields.",
+                    },
+                    {
+                        "name": "video_v2_batch_summary_consistent",
+                        "status": "pass",
+                        "detail": "Video V2 batch summary is consistent: jobs selected 2/2; done=1; blocked=1; vlm_calls=0.",
+                    },
+                    {
+                        "name": "video_v2_batch_acceptance_pack_complete",
+                        "status": "pass",
+                        "detail": "Video V2 batch acceptance pack is complete and matches summary: BVSG1-BVSG7 pass; vlm_calls=0.",
+                    },
                 ],
             }
         ),
@@ -288,6 +357,7 @@ def test_acceptance_pack_cli_generates_sg_evidence_markdown(tmp_path, capsys):
     assert "Moon lightweight archives: 8/11 done; 3 blocked; 2 cards; 24 assets." in markdown
     assert "Ark lightweight archives: 4/13 done; 9 blocked; 0 cards; 28 assets." in markdown
     assert "Derived card refresh: refreshed=2/3, skipped=1" in markdown
+    assert "Refresh summary consistency: Store refresh summary is consistent: refreshed=2/3, skipped=1, pruned=0." in markdown
     assert "UE config entries: 4" in markdown
     assert "UE asset type summary: audio=3, blueprint=1, texture=2" in markdown
     assert (
@@ -300,13 +370,28 @@ def test_acceptance_pack_cli_generates_sg_evidence_markdown(tmp_path, capsys):
     assert "Template candidate query hit: `project/Water/abc` -> `niagara.water_attack`" in markdown
     assert "Document template candidate query hit: `doc/C02/pdf` -> `houdini.vertex_animation_texture`; tools: `Houdini`" in markdown
     assert "UE template candidate query hit: `project/AzielArts_Material/be4b24c519e3` -> `ue.material_lookdev`, `ue.level_map_setup`; payload assets: 1" in markdown
+    assert (
+        "Store typed asset details: total=2; sources: config=1, content=1; "
+        "inferred types: material=1, texture=1."
+    ) in markdown
     assert "Local embedding refs: `vec://study/local-hash/project/Water/abc`, `vec://study/local-hash/doc/C02/pdf`, `vec://study/local-hash/project/AzielArts_Material/be4b24c519e3`" in markdown
     assert "Sensitive evidence redaction: 7 JSON evidence file(s) checked" in markdown
+    assert "Store stats observability: Store stats artifact is observable: 3 card(s), 2 asset detail(s)" in markdown
+    assert "Typed asset query compactness: Typed asset query artifact is compact: 1 result(s), 1 asset detail(s)" in markdown
     assert "Combined asset catalog query: 198 records; `fountain fbx` -> `/Game/AI_Assets/fountain`." in markdown
+    assert (
+        "Typed asset payload query: `config niagara_system` -> "
+        "`project/AzielArts_Material/be4b24c519e3`; asset details returned 1/1 filtered from 2; "
+        "first detail: `SystemMap` config/niagara_system `/Game/FX/NS_ConfigSplash.NS_ConfigSplash`; "
+        "truncated: false."
+    ) in markdown
     assert "## Video Phase V2 Batch Evidence" in markdown
+    assert "Incremental pair consistency: Incremental summary pair is consistent: first new_items=2, second skipped_existing=2." in markdown
     assert "Batch status: partial; jobs selected: 2/2; counts: blocked=1, done=1." in markdown
+    assert "Video batch consistency: Video V2 batch summary is consistent: jobs selected 2/2; done=1; blocked=1; vlm_calls=0." in markdown
+    assert "BVSG pack audit: Video V2 batch acceptance pack is complete and matches summary: BVSG1-BVSG7 pass; vlm_calls=0." in markdown
     assert "Batch cost: video_minutes=0.334, ocr_entries=1, vlm_calls=0." in markdown
-    assert "BVSG pack: BVSG1=pass; BVSG6=pass; BVSG7=pass." in markdown
+    assert "BVSG pack: BVSG1=pass; BVSG2=pass; BVSG3=pass; BVSG4=pass; BVSG5=pass; BVSG6=pass; BVSG7=pass." in markdown
     assert "not a final SG1-SG9 pass" in markdown
 
 

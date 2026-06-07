@@ -88,6 +88,8 @@ def _load_evidence(root: Path) -> dict[str, Any]:
         "g_incremental_first": lightweight / "g_liquigen_incremental_summary_first.json",
         "g_incremental_second": lightweight / "g_liquigen_incremental_summary_second.json",
         "store_refresh": lightweight / "store_refresh_cards_summary.json",
+        "store_stats": lightweight / "store_stats_summary.json",
+        "typed_asset_query": lightweight / "typed_asset_details_query.json",
         "video_v2_batch_summary": video_outputs / "phase_v2_batch_process_mixed_summary.json",
         "audit": study_root / "outputs" / "STUDY-audit.json",
     }
@@ -137,6 +139,8 @@ def _render_markdown(
     inc_first = evidence["g_incremental_first"]
     inc_second = evidence["g_incremental_second"]
     store_refresh = evidence["store_refresh"]
+    store_stats = evidence["store_stats"]
+    typed_asset_query = evidence["typed_asset_query"]
     video_v2_batch_summary = evidence["video_v2_batch_summary"]
     video_v2_batch_pack = evidence["video_v2_batch_pack"]
     audit = evidence["audit"]
@@ -208,6 +212,10 @@ def _render_markdown(
         ]
         if value
     ]
+    asset_detail_sources = _format_count_map(store_stats.get("by_asset_detail_source", {}) if isinstance(store_stats, dict) else {})
+    asset_detail_types = _format_count_map(
+        store_stats.get("by_asset_detail_inferred_type", {}) if isinstance(store_stats, dict) else {}
+    )
     ue_card = _string(ue_learning.get("card_id", "missing")) if isinstance(ue_learning, dict) else "missing"
     ue_metadata = _first_nested(ue_manifest, ["metadata"], {}, expected=dict)
     if not ue_metadata:
@@ -225,6 +233,12 @@ def _render_markdown(
     houdini_summary = _houdini_best_effort_summary(houdini_best_effort)
     blockers_detail = _audit_detail(audit, "blocker_reports_complete")
     sensitive_detail = _audit_detail(audit, "sensitive_evidence_redacted")
+    incremental_detail = _audit_detail(audit, "incremental_summary_pair_consistent")
+    refresh_detail = _audit_detail(audit, "store_refresh_summary_consistent")
+    store_stats_detail = _audit_detail(audit, "store_stats_observability_payload")
+    typed_asset_compact_detail = _audit_detail(audit, "typed_asset_query_payload_compact")
+    video_v2_consistency_detail = _audit_detail(audit, "video_v2_batch_summary_consistent")
+    video_v2_pack_detail = _audit_detail(audit, "video_v2_batch_acceptance_pack_complete")
     video_v2_status = _string(video_v2_batch_summary.get("status", "missing")) if isinstance(video_v2_batch_summary, dict) else "missing"
     video_v2_jobs_total = _number(video_v2_batch_summary, "jobs_total")
     video_v2_jobs_selected = _number(video_v2_batch_summary, "jobs_selected")
@@ -306,6 +320,10 @@ def _render_markdown(
         f"- Template candidate query hit: `{template_card}` -> {_format_code_list(template_candidates)}.",
         f"- Document template candidate query hit: `{doc_template_card}` -> {_format_code_list(doc_template_candidates)}; tools: {_format_code_list(doc_template_tools)}.",
         f"- UE template candidate query hit: `{ue_template_card}` -> {_format_code_list(ue_template_candidates)}; payload assets: {len(ue_template_assets)}.",
+        (
+            f"- Store typed asset details: total={_number(store_stats, 'asset_details_total')}; "
+            f"sources: {asset_detail_sources}; inferred types: {asset_detail_types}."
+        ),
         f"- Local embedding refs: {_format_code_list(template_embedding_refs)}.",
         "- Existing cards are not full narration/OCR/VLM timeline-aligned multimodal cards.",
         "",
@@ -324,6 +342,7 @@ def _render_markdown(
         "Evidence:",
         f"- amara_local technique query hit: `{technique_card}`.",
         f"- amara_local payload query hit: `{payload_card}`; payload config entries: {payload_config_entries}; payload map references: {len(payload_map_references)}.",
+        f"- Typed asset payload query: {_typed_asset_query_summary(typed_asset_query)}.",
         f"- Local embedding fallback query hit: `{embedding_fallback_card}`; matched fields: {_format_code_list(embedding_fallback_fields)}.",
         "- PDF retrieval evidence includes fragmented text matching such as `VAT Houdini`.",
         "",
@@ -334,20 +353,26 @@ def _render_markdown(
         "Evidence:",
         f"- G-drive first run: new_items={_number(inc_first, 'new_items')}, cards_written={_number(inc_first, 'cards_written')}, archives_done={_number(inc_first, 'archives_done')}.",
         f"- G-drive second run: new_items={_number(inc_second, 'new_items')}, skipped_existing={_number(inc_second, 'skipped_existing')}.",
+        f"- Incremental pair consistency: {incremental_detail}",
         f"- Derived card refresh: refreshed={_number(store_refresh, 'cards_refreshed')}/{_number(store_refresh, 'cards_total')}, skipped={_number(store_refresh, 'cards_skipped')}.",
+        f"- Refresh summary consistency: {refresh_detail}",
         "",
         "## SG9 Quality/IP",
         "",
         f"Status: {sg_statuses['SG9']}.",
         "",
         "Evidence:",
-        "- `study audit` checks local-first, external API disabled, VLM disabled, runtime paths, gitignore runtime/IP protection, source dirs, expected evidence, and blocker reports.",
+        "- `study audit` checks local-first, external API disabled, VLM disabled, runtime paths, gitignore runtime/IP protection, source dirs, expected evidence, store refresh consistency, store stats observability, typed query compactness, Video V2 batch evidence, and blocker reports.",
         f"- Blocker report completeness: {blockers_detail}",
         f"- Sensitive evidence redaction: {sensitive_detail}",
+        f"- Store stats observability: {store_stats_detail}",
+        f"- Typed asset query compactness: {typed_asset_compact_detail}",
         "",
         "## Video Phase V2 Batch Evidence",
         "",
         f"- Batch status: {video_v2_status}; jobs selected: {video_v2_jobs_selected}/{video_v2_jobs_total}; counts: {video_v2_status_counts}.",
+        f"- Video batch consistency: {video_v2_consistency_detail}",
+        f"- BVSG pack audit: {video_v2_pack_detail}",
         f"- Batch cost: video_minutes={_cost_value(video_v2_cost, 'video_minutes')}, ocr_entries={_cost_value(video_v2_cost, 'ocr_entries')}, vlm_calls={_cost_value(video_v2_cost, 'vlm_calls')}.",
         f"- BVSG pack: {_format_bvsg_statuses(video_v2_bvsg)}.",
         "- This remains fixture/authorized-evidence scope unless the user explicitly authorizes real-course clips.",
@@ -489,6 +514,44 @@ def _houdini_hython_status(inspection: dict[str, Any]) -> str:
     if "hython_available" in inspection:
         return "available" if bool(inspection.get("hython_available")) else "unavailable"
     return "missing"
+
+
+def _typed_asset_query_summary(payload: Any) -> str:
+    if not isinstance(payload, dict):
+        return "`missing`"
+    query = _string(payload.get("query", "missing"))
+    result = _first_nested(payload, ["results", 0], {}, expected=dict)
+    if not result:
+        return f"`{query}` -> `missing`"
+    details = result.get("asset_details", [])
+    details_returned = len(details) if isinstance(details, list) else 0
+    details_total = _number(result, "asset_details_total")
+    if details_total == 0:
+        details_total = details_returned
+    filtered_total = _number(result, "asset_details_filtered_total")
+    returned_summary = (
+        f"{details_returned}/{filtered_total} filtered from {details_total}"
+        if filtered_total
+        else f"{details_returned}/{details_total}"
+    )
+    detail_summary = ""
+    if isinstance(details, list) and details and isinstance(details[0], dict):
+        detail_summary = _typed_asset_detail_summary(details[0])
+    detail_clause = f"; first detail: {detail_summary}" if detail_summary else ""
+    truncated = str(bool(result.get("asset_details_truncated"))).lower()
+    return (
+        f"`{query}` -> `{_string(result.get('card_id', 'missing'))}`; "
+        f"asset details returned {returned_summary}{detail_clause}; truncated: {truncated}"
+    )
+
+
+def _typed_asset_detail_summary(detail: Any) -> str:
+    reference = _string(detail.get("reference", "missing"))
+    source = _string(detail.get("source", "missing"))
+    inferred_type = _string(detail.get("inferred_type", "missing"))
+    key = detail.get("key")
+    key_prefix = f"`{key}` " if isinstance(key, str) and key else ""
+    return f"{key_prefix}{source}/{inferred_type} `{reference}`"
 
 
 def _string(value: Any) -> str:
