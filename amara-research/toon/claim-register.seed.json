@@ -486,6 +486,15 @@
       "boundary": "This proves only Sequencer material-parameter keyframes for `FrameIndex`, a single command-line MRQ job, two output hashes, decoded nonblack pixel analysis, visible focus/slash color regions, and frame-index estimates `[0,1]`; it does not prove runtime Data Channel receipt, visible Niagara, true render layers, AOV output, production compositing quality, or final toon quality."
     },
     {
+      "claim_id": "LOCAL-UE58-FLIPBOOK-ATLAS-RENDER-BUDGET",
+      "statement": "The local package can aggregate S31 runtime playback and S32 Sequencer-parameter MRQ evidence into an outside-Unreal render-budget manifest with source gate counts, frame counts, output hashes, output bytes, elapsed time, and advisory thresholds.",
+      "evidence_ids": ["AMARA-INTERNAL-UE-FLIPBOOK-ATLAS-RENDER-BUDGET", "AMARA-INTERNAL-UE-FLIPBOOK-ATLAS-SEQUENCER-PARAMETER-MRQ", "AMARA-INTERNAL-UE-FLIPBOOK-ATLAS-RUNTIME-PLAYBACK-MRQ"],
+      "grade": "A",
+      "production_segments": ["local_probe", "hybrid_2d_fx", "flipbook_atlas_render_budget", "render_manifest", "no_new_render"],
+      "local_reproduction_value": "Promote S33 from a proposed render-budget report into a governed manifest over S31/S32 playback evidence, while keeping true render-layer/AOV output, runtime Data Channel receipt, visible Niagara, and final-quality validation as later gates.",
+      "boundary": "This proves only a render-budget manifest over two small existing MRQ playback gates: `source_gate_count=2`, `frames_rendered=4`, `mrq_job_count=2`, `output_hash_count=4`, `unique_output_hash_count=2`, `output_total_bytes=421734`, `elapsed_seconds=1.03`, and `new_frames_rendered=0`; it does not prove runtime Data Channel receipt, visible Niagara, true render layers, AOV output, production compositing quality, project-owned visible Niagara, or final toon quality."
+    },
+    {
       "claim_id": "LOCAL-UE58-NDC-TOON-IMPACT-BRIDGE",
       "statement": "The local UE58McpProbe project can execute an NDC toon impact bridge gate up to listener-asset and payload-manifest evidence: detect the local Niagara Data Channel Python surface, create or load `NDC_ToonImpact`, generate 20 structured hit payloads, and bind the manifest to `LS_Shot_020_Impact`.",
       "evidence_ids": ["AMARA-INTERNAL-UE-NDC-TOON-IMPACT-BRIDGE", "AMARA-INTERNAL-NDC-TOON-IMPACT", "UE-NIAGARA-DATA-CHANNELS", "UE-NIAGARA-EXAMPLES-IMPACTS"],
