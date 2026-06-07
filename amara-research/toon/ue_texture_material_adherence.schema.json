@@ -1,0 +1,234 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://amara.local/schemas/ue_texture_material_adherence.schema.json",
+  "title": "UE Toon Texture Material Adherence Probe",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "generated_at",
+    "inside_unreal",
+    "engine_version",
+    "mode",
+    "plan_trace_id",
+    "styleboard_id",
+    "target_primitive_ids",
+    "source_policy",
+    "source_reports",
+    "generator",
+    "material_bindings",
+    "source_outputs",
+    "summary",
+    "remaining_gates"
+  ],
+  "properties": {
+    "generated_at": { "type": "string", "minLength": 1 },
+    "inside_unreal": { "const": false },
+    "engine_version": { "type": "string", "minLength": 1 },
+    "mode": { "const": "texture_material_adherence_probe" },
+    "plan_trace_id": { "type": "string", "minLength": 1 },
+    "styleboard_id": { "type": "string", "minLength": 1 },
+    "target_primitive_ids": {
+      "type": "array",
+      "minItems": 2,
+      "maxItems": 2,
+      "items": { "type": "string", "minLength": 1 }
+    },
+    "source_policy": { "const": "project_owned_procedural" },
+    "source_reports": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["s20_texture_source_2d_fx"],
+      "properties": {
+        "s20_texture_source_2d_fx": { "$ref": "#/$defs/source_report" }
+      }
+    },
+    "generator": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "script",
+        "runtime",
+        "external_dependencies",
+        "source_policy",
+        "asset_policy"
+      ],
+      "properties": {
+        "script": { "type": "string", "minLength": 1 },
+        "runtime": { "type": "string", "minLength": 1 },
+        "external_dependencies": {
+          "type": "array",
+          "maxItems": 0,
+          "items": { "type": "string" }
+        },
+        "source_policy": { "const": "project_owned_procedural" },
+        "asset_policy": { "type": "string", "minLength": 1 }
+      }
+    },
+    "material_bindings": {
+      "type": "array",
+      "minItems": 2,
+      "maxItems": 2,
+      "items": { "$ref": "#/$defs/material_binding" }
+    },
+    "source_outputs": {
+      "type": "array",
+      "minItems": 2,
+      "maxItems": 2,
+      "items": { "$ref": "#/$defs/output_file" }
+    },
+    "summary": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "highest_evidence_level",
+        "source_policy",
+        "binding_count",
+        "source_texture_count",
+        "source_output_hash_count",
+        "transparent_source_pixel_count",
+        "texture_imports_created",
+        "materials_bound_in_ue",
+        "frames_rendered",
+        "boundary"
+      ],
+      "properties": {
+        "highest_evidence_level": {
+          "const": "project_owned_texture_material_adherence_manifest"
+        },
+        "source_policy": { "const": "project_owned_procedural" },
+        "binding_count": { "type": "integer", "minimum": 0 },
+        "source_texture_count": { "type": "integer", "minimum": 0 },
+        "source_output_hash_count": { "type": "integer", "minimum": 0 },
+        "transparent_source_pixel_count": { "type": "integer", "minimum": 1 },
+        "texture_imports_created": { "const": 0 },
+        "materials_bound_in_ue": { "const": 0 },
+        "frames_rendered": { "const": 0 },
+        "boundary": { "type": "string", "minLength": 1 }
+      }
+    },
+    "remaining_gates": {
+      "type": "array",
+      "minItems": 1,
+      "items": { "type": "string", "minLength": 1 }
+    }
+  },
+  "$defs": {
+    "source_report": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "path",
+        "exists",
+        "evidence_level",
+        "source_texture_count",
+        "source_output_hash_count"
+      ],
+      "properties": {
+        "path": { "type": "string", "minLength": 1 },
+        "exists": { "const": true },
+        "evidence_level": { "const": "project_owned_texture_source_png_hashes" },
+        "source_texture_count": { "type": "integer", "minimum": 0 },
+        "source_output_hash_count": { "type": "integer", "minimum": 0 }
+      }
+    },
+    "material_binding": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "binding_id",
+        "texture_id",
+        "primitive_id",
+        "operation_id",
+        "source_policy",
+        "source_texture_path",
+        "source_sha256",
+        "source_image_metadata",
+        "texture_asset_path",
+        "material_instance_path",
+        "texture_parameter",
+        "imported_to_ue",
+        "material_bound_in_ue",
+        "binding_status",
+        "adherence_checks"
+      ],
+      "properties": {
+        "binding_id": { "type": "string", "minLength": 1 },
+        "texture_id": { "type": "string", "minLength": 1 },
+        "primitive_id": { "type": "string", "minLength": 1 },
+        "operation_id": { "type": "string", "minLength": 1 },
+        "source_policy": { "const": "project_owned_procedural" },
+        "source_texture_path": { "type": "string", "minLength": 1 },
+        "source_sha256": { "type": "string", "pattern": "^[a-f0-9]{64}$" },
+        "source_image_metadata": { "$ref": "#/$defs/image_metadata" },
+        "texture_asset_path": { "type": "string", "minLength": 1 },
+        "material_instance_path": { "type": "string", "minLength": 1 },
+        "texture_parameter": { "type": "string", "minLength": 1 },
+        "imported_to_ue": { "const": false },
+        "material_bound_in_ue": { "const": false },
+        "binding_status": { "const": "planned_not_imported" },
+        "adherence_checks": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "source_hash_matches_report",
+            "source_alpha_coverage_ok",
+            "project_owned_source",
+            "ue_import_overclaim_guard",
+            "material_binding_overclaim_guard"
+          ],
+          "properties": {
+            "source_hash_matches_report": { "const": true },
+            "source_alpha_coverage_ok": { "const": true },
+            "project_owned_source": { "const": true },
+            "ue_import_overclaim_guard": { "const": true },
+            "material_binding_overclaim_guard": { "const": true }
+          }
+        }
+      }
+    },
+    "output_file": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "texture_id",
+        "primitive_id",
+        "path",
+        "written",
+        "size_bytes",
+        "sha256",
+        "image_metadata"
+      ],
+      "properties": {
+        "texture_id": { "type": "string", "minLength": 1 },
+        "primitive_id": { "type": "string", "minLength": 1 },
+        "path": { "type": "string", "minLength": 1 },
+        "written": { "const": true },
+        "size_bytes": { "type": "integer", "minimum": 0 },
+        "sha256": { "type": "string", "pattern": "^[a-f0-9]{64}$" },
+        "image_metadata": { "$ref": "#/$defs/image_metadata" }
+      }
+    },
+    "image_metadata": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "format",
+        "width",
+        "height",
+        "pixel_count",
+        "non_transparent_pixels",
+        "transparent_pixels",
+        "unique_color_count"
+      ],
+      "properties": {
+        "format": { "const": "png" },
+        "width": { "type": "integer", "minimum": 1 },
+        "height": { "type": "integer", "minimum": 1 },
+        "pixel_count": { "type": "integer", "minimum": 1 },
+        "non_transparent_pixels": { "type": "integer", "minimum": 1 },
+        "transparent_pixels": { "type": "integer", "minimum": 1 },
+        "unique_color_count": { "type": "integer", "minimum": 1 }
+      }
+    }
+  }
+}

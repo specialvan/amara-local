@@ -1,0 +1,473 @@
+{
+  "generated_at": "2026-06-07T11:10:55+00:00",
+  "inside_unreal": true,
+  "engine_version": "5.8.0-53629095+++UE5+Release-5.8",
+  "mode": "flipbook_atlas_card_mrq_probe",
+  "plan_trace_id": "toonfx-20260606-three-shot",
+  "styleboard_id": "toon_xuanhuan_v1",
+  "target_primitive_ids": [
+    "fx_manga_focus_burst_v1",
+    "fx_sword_slash_arc_v1"
+  ],
+  "source_reports": {
+    "s27_flipbook_atlas_material_import": {
+      "path": "D:/workspace/ue5-niagara/amara-research/toon/ue_flipbook_atlas_material_import.latest.json",
+      "exists": true,
+      "evidence_level": "ue_flipbook_atlas_texture_material_binding_assets",
+      "texture_imports_created": 2,
+      "materials_bound_in_ue": 2,
+      "atlas_parameter_binding_count": 2,
+      "playback_verified": false,
+      "frames_rendered": 0,
+      "mrq_frames_rendered": 0,
+      "atlas_sha256_values": [
+        "04793930ae68bbb7307132397055dd4cc000b3b9c3ff67e1fe7104d192d3f4fe",
+        "c557f9ad3a7bc761de6135078c12e3579c50cec4d511be7c7c814bc9fd908b7b"
+      ]
+    }
+  },
+  "render_level": {
+    "asset_path": "/Game/Amara/Toon/Preview/LV_FlipbookAtlasCardMRQProbe",
+    "exists": true,
+    "status": "loaded_existing",
+    "actor_count_after_load": 3
+  },
+  "render_sequence": {
+    "asset_path": "/Game/Amara/Toon/Sequencer/LS_S28_FlipbookAtlasCardMRQProbe",
+    "exists": true,
+    "created_or_loaded": "recreated",
+    "frame_start": 0,
+    "frame_end": 1,
+    "camera_actor_label": "Amara_Toon_S28_RenderCam",
+    "camera_cut_created": true,
+    "card_binding_count": 2
+  },
+  "camera": {
+    "label": "Amara_Toon_S28_RenderCam",
+    "path": "/Game/Amara/Toon/Preview/LV_FlipbookAtlasCardMRQProbe.LV_FlipbookAtlasCardMRQProbe:PersistentLevel.CineCameraActor_1",
+    "class": "CineCameraActor",
+    "location": {
+      "x": 0.0,
+      "y": 0.0,
+      "z": 920.0
+    },
+    "rotation": {
+      "pitch": -90.0,
+      "yaw": 0.0,
+      "roll": 0.0
+    },
+    "spawned": true
+  },
+  "cards": [
+    {
+      "card_id": "atlas_focus_burst_card",
+      "atlas_id": "fba_tx_focus_burst_source_v1_source_v1",
+      "primitive_id": "fx_manga_focus_burst_v1",
+      "source_texture_id": "tx_focus_burst_source_v1",
+      "operation_id": "op_dash_focus_lines",
+      "actor_label": "Amara_Toon_S28_FocusBurst_AtlasCard",
+      "frame_range": {
+        "start": 18,
+        "end": 42
+      },
+      "texture_asset_path": "/Game/Amara/Toon/Textures/FX/Flipbooks/TX_FocusBurst_Atlas",
+      "texture_asset_exists": true,
+      "source_atlas_path": "D:/workspace/ue5-niagara/amara-research/outputs/toon/textures/s26/fba_tx_focus_burst_source_v1_source_v1.png",
+      "source_sha256": "04793930ae68bbb7307132397055dd4cc000b3b9c3ff67e1fe7104d192d3f4fe",
+      "source_image_metadata": {
+        "format": "png",
+        "width": 512,
+        "height": 512,
+        "pixel_count": 262144,
+        "non_transparent_pixels": 21007,
+        "transparent_pixels": 241137,
+        "unique_color_count": 5567
+      },
+      "material_instance_path": "/Game/Amara/Toon/Materials/FX2D/MI_MangaFocusBurst2D_Flipbook",
+      "material_instance_exists": true,
+      "scalar_parameters": {
+        "FlipbookColumns": 4,
+        "FlipbookRows": 4,
+        "FlipbookFrameCount": 8,
+        "FlipbookFPS": 12
+      },
+      "material_applied_to_card": true,
+      "sequence_binding_created": true,
+      "playback_verified": false,
+      "frame_index_driven": false,
+      "color_region": "cyan_focus",
+      "actor": {
+        "path": "/Game/Amara/Toon/Preview/LV_FlipbookAtlasCardMRQProbe.LV_FlipbookAtlasCardMRQProbe:PersistentLevel.StaticMeshActor_2",
+        "class": "StaticMeshActor",
+        "spawned": true,
+        "location": {
+          "x": 0.0,
+          "y": -135.0,
+          "z": 180.0
+        },
+        "rotation": {
+          "pitch": 0.0,
+          "yaw": 0.0,
+          "roll": 0.0
+        },
+        "scale": {
+          "x": 2.6,
+          "y": 1.35,
+          "z": 1.0
+        },
+        "mesh_path": "/Engine/BasicShapes/Plane"
+      },
+      "sequence_binding_id": "<Struct 'Guid' (0x0000025EB5C7BB60) {}>"
+    },
+    {
+      "card_id": "atlas_sword_slash_card",
+      "atlas_id": "fba_tx_sword_slash_arc_source_v1_source_v1",
+      "primitive_id": "fx_sword_slash_arc_v1",
+      "source_texture_id": "tx_sword_slash_arc_source_v1",
+      "operation_id": "op_slash_arc",
+      "actor_label": "Amara_Toon_S28_SwordSlash_AtlasCard",
+      "frame_range": {
+        "start": 84,
+        "end": 102
+      },
+      "texture_asset_path": "/Game/Amara/Toon/Textures/FX/Flipbooks/TX_SwordSlashArc_Atlas",
+      "texture_asset_exists": true,
+      "source_atlas_path": "D:/workspace/ue5-niagara/amara-research/outputs/toon/textures/s26/fba_tx_sword_slash_arc_source_v1_source_v1.png",
+      "source_sha256": "c557f9ad3a7bc761de6135078c12e3579c50cec4d511be7c7c814bc9fd908b7b",
+      "source_image_metadata": {
+        "format": "png",
+        "width": 512,
+        "height": 512,
+        "pixel_count": 262144,
+        "non_transparent_pixels": 7560,
+        "transparent_pixels": 254584,
+        "unique_color_count": 1276
+      },
+      "material_instance_path": "/Game/Amara/Toon/Materials/FX2D/MI_SwordSlashArc2D_Flipbook",
+      "material_instance_exists": true,
+      "scalar_parameters": {
+        "FlipbookColumns": 4,
+        "FlipbookRows": 4,
+        "FlipbookFrameCount": 6,
+        "FlipbookFPS": 12
+      },
+      "material_applied_to_card": true,
+      "sequence_binding_created": true,
+      "playback_verified": false,
+      "frame_index_driven": false,
+      "color_region": "magenta_slash",
+      "actor": {
+        "path": "/Game/Amara/Toon/Preview/LV_FlipbookAtlasCardMRQProbe.LV_FlipbookAtlasCardMRQProbe:PersistentLevel.StaticMeshActor_3",
+        "class": "StaticMeshActor",
+        "spawned": true,
+        "location": {
+          "x": 0.0,
+          "y": 135.0,
+          "z": 180.0
+        },
+        "rotation": {
+          "pitch": 0.0,
+          "yaw": -34.0,
+          "roll": 0.0
+        },
+        "scale": {
+          "x": 3.15,
+          "y": 0.42,
+          "z": 1.0
+        },
+        "mesh_path": "/Engine/BasicShapes/Plane"
+      },
+      "sequence_binding_id": "<Struct 'Guid' (0x0000025EB5C7E570) {}>"
+    }
+  ],
+  "api_surface": {
+    "classes": {
+      "EditorLevelLibrary": true,
+      "EditorAssetLibrary": true,
+      "StaticMeshActor": true,
+      "CineCameraActor": true,
+      "LevelSequence": true,
+      "MovieSceneCameraCutTrack": true
+    },
+    "methods": {
+      "EditorLevelLibrary.new_level": true,
+      "EditorLevelLibrary.spawn_actor_from_class": true,
+      "LevelSequence.add_possessable": true,
+      "StaticMeshComponent.set_material": true
+    }
+  },
+  "commandline_job": {
+    "executor_class": "AmaraToonS28FlipbookAtlasCardMRQExecutor",
+    "map": "/Game/Amara/Toon/Preview/LV_FlipbookAtlasCardMRQProbe",
+    "sequence": "/Game/Amara/Toon/Sequencer/LS_S28_FlipbookAtlasCardMRQProbe.LS_S28_FlipbookAtlasCardMRQProbe",
+    "output_directory": "D:/workspace/ue5-niagara/amara-research/outputs/toon/mrq/s28",
+    "file_name_format": "s28_{sequence_name}_{frame_number}",
+    "output_resolution": {
+      "x": 640,
+      "y": 360
+    },
+    "settings": [
+      "MoviePipelineOutputSetting",
+      "MoviePipelineDeferredPassBase",
+      "MoviePipelineImageSequenceOutput_PNG"
+    ],
+    "job_created": true,
+    "render_requested": true,
+    "executor_finished": true,
+    "executor_success": true,
+    "error": null
+  },
+  "render_budget": {
+    "gate_id": "S28_flipbook_atlas_card_render_budget_manifest",
+    "status": "within_advisory_budget",
+    "measured": true,
+    "started_at": "2026-06-07T11:10:54+00:00",
+    "finished_at": "2026-06-07T11:10:55+00:00",
+    "elapsed_seconds": 0.6,
+    "frame_count": 1,
+    "seconds_per_frame": 0.6,
+    "output_file_count": 1,
+    "output_total_bytes": 105471,
+    "advisory_thresholds": {
+      "max_seconds_per_frame": 120.0,
+      "max_bytes_per_frame": 5000000
+    },
+    "budget_verdict": "1 frame(s) rendered in 0.600s (0.600s/frame), 105471 output bytes."
+  },
+  "outputs": {
+    "output_root": "D:/workspace/ue5-niagara/amara-research/outputs/toon/mrq/s28",
+    "manifest_path": "D:/workspace/ue5-niagara/amara-research/outputs/toon/mrq/s28/s28_flipbook_atlas_card_render_manifest.json",
+    "files": [
+      {
+        "path": "D:/workspace/ue5-niagara/amara-research/outputs/toon/mrq/s28/s28_LS_S28_FlipbookAtlasCardMRQProbe_0000.png",
+        "size_bytes": 105471,
+        "sha256": "24d494cefb48c6854d2abfc38afcf93a2cce648fe6f185c97d4fde1706e29aca",
+        "pixel_analysis": {
+          "decode_status": "decoded",
+          "width": 640,
+          "height": 360,
+          "pixel_count": 230400,
+          "non_black_pixels": 24541,
+          "unique_color_count": 9740,
+          "visual_evidence_level": "nonblack_render_frame",
+          "color_region_counts": {
+            "cyan_focus": 7028,
+            "magenta_slash": 262,
+            "other_nonblack": 17251
+          },
+          "visible_color_regions": [
+            "cyan_focus",
+            "magenta_slash"
+          ],
+          "reason": null
+        }
+      }
+    ]
+  },
+  "attempts": [
+    {
+      "operation_id": "s28_001_preview_world",
+      "capability": "preview_world_create_or_load",
+      "status": "loaded_existing",
+      "evidence_level": "preview_world_asset",
+      "api_surface_used": [
+        "EditorLevelLibrary.new_level",
+        "EditorLevelLibrary.load_level",
+        "EditorLevelLibrary.save_current_level"
+      ],
+      "target_asset_path": "/Game/Amara/Toon/Preview/LV_FlipbookAtlasCardMRQProbe",
+      "details": {
+        "status": "loaded_existing"
+      },
+      "blocker": null
+    },
+    {
+      "operation_id": "s28_003_card_atlas_focus_burst_card",
+      "capability": "flipbook_atlas_card_spawn_and_material_apply",
+      "status": "succeeded",
+      "evidence_level": "flipbook_atlas_material_instance_applied_to_card",
+      "api_surface_used": [
+        "EditorLevelLibrary.spawn_actor_from_class",
+        "StaticMeshComponent.set_material"
+      ],
+      "target_asset_path": "/Game/Amara/Toon/Materials/FX2D/MI_MangaFocusBurst2D_Flipbook",
+      "details": {
+        "card_id": "atlas_focus_burst_card",
+        "atlas_id": "fba_tx_focus_burst_source_v1_source_v1",
+        "primitive_id": "fx_manga_focus_burst_v1",
+        "source_texture_id": "tx_focus_burst_source_v1",
+        "operation_id": "op_dash_focus_lines",
+        "actor_label": "Amara_Toon_S28_FocusBurst_AtlasCard",
+        "frame_range": {
+          "start": 18,
+          "end": 42
+        },
+        "texture_asset_path": "/Game/Amara/Toon/Textures/FX/Flipbooks/TX_FocusBurst_Atlas",
+        "texture_asset_exists": true,
+        "source_atlas_path": "D:/workspace/ue5-niagara/amara-research/outputs/toon/textures/s26/fba_tx_focus_burst_source_v1_source_v1.png",
+        "source_sha256": "04793930ae68bbb7307132397055dd4cc000b3b9c3ff67e1fe7104d192d3f4fe",
+        "source_image_metadata": {
+          "format": "png",
+          "width": 512,
+          "height": 512,
+          "pixel_count": 262144,
+          "non_transparent_pixels": 21007,
+          "transparent_pixels": 241137,
+          "unique_color_count": 5567
+        },
+        "material_instance_path": "/Game/Amara/Toon/Materials/FX2D/MI_MangaFocusBurst2D_Flipbook",
+        "material_instance_exists": true,
+        "scalar_parameters": {
+          "FlipbookColumns": 4,
+          "FlipbookRows": 4,
+          "FlipbookFrameCount": 8,
+          "FlipbookFPS": 12
+        },
+        "material_applied_to_card": true,
+        "sequence_binding_created": true,
+        "playback_verified": false,
+        "frame_index_driven": false,
+        "color_region": "cyan_focus",
+        "actor": {
+          "path": "/Game/Amara/Toon/Preview/LV_FlipbookAtlasCardMRQProbe.LV_FlipbookAtlasCardMRQProbe:PersistentLevel.StaticMeshActor_2",
+          "class": "StaticMeshActor",
+          "spawned": true,
+          "location": {
+            "x": 0.0,
+            "y": -135.0,
+            "z": 180.0
+          },
+          "rotation": {
+            "pitch": 0.0,
+            "yaw": 0.0,
+            "roll": 0.0
+          },
+          "scale": {
+            "x": 2.6,
+            "y": 1.35,
+            "z": 1.0
+          },
+          "mesh_path": "/Engine/BasicShapes/Plane"
+        },
+        "sequence_binding_id": "<Struct 'Guid' (0x0000025EB5C7BB60) {}>"
+      },
+      "blocker": null
+    },
+    {
+      "operation_id": "s28_003_card_atlas_sword_slash_card",
+      "capability": "flipbook_atlas_card_spawn_and_material_apply",
+      "status": "succeeded",
+      "evidence_level": "flipbook_atlas_material_instance_applied_to_card",
+      "api_surface_used": [
+        "EditorLevelLibrary.spawn_actor_from_class",
+        "StaticMeshComponent.set_material"
+      ],
+      "target_asset_path": "/Game/Amara/Toon/Materials/FX2D/MI_SwordSlashArc2D_Flipbook",
+      "details": {
+        "card_id": "atlas_sword_slash_card",
+        "atlas_id": "fba_tx_sword_slash_arc_source_v1_source_v1",
+        "primitive_id": "fx_sword_slash_arc_v1",
+        "source_texture_id": "tx_sword_slash_arc_source_v1",
+        "operation_id": "op_slash_arc",
+        "actor_label": "Amara_Toon_S28_SwordSlash_AtlasCard",
+        "frame_range": {
+          "start": 84,
+          "end": 102
+        },
+        "texture_asset_path": "/Game/Amara/Toon/Textures/FX/Flipbooks/TX_SwordSlashArc_Atlas",
+        "texture_asset_exists": true,
+        "source_atlas_path": "D:/workspace/ue5-niagara/amara-research/outputs/toon/textures/s26/fba_tx_sword_slash_arc_source_v1_source_v1.png",
+        "source_sha256": "c557f9ad3a7bc761de6135078c12e3579c50cec4d511be7c7c814bc9fd908b7b",
+        "source_image_metadata": {
+          "format": "png",
+          "width": 512,
+          "height": 512,
+          "pixel_count": 262144,
+          "non_transparent_pixels": 7560,
+          "transparent_pixels": 254584,
+          "unique_color_count": 1276
+        },
+        "material_instance_path": "/Game/Amara/Toon/Materials/FX2D/MI_SwordSlashArc2D_Flipbook",
+        "material_instance_exists": true,
+        "scalar_parameters": {
+          "FlipbookColumns": 4,
+          "FlipbookRows": 4,
+          "FlipbookFrameCount": 6,
+          "FlipbookFPS": 12
+        },
+        "material_applied_to_card": true,
+        "sequence_binding_created": true,
+        "playback_verified": false,
+        "frame_index_driven": false,
+        "color_region": "magenta_slash",
+        "actor": {
+          "path": "/Game/Amara/Toon/Preview/LV_FlipbookAtlasCardMRQProbe.LV_FlipbookAtlasCardMRQProbe:PersistentLevel.StaticMeshActor_3",
+          "class": "StaticMeshActor",
+          "spawned": true,
+          "location": {
+            "x": 0.0,
+            "y": 135.0,
+            "z": 180.0
+          },
+          "rotation": {
+            "pitch": 0.0,
+            "yaw": -34.0,
+            "roll": 0.0
+          },
+          "scale": {
+            "x": 3.15,
+            "y": 0.42,
+            "z": 1.0
+          },
+          "mesh_path": "/Engine/BasicShapes/Plane"
+        },
+        "sequence_binding_id": "<Struct 'Guid' (0x0000025EB5C7E570) {}>"
+      },
+      "blocker": null
+    },
+    {
+      "operation_id": "s28_004_render_sequence",
+      "capability": "flipbook_atlas_card_render_sequence_build",
+      "status": "succeeded",
+      "evidence_level": "flipbook_atlas_card_sequence_with_camera_cut",
+      "api_surface_used": [
+        "EditorAssetLibrary.delete_asset",
+        "AssetTools.create_asset",
+        "LevelSequence.add_possessable",
+        "MovieSceneCameraCutTrack"
+      ],
+      "target_asset_path": "/Game/Amara/Toon/Sequencer/LS_S28_FlipbookAtlasCardMRQProbe",
+      "details": {
+        "asset_path": "/Game/Amara/Toon/Sequencer/LS_S28_FlipbookAtlasCardMRQProbe",
+        "exists": true,
+        "created_or_loaded": "recreated",
+        "frame_start": 0,
+        "frame_end": 1,
+        "camera_actor_label": "Amara_Toon_S28_RenderCam",
+        "camera_cut_created": true,
+        "card_binding_count": 2
+      },
+      "blocker": null
+    }
+  ],
+  "summary": {
+    "highest_evidence_level": "flipbook_atlas_card_nonblack_render_frame",
+    "card_count": 2,
+    "atlas_backed_card_count": 2,
+    "visible_card_count": 2,
+    "frames_rendered": 1,
+    "mrq_frames_rendered": 1,
+    "output_hash_count": 1,
+    "materials_applied_to_cards": 2,
+    "playback_verified": false,
+    "frame_index_driven": false,
+    "conclusion": "S28 command-line MRQ rendered both static atlas-backed 2D cards and recorded PNG/hash/pixel evidence.",
+    "boundary": "Static atlas-backed 2D card MRQ evidence only; does not prove flipbook playback, frame-index animation, runtime Data Channel receipt, visible Niagara, true render layers, AOV output, production compositing quality, or final toon quality.",
+    "primary_blocker": null
+  },
+  "remaining_gates": [
+    "Drive atlas frame index over time and verify flipbook playback.",
+    "Add true beauty/debug render-layer or AOV output before claiming production compositing.",
+    "Repeat with Data Channel impact or project-owned visible Niagara when those gates are available."
+  ]
+}

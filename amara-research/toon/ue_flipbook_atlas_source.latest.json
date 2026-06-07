@@ -1,0 +1,194 @@
+{
+  "generated_at": "2026-06-07T09:51:58+00:00",
+  "inside_unreal": false,
+  "mode": "flipbook_atlas_source_probe",
+  "plan_trace_id": "toonfx-20260606-three-shot",
+  "styleboard_id": "toon_xuanhuan_v1",
+  "target_primitive_ids": [
+    "fx_manga_focus_burst_v1",
+    "fx_sword_slash_arc_v1"
+  ],
+  "source_reports": {
+    "s20_texture_source_2d_fx": {
+      "exists": true,
+      "path": "D:/workspace/ue5-niagara/amara-research/toon/ue_texture_source_2d_fx.latest.json",
+      "evidence_level": "project_owned_texture_source_png_hashes",
+      "texture_count": 2,
+      "output_hash_count": 2,
+      "frames_rendered": 0,
+      "source_sha256_values": [
+        "df0ee9eb984ebab4fe1ff2035690db76195ccaefb350dbf5c2c19932f5ad60bd",
+        "d117288fb1956de9054b47000d4445908a9471b8f5fed98109052f076c31434b"
+      ]
+    },
+    "s25_flipbook_tile_policy": {
+      "exists": true,
+      "path": "D:/workspace/ue5-niagara/amara-research/toon/ue_flipbook_tile_policy.latest.json",
+      "evidence_level": "flipbook_tile_policy_manifest",
+      "policy_count": 2,
+      "source_hash_count": 2,
+      "generated_atlas_count": 0,
+      "playback_verified": false,
+      "new_frames_rendered": 0
+    }
+  },
+  "generator": {
+    "script": "toon/scripts/toon_generate_flipbook_atlas_source.py",
+    "runtime": "python_stdlib",
+    "external_dependencies": [],
+    "source_policy": "project_owned_s20_source_derived",
+    "asset_policy": "The script writes clean-room procedural flipbook atlas PNGs from the current S20 source recipes and S25 tile policy only; no UE assets, Flipbook Baker output, material playback, or MRQ frames are produced."
+  },
+  "atlases": [
+    {
+      "atlas_id": "fba_tx_focus_burst_source_v1_source_v1",
+      "primitive_id": "fx_manga_focus_burst_v1",
+      "source_texture_id": "tx_focus_burst_source_v1",
+      "policy_id": "fbp_tx_focus_burst_source_v1_planned_v1",
+      "source_sha256": "df0ee9eb984ebab4fe1ff2035690db76195ccaefb350dbf5c2c19932f5ad60bd",
+      "policy_source_sha256": "df0ee9eb984ebab4fe1ff2035690db76195ccaefb350dbf5c2c19932f5ad60bd",
+      "tile_grid": {
+        "columns": 4,
+        "rows": 4
+      },
+      "tile_size": {
+        "width": 128,
+        "height": 128
+      },
+      "planned_frame_count": 8,
+      "planned_fps": 12,
+      "generated_from_policy": true,
+      "source_policy": "project_owned_s20_source_derived",
+      "ue_imported": false,
+      "playback_verified": false,
+      "baker_output": false,
+      "mrq_output": false,
+      "output_file": {
+        "atlas_id": "fba_tx_focus_burst_source_v1_source_v1",
+        "texture_id": "fba_tx_focus_burst_source_v1_source_v1",
+        "primitive_id": "fx_manga_focus_burst_v1",
+        "source_texture_id": "tx_focus_burst_source_v1",
+        "path": "D:/workspace/ue5-niagara/amara-research/outputs/toon/textures/s26/fba_tx_focus_burst_source_v1_source_v1.png",
+        "written": true,
+        "size_bytes": 62908,
+        "sha256": "04793930ae68bbb7307132397055dd4cc000b3b9c3ff67e1fe7104d192d3f4fe",
+        "image_metadata": {
+          "format": "png",
+          "width": 512,
+          "height": 512,
+          "pixel_count": 262144,
+          "non_transparent_pixels": 21007,
+          "transparent_pixels": 241137,
+          "unique_color_count": 5567
+        }
+      },
+      "boundary": "Atlas PNG/hash evidence only; no UE import, no material playback, no Baker output, no MRQ output, and no final quality."
+    },
+    {
+      "atlas_id": "fba_tx_sword_slash_arc_source_v1_source_v1",
+      "primitive_id": "fx_sword_slash_arc_v1",
+      "source_texture_id": "tx_sword_slash_arc_source_v1",
+      "policy_id": "fbp_tx_sword_slash_arc_source_v1_planned_v1",
+      "source_sha256": "d117288fb1956de9054b47000d4445908a9471b8f5fed98109052f076c31434b",
+      "policy_source_sha256": "d117288fb1956de9054b47000d4445908a9471b8f5fed98109052f076c31434b",
+      "tile_grid": {
+        "columns": 4,
+        "rows": 4
+      },
+      "tile_size": {
+        "width": 128,
+        "height": 128
+      },
+      "planned_frame_count": 6,
+      "planned_fps": 12,
+      "generated_from_policy": true,
+      "source_policy": "project_owned_s20_source_derived",
+      "ue_imported": false,
+      "playback_verified": false,
+      "baker_output": false,
+      "mrq_output": false,
+      "output_file": {
+        "atlas_id": "fba_tx_sword_slash_arc_source_v1_source_v1",
+        "texture_id": "fba_tx_sword_slash_arc_source_v1_source_v1",
+        "primitive_id": "fx_sword_slash_arc_v1",
+        "source_texture_id": "tx_sword_slash_arc_source_v1",
+        "path": "D:/workspace/ue5-niagara/amara-research/outputs/toon/textures/s26/fba_tx_sword_slash_arc_source_v1_source_v1.png",
+        "written": true,
+        "size_bytes": 17406,
+        "sha256": "c557f9ad3a7bc761de6135078c12e3579c50cec4d511be7c7c814bc9fd908b7b",
+        "image_metadata": {
+          "format": "png",
+          "width": 512,
+          "height": 512,
+          "pixel_count": 262144,
+          "non_transparent_pixels": 7560,
+          "transparent_pixels": 254584,
+          "unique_color_count": 1276
+        }
+      },
+      "boundary": "Atlas PNG/hash evidence only; no UE import, no material playback, no Baker output, no MRQ output, and no final quality."
+    }
+  ],
+  "outputs": {
+    "output_root": "D:/workspace/ue5-niagara/amara-research/outputs/toon/textures/s26",
+    "files": [
+      {
+        "atlas_id": "fba_tx_focus_burst_source_v1_source_v1",
+        "texture_id": "fba_tx_focus_burst_source_v1_source_v1",
+        "primitive_id": "fx_manga_focus_burst_v1",
+        "source_texture_id": "tx_focus_burst_source_v1",
+        "path": "D:/workspace/ue5-niagara/amara-research/outputs/toon/textures/s26/fba_tx_focus_burst_source_v1_source_v1.png",
+        "written": true,
+        "size_bytes": 62908,
+        "sha256": "04793930ae68bbb7307132397055dd4cc000b3b9c3ff67e1fe7104d192d3f4fe",
+        "image_metadata": {
+          "format": "png",
+          "width": 512,
+          "height": 512,
+          "pixel_count": 262144,
+          "non_transparent_pixels": 21007,
+          "transparent_pixels": 241137,
+          "unique_color_count": 5567
+        }
+      },
+      {
+        "atlas_id": "fba_tx_sword_slash_arc_source_v1_source_v1",
+        "texture_id": "fba_tx_sword_slash_arc_source_v1_source_v1",
+        "primitive_id": "fx_sword_slash_arc_v1",
+        "source_texture_id": "tx_sword_slash_arc_source_v1",
+        "path": "D:/workspace/ue5-niagara/amara-research/outputs/toon/textures/s26/fba_tx_sword_slash_arc_source_v1_source_v1.png",
+        "written": true,
+        "size_bytes": 17406,
+        "sha256": "c557f9ad3a7bc761de6135078c12e3579c50cec4d511be7c7c814bc9fd908b7b",
+        "image_metadata": {
+          "format": "png",
+          "width": 512,
+          "height": 512,
+          "pixel_count": 262144,
+          "non_transparent_pixels": 7560,
+          "transparent_pixels": 254584,
+          "unique_color_count": 1276
+        }
+      }
+    ]
+  },
+  "summary": {
+    "highest_evidence_level": "flipbook_atlas_source_png_hashes",
+    "atlas_count": 2,
+    "source_policy_count": 2,
+    "output_hash_count": 2,
+    "generated_atlas_count": 2,
+    "playback_verified": false,
+    "ue_imported": false,
+    "baker_output": false,
+    "mrq_frames_rendered": 0,
+    "new_frames_rendered": 0,
+    "boundary": "Generated flipbook atlas source PNG/hash evidence only; does not prove UE import, material playback, Flipbook Baker output, MRQ output, runtime Data Channel receipt, visible Niagara, true render layers, AOV output, production compositing quality, or final toon quality.",
+    "primary_blocker": null
+  },
+  "remaining_gates": [
+    "Import generated atlas textures into UE.",
+    "Bind atlas playback parameters to material instances.",
+    "Render MRQ evidence for atlas playback."
+  ]
+}

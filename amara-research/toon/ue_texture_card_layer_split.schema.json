@@ -1,0 +1,258 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://amara.local/schemas/ue_texture_card_layer_split.schema.json",
+  "title": "UE Toon Texture Card Beauty/Debug Proxy Layer Split Probe",
+  "type": "object",
+  "additionalProperties": true,
+  "required": [
+    "generated_at",
+    "inside_unreal",
+    "mode",
+    "plan_trace_id",
+    "styleboard_id",
+    "target_primitive_ids",
+    "source_reports",
+    "layers",
+    "summary",
+    "remaining_gates"
+  ],
+  "properties": {
+    "generated_at": {
+      "type": "string",
+      "minLength": 1
+    },
+    "inside_unreal": {
+      "const": false
+    },
+    "mode": {
+      "const": "texture_card_layer_split_probe"
+    },
+    "plan_trace_id": {
+      "type": "string",
+      "minLength": 1
+    },
+    "styleboard_id": {
+      "type": "string",
+      "minLength": 1
+    },
+    "target_primitive_ids": {
+      "type": "array",
+      "minItems": 2,
+      "maxItems": 2,
+      "items": {
+        "type": "string",
+        "minLength": 1
+      }
+    },
+    "source_reports": {
+      "type": "object",
+      "required": [
+        "s23_texture_card_mrq",
+        "s19_two_card_fx_library"
+      ],
+      "properties": {
+        "s23_texture_card_mrq": {
+          "$ref": "#/$defs/source_report"
+        },
+        "s19_two_card_fx_library": {
+          "$ref": "#/$defs/source_report"
+        }
+      }
+    },
+    "layers": {
+      "type": "array",
+      "minItems": 2,
+      "maxItems": 2,
+      "items": {
+        "$ref": "#/$defs/layer"
+      }
+    },
+    "summary": {
+      "type": "object",
+      "required": [
+        "highest_evidence_level",
+        "layer_count",
+        "source_frame_count",
+        "new_frames_rendered",
+        "output_hash_count",
+        "beauty_layer_count",
+        "debug_layer_count",
+        "boundary",
+        "primary_blocker"
+      ],
+      "properties": {
+        "highest_evidence_level": {
+          "const": "beauty_debug_proxy_split_manifest"
+        },
+        "layer_count": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "source_frame_count": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "new_frames_rendered": {
+          "const": 0
+        },
+        "output_hash_count": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "beauty_layer_count": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "debug_layer_count": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "boundary": {
+          "type": "string",
+          "minLength": 1
+        },
+        "primary_blocker": {
+          "type": [
+            "string",
+            "null"
+          ]
+        }
+      }
+    },
+    "remaining_gates": {
+      "type": "array",
+      "minItems": 1,
+      "items": {
+        "type": "string",
+        "minLength": 1
+      }
+    }
+  },
+  "$defs": {
+    "source_report": {
+      "type": "object",
+      "required": [
+        "exists",
+        "path",
+        "evidence_level",
+        "frames_rendered",
+        "output_hash_count",
+        "visible_card_count"
+      ],
+      "properties": {
+        "exists": {
+          "const": true
+        },
+        "path": {
+          "type": "string",
+          "minLength": 1
+        },
+        "evidence_level": {
+          "type": "string",
+          "minLength": 1
+        },
+        "frames_rendered": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "output_hash_count": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "visible_card_count": {
+          "type": "integer",
+          "minimum": 0
+        }
+      }
+    },
+    "layer": {
+      "type": "object",
+      "required": [
+        "layer_id",
+        "layer_role",
+        "source_gate",
+        "source_report_key",
+        "source_evidence_level",
+        "primitive_ids",
+        "output_files",
+        "visible_color_regions",
+        "render_authority"
+      ],
+      "properties": {
+        "layer_id": {
+          "type": "string",
+          "minLength": 1
+        },
+        "layer_role": {
+          "enum": [
+            "beauty",
+            "debug"
+          ]
+        },
+        "source_gate": {
+          "type": "string",
+          "minLength": 1
+        },
+        "source_report_key": {
+          "type": "string",
+          "minLength": 1
+        },
+        "source_evidence_level": {
+          "type": "string",
+          "minLength": 1
+        },
+        "primitive_ids": {
+          "type": "array",
+          "minItems": 2,
+          "maxItems": 2,
+          "items": {
+            "type": "string",
+            "minLength": 1
+          }
+        },
+        "output_files": {
+          "type": "array",
+          "minItems": 1,
+          "items": {
+            "$ref": "#/$defs/output_file"
+          }
+        },
+        "visible_color_regions": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          }
+        },
+        "render_authority": {
+          "type": "string",
+          "minLength": 1
+        }
+      }
+    },
+    "output_file": {
+      "type": "object",
+      "required": [
+        "path",
+        "size_bytes",
+        "sha256"
+      ],
+      "properties": {
+        "path": {
+          "type": "string",
+          "minLength": 1
+        },
+        "size_bytes": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "sha256": {
+          "type": "string",
+          "pattern": "^[a-f0-9]{64}$"
+        },
+        "pixel_analysis": {
+          "type": "object"
+        }
+      }
+    }
+  }
+}

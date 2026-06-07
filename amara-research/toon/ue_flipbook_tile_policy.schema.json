@@ -1,0 +1,352 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://amara.local/schemas/ue_flipbook_tile_policy.schema.json",
+  "title": "UE Toon Flipbook Tile Policy Probe",
+  "type": "object",
+  "additionalProperties": true,
+  "required": [
+    "generated_at",
+    "inside_unreal",
+    "mode",
+    "plan_trace_id",
+    "styleboard_id",
+    "target_primitive_ids",
+    "source_reports",
+    "policies",
+    "summary",
+    "remaining_gates"
+  ],
+  "properties": {
+    "generated_at": {
+      "type": "string",
+      "minLength": 1
+    },
+    "inside_unreal": {
+      "const": false
+    },
+    "mode": {
+      "const": "flipbook_tile_policy_probe"
+    },
+    "plan_trace_id": {
+      "type": "string",
+      "minLength": 1
+    },
+    "styleboard_id": {
+      "type": "string",
+      "minLength": 1
+    },
+    "target_primitive_ids": {
+      "type": "array",
+      "minItems": 2,
+      "maxItems": 2,
+      "items": {
+        "type": "string",
+        "minLength": 1
+      }
+    },
+    "source_reports": {
+      "type": "object",
+      "required": [
+        "s20_texture_source_2d_fx",
+        "s23_texture_card_mrq",
+        "s24_texture_card_layer_split"
+      ],
+      "properties": {
+        "s20_texture_source_2d_fx": {
+          "$ref": "#/$defs/s20_source_report"
+        },
+        "s23_texture_card_mrq": {
+          "$ref": "#/$defs/render_source_report"
+        },
+        "s24_texture_card_layer_split": {
+          "$ref": "#/$defs/s24_source_report"
+        }
+      }
+    },
+    "policies": {
+      "type": "array",
+      "minItems": 2,
+      "maxItems": 2,
+      "items": {
+        "$ref": "#/$defs/policy"
+      }
+    },
+    "summary": {
+      "type": "object",
+      "required": [
+        "highest_evidence_level",
+        "policy_count",
+        "source_texture_count",
+        "source_hash_count",
+        "planned_total_frame_count",
+        "generated_atlas_count",
+        "playback_verified",
+        "new_frames_rendered",
+        "boundary",
+        "primary_blocker"
+      ],
+      "properties": {
+        "highest_evidence_level": {
+          "const": "flipbook_tile_policy_manifest"
+        },
+        "policy_count": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "source_texture_count": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "source_hash_count": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "planned_total_frame_count": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "generated_atlas_count": {
+          "const": 0
+        },
+        "playback_verified": {
+          "const": false
+        },
+        "new_frames_rendered": {
+          "const": 0
+        },
+        "boundary": {
+          "type": "string",
+          "minLength": 1
+        },
+        "primary_blocker": {
+          "type": [
+            "string",
+            "null"
+          ]
+        }
+      }
+    },
+    "remaining_gates": {
+      "type": "array",
+      "minItems": 1,
+      "items": {
+        "type": "string",
+        "minLength": 1
+      }
+    }
+  },
+  "$defs": {
+    "s20_source_report": {
+      "type": "object",
+      "required": [
+        "exists",
+        "path",
+        "evidence_level",
+        "texture_count",
+        "output_hash_count",
+        "frames_rendered",
+        "source_sha256_values"
+      ],
+      "properties": {
+        "exists": {
+          "const": true
+        },
+        "path": {
+          "type": "string",
+          "minLength": 1
+        },
+        "evidence_level": {
+          "type": "string",
+          "minLength": 1
+        },
+        "texture_count": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "output_hash_count": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "frames_rendered": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "source_sha256_values": {
+          "type": "array",
+          "items": {
+            "type": "string",
+            "pattern": "^[a-f0-9]{64}$"
+          }
+        }
+      }
+    },
+    "render_source_report": {
+      "type": "object",
+      "required": [
+        "exists",
+        "path",
+        "evidence_level",
+        "frames_rendered",
+        "output_hash_count"
+      ],
+      "properties": {
+        "exists": {
+          "const": true
+        },
+        "path": {
+          "type": "string",
+          "minLength": 1
+        },
+        "evidence_level": {
+          "type": "string",
+          "minLength": 1
+        },
+        "frames_rendered": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "output_hash_count": {
+          "type": "integer",
+          "minimum": 0
+        }
+      }
+    },
+    "s24_source_report": {
+      "type": "object",
+      "required": [
+        "exists",
+        "path",
+        "evidence_level",
+        "new_frames_rendered",
+        "layer_count"
+      ],
+      "properties": {
+        "exists": {
+          "const": true
+        },
+        "path": {
+          "type": "string",
+          "minLength": 1
+        },
+        "evidence_level": {
+          "type": "string",
+          "minLength": 1
+        },
+        "new_frames_rendered": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "layer_count": {
+          "type": "integer",
+          "minimum": 0
+        }
+      }
+    },
+    "policy": {
+      "type": "object",
+      "required": [
+        "policy_id",
+        "primitive_id",
+        "source_texture_id",
+        "source_sha256",
+        "source_dimensions",
+        "tile_grid",
+        "tile_size",
+        "planned_frame_count",
+        "planned_fps",
+        "playback_policy",
+        "generated_atlas",
+        "atlas_asset_path",
+        "material_parameter_target",
+        "boundary"
+      ],
+      "properties": {
+        "policy_id": {
+          "type": "string",
+          "minLength": 1
+        },
+        "primitive_id": {
+          "type": "string",
+          "minLength": 1
+        },
+        "source_texture_id": {
+          "type": "string",
+          "minLength": 1
+        },
+        "source_sha256": {
+          "type": "string",
+          "pattern": "^[a-f0-9]{64}$"
+        },
+        "source_dimensions": {
+          "$ref": "#/$defs/dimensions"
+        },
+        "tile_grid": {
+          "$ref": "#/$defs/tile_grid"
+        },
+        "tile_size": {
+          "$ref": "#/$defs/dimensions"
+        },
+        "planned_frame_count": {
+          "type": "integer",
+          "minimum": 1
+        },
+        "planned_fps": {
+          "type": "integer",
+          "minimum": 1
+        },
+        "playback_policy": {
+          "const": "planned_not_verified"
+        },
+        "generated_atlas": {
+          "const": false
+        },
+        "atlas_asset_path": {
+          "type": "string",
+          "minLength": 1
+        },
+        "material_parameter_target": {
+          "type": "string",
+          "minLength": 1
+        },
+        "boundary": {
+          "type": "string",
+          "minLength": 1
+        }
+      }
+    },
+    "dimensions": {
+      "type": "object",
+      "required": [
+        "width",
+        "height"
+      ],
+      "properties": {
+        "width": {
+          "type": "integer",
+          "minimum": 1
+        },
+        "height": {
+          "type": "integer",
+          "minimum": 1
+        }
+      }
+    },
+    "tile_grid": {
+      "type": "object",
+      "required": [
+        "columns",
+        "rows"
+      ],
+      "properties": {
+        "columns": {
+          "type": "integer",
+          "minimum": 1
+        },
+        "rows": {
+          "type": "integer",
+          "minimum": 1
+        }
+      }
+    }
+  }
+}

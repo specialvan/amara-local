@@ -1,0 +1,220 @@
+{
+  "generated_at": "2026-06-07T06:41:02+00:00",
+  "inside_unreal": true,
+  "engine_version": "5.8.0-53629095+++UE5+Release-5.8",
+  "mode": "texture_material_import_probe",
+  "plan_trace_id": "toonfx-20260606-three-shot",
+  "styleboard_id": "toon_xuanhuan_v1",
+  "target_primitive_ids": [
+    "fx_manga_focus_burst_v1",
+    "fx_sword_slash_arc_v1"
+  ],
+  "source_reports": {
+    "s21_texture_material_adherence": {
+      "path": "D:/workspace/ue5-niagara/amara-research/toon/ue_texture_material_adherence.latest.json",
+      "exists": true,
+      "evidence_level": "project_owned_texture_material_adherence_manifest",
+      "binding_count": 2,
+      "source_output_hash_count": 2
+    }
+  },
+  "api_surface": {
+    "classes": {
+      "AssetImportTask": true,
+      "TextureFactory": true,
+      "MaterialFactoryNew": true,
+      "MaterialInstanceConstantFactoryNew": true,
+      "MaterialEditingLibrary": true,
+      "MaterialExpressionTextureSampleParameter2D": true
+    },
+    "methods": {
+      "AssetTools.import_asset_tasks": true,
+      "MaterialEditingLibrary.set_material_instance_texture_parameter_value": true
+    }
+  },
+  "texture_imports": [
+    {
+      "binding_id": "matbind_fx_manga_focus_burst_v1",
+      "texture_id": "tx_focus_burst_source_v1",
+      "primitive_id": "fx_manga_focus_burst_v1",
+      "operation_id": "op_dash_focus_lines",
+      "source_policy": "project_owned_procedural",
+      "source_texture_path": "D:/workspace/ue5-niagara/amara-research/outputs/toon/textures/s20/tx_focus_burst_source_v1.png",
+      "source_sha256": "df0ee9eb984ebab4fe1ff2035690db76195ccaefb350dbf5c2c19932f5ad60bd",
+      "source_image_metadata": {
+        "format": "png",
+        "width": 512,
+        "height": 512,
+        "pixel_count": 262144,
+        "non_transparent_pixels": 44867,
+        "transparent_pixels": 217277,
+        "unique_color_count": 11353
+      },
+      "texture_asset_path": "/Game/Amara/Toon/Textures/FX/TX_FocusBurst_Source",
+      "texture_asset_exists": true,
+      "asset_class": "Texture2D",
+      "import_status": "imported_or_loaded",
+      "imported_to_ue": true,
+      "imported_object_paths": [
+        "/Game/Amara/Toon/Textures/FX/TX_FocusBurst_Source.TX_FocusBurst_Source"
+      ],
+      "blocker": null,
+      "error": null
+    },
+    {
+      "binding_id": "matbind_fx_sword_slash_arc_v1",
+      "texture_id": "tx_sword_slash_arc_source_v1",
+      "primitive_id": "fx_sword_slash_arc_v1",
+      "operation_id": "op_slash_arc",
+      "source_policy": "project_owned_procedural",
+      "source_texture_path": "D:/workspace/ue5-niagara/amara-research/outputs/toon/textures/s20/tx_sword_slash_arc_source_v1.png",
+      "source_sha256": "d117288fb1956de9054b47000d4445908a9471b8f5fed98109052f076c31434b",
+      "source_image_metadata": {
+        "format": "png",
+        "width": 512,
+        "height": 512,
+        "pixel_count": 262144,
+        "non_transparent_pixels": 20733,
+        "transparent_pixels": 241411,
+        "unique_color_count": 2551
+      },
+      "texture_asset_path": "/Game/Amara/Toon/Textures/FX/TX_SwordSlashArc_Source",
+      "texture_asset_exists": true,
+      "asset_class": "Texture2D",
+      "import_status": "imported_or_loaded",
+      "imported_to_ue": true,
+      "imported_object_paths": [
+        "/Game/Amara/Toon/Textures/FX/TX_SwordSlashArc_Source.TX_SwordSlashArc_Source"
+      ],
+      "blocker": null,
+      "error": null
+    }
+  ],
+  "material_bindings": [
+    {
+      "binding_id": "matbind_fx_manga_focus_burst_v1",
+      "texture_id": "tx_focus_burst_source_v1",
+      "primitive_id": "fx_manga_focus_burst_v1",
+      "operation_id": "op_dash_focus_lines",
+      "source_policy": "project_owned_procedural",
+      "texture_asset_path": "/Game/Amara/Toon/Textures/FX/TX_FocusBurst_Source",
+      "texture_asset_exists": true,
+      "parent_material_path": "/Game/Amara/Toon/Materials/FX2D/M_MangaFocusBurst2D_Texture",
+      "parent_material_exists": true,
+      "material_instance_path": "/Game/Amara/Toon/Materials/FX2D/MI_MangaFocusBurst2D_Texture",
+      "material_instance_exists": true,
+      "texture_parameter": "FXTexture",
+      "material_bound_in_ue": true,
+      "binding_status": "texture_parameter_bound",
+      "setup_notes": [
+        "parent_material_loaded",
+        "material_instance_loaded",
+        "texture_parameter_bound"
+      ],
+      "blocker": null,
+      "error": null
+    },
+    {
+      "binding_id": "matbind_fx_sword_slash_arc_v1",
+      "texture_id": "tx_sword_slash_arc_source_v1",
+      "primitive_id": "fx_sword_slash_arc_v1",
+      "operation_id": "op_slash_arc",
+      "source_policy": "project_owned_procedural",
+      "texture_asset_path": "/Game/Amara/Toon/Textures/FX/TX_SwordSlashArc_Source",
+      "texture_asset_exists": true,
+      "parent_material_path": "/Game/Amara/Toon/Materials/FX2D/M_SwordSlashArc2D_Texture",
+      "parent_material_exists": true,
+      "material_instance_path": "/Game/Amara/Toon/Materials/FX2D/MI_SwordSlashArc2D_Texture",
+      "material_instance_exists": true,
+      "texture_parameter": "FXTexture",
+      "material_bound_in_ue": true,
+      "binding_status": "texture_parameter_bound",
+      "setup_notes": [
+        "parent_material_loaded",
+        "material_instance_loaded",
+        "texture_parameter_bound"
+      ],
+      "blocker": null,
+      "error": null
+    }
+  ],
+  "source_bindings": [
+    {
+      "binding_id": "matbind_fx_manga_focus_burst_v1",
+      "texture_id": "tx_focus_burst_source_v1",
+      "primitive_id": "fx_manga_focus_burst_v1",
+      "operation_id": "op_dash_focus_lines",
+      "source_policy": "project_owned_procedural",
+      "source_texture_path": "D:/workspace/ue5-niagara/amara-research/outputs/toon/textures/s20/tx_focus_burst_source_v1.png",
+      "source_sha256": "df0ee9eb984ebab4fe1ff2035690db76195ccaefb350dbf5c2c19932f5ad60bd",
+      "source_image_metadata": {
+        "format": "png",
+        "width": 512,
+        "height": 512,
+        "pixel_count": 262144,
+        "non_transparent_pixels": 44867,
+        "transparent_pixels": 217277,
+        "unique_color_count": 11353
+      },
+      "texture_asset_path": "/Game/Amara/Toon/Textures/FX/TX_FocusBurst_Source",
+      "material_instance_path": "/Game/Amara/Toon/Materials/FX2D/MI_MangaFocusBurst2D_Texture",
+      "texture_parameter": "FXTexture"
+    },
+    {
+      "binding_id": "matbind_fx_sword_slash_arc_v1",
+      "texture_id": "tx_sword_slash_arc_source_v1",
+      "primitive_id": "fx_sword_slash_arc_v1",
+      "operation_id": "op_slash_arc",
+      "source_policy": "project_owned_procedural",
+      "source_texture_path": "D:/workspace/ue5-niagara/amara-research/outputs/toon/textures/s20/tx_sword_slash_arc_source_v1.png",
+      "source_sha256": "d117288fb1956de9054b47000d4445908a9471b8f5fed98109052f076c31434b",
+      "source_image_metadata": {
+        "format": "png",
+        "width": 512,
+        "height": 512,
+        "pixel_count": 262144,
+        "non_transparent_pixels": 20733,
+        "transparent_pixels": 241411,
+        "unique_color_count": 2551
+      },
+      "texture_asset_path": "/Game/Amara/Toon/Textures/FX/TX_SwordSlashArc_Source",
+      "material_instance_path": "/Game/Amara/Toon/Materials/FX2D/MI_SwordSlashArc2D_Texture",
+      "texture_parameter": "FXTexture"
+    }
+  ],
+  "summary": {
+    "highest_evidence_level": "ue_texture2d_material_binding_assets",
+    "source_policy": "project_owned_procedural",
+    "texture_import_count": 2,
+    "material_binding_count": 2,
+    "texture_imports_created": 2,
+    "materials_bound_in_ue": 2,
+    "frames_rendered": 0,
+    "boundary": "UE Texture2D import and material instance texture binding only; does not prove Sequencer placement, MRQ output, flipbook playback, runtime Data Channel receipt, visible pixels, or final toon compositing.",
+    "primary_blocker": null
+  },
+  "remaining_gates": [
+    "Bind texture-backed material instances to the S19 card actors and rerun command-line MRQ.",
+    "Add texture-backed beauty/debug render-layer separation before claiming production quality.",
+    "Define and validate flipbook atlas playback after static Texture2D binding is stable.",
+    "Attach S18 Data Channel timing to the sword slash card after runtime receipt is proven."
+  ],
+  "attempts": [
+    {
+      "binding_id": "matbind_fx_manga_focus_burst_v1",
+      "texture_import_status": "imported_or_loaded",
+      "texture_asset_exists": true,
+      "material_binding_status": "texture_parameter_bound",
+      "material_instance_exists": true,
+      "error": null
+    },
+    {
+      "binding_id": "matbind_fx_sword_slash_arc_v1",
+      "texture_import_status": "imported_or_loaded",
+      "texture_asset_exists": true,
+      "material_binding_status": "texture_parameter_bound",
+      "material_instance_exists": true,
+      "error": null
+    }
+  ]
+}

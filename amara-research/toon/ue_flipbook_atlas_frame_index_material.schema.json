@@ -1,0 +1,261 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://amara.local/schemas/ue_flipbook_atlas_frame_index_material.schema.json",
+  "title": "UE Toon Flipbook Atlas Frame-Index Material Probe",
+  "type": "object",
+  "additionalProperties": true,
+  "required": [
+    "generated_at",
+    "inside_unreal",
+    "engine_version",
+    "mode",
+    "plan_trace_id",
+    "styleboard_id",
+    "target_primitive_ids",
+    "source_reports",
+    "api_surface",
+    "frame_index_materials",
+    "summary",
+    "remaining_gates"
+  ],
+  "properties": {
+    "generated_at": { "type": "string", "minLength": 1 },
+    "inside_unreal": { "const": true },
+    "engine_version": { "type": "string", "minLength": 1 },
+    "mode": { "const": "flipbook_atlas_frame_index_material_probe" },
+    "plan_trace_id": { "type": "string", "minLength": 1 },
+    "styleboard_id": { "type": "string", "minLength": 1 },
+    "target_primitive_ids": {
+      "type": "array",
+      "minItems": 2,
+      "maxItems": 2,
+      "items": { "type": "string", "minLength": 1 }
+    },
+    "source_reports": {
+      "type": "object",
+      "required": ["s27_flipbook_atlas_material_import", "s28_flipbook_atlas_card_mrq"],
+      "properties": {
+        "s27_flipbook_atlas_material_import": { "$ref": "#/$defs/s27_source" },
+        "s28_flipbook_atlas_card_mrq": { "$ref": "#/$defs/s28_source" }
+      }
+    },
+    "api_surface": {
+      "type": "object",
+      "additionalProperties": true,
+      "required": ["classes", "methods"],
+      "properties": {
+        "classes": {
+          "type": "object",
+          "additionalProperties": { "type": "boolean" }
+        },
+        "methods": {
+          "type": "object",
+          "additionalProperties": { "type": "boolean" }
+        }
+      }
+    },
+    "frame_index_materials": {
+      "type": "array",
+      "minItems": 2,
+      "maxItems": 2,
+      "items": { "$ref": "#/$defs/frame_index_material" }
+    },
+    "summary": {
+      "type": "object",
+      "additionalProperties": true,
+      "required": [
+        "highest_evidence_level",
+        "frame_index_material_count",
+        "frame_index_graph_bound_count",
+        "frame_index_parameter_binding_count",
+        "playback_verified",
+        "frames_rendered",
+        "mrq_frames_rendered",
+        "boundary",
+        "primary_blocker"
+      ],
+      "properties": {
+        "highest_evidence_level": {
+          "enum": [
+            "ue_flipbook_atlas_frame_index_material_graph_bound",
+            "ue_flipbook_atlas_frame_index_material_graph_blocked"
+          ]
+        },
+        "frame_index_material_count": { "type": "integer", "minimum": 0 },
+        "frame_index_graph_bound_count": { "type": "integer", "minimum": 0 },
+        "frame_index_parameter_binding_count": { "type": "integer", "minimum": 0 },
+        "playback_verified": { "const": false },
+        "frames_rendered": { "const": 0 },
+        "mrq_frames_rendered": { "const": 0 },
+        "boundary": { "type": "string", "minLength": 1 },
+        "primary_blocker": { "type": ["string", "null"] }
+      }
+    },
+    "remaining_gates": {
+      "type": "array",
+      "minItems": 1,
+      "items": { "type": "string", "minLength": 1 }
+    },
+    "attempts": {
+      "type": "array",
+      "items": { "type": "object" }
+    }
+  },
+  "$defs": {
+    "s27_source": {
+      "type": "object",
+      "additionalProperties": true,
+      "required": [
+        "exists",
+        "path",
+        "evidence_level",
+        "texture_imports_created",
+        "materials_bound_in_ue",
+        "atlas_parameter_binding_count",
+        "playback_verified",
+        "frames_rendered",
+        "mrq_frames_rendered",
+        "atlas_sha256_values"
+      ],
+      "properties": {
+        "exists": { "const": true },
+        "path": { "type": "string", "minLength": 1 },
+        "evidence_level": { "const": "ue_flipbook_atlas_texture_material_binding_assets" },
+        "texture_imports_created": { "type": "integer", "minimum": 0 },
+        "materials_bound_in_ue": { "type": "integer", "minimum": 0 },
+        "atlas_parameter_binding_count": { "type": "integer", "minimum": 0 },
+        "playback_verified": { "const": false },
+        "frames_rendered": { "const": 0 },
+        "mrq_frames_rendered": { "const": 0 },
+        "atlas_sha256_values": {
+          "type": "array",
+          "minItems": 2,
+          "maxItems": 2,
+          "items": { "type": "string", "pattern": "^[a-f0-9]{64}$" }
+        }
+      }
+    },
+    "s28_source": {
+      "type": "object",
+      "additionalProperties": true,
+      "required": [
+        "exists",
+        "path",
+        "evidence_level",
+        "frames_rendered",
+        "mrq_frames_rendered",
+        "visible_card_count",
+        "playback_verified",
+        "frame_index_driven",
+        "output_hash_values"
+      ],
+      "properties": {
+        "exists": { "const": true },
+        "path": { "type": "string", "minLength": 1 },
+        "evidence_level": { "const": "flipbook_atlas_card_nonblack_render_frame" },
+        "frames_rendered": { "const": 1 },
+        "mrq_frames_rendered": { "const": 1 },
+        "visible_card_count": { "type": "integer", "minimum": 0 },
+        "playback_verified": { "const": false },
+        "frame_index_driven": { "const": false },
+        "output_hash_values": {
+          "type": "array",
+          "minItems": 1,
+          "maxItems": 1,
+          "items": { "type": "string", "pattern": "^[a-f0-9]{64}$" }
+        }
+      }
+    },
+    "frame_index_material": {
+      "type": "object",
+      "additionalProperties": true,
+      "required": [
+        "binding_id",
+        "primitive_id",
+        "atlas_id",
+        "source_texture_id",
+        "source_sha256",
+        "source_atlas_path",
+        "source_image_metadata",
+        "texture_asset_path",
+        "texture_asset_exists",
+        "source_material_instance_path",
+        "source_material_instance_exists",
+        "frame_index_parent_material_path",
+        "frame_index_parent_material_exists",
+        "frame_index_material_instance_path",
+        "frame_index_material_instance_exists",
+        "texture_parameter",
+        "frame_index_parameter",
+        "scalar_parameters",
+        "frame_indices_planned",
+        "uv_graph_created",
+        "frame_index_parameter_bound",
+        "tile_grid_parameter_bound",
+        "material_bound_in_ue",
+        "graph_status",
+        "graph_nodes",
+        "playback_verified",
+        "frames_rendered",
+        "mrq_output",
+        "blocker"
+      ],
+      "properties": {
+        "binding_id": { "type": "string", "minLength": 1 },
+        "primitive_id": { "type": "string", "minLength": 1 },
+        "atlas_id": { "type": "string", "minLength": 1 },
+        "source_texture_id": { "type": "string", "minLength": 1 },
+        "source_sha256": { "type": "string", "pattern": "^[a-f0-9]{64}$" },
+        "source_atlas_path": { "type": "string", "minLength": 1 },
+        "source_image_metadata": { "type": "object" },
+        "texture_asset_path": { "type": "string", "minLength": 1 },
+        "texture_asset_exists": { "type": "boolean" },
+        "source_material_instance_path": { "type": "string", "minLength": 1 },
+        "source_material_instance_exists": { "type": "boolean" },
+        "frame_index_parent_material_path": { "type": "string", "minLength": 1 },
+        "frame_index_parent_material_exists": { "type": "boolean" },
+        "frame_index_material_instance_path": { "type": "string", "minLength": 1 },
+        "frame_index_material_instance_exists": { "type": "boolean" },
+        "texture_parameter": { "const": "FlipbookTexture" },
+        "frame_index_parameter": { "const": "FrameIndex" },
+        "scalar_parameters": { "$ref": "#/$defs/scalar_parameters" },
+        "frame_indices_planned": {
+          "type": "array",
+          "minItems": 2,
+          "items": { "type": "integer", "minimum": 0 }
+        },
+        "uv_graph_created": { "type": "boolean" },
+        "frame_index_parameter_bound": { "type": "boolean" },
+        "tile_grid_parameter_bound": { "type": "boolean" },
+        "material_bound_in_ue": { "type": "boolean" },
+        "graph_status": { "type": "string", "minLength": 1 },
+        "graph_nodes": {
+          "type": "array",
+          "items": { "type": "string", "minLength": 1 }
+        },
+        "playback_verified": { "const": false },
+        "frames_rendered": { "const": 0 },
+        "mrq_output": { "const": false },
+        "blocker": { "type": ["string", "null"] },
+        "error": { "type": ["string", "null"] }
+      }
+    },
+    "scalar_parameters": {
+      "type": "object",
+      "required": [
+        "FlipbookColumns",
+        "FlipbookRows",
+        "FlipbookFrameCount",
+        "FlipbookFPS",
+        "FrameIndex"
+      ],
+      "properties": {
+        "FlipbookColumns": { "type": "integer", "minimum": 1 },
+        "FlipbookRows": { "type": "integer", "minimum": 1 },
+        "FlipbookFrameCount": { "type": "integer", "minimum": 1 },
+        "FlipbookFPS": { "type": "integer", "minimum": 1 },
+        "FrameIndex": { "type": "number", "minimum": 0 }
+      }
+    }
+  }
+}

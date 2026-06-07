@@ -1,0 +1,131 @@
+{
+  "generated_at": "2026-06-07T08:16:35+00:00",
+  "inside_unreal": false,
+  "mode": "texture_card_layer_split_probe",
+  "plan_trace_id": "toonfx-20260606-three-shot",
+  "styleboard_id": "toon_xuanhuan_v1",
+  "target_primitive_ids": [
+    "fx_manga_focus_burst_v1",
+    "fx_sword_slash_arc_v1"
+  ],
+  "source_reports": {
+    "s23_texture_card_mrq": {
+      "exists": true,
+      "path": "D:/workspace/ue5-niagara/amara-research/toon/ue_texture_card_mrq.latest.json",
+      "evidence_level": "texture_card_nonblack_render_frame",
+      "frames_rendered": 1,
+      "output_hash_count": 1,
+      "visible_card_count": 2
+    },
+    "s19_two_card_fx_library": {
+      "exists": true,
+      "path": "D:/workspace/ue5-niagara/amara-research/toon/ue_two_card_fx_library.latest.json",
+      "evidence_level": "two_card_nonblack_render_frame",
+      "frames_rendered": 1,
+      "output_hash_count": 1,
+      "visible_card_count": 2
+    }
+  },
+  "layers": [
+    {
+      "layer_id": "beauty_proxy",
+      "layer_role": "beauty",
+      "source_gate": "S23_texture_card_mrq",
+      "source_report_key": "s23_texture_card_mrq",
+      "source_evidence_level": "texture_card_nonblack_render_frame",
+      "primitive_ids": [
+        "fx_manga_focus_burst_v1",
+        "fx_sword_slash_arc_v1"
+      ],
+      "output_files": [
+        {
+          "path": "D:/workspace/ue5-niagara/amara-research/outputs/toon/mrq/s23/s23_LS_S23_TextureCardMRQProbe_0000.png",
+          "size_bytes": 125725,
+          "sha256": "4ade456a3f97c472708ab11a165e5ecb889f7694f23b610a29da50c0f4949747",
+          "pixel_analysis": {
+            "decode_status": "decoded",
+            "width": 640,
+            "height": 360,
+            "pixel_count": 230400,
+            "non_black_pixels": 28348,
+            "unique_color_count": 10039,
+            "visual_evidence_level": "nonblack_render_frame",
+            "color_region_counts": {
+              "cyan_focus": 2861,
+              "magenta_slash": 406,
+              "other_nonblack": 25081
+            },
+            "visible_color_regions": [
+              "cyan_focus",
+              "magenta_slash"
+            ],
+            "reason": null
+          }
+        }
+      ],
+      "visible_color_regions": [
+        "cyan_focus",
+        "magenta_slash"
+      ],
+      "render_authority": "mrq_texture_card_proxy"
+    },
+    {
+      "layer_id": "debug_proxy",
+      "layer_role": "debug",
+      "source_gate": "S19_two_card_fx_library",
+      "source_report_key": "s19_two_card_fx_library",
+      "source_evidence_level": "two_card_nonblack_render_frame",
+      "primitive_ids": [
+        "fx_manga_focus_burst_v1",
+        "fx_sword_slash_arc_v1"
+      ],
+      "output_files": [
+        {
+          "path": "D:/workspace/ue5-niagara/amara-research/outputs/toon/mrq/s19/s19_LS_S19_TwoCardFXLibraryProbe_0000.png",
+          "size_bytes": 79291,
+          "sha256": "d00e67734fa3792c78abfeff05a09d7a7dd74b7bfe0b877b24877008fbfc3cda",
+          "pixel_analysis": {
+            "decode_status": "decoded",
+            "width": 640,
+            "height": 360,
+            "pixel_count": 230400,
+            "non_black_pixels": 78575,
+            "unique_color_count": 607,
+            "visual_evidence_level": "nonblack_render_frame",
+            "color_region_counts": {
+              "cyan_focus": 57104,
+              "magenta_slash": 21471,
+              "other_nonblack": 0
+            },
+            "visible_color_regions": [
+              "cyan_focus",
+              "magenta_slash"
+            ],
+            "reason": null
+          }
+        }
+      ],
+      "visible_color_regions": [
+        "cyan_focus",
+        "magenta_slash"
+      ],
+      "render_authority": "mrq_debug_card_proxy"
+    }
+  ],
+  "summary": {
+    "highest_evidence_level": "beauty_debug_proxy_split_manifest",
+    "layer_count": 2,
+    "source_frame_count": 2,
+    "new_frames_rendered": 0,
+    "output_hash_count": 2,
+    "beauty_layer_count": 1,
+    "debug_layer_count": 1,
+    "boundary": "Beauty/debug proxy split manifest only; does not prove true UE render layers, AOV output, production compositing quality, flipbook playback, visible project-owned Niagara, runtime Data Channel receipt, or final toon quality.",
+    "primary_blocker": null
+  },
+  "remaining_gates": [
+    "Implement true MRQ/MRG beauty/debug render-layer or AOV output.",
+    "Repeat the split with flipbook playback instead of static texture cards.",
+    "Repeat the split with runtime Data Channel impact-frame evidence."
+  ]
+}

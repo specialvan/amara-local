@@ -1,0 +1,217 @@
+{
+  "generated_at": "2026-06-07T12:04:09+00:00",
+  "inside_unreal": true,
+  "engine_version": "5.8.0-53629095+++UE5+Release-5.8",
+  "mode": "flipbook_atlas_frame_index_material_probe",
+  "plan_trace_id": "toonfx-20260606-three-shot",
+  "styleboard_id": "toon_xuanhuan_v1",
+  "target_primitive_ids": [
+    "fx_manga_focus_burst_v1",
+    "fx_sword_slash_arc_v1"
+  ],
+  "source_reports": {
+    "s27_flipbook_atlas_material_import": {
+      "path": "D:/workspace/ue5-niagara/amara-research/toon/ue_flipbook_atlas_material_import.latest.json",
+      "exists": true,
+      "evidence_level": "ue_flipbook_atlas_texture_material_binding_assets",
+      "texture_imports_created": 2,
+      "materials_bound_in_ue": 2,
+      "atlas_parameter_binding_count": 2,
+      "playback_verified": false,
+      "frames_rendered": 0,
+      "mrq_frames_rendered": 0,
+      "atlas_sha256_values": [
+        "04793930ae68bbb7307132397055dd4cc000b3b9c3ff67e1fe7104d192d3f4fe",
+        "c557f9ad3a7bc761de6135078c12e3579c50cec4d511be7c7c814bc9fd908b7b"
+      ]
+    },
+    "s28_flipbook_atlas_card_mrq": {
+      "path": "D:/workspace/ue5-niagara/amara-research/toon/ue_flipbook_atlas_card_mrq.latest.json",
+      "exists": true,
+      "evidence_level": "flipbook_atlas_card_nonblack_render_frame",
+      "frames_rendered": 1,
+      "mrq_frames_rendered": 1,
+      "visible_card_count": 2,
+      "playback_verified": false,
+      "frame_index_driven": false,
+      "output_hash_values": [
+        "24d494cefb48c6854d2abfc38afcf93a2cce648fe6f185c97d4fde1706e29aca"
+      ]
+    }
+  },
+  "api_surface": {
+    "classes": {
+      "MaterialEditingLibrary": true,
+      "MaterialFactoryNew": true,
+      "MaterialInstanceConstantFactoryNew": true,
+      "MaterialExpressionTextureCoordinate": true,
+      "MaterialExpressionCustom": true,
+      "MaterialExpressionTextureSampleParameter2D": true,
+      "MaterialExpressionScalarParameter": true,
+      "CustomInput": true
+    },
+    "methods": {
+      "MaterialEditingLibrary.create_material_expression": true,
+      "MaterialEditingLibrary.connect_material_expressions": true,
+      "MaterialEditingLibrary.connect_material_property": true,
+      "MaterialEditingLibrary.set_material_instance_scalar_parameter_value": true,
+      "MaterialEditingLibrary.set_material_instance_texture_parameter_value": true
+    }
+  },
+  "frame_index_materials": [
+    {
+      "binding_id": "frameidx_fx_manga_focus_burst_v1",
+      "primitive_id": "fx_manga_focus_burst_v1",
+      "atlas_id": "fba_tx_focus_burst_source_v1_source_v1",
+      "source_texture_id": "tx_focus_burst_source_v1",
+      "source_sha256": "04793930ae68bbb7307132397055dd4cc000b3b9c3ff67e1fe7104d192d3f4fe",
+      "source_atlas_path": "D:/workspace/ue5-niagara/amara-research/outputs/toon/textures/s26/fba_tx_focus_burst_source_v1_source_v1.png",
+      "source_image_metadata": {
+        "format": "png",
+        "width": 512,
+        "height": 512,
+        "pixel_count": 262144,
+        "non_transparent_pixels": 21007,
+        "transparent_pixels": 241137,
+        "unique_color_count": 5567
+      },
+      "texture_asset_path": "/Game/Amara/Toon/Textures/FX/Flipbooks/TX_FocusBurst_Atlas",
+      "texture_asset_exists": true,
+      "source_material_instance_path": "/Game/Amara/Toon/Materials/FX2D/MI_MangaFocusBurst2D_Flipbook",
+      "source_material_instance_exists": true,
+      "frame_index_parent_material_path": "/Game/Amara/Toon/Materials/FX2D/M_MangaFocusBurst2D_FrameIndex",
+      "frame_index_parent_material_exists": true,
+      "frame_index_parent_material_object_path": "/Game/Amara/Toon/Materials/FX2D/M_MangaFocusBurst2D_FrameIndex.M_MangaFocusBurst2D_FrameIndex",
+      "frame_index_parent_material_class": "Material",
+      "frame_index_material_instance_path": "/Game/Amara/Toon/Materials/FX2D/MI_MangaFocusBurst2D_FrameIndex",
+      "frame_index_material_instance_exists": true,
+      "frame_index_material_instance_object_path": "/Game/Amara/Toon/Materials/FX2D/MI_MangaFocusBurst2D_FrameIndex.MI_MangaFocusBurst2D_FrameIndex",
+      "frame_index_material_instance_class": "MaterialInstanceConstant",
+      "texture_parameter": "FlipbookTexture",
+      "frame_index_parameter": "FrameIndex",
+      "scalar_parameters": {
+        "FlipbookColumns": 4,
+        "FlipbookRows": 4,
+        "FlipbookFrameCount": 8,
+        "FlipbookFPS": 12,
+        "FrameIndex": 0
+      },
+      "frame_indices_planned": [
+        0,
+        1
+      ],
+      "uv_graph_created": true,
+      "frame_index_parameter_bound": true,
+      "tile_grid_parameter_bound": true,
+      "material_bound_in_ue": true,
+      "graph_status": "frame_index_uv_graph_bound",
+      "graph_nodes": [
+        "MaterialExpressionTextureSampleParameter2D",
+        "MaterialExpressionScalarParameter.FrameIndex",
+        "MaterialExpressionTextureCoordinate",
+        "MaterialExpressionCustom.FrameIndexAtlasUV"
+      ],
+      "playback_verified": false,
+      "frames_rendered": 0,
+      "mrq_output": false,
+      "blocker": null,
+      "error": null
+    },
+    {
+      "binding_id": "frameidx_fx_sword_slash_arc_v1",
+      "primitive_id": "fx_sword_slash_arc_v1",
+      "atlas_id": "fba_tx_sword_slash_arc_source_v1_source_v1",
+      "source_texture_id": "tx_sword_slash_arc_source_v1",
+      "source_sha256": "c557f9ad3a7bc761de6135078c12e3579c50cec4d511be7c7c814bc9fd908b7b",
+      "source_atlas_path": "D:/workspace/ue5-niagara/amara-research/outputs/toon/textures/s26/fba_tx_sword_slash_arc_source_v1_source_v1.png",
+      "source_image_metadata": {
+        "format": "png",
+        "width": 512,
+        "height": 512,
+        "pixel_count": 262144,
+        "non_transparent_pixels": 7560,
+        "transparent_pixels": 254584,
+        "unique_color_count": 1276
+      },
+      "texture_asset_path": "/Game/Amara/Toon/Textures/FX/Flipbooks/TX_SwordSlashArc_Atlas",
+      "texture_asset_exists": true,
+      "source_material_instance_path": "/Game/Amara/Toon/Materials/FX2D/MI_SwordSlashArc2D_Flipbook",
+      "source_material_instance_exists": true,
+      "frame_index_parent_material_path": "/Game/Amara/Toon/Materials/FX2D/M_SwordSlashArc2D_FrameIndex",
+      "frame_index_parent_material_exists": true,
+      "frame_index_parent_material_object_path": "/Game/Amara/Toon/Materials/FX2D/M_SwordSlashArc2D_FrameIndex.M_SwordSlashArc2D_FrameIndex",
+      "frame_index_parent_material_class": "Material",
+      "frame_index_material_instance_path": "/Game/Amara/Toon/Materials/FX2D/MI_SwordSlashArc2D_FrameIndex",
+      "frame_index_material_instance_exists": true,
+      "frame_index_material_instance_object_path": "/Game/Amara/Toon/Materials/FX2D/MI_SwordSlashArc2D_FrameIndex.MI_SwordSlashArc2D_FrameIndex",
+      "frame_index_material_instance_class": "MaterialInstanceConstant",
+      "texture_parameter": "FlipbookTexture",
+      "frame_index_parameter": "FrameIndex",
+      "scalar_parameters": {
+        "FlipbookColumns": 4,
+        "FlipbookRows": 4,
+        "FlipbookFrameCount": 6,
+        "FlipbookFPS": 12,
+        "FrameIndex": 0
+      },
+      "frame_indices_planned": [
+        0,
+        1
+      ],
+      "uv_graph_created": true,
+      "frame_index_parameter_bound": true,
+      "tile_grid_parameter_bound": true,
+      "material_bound_in_ue": true,
+      "graph_status": "frame_index_uv_graph_bound",
+      "graph_nodes": [
+        "MaterialExpressionTextureSampleParameter2D",
+        "MaterialExpressionScalarParameter.FrameIndex",
+        "MaterialExpressionTextureCoordinate",
+        "MaterialExpressionCustom.FrameIndexAtlasUV"
+      ],
+      "playback_verified": false,
+      "frames_rendered": 0,
+      "mrq_output": false,
+      "blocker": null,
+      "error": null
+    }
+  ],
+  "attempts": [
+    {
+      "binding_id": "frameidx_fx_manga_focus_burst_v1",
+      "primitive_id": "fx_manga_focus_burst_v1",
+      "frame_index_parent_material_exists": true,
+      "frame_index_material_instance_exists": true,
+      "uv_graph_created": true,
+      "frame_index_parameter_bound": true,
+      "graph_status": "frame_index_uv_graph_bound",
+      "blocker": null
+    },
+    {
+      "binding_id": "frameidx_fx_sword_slash_arc_v1",
+      "primitive_id": "fx_sword_slash_arc_v1",
+      "frame_index_parent_material_exists": true,
+      "frame_index_material_instance_exists": true,
+      "uv_graph_created": true,
+      "frame_index_parameter_bound": true,
+      "graph_status": "frame_index_uv_graph_bound",
+      "blocker": null
+    }
+  ],
+  "summary": {
+    "highest_evidence_level": "ue_flipbook_atlas_frame_index_material_graph_bound",
+    "frame_index_material_count": 2,
+    "frame_index_graph_bound_count": 2,
+    "frame_index_parameter_binding_count": 2,
+    "playback_verified": false,
+    "frames_rendered": 0,
+    "mrq_frames_rendered": 0,
+    "boundary": "Frame-index atlas material graph setup only; does not prove flipbook playback, rendered frame-index animation, runtime Data Channel receipt, visible Niagara, true render layers, AOV output, production compositing quality, or final toon quality.",
+    "primary_blocker": null
+  },
+  "remaining_gates": [
+    "Render two or more MRQ frames while changing FrameIndex.",
+    "Verify per-frame output hash or pixel deltas before claiming playback.",
+    "Promote verified playback into a true beauty/debug render-layer or AOV gate."
+  ]
+}

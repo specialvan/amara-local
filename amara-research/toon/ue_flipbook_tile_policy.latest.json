@@ -1,0 +1,108 @@
+{
+  "generated_at": "2026-06-07T09:00:18+00:00",
+  "inside_unreal": false,
+  "mode": "flipbook_tile_policy_probe",
+  "plan_trace_id": "toonfx-20260606-three-shot",
+  "styleboard_id": "toon_xuanhuan_v1",
+  "target_primitive_ids": [
+    "fx_manga_focus_burst_v1",
+    "fx_sword_slash_arc_v1"
+  ],
+  "source_reports": {
+    "s20_texture_source_2d_fx": {
+      "exists": true,
+      "path": "D:/workspace/ue5-niagara/amara-research/toon/ue_texture_source_2d_fx.latest.json",
+      "evidence_level": "project_owned_texture_source_png_hashes",
+      "texture_count": 2,
+      "output_hash_count": 2,
+      "frames_rendered": 0,
+      "source_sha256_values": [
+        "df0ee9eb984ebab4fe1ff2035690db76195ccaefb350dbf5c2c19932f5ad60bd",
+        "d117288fb1956de9054b47000d4445908a9471b8f5fed98109052f076c31434b"
+      ]
+    },
+    "s23_texture_card_mrq": {
+      "exists": true,
+      "path": "D:/workspace/ue5-niagara/amara-research/toon/ue_texture_card_mrq.latest.json",
+      "evidence_level": "texture_card_nonblack_render_frame",
+      "frames_rendered": 1,
+      "output_hash_count": 1
+    },
+    "s24_texture_card_layer_split": {
+      "exists": true,
+      "path": "D:/workspace/ue5-niagara/amara-research/toon/ue_texture_card_layer_split.latest.json",
+      "evidence_level": "beauty_debug_proxy_split_manifest",
+      "new_frames_rendered": 0,
+      "layer_count": 2
+    }
+  },
+  "policies": [
+    {
+      "policy_id": "fbp_tx_focus_burst_source_v1_planned_v1",
+      "primitive_id": "fx_manga_focus_burst_v1",
+      "source_texture_id": "tx_focus_burst_source_v1",
+      "source_sha256": "df0ee9eb984ebab4fe1ff2035690db76195ccaefb350dbf5c2c19932f5ad60bd",
+      "source_dimensions": {
+        "width": 512,
+        "height": 512
+      },
+      "tile_grid": {
+        "columns": 4,
+        "rows": 4
+      },
+      "tile_size": {
+        "width": 128,
+        "height": 128
+      },
+      "planned_frame_count": 8,
+      "planned_fps": 12,
+      "playback_policy": "planned_not_verified",
+      "generated_atlas": false,
+      "atlas_asset_path": "/Game/Amara/Toon/Textures/FX/Flipbooks/tx_focus_burst_source_v1_Atlas_Planned",
+      "material_parameter_target": "FlipbookTexture",
+      "boundary": "Flipbook tile policy only; no atlas generated, no UE import, no playback evidence, and no rendered frame."
+    },
+    {
+      "policy_id": "fbp_tx_sword_slash_arc_source_v1_planned_v1",
+      "primitive_id": "fx_sword_slash_arc_v1",
+      "source_texture_id": "tx_sword_slash_arc_source_v1",
+      "source_sha256": "d117288fb1956de9054b47000d4445908a9471b8f5fed98109052f076c31434b",
+      "source_dimensions": {
+        "width": 512,
+        "height": 512
+      },
+      "tile_grid": {
+        "columns": 4,
+        "rows": 4
+      },
+      "tile_size": {
+        "width": 128,
+        "height": 128
+      },
+      "planned_frame_count": 6,
+      "planned_fps": 12,
+      "playback_policy": "planned_not_verified",
+      "generated_atlas": false,
+      "atlas_asset_path": "/Game/Amara/Toon/Textures/FX/Flipbooks/tx_sword_slash_arc_source_v1_Atlas_Planned",
+      "material_parameter_target": "FlipbookTexture",
+      "boundary": "Flipbook tile policy only; no atlas generated, no UE import, no playback evidence, and no rendered frame."
+    }
+  ],
+  "summary": {
+    "highest_evidence_level": "flipbook_tile_policy_manifest",
+    "policy_count": 2,
+    "source_texture_count": 2,
+    "source_hash_count": 2,
+    "planned_total_frame_count": 14,
+    "generated_atlas_count": 0,
+    "playback_verified": false,
+    "new_frames_rendered": 0,
+    "boundary": "Flipbook tile policy manifest only; does not prove generated atlas texture, Flipbook Baker output, UE material playback, MRQ output, runtime Data Channel receipt, visible Niagara, true render layers, AOV output, production compositing quality, or final toon quality.",
+    "primary_blocker": null
+  },
+  "remaining_gates": [
+    "Generate project-owned flipbook atlas textures from the planned tile policy.",
+    "Import atlas textures into UE and bind material playback parameters.",
+    "Render MRQ evidence with flipbook playback and update the S24 proxy split."
+  ]
+}
