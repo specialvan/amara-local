@@ -857,6 +857,55 @@ def test_quality_audit_rejects_malformed_lightweight_queue_items(tmp_path):
     assert "items[4] must be an object" in check.detail
 
 
+def test_quality_audit_rejects_queue_counts_that_exceed_summary_by_kind(tmp_path):
+    source = tmp_path / "source"
+    source.mkdir()
+    (tmp_path / ".gitignore").write_text(
+        "\n".join(
+            [
+                "outputs/",
+                "study/work/",
+                "study/store/*.sqlite",
+                "study/store/*.sqlite-*",
+                "study/cache/",
+                "study/frames/",
+            ]
+        ),
+        encoding="utf-8",
+    )
+    evidence_dir = tmp_path / "study" / "outputs" / "lightweight"
+    evidence_dir.mkdir(parents=True)
+    summary = evidence_dir / "all_sources_summary.json"
+    summary.write_text(
+        json.dumps(
+            {
+                "total_files": 3,
+                "by_kind": {"asset": 1, "project_zip": 1},
+            }
+        ),
+        encoding="utf-8",
+    )
+    queue = evidence_dir / "all_sources_queue.json"
+    queue.write_text(
+        json.dumps(
+            [
+                {"item_id": "asset1", "kind": "asset", "content_hash": "sha256:asset1"},
+                {"item_id": "asset2", "kind": "asset", "content_hash": "sha256:asset2"},
+                {"item_id": "zip1", "kind": "project_zip", "content_hash": "sha256:zip1"},
+            ]
+        ),
+        encoding="utf-8",
+    )
+    settings = StudySettings.from_project_root(tmp_path, source_dirs=[source])
+
+    report = run_quality_audit(settings, expected_evidence=[summary, queue])
+    check = next(item for item in report.checks if item.name == "all_sources_queue_summary_consistent")
+
+    assert report.status == "fail"
+    assert check.status == "fail"
+    assert "queue asset=2 exceeds summary asset=1" in check.detail
+
+
 def test_quality_audit_cli_writes_json_and_markdown(tmp_path, capsys):
     source = tmp_path / "source"
     source.mkdir()
@@ -1047,6 +1096,17 @@ def test_quality_audit_cli_writes_json_and_markdown(tmp_path, capsys):
                 ),
                 encoding="utf-8",
             )
+        elif evidence_path.name == "all_sources_summary.json":
+            evidence_path.write_text(
+                json.dumps(
+                    {
+                        "total_files": 1,
+                        "duplicates": 0,
+                        "by_kind": {"project_zip": 1},
+                    }
+                ),
+                encoding="utf-8",
+            )
         elif evidence_path.name == "all_sources_queue.json":
             evidence_path.write_text(
                 json.dumps(
@@ -1098,6 +1158,7 @@ def test_quality_audit_cli_writes_json_and_markdown(tmp_path, capsys):
         == "Video V2 batch acceptance pack is complete and matches summary: BVSG1-BVSG7 pass; vlm_calls=0."
     )
     assert any(check["name"] == "incremental_summary_pair_consistent" for check in payload["checks"])
+    assert any(check["name"] == "all_sources_queue_summary_consistent" for check in payload["checks"])
     assert any(check["name"] == "store_refresh_summary_consistent" for check in payload["checks"])
     assert any(check["name"] == "store_stats_observability_payload" for check in payload["checks"])
     assert any(check["name"] == "typed_asset_query_payload_compact" for check in payload["checks"])

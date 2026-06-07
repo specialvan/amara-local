@@ -136,6 +136,10 @@ def run_quality_audit(
         _check_sensitive_evidence_redacted(settings.outputs_dir),
         _check_all_sources_queue_scope(settings.outputs_dir / "lightweight" / "all_sources_queue.json"),
         _check_all_sources_queue_integrity(settings.outputs_dir / "lightweight" / "all_sources_queue.json"),
+        _check_all_sources_queue_summary_consistency(
+            settings.outputs_dir / "lightweight" / "all_sources_summary.json",
+            settings.outputs_dir / "lightweight" / "all_sources_queue.json",
+        ),
         _check_incremental_summary_pair(
             settings.outputs_dir / "lightweight" / "g_liquigen_incremental_summary_first.json",
             settings.outputs_dir / "lightweight" / "g_liquigen_incremental_summary_second.json",
@@ -545,6 +549,79 @@ def _check_all_sources_queue_integrity(path: Path) -> AuditCheck:
         ),
         evidence=[str(path)],
     )
+
+
+def _check_all_sources_queue_summary_consistency(summary_path: Path, queue_path: Path) -> AuditCheck:
+    name = "all_sources_queue_summary_consistent"
+    if not summary_path.exists() or not queue_path.exists():
+        return AuditCheck(
+            name=name,
+            status="pass",
+            detail="All-source summary or queue is not present; expected evidence handles required coverage.",
+            evidence=[str(summary_path), str(queue_path)],
+        )
+    summary, summary_issue = _read_json_object(summary_path, "all_sources_summary")
+    queue, queue_issue = _read_json_array(queue_path, "all_sources_queue")
+    issues = [issue for issue in [summary_issue, queue_issue] if issue]
+    if summary is not None and queue is not None:
+        total_files = summary.get("total_files")
+        by_kind = summary.get("by_kind")
+        if not _is_non_negative_int(total_files):
+            issues.append("summary.total_files must be a non-negative integer")
+        if not isinstance(by_kind, dict):
+            issues.append("summary.by_kind must be an object")
+        elif not all(isinstance(key, str) and key and _is_non_negative_int(value) for key, value in by_kind.items()):
+            issues.append("summary.by_kind must be a count map")
+        else:
+            queue_by_kind = _queue_kind_counts(queue, issues)
+            for kind, count in sorted(queue_by_kind.items()):
+                summary_count = int(by_kind.get(kind, 0))
+                if count > summary_count:
+                    issues.append(f"queue {kind}={count} exceeds summary {kind}={summary_count}")
+            if _is_non_negative_int(total_files) and len(queue) > total_files:
+                issues.append(f"queue item count {len(queue)} exceeds summary total_files {total_files}")
+
+    if issues:
+        return AuditCheck(
+            name=name,
+            status="fail",
+            detail="All-source queue must be consistent with inventory summary: " + "; ".join(issues),
+            evidence=[str(summary_path), str(queue_path)],
+        )
+    queue_by_kind = _queue_kind_counts(queue or [], [])
+    return AuditCheck(
+        name=name,
+        status="pass",
+        detail=(
+            f"All-source queue is consistent with inventory summary: queue_items={len(queue or [])}/"
+            f"{summary['total_files']}; queue kinds: {_format_count_map(queue_by_kind)}."
+        ),
+        evidence=[str(summary_path), str(queue_path)],
+    )
+
+
+def _read_json_array(path: Path, label: str) -> tuple[list[Any] | None, str | None]:
+    try:
+        payload = json.loads(path.read_text(encoding="utf-8-sig", errors="replace"))
+    except json.JSONDecodeError as exc:
+        return None, f"{label} is invalid JSON: {exc.msg}"
+    if not isinstance(payload, list):
+        return None, f"{label} must be a JSON array"
+    return payload, None
+
+
+def _queue_kind_counts(queue: list[Any], issues: list[str]) -> dict[str, int]:
+    by_kind: dict[str, int] = {}
+    for index, item in enumerate(queue):
+        if not isinstance(item, dict):
+            issues.append(f"queue[{index}] must be an object")
+            continue
+        kind = item.get("kind")
+        if not isinstance(kind, str) or not kind:
+            issues.append(f"queue[{index}].kind must be a non-empty string")
+            continue
+        by_kind[kind] = by_kind.get(kind, 0) + 1
+    return by_kind
 
 
 def _check_typed_asset_query_payload(path: Path) -> AuditCheck:

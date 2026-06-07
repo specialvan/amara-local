@@ -318,6 +318,11 @@ def test_acceptance_pack_cli_generates_sg_evidence_markdown(tmp_path, capsys):
                         "detail": "All-source lightweight queue items are well-formed: 2 item(s); unique item_id=2; kinds: asset=1, project_zip=1.",
                     },
                     {
+                        "name": "all_sources_queue_summary_consistent",
+                        "status": "pass",
+                        "detail": "All-source queue is consistent with inventory summary: queue_items=2/3; queue kinds: asset=1, project_zip=1.",
+                    },
+                    {
                         "name": "expected_evidence_present",
                         "status": "pass",
                         "detail": "26 expected evidence artifact(s) are present and valid for their file types.",
@@ -390,6 +395,7 @@ def test_acceptance_pack_cli_generates_sg_evidence_markdown(tmp_path, capsys):
     assert "all_sources_queue.json`: 2 lightweight item(s); kinds: asset=1, project_zip=1." in markdown
     assert "Queue lightweight scope: All-source lightweight queue excludes heavy media: 2 item(s); kinds: asset=1, project_zip=1." in markdown
     assert "Queue integrity: All-source lightweight queue items are well-formed: 2 item(s); unique item_id=2; kinds: asset=1, project_zip=1." in markdown
+    assert "Queue summary consistency: All-source queue is consistent with inventory summary: queue_items=2/3; queue kinds: asset=1, project_zip=1." in markdown
     assert (
         "houdini_duplicate_layout_report.json`: status=layout_size_match; evidence=relative_path_ext_size; "
         "left/right/common=2/2/2; bytes=1234/1234."
@@ -427,6 +433,7 @@ def test_acceptance_pack_cli_generates_sg_evidence_markdown(tmp_path, capsys):
     assert "Expected evidence health: 26 expected evidence artifact(s) are present and valid for their file types." in markdown
     assert "Queue lightweight scope: All-source lightweight queue excludes heavy media: 2 item(s)" in markdown
     assert "Queue integrity: All-source lightweight queue items are well-formed: 2 item(s)" in markdown
+    assert "Queue summary consistency: All-source queue is consistent with inventory summary: queue_items=2/3" in markdown
     assert "Store stats observability: Store stats artifact is observable: 3 card(s), 2 asset detail(s)" in markdown
     assert "Typed asset query compactness: Typed asset query artifact is compact: 1 result(s), 1 asset detail(s)" in markdown
     assert "Combined asset catalog query: 198 records; `fountain fbx` -> `/Game/AI_Assets/fountain`." in markdown
