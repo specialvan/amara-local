@@ -761,7 +761,10 @@ def test_quality_audit_allows_default_queue_evidence_array(tmp_path):
     )
     queue = tmp_path / "study" / "outputs" / "lightweight" / "all_sources_queue.json"
     queue.parent.mkdir(parents=True)
-    queue.write_text(json.dumps([{"item_id": "zip1", "kind": "project_zip"}]), encoding="utf-8")
+    queue.write_text(
+        json.dumps([{"item_id": "zip1", "kind": "project_zip", "content_hash": "sha256:zip1"}]),
+        encoding="utf-8",
+    )
     settings = StudySettings.from_project_root(tmp_path, source_dirs=[source])
 
     report = run_quality_audit(settings, expected_evidence=[queue])
@@ -808,6 +811,50 @@ def test_quality_audit_rejects_heavy_media_in_lightweight_queue(tmp_path):
     assert check.status == "fail"
     assert "audio" in check.detail
     assert "video" in check.detail
+
+
+def test_quality_audit_rejects_malformed_lightweight_queue_items(tmp_path):
+    source = tmp_path / "source"
+    source.mkdir()
+    (tmp_path / ".gitignore").write_text(
+        "\n".join(
+            [
+                "outputs/",
+                "study/work/",
+                "study/store/*.sqlite",
+                "study/store/*.sqlite-*",
+                "study/cache/",
+                "study/frames/",
+            ]
+        ),
+        encoding="utf-8",
+    )
+    queue = tmp_path / "study" / "outputs" / "lightweight" / "all_sources_queue.json"
+    queue.parent.mkdir(parents=True)
+    queue.write_text(
+        json.dumps(
+            [
+                {"kind": "project_zip", "content_hash": "sha256:one"},
+                {"item_id": "zip1", "kind": "project_zip"},
+                {"item_id": "zip1", "kind": "project_file", "content_hash": "sha256:two"},
+                {"item_id": "mystery1", "kind": "mystery", "content_hash": "sha256:three"},
+                "not an object",
+            ]
+        ),
+        encoding="utf-8",
+    )
+    settings = StudySettings.from_project_root(tmp_path, source_dirs=[source])
+
+    report = run_quality_audit(settings, expected_evidence=[queue])
+    check = next(item for item in report.checks if item.name == "all_sources_queue_integrity")
+
+    assert report.status == "fail"
+    assert check.status == "fail"
+    assert "items[0].item_id must be a non-empty string" in check.detail
+    assert "items[1].content_hash must be a non-empty string" in check.detail
+    assert "duplicate item_id: zip1" in check.detail
+    assert "items[3].kind is unsupported: mystery" in check.detail
+    assert "items[4] must be an object" in check.detail
 
 
 def test_quality_audit_cli_writes_json_and_markdown(tmp_path, capsys):
@@ -1002,7 +1049,16 @@ def test_quality_audit_cli_writes_json_and_markdown(tmp_path, capsys):
             )
         elif evidence_path.name == "all_sources_queue.json":
             evidence_path.write_text(
-                json.dumps([{"item_id": "project-zip", "kind": "project_zip", "status": "pending"}]),
+                json.dumps(
+                    [
+                        {
+                            "item_id": "project-zip",
+                            "kind": "project_zip",
+                            "content_hash": "sha256:project-zip",
+                            "status": "pending",
+                        }
+                    ]
+                ),
                 encoding="utf-8",
             )
         else:

@@ -76,6 +76,8 @@ _VIDEO_V2_BATCH_COST_FIELDS = {
     "vlm_calls",
 }
 _VIDEO_V2_REQUIRED_BVSG_GATES = tuple(f"BVSG{index}" for index in range(1, 8))
+_LIGHTWEIGHT_QUEUE_ALLOWED_KINDS = {"asset", "doc", "pdf", "project_file", "project_zip"}
+_LIGHTWEIGHT_QUEUE_REQUIRED_FIELDS = ("item_id", "kind", "content_hash")
 
 
 @dataclass(frozen=True)
@@ -133,6 +135,7 @@ def run_quality_audit(
         _check_blocker_reports(settings.outputs_dir / "blockers"),
         _check_sensitive_evidence_redacted(settings.outputs_dir),
         _check_all_sources_queue_scope(settings.outputs_dir / "lightweight" / "all_sources_queue.json"),
+        _check_all_sources_queue_integrity(settings.outputs_dir / "lightweight" / "all_sources_queue.json"),
         _check_incremental_summary_pair(
             settings.outputs_dir / "lightweight" / "g_liquigen_incremental_summary_first.json",
             settings.outputs_dir / "lightweight" / "g_liquigen_incremental_summary_second.json",
@@ -474,6 +477,72 @@ def _check_all_sources_queue_scope(path: Path) -> AuditCheck:
         name=name,
         status="pass",
         detail=f"All-source lightweight queue excludes heavy media: {len(payload)} item(s); kinds: {_format_count_map(by_kind)}.",
+        evidence=[str(path)],
+    )
+
+
+def _check_all_sources_queue_integrity(path: Path) -> AuditCheck:
+    name = "all_sources_queue_integrity"
+    if not path.exists():
+        return AuditCheck(
+            name=name,
+            status="pass",
+            detail="All-source lightweight queue is not present; expected evidence handles required coverage.",
+            evidence=[str(path)],
+        )
+    try:
+        payload = json.loads(path.read_text(encoding="utf-8-sig", errors="replace"))
+    except json.JSONDecodeError as exc:
+        return AuditCheck(
+            name=name,
+            status="fail",
+            detail=f"All-source lightweight queue must be valid JSON: {exc.msg}.",
+            evidence=[str(path)],
+        )
+    if not isinstance(payload, list):
+        return AuditCheck(
+            name=name,
+            status="fail",
+            detail="All-source lightweight queue must be a JSON array.",
+            evidence=[str(path)],
+        )
+
+    issues: list[str] = []
+    seen_item_ids: set[str] = set()
+    by_kind: dict[str, int] = {}
+    for index, item in enumerate(payload):
+        if not isinstance(item, dict):
+            issues.append(f"items[{index}] must be an object")
+            continue
+        for field_name in _LIGHTWEIGHT_QUEUE_REQUIRED_FIELDS:
+            if not isinstance(item.get(field_name), str) or not item.get(field_name):
+                issues.append(f"items[{index}].{field_name} must be a non-empty string")
+        item_id = item.get("item_id")
+        if isinstance(item_id, str) and item_id:
+            if item_id in seen_item_ids:
+                issues.append(f"duplicate item_id: {item_id}")
+            else:
+                seen_item_ids.add(item_id)
+        kind = item.get("kind")
+        if isinstance(kind, str) and kind:
+            by_kind[kind] = by_kind.get(kind, 0) + 1
+            if kind not in _LIGHTWEIGHT_QUEUE_ALLOWED_KINDS:
+                issues.append(f"items[{index}].kind is unsupported: {kind}")
+
+    if issues:
+        return AuditCheck(
+            name=name,
+            status="fail",
+            detail="All-source lightweight queue items must be well-formed: " + "; ".join(issues),
+            evidence=[str(path)],
+        )
+    return AuditCheck(
+        name=name,
+        status="pass",
+        detail=(
+            f"All-source lightweight queue items are well-formed: {len(payload)} item(s); "
+            f"unique item_id={len(seen_item_ids)}; kinds: {_format_count_map(by_kind)}."
+        ),
         evidence=[str(path)],
     )
 
