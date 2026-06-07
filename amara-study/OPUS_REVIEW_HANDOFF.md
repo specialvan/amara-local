@@ -20,10 +20,14 @@
 
 - Latest Study-focused commits prepared for Opus:
   - `e2096d4 fix(study): 扩展LiquiGen轻量模板推断`
-  - 本提交 `docs(study): 整理LiquiGen模板推断评审交接`
+  - `9e4ebd1 docs(study): 整理LiquiGen模板推断评审交接`
+  - `82db31d docs(study): 同步LiquiGen模板推断评审材料`
+  - `a88b77e fix(study): 保留UE资产截断样本稀有类型`
+  - 本提交 `docs(study): 同步UE资产采样修复评审材料`
 - `e2096d4` centralizes LiquiGen project-card inference into rule tables and adds lightweight template candidates for fountain and pipe/pipeline signals.
 - New regression coverage: `test_build_project_card_infers_liquigen_fountain_and_pipe_templates` verifies a local `44_Fountain_Pipeline.liquigen` sample maps to `fx.water_fountain` / `fx.pipe_flow` and `niagara.water_fountain` / `niagara.pipe_flow`.
 - Boundary for Opus: this is still Study lightweight template-candidate inference. It does not claim UE execution, Niagara asset generation, MRQ output, video transcription, OCR/VLM, or SG5 multimodal completion.
+- `a88b77e` keeps the `ue_assets_limit=200` payload cap, but changes truncated `.uproject` Content sampling to `sorted_prefix_with_type_representatives`, so a large sorted prefix cannot completely hide rare inferred asset types such as tail-position Niagara systems or maps.
 
 ## 2026-06-07 Opus Review Delta
 
@@ -57,17 +61,17 @@ Commands below assume the repository root (`D:\workspace\ue5-niagara`) as cwd. F
 ```bash
 python -m pytest amara-study/study/tests/study -q
 python -m study.cli audit --project-root . --json
-python -m study.cli acceptance-pack --project-root . --output amara-study\study\outputs\STUDY-acceptance-pack.md --pytest-result "153 passed" --coverage-result "full repo pytest: 497 passed; study package pytest: 153 passed" --json
+python -m study.cli acceptance-pack --project-root . --output amara-study\study\outputs\STUDY-acceptance-pack.md --pytest-result "154 passed" --coverage-result "full repo pytest: 498 passed; study package pytest: 154 passed" --json
 ```
 
 Current evidence snapshot:
 
 ```text
 python -m pytest amara-study\study\tests\study -q
-153 passed
+154 passed
 
 python -m pytest -q
-497 passed
+498 passed
 
 python -m study.cli audit --project-root . --json
 status=pass

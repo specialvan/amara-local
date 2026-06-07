@@ -11,8 +11,9 @@
 ### 2026-06-08 复审补充
 
 - `e2096d4 fix(study): 扩展LiquiGen轻量模板推断` 已关闭下文 SG5 中指出的 LiquiGen 关键词推断硬编码低风险项：工程卡推断已集中到规则表，并新增 `fountain` / `pipe|pipeline` 到 `fx.water_fountain` / `fx.pipe_flow` 与 `niagara.water_fountain` / `niagara.pipe_flow` 的轻量候选映射。
-- 当前 Study 包级复验：`python -m pytest amara-study\study\tests\study -q` 为 `153 passed`。
-- 当前仓库级复验：`python -m pytest -q` 为 `497 passed`。
+- `a88b77e fix(study): 保留UE资产截断样本稀有类型` 已关闭下文 SG2 中指出的 `ue_assets_limit=200` 排序前缀截断风险：payload 上限仍保持 200，但截断样本会保留每个全量 inferred asset type 的代表项，避免尾部 Niagara system / map 等关键类型完全消失。
+- 当前 Study 包级复验：`python -m pytest amara-study\study\tests\study -q` 为 `154 passed`。
+- 当前仓库级复验：`python -m pytest -q` 为 `498 passed`。
 - 边界保持不变：该项只增强 Study 轻量模板候选推断，不代表 UE 执行、Niagara 资产生成、MRQ 输出、真实视频转录、OCR/VLM 或完整 SG5 多模态完成。
 
 ### 2026-06-07 复审补充
@@ -43,7 +44,7 @@
 | SG6 资产馈送 | ✅ 通过 | 小行星 74 条 + 全源合并 199 条；amara_local 可读 |
 | SG7 检索 API | ✅ 通过 | 严格匹配 + 本地 embedding 兜底；跨工程联调已验证 |
 | SG8 持续学习 | ✅ 通过 | 内容哈希增量；首次吸收/二次跳过/源卡刷新已验证 |
-| SG9 质量/IP | ✅ 通过 | Study tests 153 passed；full repo 497 passed；审计 pass；blocker 完整 |
+| SG9 质量/IP | ✅ 通过 | Study tests 154 passed；full repo 498 passed；审计 pass；blocker 完整 |
 
 **总体结论**：轻量路径（工程文件/文档/资产/检索/增量/质量）执行质量高，代码工程化程度好。重任务（转录/OCR/VLM）按用户指令正确暂缓，未伪造。Houdini 深度解析正确封锁于无 hython。
 
@@ -100,7 +101,7 @@
 - `_infer_ue_asset_type` 用前缀规则（NE_、NS_、MI_、MF_、M_、BP_、T_、SM_、SK_）加路径规则，覆盖面好。
 - `_summarize_source_rule_files` 用正则解析 C# Build.cs/Target.cs，提取模块依赖——可用 `Niagara` 依赖驱动模板候选。
 - `_summarize_source_code_files` 扫描 C++ 源码提取 UE API token（UNiagaraSystem、UMaterialInstanceDynamic 等）和 `/Game/...` 资产引用；兼容字段 `asset_references` 仍为字符串列表，新增 `asset_reference_details[]` 逐条携带 `inferred_type`；`source_asset_type_summary` 会把源码引用按 UE 命名前缀/路径汇总成轻量资产类型证据。
-- **限制**：Content 资产采样上限 200（`ue_assets_limit=200`），可截断。源码扫描是文本级，不编译、不解析 AST。
+- **限制**：Content 资产 payload 上限仍为 200（`ue_assets_limit=200`），但截断样本不再是纯排序前缀；当前使用 `sorted_prefix_with_type_representatives`，会保留全量 `ue_asset_type_summary` 中每个 inferred type 的代表项。源码扫描是文本级，不编译、不解析 AST。
 
 #### LiquiGen 解析（`_inspect_liquigen`）
 - 对 `.liquigen` 二进制做 printable strings 提取，尝试识别 `app_id`/`app_version`。
@@ -110,7 +111,7 @@
 
 1. **已关闭：`_inspect_houdini` 的双重 blocker 逻辑不一致** (project_files.py:421-440)：`3e9ad6c` 已将 hython 可用性与 best-effort 轻量置信度拆开；当前 metadata 使用 `hython_status`、`trusted_node_graph_available`、`trusted_node_graph_blocker` 和 `best_effort_confidence`，避免把 hython 可用性误读为可信节点图或 best-effort 置信度。
 
-2. **UE Content 资产采样上限**：`ue_assets_limit=200` 对大型工程可能截断关键资产。当前 `AzielArts_Material` 有 227 个资产，仅前 200 被采样。可接受——已标注 truncated。
+2. **已关闭：UE Content 资产采样上限排序前缀风险**：`a88b77e` 保留 `ue_assets_limit=200` 上限与 `ue_assets_truncated` 标记，但截断样本会补入缺失 inferred type 的代表项；回归测试 `test_lightweight_uproject_manifest_keeps_rare_asset_types_in_truncated_sample` 覆盖 211 个资产中尾部 `NS_FinalSplash.uasset` 仍进入 200 条样本。完整 headless UE asset registry 仍待外部工具就绪。
 
 **判决：🟡 轻量路径通过。** RedefineFX 7/7 工程完成。Houdini 无 hython 写 blocker 且不伪造。UE 解析层次深。完整 hython 节点图导出、headless UE asset registry 仍待外部工具就绪。
 
@@ -265,10 +266,10 @@
 
 ```
 python -m pytest amara-study\study\tests\study -q
-153 passed
+154 passed
 
 python -m pytest -q
-497 passed
+498 passed
 
 历史 expanded coverage snapshot：281 passed，覆盖率 91%
 ```
