@@ -40,7 +40,7 @@
 | Commit | 内容 |
 | --- | --- |
 | `a88b77e` | `fix(study): 保留UE资产截断样本稀有类型` |
-| 本提交 | `docs(study): 同步UE资产采样修复评审材料` |
+| `68a7284` | `docs(study): 同步UE资产采样修复评审材料` |
 | `e2096d4` | `fix(study): 扩展LiquiGen轻量模板推断` |
 | `9e4ebd1` | `docs(study): 整理LiquiGen模板推断评审交接` |
 | `82db31d` | `docs(study): 同步LiquiGen模板推断评审材料` |
