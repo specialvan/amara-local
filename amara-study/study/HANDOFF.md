@@ -12,8 +12,8 @@
 建议按以下顺序审查本轮变更：
 
 1. **Embedding provider 边界、观测与门禁**
-   入口：`amara-study/study/cards/embeddings.py`、`amara-study/study/store/retrieval.py`、`amara-study/study/tests/study/test_kb_query.py`。
-   重点：`1451c82` 让 `query_cards()` 的 embedding fallback 只消费 `vec://study/local-hash/` 前缀的卡片向量，避免未来 bge-m3 / sentence-transformers 向量被 `local_text_embedding(query)` 误比对；`49bb3cc` 让 `study kb stats` 输出 `by_embedding_ref_provider` 与 `by_persisted_embedding_ref_provider`；`70237f1` 让 `study audit` 门禁这些 provider maps。这里仍不等于语义 embedding 已替换完成。
+   入口：`amara-study/study/cards/embeddings.py`、`amara-study/study/store/retrieval.py`、`amara-study/study/quality/acceptance_pack.py`、`amara-study/study/tests/study/test_kb_query.py`、`amara-study/study/tests/study/test_acceptance_pack.py`。
+   重点：`1451c82` 让 `query_cards()` 的 embedding fallback 只消费 `vec://study/local-hash/` 前缀的卡片向量，避免未来 bge-m3 / sentence-transformers 向量被 `local_text_embedding(query)` 误比对；`49bb3cc` 让 `study kb stats` 输出 `by_embedding_ref_provider` 与 `by_persisted_embedding_ref_provider`；`70237f1` 让 `study audit` 门禁这些 provider maps；`fc6b049` 让主 `study acceptance-pack` Markdown 直接渲染 provider 覆盖。这里仍不等于语义 embedding 已替换完成。
 
 2. **UE 资产截断采样修复**
    入口：`amara-study/study/parse/project_files.py`、`amara-study/study/tests/study/test_lightweight_project_parsers.py`。
@@ -43,6 +43,7 @@
 
 | Commit | 内容 |
 | --- | --- |
+| `fc6b049` | `test(study): 在验收包呈现向量来源覆盖` |
 | `70237f1` | `test(study): 门禁向量来源统计证据` |
 | `49bb3cc` | `feat(study): 统计卡片向量来源分布` |
 | `1451c82` | `fix(study): 避免混用非本地向量检索兜底` |
@@ -153,7 +154,7 @@ KB / asset / amara_local 证据：
 质量 / 验收证据：
 
 - `amara-study/study/outputs/STUDY-audit.json` / `.md`：local-first、外部 API/VLM 关闭、runtime 路径、gitignore、source dirs、blocker 完整性、sensitive evidence redaction、expected evidence；并校验 incremental pair、store refresh/store stats（含 embedding provider maps）、typed asset query compactness、Video V2 batch summary consistency 与 BVSG pack/summary cross-artifact completeness。
-- `amara-study/study/outputs/STUDY-acceptance-pack.md`：主 SG1-SG9 验收包；SG3/SG4 deferred，SG5 not yet satisfied。
+- `amara-study/study/outputs/STUDY-acceptance-pack.md`：主 SG1-SG9 验收包；SG3/SG4 deferred，SG5 not yet satisfied，并在 SG5 evidence 中渲染 embedding provider coverage，便于复核 local-hash 与后续语义 provider 迁移边界。
 - `amara-study/study/outputs/video/VIDEO-V1-acceptance-pack.md`：Phase V1 fixture/授权片段闭环验收。
 - `amara-study/study/outputs/video/VIDEO-V2-batch-acceptance-pack.md`：Phase V2 batch BVSG1-BVSG7 验收；done card 与 blocked blocker 都有证据。
 
@@ -222,7 +223,7 @@ python -m study.cli video batch-acceptance-pack --summary <process_summary.json>
 
 - `study video batch-process` 是否在所有缺证据路径都保持 blocker-only，不触发重任务。
 - `VIDEO-V2-batch-acceptance-pack.md` 的 BVSG1-BVSG7 是否覆盖 queue、summary、store card、blocker report 与 `vlm_calls=0`。
-- 主 `acceptance-pack` 是否诚实区分 SG3/SG4 deferred 与 SG5 not yet satisfied。
+- 主 `acceptance-pack` 是否诚实区分 SG3/SG4 deferred、SG5 not yet satisfied，并直接呈现 embedding provider coverage。
 - `study audit` 的 expected evidence 是否不会循环依赖自身，并能捕获 missing/empty/invalid evidence。
 - 共享 `write_ingest_blocker` 是否保持 archive per-file blocker 命名和 Houdini inspection metadata。
 - 文档中任何 “pass” 是否都有可复跑命令或 JSON/Markdown evidence 支撑。

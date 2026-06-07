@@ -19,6 +19,7 @@
 ## 2026-06-08 Opus Review Delta
 
 - Latest Study-focused commits prepared for Opus:
+  - `fc6b049 test(study): 在验收包呈现向量来源覆盖`
   - `e2096d4 fix(study): 扩展LiquiGen轻量模板推断`
   - `9e4ebd1 docs(study): 整理LiquiGen模板推断评审交接`
   - `82db31d docs(study): 同步LiquiGen模板推断评审材料`
@@ -35,6 +36,7 @@
 - `1451c82` tightens local vector fallback boundaries: `query_cards()` now only applies `local_text_embedding(query)` similarity to cards whose `embedding_ref` starts with `vec://study/local-hash/`, so future bge-m3/sentence-transformers vectors will not be accidentally compared with the placeholder hash query vector. Regression coverage: `test_query_cards_skips_non_local_hash_vectors_for_local_embedding_fallback`.
 - `49bb3cc` extends `study kb stats` / `study.store.stats.summarize_store()` with `by_embedding_ref_provider` and `by_persisted_embedding_ref_provider`, making local-hash versus future bge-m3/sentence-transformers coverage observable without ad hoc SQL.
 - `70237f1` moves those provider stats from optional observability into audit evidence gates: `store_stats_observability_payload` now requires and total-checks both provider maps.
+- `fc6b049` renders the same provider distribution in the main `study acceptance-pack` Markdown, so Opus can review local-hash versus future semantic-provider coverage directly from the handoff pack.
 - Boundary for Opus: this does not claim semantic embedding replacement is complete; it only prevents provider-mismatched fallback while the explicit `local-hash` placeholder remains in use.
 
 ## 2026-06-07 Opus Review Delta
