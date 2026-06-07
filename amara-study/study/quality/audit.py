@@ -403,9 +403,17 @@ def _expected_evidence_issue(path: Path) -> str | None:
         payload = json.loads(text)
     except json.JSONDecodeError as exc:
         return f"invalid_json: {path}: {exc.msg}"
-    if not isinstance(payload, dict):
-        return f"non_object: {path}"
+    expected_type = _expected_evidence_json_root_type(path)
+    if not isinstance(payload, expected_type):
+        expected_name = "array" if expected_type is list else "object"
+        return f"non_{expected_name}: {path}"
     return None
+
+
+def _expected_evidence_json_root_type(path: Path) -> type:
+    if path.name == "all_sources_queue.json":
+        return list
+    return dict
 
 
 def _check_typed_asset_query_payload(path: Path) -> AuditCheck:

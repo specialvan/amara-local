@@ -743,6 +743,34 @@ def test_quality_audit_default_expected_evidence_covers_acceptance_pack_inputs(t
     assert (tmp_path / "study" / "outputs" / "lightweight" / "typed_asset_details_query.json").resolve() in expected
 
 
+def test_quality_audit_allows_default_queue_evidence_array(tmp_path):
+    source = tmp_path / "source"
+    source.mkdir()
+    (tmp_path / ".gitignore").write_text(
+        "\n".join(
+            [
+                "outputs/",
+                "study/work/",
+                "study/store/*.sqlite",
+                "study/store/*.sqlite-*",
+                "study/cache/",
+                "study/frames/",
+            ]
+        ),
+        encoding="utf-8",
+    )
+    queue = tmp_path / "study" / "outputs" / "lightweight" / "all_sources_queue.json"
+    queue.parent.mkdir(parents=True)
+    queue.write_text(json.dumps([{"item_id": "zip1", "kind": "project_zip"}]), encoding="utf-8")
+    settings = StudySettings.from_project_root(tmp_path, source_dirs=[source])
+
+    report = run_quality_audit(settings, expected_evidence=[queue])
+    check = next(item for item in report.checks if item.name == "expected_evidence_present")
+
+    assert report.status == "pass"
+    assert check.status == "pass"
+
+
 def test_quality_audit_cli_writes_json_and_markdown(tmp_path, capsys):
     source = tmp_path / "source"
     source.mkdir()
@@ -931,6 +959,11 @@ def test_quality_audit_cli_writes_json_and_markdown(tmp_path, capsys):
                         "| `BVSG7` | `pass` | vlm_calls=0 |",
                     ]
                 ),
+                encoding="utf-8",
+            )
+        elif evidence_path.name == "all_sources_queue.json":
+            evidence_path.write_text(
+                json.dumps([{"item_id": "project-zip", "kind": "project_zip", "status": "pending"}]),
                 encoding="utf-8",
             )
         else:
