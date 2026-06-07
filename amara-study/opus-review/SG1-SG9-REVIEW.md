@@ -16,8 +16,8 @@
 - `78583bf feat(study): 收口SG1验收包证据加载` 已把 `all_sources_queue.json` 与 `houdini_duplicate_layout_report.json` 纳入主 `study acceptance-pack` 的 evidence health，并在 SG1 渲染 queue kind 分布、Houdini duplicate layout 的 status/evidence_level/计数/字节；缺 queue 时会进入 `evidence_issues`。
 - `dd0110f fix(study): 同步SG1队列审计期望证据` 已把 `all_sources_queue.json` 同步加入 `study audit` 默认 expected evidence，保持 audit 与 acceptance-pack 输入集合一致。
 - `a9ffbe1 fix(study): 允许队列证据使用JSON数组` 已让 `study audit` 对 `all_sources_queue.json` 允许 JSON array 根结构，同时保留其他 JSON evidence 必须为 object 的门禁。
-- 当前 Study 包级复验：`python -m pytest amara-study\study\tests\study -q` 为 `156 passed`。
-- 当前仓库级复验：`python -m pytest -q` 为 `500 passed`。
+- 当前 Study 包级复验：`python -m pytest amara-study\study\tests\study -q` 为 `157 passed`。
+- 当前仓库级复验：`python -m pytest -q` 为 `501 passed`。
 - 边界保持不变：该项只增强 Study 轻量模板候选推断，不代表 UE 执行、Niagara 资产生成、MRQ 输出、真实视频转录、OCR/VLM 或完整 SG5 多模态完成。
 
 ### 2026-06-07 复审补充
@@ -48,7 +48,7 @@
 | SG6 资产馈送 | ✅ 通过 | 小行星 74 条 + 全源合并 199 条；amara_local 可读 |
 | SG7 检索 API | ✅ 通过 | 严格匹配 + 本地 embedding 兜底；跨工程联调已验证 |
 | SG8 持续学习 | ✅ 通过 | 内容哈希增量；首次吸收/二次跳过/源卡刷新已验证 |
-| SG9 质量/IP | ✅ 通过 | Study tests 156 passed；full repo 500 passed；审计 pass；blocker 完整 |
+| SG9 质量/IP | ✅ 通过 | Study tests 157 passed；full repo 501 passed；审计 pass；blocker 完整 |
 
 **总体结论**：轻量路径（工程文件/文档/资产/检索/增量/质量）执行质量高，代码工程化程度好。重任务（转录/OCR/VLM）按用户指令正确暂缓，未伪造。Houdini 深度解析正确封锁于无 hython。
 
@@ -284,10 +284,10 @@
 
 ```
 python -m pytest amara-study\study\tests\study -q
-156 passed
+157 passed
 
 python -m pytest -q
-500 passed
+501 passed
 
 历史 expanded coverage snapshot：281 passed，覆盖率 91%
 ```
