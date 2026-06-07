@@ -70,6 +70,8 @@ def _load_evidence(root: Path) -> dict[str, Any]:
     video_outputs = study_root / "outputs" / "video"
     json_paths = {
         "all_sources_summary": lightweight / "all_sources_summary.json",
+        "all_sources_queue": lightweight / "all_sources_queue.json",
+        "houdini_duplicate_layout": lightweight / "houdini_duplicate_layout_report.json",
         "amara_local_integration": lightweight / "amara_local_integration_evidence.json",
         "amara_local_all_sources_asset_query": lightweight / "amara_local_all_sources_asset_query.json",
         "ue_payload_query": lightweight / "g_liquigen_azielarts_payload_query.json",
@@ -99,7 +101,8 @@ def _load_evidence(root: Path) -> dict[str, Any]:
     evidence: dict[str, Any] = {}
     issues: list[str] = []
     for name, path in json_paths.items():
-        payload, issue = _read_json_evidence(path, label=_evidence_label(root, path))
+        expected_type = list if name == "all_sources_queue" else dict
+        payload, issue = _read_json_evidence(path, label=_evidence_label(root, path), expected=expected_type)
         evidence[name] = payload
         if issue:
             issues.append(issue)
@@ -121,6 +124,8 @@ def _render_markdown(
     coverage_result: str,
 ) -> str:
     summary = evidence["all_sources_summary"]
+    all_sources_queue = evidence["all_sources_queue"]
+    houdini_duplicate_layout = evidence["houdini_duplicate_layout"]
     amara = evidence["amara_local_integration"]
     amara_all_sources_asset_query = evidence["amara_local_all_sources_asset_query"]
     ue_payload_query = evidence["ue_payload_query"]
@@ -277,8 +282,8 @@ def _render_markdown(
         "",
         "Evidence:",
         f"- `all_sources_summary.json`: {total_files} files; {duplicates} duplicates; {project_zips} project_zip; {pdf_count} pdf; {videos} video.",
-        "- `all_sources_queue.json`: lightweight queue excludes video/audio by default.",
-        "- `houdini_duplicate_layout_report.json`: duplicate layout evidence is relative path, extension, and size, not full heavy-media hashing.",
+        f"- `all_sources_queue.json`: {_queue_summary(all_sources_queue)}.",
+        f"- `houdini_duplicate_layout_report.json`: {_duplicate_layout_summary(houdini_duplicate_layout)}",
         "",
         "Remaining:",
         "- Full SG1 still needs a separately approved heavy-media hashing strategy.",
@@ -395,19 +400,24 @@ def _render_markdown(
     return "\n".join(lines)
 
 
-def _read_json_evidence(path: Path, *, label: str) -> tuple[dict[str, Any], str | None]:
+def _read_json_evidence(path: Path, *, label: str, expected: type = dict) -> tuple[Any, str | None]:
     if not path.exists():
-        return {}, f"missing: {label}"
+        return _empty_json_value(expected), f"missing: {label}"
     text = path.read_text(encoding="utf-8-sig")
     if not text.strip():
-        return {}, f"empty: {label}"
+        return _empty_json_value(expected), f"empty: {label}"
     try:
         payload = json.loads(text)
     except json.JSONDecodeError as exc:
-        return {}, f"invalid_json: {label}: {exc.msg}"
-    if not isinstance(payload, dict):
-        return {}, f"non_object: {label}"
+        return _empty_json_value(expected), f"invalid_json: {label}: {exc.msg}"
+    if not isinstance(payload, expected):
+        expected_name = "array" if expected is list else "object"
+        return _empty_json_value(expected), f"non_{expected_name}: {label}"
     return payload, None
+
+
+def _empty_json_value(expected: type) -> Any:
+    return [] if expected is list else {}
 
 
 def _read_text_evidence(path: Path, *, label: str) -> tuple[str, str | None]:
@@ -475,6 +485,32 @@ def _format_count_map(value: Any) -> str:
         if isinstance(key, str) and isinstance(count, int | float):
             pairs.append(f"{key}={int(count)}")
     return ", ".join(pairs) if pairs else "missing"
+
+
+def _queue_summary(payload: Any) -> str:
+    if not isinstance(payload, list):
+        return "missing"
+    by_kind: dict[str, int] = {}
+    for item in payload:
+        if not isinstance(item, dict):
+            continue
+        kind = item.get("kind")
+        if isinstance(kind, str) and kind:
+            by_kind[kind] = by_kind.get(kind, 0) + 1
+    return f"{len(payload)} lightweight item(s); kinds: {_format_count_map(by_kind)}"
+
+
+def _duplicate_layout_summary(payload: Any) -> str:
+    if not isinstance(payload, dict) or not payload:
+        return "missing."
+    return (
+        f"status={_string(payload.get('status', 'missing'))}; "
+        f"evidence={_string(payload.get('evidence_level', 'missing'))}; "
+        f"left/right/common={_number(payload, 'left_count')}/{_number(payload, 'right_count')}/"
+        f"{_number(payload, 'common_count')}; "
+        f"bytes={_number(payload, 'left_bytes')}/{_number(payload, 'right_bytes')}. "
+        "This is relative-path/ext/size evidence, not full heavy-media hashing."
+    )
 
 
 def _extract_bvsg_statuses(markdown: Any) -> dict[str, str]:

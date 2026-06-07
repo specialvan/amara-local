@@ -16,6 +16,29 @@ def test_acceptance_pack_cli_generates_sg_evidence_markdown(tmp_path, capsys):
         ),
         encoding="utf-8",
     )
+    (evidence_dir / "all_sources_queue.json").write_text(
+        json.dumps(
+            [
+                {"item_id": "zip1", "kind": "project_zip", "status": "pending"},
+                {"item_id": "asset1", "kind": "asset", "status": "pending"},
+            ]
+        ),
+        encoding="utf-8",
+    )
+    (evidence_dir / "houdini_duplicate_layout_report.json").write_text(
+        json.dumps(
+            {
+                "status": "layout_size_match",
+                "evidence_level": "relative_path_ext_size",
+                "left_count": 2,
+                "right_count": 2,
+                "common_count": 2,
+                "left_bytes": 1234,
+                "right_bytes": 1234,
+            }
+        ),
+        encoding="utf-8",
+    )
     (evidence_dir / "amara_local_integration_evidence.json").write_text(
         json.dumps(
             {
@@ -349,6 +372,11 @@ def test_acceptance_pack_cli_generates_sg_evidence_markdown(tmp_path, capsys):
     assert printed["sg_statuses"]["SG3"] == "deferred"
     assert printed["sg_statuses"]["SG5"] == "not_yet_satisfied"
     assert "3 files; 1 duplicates" in markdown
+    assert "all_sources_queue.json`: 2 lightweight item(s); kinds: asset=1, project_zip=1." in markdown
+    assert (
+        "houdini_duplicate_layout_report.json`: status=layout_size_match; evidence=relative_path_ext_size; "
+        "left/right/common=2/2/2; bytes=1234/1234."
+    ) in markdown
     assert "`python -m pytest -q`: 1 passed" in markdown
     assert "coverage command: 1 passed, total coverage 88%" in markdown
     assert "project/Water/abc" in markdown
@@ -423,7 +451,9 @@ def test_acceptance_pack_reports_missing_and_empty_evidence_without_crashing(tmp
 
     assert exit_code == 0
     assert any("empty: all_sources_summary.json" in issue for issue in printed["evidence_issues"])
+    assert any("missing: all_sources_queue.json" in issue for issue in printed["evidence_issues"])
     assert any("missing: amara_local_integration_evidence.json" in issue for issue in printed["evidence_issues"])
     assert "## Evidence Health" in markdown
     assert "- `empty`: `all_sources_summary.json`" in markdown
+    assert "- `missing`: `all_sources_queue.json`" in markdown
     assert "- `missing`: `amara_local_integration_evidence.json`" in markdown
