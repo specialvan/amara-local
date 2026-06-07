@@ -11,9 +11,9 @@
 
 建议按以下顺序审查本轮变更：
 
-1. **Embedding provider 边界与观测**
+1. **Embedding provider 边界、观测与门禁**
    入口：`amara-study/study/cards/embeddings.py`、`amara-study/study/store/retrieval.py`、`amara-study/study/tests/study/test_kb_query.py`。
-   重点：`1451c82` 让 `query_cards()` 的 embedding fallback 只消费 `vec://study/local-hash/` 前缀的卡片向量，避免未来 bge-m3 / sentence-transformers 向量被 `local_text_embedding(query)` 误比对；`49bb3cc` 让 `study kb stats` 输出 `by_embedding_ref_provider` 与 `by_persisted_embedding_ref_provider`。这不等于语义 embedding 已替换完成。
+   重点：`1451c82` 让 `query_cards()` 的 embedding fallback 只消费 `vec://study/local-hash/` 前缀的卡片向量，避免未来 bge-m3 / sentence-transformers 向量被 `local_text_embedding(query)` 误比对；`49bb3cc` 让 `study kb stats` 输出 `by_embedding_ref_provider` 与 `by_persisted_embedding_ref_provider`；`70237f1` 让 `study audit` 门禁这些 provider maps。这里仍不等于语义 embedding 已替换完成。
 
 2. **UE 资产截断采样修复**
    入口：`amara-study/study/parse/project_files.py`、`amara-study/study/tests/study/test_lightweight_project_parsers.py`。
@@ -43,6 +43,7 @@
 
 | Commit | 内容 |
 | --- | --- |
+| `70237f1` | `test(study): 门禁向量来源统计证据` |
 | `49bb3cc` | `feat(study): 统计卡片向量来源分布` |
 | `1451c82` | `fix(study): 避免混用非本地向量检索兜底` |
 | `b1f6b20` | `docs(study): 固化Opus交接提交索引` |
@@ -104,8 +105,8 @@
 
 | 范围 | 结果 |
 | --- | --- |
-| Full repo default pytest | `499 passed` |
-| `amara-study/study/tests/study` | `155 passed` |
+| Full repo default pytest | `500 passed` |
+| `amara-study/study/tests/study` | `156 passed` |
 | Expanded coverage scope | historical snapshot: `281 passed`, total coverage `91%` |
 | Video focused + subtitle reuse | `26 passed` |
 | `study audit` | `pass` |
@@ -122,7 +123,7 @@ python -m pytest amara-study\study\tests\study -q
 $files = @(Get-ChildItem amara-study\study\tests\study -Filter test_video_*.py | ForEach-Object { $_.FullName }); $files += (Resolve-Path amara-study\study\tests\study\test_subtitle_reuse.py).Path; python -m pytest @files -q
 coverage erase; coverage run --source=study,amara_local --omit="amara-study/study/tests/*,amara-local/src/amara_local/tests/*,tests/*" -m pytest tests amara-study\study\tests amara-local\src\amara_local\tests -q; coverage report -m
 python -m study.cli audit --project-root . --output amara-study\study\outputs\STUDY-audit.json --markdown-output amara-study\study\outputs\STUDY-audit.md --json
-python -m study.cli acceptance-pack --project-root . --output amara-study\study\outputs\STUDY-acceptance-pack.md --pytest-result "155 passed" --coverage-result "full repo pytest: 499 passed; study package pytest: 155 passed" --json
+python -m study.cli acceptance-pack --project-root . --output amara-study\study\outputs\STUDY-acceptance-pack.md --pytest-result "156 passed" --coverage-result "full repo pytest: 500 passed; study package pytest: 156 passed" --json
 ```
 
 ---
@@ -145,13 +146,13 @@ KB / asset / amara_local 证据：
 - `amara-study/study/outputs/lightweight/g_liquigen_azielarts_payload_query.json`：UE 工程卡 payload 查询，敏感值 redacted。
 - `amara-study/study/outputs/lightweight/redefinefx_template_query_water_attack.json`：LiquiGen 水攻击卡映射 `niagara.water_attack`。
 - `amara-study/study/outputs/lightweight/ark_pdf_template_query_vat_houdini.json`：Ark 文本层 PDF 命中 Houdini VAT 模板候选。
-- `study kb stats --store-db <study.sqlite> --output <stats.json> --json`：无需 ad hoc SQL，直接查看并写出 store 卡片分布、typed `asset_details` source/type 覆盖、embedding ref/provider 覆盖与 feedback 聚合；真实证据 `amara-study/study/outputs/lightweight/store_stats_summary.json` 当前为 `asset_details_total=201`、`by_asset_detail_source={content: 200, config: 1}`、`by_embedding_ref_provider={local-hash: 12}`，并记录 asset/audio/blueprint/map/material/material_function/material_instance/pcg_graph/static_mesh/texture inferred type 分布；新字段 `by_embedding_ref_provider` / `by_persisted_embedding_ref_provider` 用于观察 local-hash 与后续语义 provider 迁移覆盖；测试覆盖位于 `study/tests/study/test_kb_query.py`。
+- `study kb stats --store-db <study.sqlite> --output <stats.json> --json`：无需 ad hoc SQL，直接查看并写出 store 卡片分布、typed `asset_details` source/type 覆盖、embedding ref/provider 覆盖与 feedback 聚合；真实证据 `amara-study/study/outputs/lightweight/store_stats_summary.json` 当前为 `asset_details_total=201`、`by_asset_detail_source={content: 200, config: 1}`、`by_embedding_ref_provider={local-hash: 12}`，并记录 asset/audio/blueprint/map/material/material_function/material_instance/pcg_graph/static_mesh/texture inferred type 分布；新字段 `by_embedding_ref_provider` / `by_persisted_embedding_ref_provider` 用于观察 local-hash 与后续语义 provider 迁移覆盖，且 `study audit` 的 `store_stats_observability_payload` 会要求这些字段存在并与 embedding totals 对齐；测试覆盖位于 `study/tests/study/test_kb_query.py` 和 `study/tests/study/test_quality_audit.py`。
 - `study kb query --output --asset-details-limit <N> --payload-field asset_details --asset-detail-source <source> --asset-detail-type <type>`：生成紧凑 typed asset payload 证据；真实 `typed_asset_details_query.json` 为 `config entries` 命中 `project/AzielArts_Material/be4b24c519e3`，返回 Config `EditorStartupMap` 的 1/1 filtered-from-201 map reference，且 `asset_details_truncated=false`。
 - `study kb query --include-payload`：工程卡 payload 现在返回 searchable `asset_details`，把 Content、Config、源码 `/Game/...` 引用的 `reference`、`source`、`inferred_type` 和上下文 file/section/key 暴露给 amara_local 等只读消费者，同时保留原 `assets` 字符串列表兼容性。
 
 质量 / 验收证据：
 
-- `amara-study/study/outputs/STUDY-audit.json` / `.md`：local-first、外部 API/VLM 关闭、runtime 路径、gitignore、source dirs、blocker 完整性、sensitive evidence redaction、expected evidence；并校验 incremental pair、store refresh/store stats、typed asset query compactness、Video V2 batch summary consistency 与 BVSG pack/summary cross-artifact completeness。
+- `amara-study/study/outputs/STUDY-audit.json` / `.md`：local-first、外部 API/VLM 关闭、runtime 路径、gitignore、source dirs、blocker 完整性、sensitive evidence redaction、expected evidence；并校验 incremental pair、store refresh/store stats（含 embedding provider maps）、typed asset query compactness、Video V2 batch summary consistency 与 BVSG pack/summary cross-artifact completeness。
 - `amara-study/study/outputs/STUDY-acceptance-pack.md`：主 SG1-SG9 验收包；SG3/SG4 deferred，SG5 not yet satisfied。
 - `amara-study/study/outputs/video/VIDEO-V1-acceptance-pack.md`：Phase V1 fixture/授权片段闭环验收。
 - `amara-study/study/outputs/video/VIDEO-V2-batch-acceptance-pack.md`：Phase V2 batch BVSG1-BVSG7 验收；done card 与 blocked blocker 都有证据。

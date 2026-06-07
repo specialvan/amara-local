@@ -12,8 +12,8 @@
 
 - `e2096d4 fix(study): 扩展LiquiGen轻量模板推断` 已关闭下文 SG5 中指出的 LiquiGen 关键词推断硬编码低风险项：工程卡推断已集中到规则表，并新增 `fountain` / `pipe|pipeline` 到 `fx.water_fountain` / `fx.pipe_flow` 与 `niagara.water_fountain` / `niagara.pipe_flow` 的轻量候选映射。
 - `a88b77e fix(study): 保留UE资产截断样本稀有类型` 已关闭下文 SG2 中指出的 `ue_assets_limit=200` 排序前缀截断风险：payload 上限仍保持 200，但截断样本会保留每个全量 inferred asset type 的代表项，避免尾部 Niagara system / map 等关键类型完全消失。
-- 当前 Study 包级复验：`python -m pytest amara-study\study\tests\study -q` 为 `155 passed`。
-- 当前仓库级复验：`python -m pytest -q` 为 `499 passed`。
+- 当前 Study 包级复验：`python -m pytest amara-study\study\tests\study -q` 为 `156 passed`。
+- 当前仓库级复验：`python -m pytest -q` 为 `500 passed`。
 - 边界保持不变：该项只增强 Study 轻量模板候选推断，不代表 UE 执行、Niagara 资产生成、MRQ 输出、真实视频转录、OCR/VLM 或完整 SG5 多模态完成。
 
 ### 2026-06-07 复审补充
@@ -44,7 +44,7 @@
 | SG6 资产馈送 | ✅ 通过 | 小行星 74 条 + 全源合并 199 条；amara_local 可读 |
 | SG7 检索 API | ✅ 通过 | 严格匹配 + 本地 embedding 兜底；跨工程联调已验证 |
 | SG8 持续学习 | ✅ 通过 | 内容哈希增量；首次吸收/二次跳过/源卡刷新已验证 |
-| SG9 质量/IP | ✅ 通过 | Study tests 155 passed；full repo 499 passed；审计 pass；blocker 完整 |
+| SG9 质量/IP | ✅ 通过 | Study tests 156 passed；full repo 500 passed；审计 pass；blocker 完整 |
 
 **总体结论**：轻量路径（工程文件/文档/资产/检索/增量/质量）执行质量高，代码工程化程度好。重任务（转录/OCR/VLM）按用户指令正确暂缓，未伪造。Houdini 深度解析正确封锁于无 hython。
 
@@ -139,7 +139,7 @@
 | 文档卡文本推断 + 模板候选 | ✅ 可用 |
 | 本地 local-hash embedding | ✅ 占位可用；fallback 仅限 `vec://study/local-hash/` |
 | card_embeddings 表写入 | ✅ |
-| embedding provider stats | ✅ `study kb stats` 可见 |
+| embedding provider stats | ✅ `study kb stats` 可见，`study audit` 门禁 |
 | narration + OCR + VLM 时间对齐卡 | ❌ 未实现（暂缓） |
 
 ### 轻量路径评审
@@ -155,6 +155,7 @@
 - `local_embedding_ref` 用 `vec://study/local-hash/{card_id}` 前缀明确标记为本地占位。
 - `query_cards()` 的 embedding fallback 只会对 `vec://study/local-hash/` 前缀卡片使用 `local_text_embedding(query)`，避免未来 bge-m3 / sentence-transformers 等非 hash 向量被错用同一查询向量比较。
 - `study.store.stats.summarize_store()` 输出 `by_embedding_ref_provider` 与 `by_persisted_embedding_ref_provider`，可直接观察 local-hash / bge-m3 / sentence-transformers 等 ref 覆盖，不需要 Opus/Codex 写 ad hoc SQL；当前真实 `store_stats_summary.json` 为 `by_embedding_ref_provider={local-hash: 12}`。
+- `store_stats_observability_payload` 审计会要求 provider maps 是 count map，并分别汇总到 `embedding_refs_total` 与 `persisted_embeddings_total`。
 - `cosine_similarity` 实现正确。
 - **设计诚实**：前缀 `local-hash` 明确告知消费者这不是语义 embedding。
 
@@ -175,6 +176,8 @@
 4. **已关闭：embedding fallback 未区分 provider 的未来兼容风险**：`1451c82` 已新增 `is_local_hash_embedding_ref()` 并在 `_embedding_fallback_results()` 过滤非 `vec://study/local-hash/` 卡片；回归测试 `test_query_cards_skips_non_local_hash_vectors_for_local_embedding_fallback` 覆盖非 local-hash ref 即使存在同维度持久化向量，也不会被本地 hash fallback 命中。
 
 5. **已补齐：embedding provider 覆盖观测**：`49bb3cc` 已让 store stats 同时报告全部 `embedding_ref` provider 与已持久化向量对应的 ref provider；回归测试覆盖 `vec://study/local-hash/...` 与 `vec://study/bge-m3/...` 混合 store。
+
+6. **已补齐：embedding provider evidence 门禁**：`70237f1` 已让 `study audit` 在 `store_stats_observability_payload` 中要求 `by_embedding_ref_provider` 与 `by_persisted_embedding_ref_provider` 存在且 totals 一致；回归测试覆盖缺 provider maps 时 audit 失败。
 
 **判决：🟡 未满足完整 SG5。** 轻量工程/文档卡可用（tags + templates + embedding），但缺少 narration+OCR+VLM 时间对齐的多模态卡。验收包正确标记为 `not_yet_satisfied`。
 
@@ -273,10 +276,10 @@
 
 ```
 python -m pytest amara-study\study\tests\study -q
-155 passed
+156 passed
 
 python -m pytest -q
-499 passed
+500 passed
 
 历史 expanded coverage snapshot：281 passed，覆盖率 91%
 ```
@@ -420,13 +423,13 @@ cli.py (536行, 命令路由)
 ### P1 (下一个迭代应修)
 1. 已提取共享 blocker writer 到 `ingest/blockers.py`，消除 `lightweight_pipeline.py` 与 `incremental.py` 的重复；后续继续关注真实 hython/headless UE 能力补齐。
 2. 已补齐：`.hip` 文件 best-effort 支持 whole-file gzip 与 embedded gzip member 文本解析，提升无 hython 时的信息提取质量。
-3. 替换 `local-hash` embedding 为 bge-m3 或 sentence-transformers（当 GPU/向量库就绪时）；当前已先收窄 local fallback，只允许 `vec://study/local-hash/` 向量参与本地 hash 相似度，并通过 `study kb stats` provider 分布观察迁移覆盖。
+3. 替换 `local-hash` embedding 为 bge-m3 或 sentence-transformers（当 GPU/向量库就绪时）；当前已先收窄 local fallback，只允许 `vec://study/local-hash/` 向量参与本地 hash 相似度，并通过 `study kb stats` provider 分布与 `study audit` 门禁观察迁移覆盖。
 
 ### P2 (建议)
 1. 拆分 `cli.py` 为 `cli/` 包，按功能域分子模块。
 2. 已补齐：`_is_generated_engine_artifact` 增加 `Binaries`/`Build`/`.vs` 过滤，并有轻量文档抽取回归测试覆盖。
 3. 已补齐：文档卡 `executable_confidence` 对含参数表的 PDF text-layer 可升为 `"mid"`；普通轻量文档仍保持 `"low"`。
-4. 已补齐：`study kb stats` 子命令输出/写出卡类型、数量、置信度、review、tool/template、typed `asset_details` source/type、embedding ref/provider 覆盖与反馈聚合分布。
+4. 已补齐：`study kb stats` 子命令输出/写出卡类型、数量、置信度、review、tool/template、typed `asset_details` source/type、embedding ref/provider 覆盖与反馈聚合分布；provider maps 已纳入 `study audit` 一致性门禁。
 5. 已补齐：UE Config `.ini` 与源码文本中的 `/Game/...` asset references、`config_asset_type_summary`、`source_asset_type_summary` 会进入 parser metadata；工程卡 `assets`、searchable `asset_details` 与 tag/template 推断会消费这些轻量证据，作为 headless UE asset registry 不可用时的替代路径。
 
 ---

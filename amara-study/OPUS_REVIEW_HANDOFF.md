@@ -27,12 +27,14 @@
   - `b1f6b20 docs(study): 固化Opus交接提交索引`
   - `1451c82 fix(study): 避免混用非本地向量检索兜底`
   - `49bb3cc feat(study): 统计卡片向量来源分布`
+  - `70237f1 test(study): 门禁向量来源统计证据`
 - `e2096d4` centralizes LiquiGen project-card inference into rule tables and adds lightweight template candidates for fountain and pipe/pipeline signals.
 - New regression coverage: `test_build_project_card_infers_liquigen_fountain_and_pipe_templates` verifies a local `44_Fountain_Pipeline.liquigen` sample maps to `fx.water_fountain` / `fx.pipe_flow` and `niagara.water_fountain` / `niagara.pipe_flow`.
 - Boundary for Opus: this is still Study lightweight template-candidate inference. It does not claim UE execution, Niagara asset generation, MRQ output, video transcription, OCR/VLM, or SG5 multimodal completion.
 - `a88b77e` keeps the `ue_assets_limit=200` payload cap, but changes truncated `.uproject` Content sampling to `sorted_prefix_with_type_representatives`, so a large sorted prefix cannot completely hide rare inferred asset types such as tail-position Niagara systems or maps.
 - `1451c82` tightens local vector fallback boundaries: `query_cards()` now only applies `local_text_embedding(query)` similarity to cards whose `embedding_ref` starts with `vec://study/local-hash/`, so future bge-m3/sentence-transformers vectors will not be accidentally compared with the placeholder hash query vector. Regression coverage: `test_query_cards_skips_non_local_hash_vectors_for_local_embedding_fallback`.
 - `49bb3cc` extends `study kb stats` / `study.store.stats.summarize_store()` with `by_embedding_ref_provider` and `by_persisted_embedding_ref_provider`, making local-hash versus future bge-m3/sentence-transformers coverage observable without ad hoc SQL.
+- `70237f1` moves those provider stats from optional observability into audit evidence gates: `store_stats_observability_payload` now requires and total-checks both provider maps.
 - Boundary for Opus: this does not claim semantic embedding replacement is complete; it only prevents provider-mismatched fallback while the explicit `local-hash` placeholder remains in use.
 
 ## 2026-06-07 Opus Review Delta
@@ -56,7 +58,7 @@
 - `24e68a7` changes static mesh catalog `visual_refs` from a global first non-swatch image to per-asset preview ranking by same directory, name/token relevance, generic preview hints, and directory distance.
 - `4638e44` narrows retrieval text compaction to ASCII alphanumeric fragments, keeping English PDF token recovery such as `V A T` while avoiding false CJK matches across plain spaces.
 - `8b982a0` narrows `local-hash` embedding input from whole-card JSON serialization to bounded semantic fields, keeping title/source/tools/tags/templates/channel notes/project scalars plus capped assets and asset_details while avoiding large low-signal asset tails.
-- Latest audit evidence includes `incremental_summary_pair_consistent`, which validates first-run plus no-op rerun evidence, `store_refresh_summary_consistent`, which validates derived-card refresh counters, `store_stats_observability_payload`, which validates store stats count maps and embedding/card totals, `typed_asset_query_payload_compact`, which fails if the compact typed asset query regresses into heavyweight `project_graph`/`assets` payload dumps, `video_v2_batch_summary_consistent`, which validates Video Phase V2 done/blocked/cost/vlm_calls consistency, plus `video_v2_batch_acceptance_pack_complete`, which validates BVSG1-BVSG7, `vlm_calls=0`, and BVSG evidence values matching the Video Phase V2 summary. These now surface in SG8/SG9 and Video Phase V2 acceptance evidence.
+- Latest audit evidence includes `incremental_summary_pair_consistent`, which validates first-run plus no-op rerun evidence, `store_refresh_summary_consistent`, which validates derived-card refresh counters, `store_stats_observability_payload`, which validates store stats count maps, embedding/card totals, and embedding provider maps, `typed_asset_query_payload_compact`, which fails if the compact typed asset query regresses into heavyweight `project_graph`/`assets` payload dumps, `video_v2_batch_summary_consistent`, which validates Video Phase V2 done/blocked/cost/vlm_calls consistency, plus `video_v2_batch_acceptance_pack_complete`, which validates BVSG1-BVSG7, `vlm_calls=0`, and BVSG evidence values matching the Video Phase V2 summary. These now surface in SG8/SG9 and Video Phase V2 acceptance evidence.
 - UE lightweight `.uproject` parsing now extracts redacted Config `.ini` and source-code `/Game/...` asset references, adds per-reference type metadata (`config_asset_references[].inferred_type` and source `asset_reference_details[]`), summarizes inferred types in `config_asset_type_summary` / `source_asset_type_summary`, and project cards include those references in `assets` plus searchable `asset_details` while using their types for read-only tag/template inference.
 - `amara-study` remains a producer package. `amara-local` may read generated store/catalog outputs, but Study does not execute UE edits.
 
@@ -67,17 +69,17 @@ Commands below assume the repository root (`D:\workspace\ue5-niagara`) as cwd. F
 ```bash
 python -m pytest amara-study/study/tests/study -q
 python -m study.cli audit --project-root . --json
-python -m study.cli acceptance-pack --project-root . --output amara-study\study\outputs\STUDY-acceptance-pack.md --pytest-result "155 passed" --coverage-result "full repo pytest: 499 passed; study package pytest: 155 passed" --json
+python -m study.cli acceptance-pack --project-root . --output amara-study\study\outputs\STUDY-acceptance-pack.md --pytest-result "156 passed" --coverage-result "full repo pytest: 500 passed; study package pytest: 156 passed" --json
 ```
 
 Current evidence snapshot:
 
 ```text
 python -m pytest amara-study\study\tests\study -q
-155 passed
+156 passed
 
 python -m pytest -q
-499 passed
+500 passed
 
 python -m study.cli audit --project-root . --json
 status=pass
