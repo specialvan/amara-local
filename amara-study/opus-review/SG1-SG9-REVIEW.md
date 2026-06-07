@@ -12,8 +12,9 @@
 
 - `3e9ad6c fix(study): 拆分 Houdini 可用性与轻量置信度` 已关闭下文 SG2 中指出的 Houdini metadata 语义风险：当前 parser 与 acceptance-pack summary 显式区分 `hython_status`、`trusted_node_graph_available`、`trusted_node_graph_blocker` 与 `best_effort_confidence`。
 - `728273a fix(study): 限制反馈失败检索降权下限` 已关闭下文 SG7 中指出的 `_feedback_score` 负分无下限低风险项：失败反馈仍降权，但最低反馈分数限制为 `-5.0`。
-- 当前 Study 包级复验：`python -m pytest amara-study\study\tests\study -q` 为 `148 passed`。
-- 当前仓库级复验：`python -m pytest -q` 为 `492 passed`。
+- `24e68a7 fix(study): 按资产匹配目录预览图` 已关闭下文 SG6 中指出的 `_preview_refs` 全局首图低风险项：static mesh 现在按同目录、同名/token、preview hint 与目录距离独立选择预览图。
+- 当前 Study 包级复验：`python -m pytest amara-study\study\tests\study -q` 为 `149 passed`。
+- 当前仓库级复验：`python -m pytest -q` 为 `493 passed`。
 - 当前审计/验收包复验：`study audit` 为 `status=pass`，`study acceptance-pack` 为 `evidence_issues=[]`。
 - P1 Houdini best-effort gzip 项已补齐：`.hip/.hiplc/.hda` 无 hython 时可抽取 whole-file gzip 与 embedded gzip member 文本信号，但仍保持 `status=blocked`、`inspection_confidence=low`。
 - P2 store 观测项已补齐：新增 `study kb stats --output` / `study.store.stats.summarize_store()`，可输出并写出卡片来源、置信度、review、tool/template、typed `asset_details` source/type、embedding 覆盖与 feedback 聚合；`study kb query --output --asset-details-limit --payload-field --asset-detail-source --asset-detail-type` 可生成紧凑/过滤 typed asset payload 证据；真实 `store_stats_summary.json` 当前记录 `asset_details_total=201`，`typed_asset_details_query.json` 记录 Config `EditorStartupMap` 的 1/1 filtered-from-201 map reference。
@@ -35,7 +36,7 @@
 | SG6 资产馈送 | ✅ 通过 | 小行星 74 条 + 全源合并 199 条；amara_local 可读 |
 | SG7 检索 API | ✅ 通过 | 严格匹配 + 本地 embedding 兜底；跨工程联调已验证 |
 | SG8 持续学习 | ✅ 通过 | 内容哈希增量；首次吸收/二次跳过/源卡刷新已验证 |
-| SG9 质量/IP | ✅ 通过 | Study tests 148 passed；full repo 492 passed；审计 pass；blocker 完整 |
+| SG9 质量/IP | ✅ 通过 | Study tests 149 passed；full repo 493 passed；审计 pass；blocker 完整 |
 
 **总体结论**：轻量路径（工程文件/文档/资产/检索/增量/质量）执行质量高，代码工程化程度好。重任务（转录/OCR/VLM）按用户指令正确暂缓，未伪造。Houdini 深度解析正确封锁于无 hython。
 
@@ -184,7 +185,7 @@
 
 ### 发现的问题
 
-1. **`_preview_refs` 取第一个非 swatch 图片** (catalog_feed.py:114-119)：`previews[0]` 可能不是最相关的预览图。**低风险**——后续可人工调整。
+1. **已关闭：`_preview_refs` 取第一个非 swatch 图片** (catalog_feed.py:115-167)：`24e68a7` 已将 static mesh `visual_refs` 改为每个资产独立排序选择，优先同目录、同名/token、通用 preview hint 与更近目录；回归测试覆盖双 mesh/双 preview 不再共享不相关预览图。
 
 **判决：✅ 通过。** 小行星资产编目完成，amara_local 可读。合并去重逻辑正确，测试覆盖充分。
 
@@ -257,10 +258,10 @@
 
 ```
 python -m pytest amara-study\study\tests\study -q
-148 passed
+149 passed
 
 python -m pytest -q
-492 passed
+493 passed
 
 历史 expanded coverage snapshot：281 passed，覆盖率 91%
 ```

@@ -81,8 +81,8 @@
 
 | 范围 | 结果 |
 | --- | --- |
-| Full repo default pytest | `492 passed` |
-| `amara-study/study/tests/study` | `148 passed` |
+| Full repo default pytest | `493 passed` |
+| `amara-study/study/tests/study` | `149 passed` |
 | Expanded coverage scope | historical snapshot: `281 passed`, total coverage `91%` |
 | Video focused + subtitle reuse | `26 passed` |
 | `study audit` | `pass` |
@@ -99,7 +99,7 @@ python -m pytest amara-study\study\tests\study -q
 $files = @(Get-ChildItem amara-study\study\tests\study -Filter test_video_*.py | ForEach-Object { $_.FullName }); $files += (Resolve-Path amara-study\study\tests\study\test_subtitle_reuse.py).Path; python -m pytest @files -q
 coverage erase; coverage run --source=study,amara_local --omit="amara-study/study/tests/*,amara-local/src/amara_local/tests/*,tests/*" -m pytest tests amara-study\study\tests amara-local\src\amara_local\tests -q; coverage report -m
 python -m study.cli audit --project-root . --output amara-study\study\outputs\STUDY-audit.json --markdown-output amara-study\study\outputs\STUDY-audit.md --json
-python -m study.cli acceptance-pack --project-root . --output amara-study\study\outputs\STUDY-acceptance-pack.md --pytest-result "148 passed" --coverage-result "full repo pytest: 492 passed; study package pytest: 148 passed" --json
+python -m study.cli acceptance-pack --project-root . --output amara-study\study\outputs\STUDY-acceptance-pack.md --pytest-result "149 passed" --coverage-result "full repo pytest: 493 passed; study package pytest: 149 passed" --json
 ```
 
 ---
