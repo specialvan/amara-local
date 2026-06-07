@@ -13,8 +13,9 @@
 - `3e9ad6c fix(study): 拆分 Houdini 可用性与轻量置信度` 已关闭下文 SG2 中指出的 Houdini metadata 语义风险：当前 parser 与 acceptance-pack summary 显式区分 `hython_status`、`trusted_node_graph_available`、`trusted_node_graph_blocker` 与 `best_effort_confidence`。
 - `728273a fix(study): 限制反馈失败检索降权下限` 已关闭下文 SG7 中指出的 `_feedback_score` 负分无下限低风险项：失败反馈仍降权，但最低反馈分数限制为 `-5.0`。
 - `24e68a7 fix(study): 按资产匹配目录预览图` 已关闭下文 SG6 中指出的 `_preview_refs` 全局首图低风险项：static mesh 现在按同目录、同名/token、preview hint 与目录距离独立选择预览图。
-- 当前 Study 包级复验：`python -m pytest amara-study\study\tests\study -q` 为 `149 passed`。
-- 当前仓库级复验：`python -m pytest -q` 为 `493 passed`。
+- `4638e44 fix(study): 限制检索断字压缩范围` 已关闭下文 SG7 中指出的 `_searchable_text` Unicode compact 低风险项：断字压缩仅跨 ASCII 字母数字，保留英文 PDF 断字兼容，不再跨 CJK 普通空格拼接。
+- 当前 Study 包级复验：`python -m pytest amara-study\study\tests\study -q` 为 `150 passed`。
+- 当前仓库级复验：`python -m pytest -q` 为 `494 passed`。
 - 当前审计/验收包复验：`study audit` 为 `status=pass`，`study acceptance-pack` 为 `evidence_issues=[]`。
 - P1 Houdini best-effort gzip 项已补齐：`.hip/.hiplc/.hda` 无 hython 时可抽取 whole-file gzip 与 embedded gzip member 文本信号，但仍保持 `status=blocked`、`inspection_confidence=low`。
 - P2 store 观测项已补齐：新增 `study kb stats --output` / `study.store.stats.summarize_store()`，可输出并写出卡片来源、置信度、review、tool/template、typed `asset_details` source/type、embedding 覆盖与 feedback 聚合；`study kb query --output --asset-details-limit --payload-field --asset-detail-source --asset-detail-type` 可生成紧凑/过滤 typed asset payload 证据；真实 `store_stats_summary.json` 当前记录 `asset_details_total=201`，`typed_asset_details_query.json` 记录 Config `EditorStartupMap` 的 1/1 filtered-from-201 map reference。
@@ -36,7 +37,7 @@
 | SG6 资产馈送 | ✅ 通过 | 小行星 74 条 + 全源合并 199 条；amara_local 可读 |
 | SG7 检索 API | ✅ 通过 | 严格匹配 + 本地 embedding 兜底；跨工程联调已验证 |
 | SG8 持续学习 | ✅ 通过 | 内容哈希增量；首次吸收/二次跳过/源卡刷新已验证 |
-| SG9 质量/IP | ✅ 通过 | Study tests 149 passed；full repo 493 passed；审计 pass；blocker 完整 |
+| SG9 质量/IP | ✅ 通过 | Study tests 150 passed；full repo 494 passed；审计 pass；blocker 完整 |
 
 **总体结论**：轻量路径（工程文件/文档/资产/检索/增量/质量）执行质量高，代码工程化程度好。重任务（转录/OCR/VLM）按用户指令正确暂缓，未伪造。Houdini 深度解析正确封锁于无 hython。
 
@@ -207,7 +208,7 @@
 - `query_cards` 采用两级策略：
   1. **严格匹配**：所有 token 必须在 `_searchable_card_values` 中出现
   2. **局部+embedding 兜底**：严格匹配为空时，对至少有部分 match 的卡做 `cosine_similarity` 加权
-- `_searchable_text` 对 PDF 断行做了 compact 处理（移除单词间空格），使 `VAT Houdini` 可匹配 `V\nA\nT Houdini`——**巧妙的 PDF 兼容方案**。
+- `_searchable_text` 对 ASCII PDF 断行做了 compact 处理（移除英文/数字片段间空格），使 `VAT Houdini` 可匹配 `V\nA\nT Houdini`；`4638e44` 将 compact 限制到 ASCII 字母数字，避免 CJK 普通空格被拼成连续 query 命中。
 - 字段权重设计合理：title(4.0) > technique_tags(3.0) > maps_to_templates(2.5) > tools(2.0) > project_graph(1.5) = assets(1.5) > narration(1.0) > source(0.5)
 - `feedback_score` 引入反馈加权（uses×0.5 + passes×3.0 - failures×2.0），失败反馈仍降权，但负向反馈分数下限限制为 `-5.0`，避免大量失败反馈产生极端负分——**复利闭环**。
 
@@ -220,7 +221,7 @@
 
 1. **已关闭：`_feedback_score` 负分无下限** (retrieval.py:223-227)：失败反馈仍按 `failures * 2.0` 降权，但负向反馈分数下限限制为 `-5.0`；回归测试覆盖 50 次失败反馈仍保留 query 匹配卡且不会产生极端负分。
 
-2. **`_searchable_text` 对 Unicode 非空格断字的 compact 处理可能过度** (retrieval.py:133-136)：中文字符间通常无空格，compact 正则 `(?<=\w)\s+(?=\w)` 对中文无效（中文不是 `\w`）。但对 PDF 英文断行有效。**低风险**。
+2. **已关闭：`_searchable_text` 对 Unicode 非空格断字的 compact 处理可能过度** (retrieval.py:201-204)：`4638e44` 已将 compact 正则收窄为 ASCII 字母数字之间的空白压缩；回归测试覆盖 `VAT Houdini` 英文 PDF 断字仍可命中，同时 `水 攻` 不再被普通空格拼成 `水攻` query 命中。
 
 **判决：✅ 通过。** amara_local 可检索到 Study store 的技法卡；payload 检索返回完整内容；embedding 兜底确保容错。跨工程联调验证完成。
 
@@ -258,10 +259,10 @@
 
 ```
 python -m pytest amara-study\study\tests\study -q
-149 passed
+150 passed
 
 python -m pytest -q
-493 passed
+494 passed
 
 历史 expanded coverage snapshot：281 passed，覆盖率 91%
 ```
