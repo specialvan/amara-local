@@ -19,6 +19,7 @@
 - `749dda7 test(study): 门禁轻量队列排除重媒体` 已新增 `all_sources_queue_lightweight_scope` 审计项，若默认轻量队列出现 `video`/`audio` 重媒体项会 fail，防止误触发真实视频/音频处理入口。
 - `7b9c70c test(study): 门禁轻量队列结构完整性` 已新增 `all_sources_queue_integrity` 审计项，若默认轻量队列条目缺 `item_id`/`kind`/`content_hash`、`item_id` 重复或 kind 不在轻量白名单内会 fail。
 - `43db83e test(study): 在验收包呈现队列审计细节` 已把上述两个 queue audit detail 渲染到主 `STUDY-acceptance-pack.md` 的 SG1 与 SG9，Opus 不需要另开 audit JSON 即可复核队列边界。
+- `8be8588 test(study): 在验收包呈现期望证据门禁` 已把 `expected_evidence_present` 渲染到主 `STUDY-acceptance-pack.md` 的 SG9，Opus 可直接看到 25 个 expected evidence artifact 均存在且类型有效。
 - 当前 Study 包级复验：`python -m pytest amara-study\study\tests\study -q` 为 `159 passed`。
 - 当前仓库级复验：`python -m pytest -q` 为 `503 passed`。
 - 边界保持不变：该项只增强 Study 轻量模板候选推断，不代表 UE 执行、Niagara 资产生成、MRQ 输出、真实视频转录、OCR/VLM 或完整 SG5 多模态完成。
@@ -66,7 +67,7 @@
 | `all_sources_summary.json` | 1109 文件，17 重复，按 kind 分类 | ✅ 存在且有效 |
 | `all_sources_queue.json` | 117 轻量项入队，视频/音频不入队 | ✅ 符合轻量优先策略 |
 | `houdini_duplicate_layout_report.json` | 444/444 文件 relative_path+ext+size 一致，总字节相同 | ✅ 重复识别正确 |
-| `STUDY-acceptance-pack.md` / `STUDY-audit.json` | SG1 渲染 queue kind 分布、queue scope/integrity audit detail 与 duplicate-layout status/evidence/counts/bytes；缺 queue 会报 `evidence_issues`；audit 允许 queue JSON array、普通 JSON 仍需 object，并门禁 queue 不含 video/audio、条目结构完整且 item_id 唯一 | ✅ 主验收包与审计自检闭环 |
+| `STUDY-acceptance-pack.md` / `STUDY-audit.json` | SG1 渲染 queue kind 分布、queue scope/integrity audit detail 与 duplicate-layout status/evidence/counts/bytes；SG9 直接渲染 expected evidence health；缺 queue 会报 `evidence_issues`；audit 允许 queue JSON array、普通 JSON 仍需 object，并门禁 queue 不含 video/audio、条目结构完整且 item_id 唯一 | ✅ 主验收包与审计自检闭环 |
 
 ### 评审意见
 
