@@ -2,7 +2,7 @@
 
 > Opus / Codex 接手入口。本文按“评审先读什么、当前事实、证据在哪里、哪些事不能碰、下一步怎么推进”组织。除非要深挖实现细节，先读本文即可。
 
-最后更新：2026-06-07
+最后更新：2026-06-08
 当前原则：工程/文档/资产轻量路径优先；真实视频转录、OCR、VLM 重任务仍需用户显式授权。
 
 ---
@@ -11,19 +11,23 @@
 
 建议按以下顺序审查本轮变更：
 
-1. **Video Phase V2 批次治理**
+1. **LiquiGen 轻量模板候选补充**
+   入口：`amara-study/study/cards/lightweight.py`、`amara-study/study/tests/study/test_lightweight_learning_cards.py`。
+   重点：`e2096d4` 只把 LiquiGen 工程卡的字符串信号规则表化，并新增 `fountain` / `pipe|pipeline` 到 `fx.water_fountain` / `fx.pipe_flow` 与 `niagara.water_fountain` / `niagara.pipe_flow` 的候选映射；不要把它读成 UE 执行、Niagara 资产生成、MRQ 输出或 SG5 多模态完成。
+
+2. **Video Phase V2 批次治理**
    入口：`amara-study/study/video/batch.py`、`amara-study/study/cli.py`、`amara-study/study/quality/video_batch_acceptance.py`、`amara-study/study/codex-review/PHASE-V2-VIDEO-BATCH-GOVERNANCE.md`。
    重点：只消费显式 pending queue；每轮 `--max-jobs` 有界；只处理本地 transcript + OCR JSON 证据；缺证据 job 写 blocker，不启动 Whisper/OCR/VLM。
 
-2. **主验收包与审计证据收口**
+3. **主验收包与审计证据收口**
    入口：`amara-study/study/quality/acceptance_pack.py`、`amara-study/study/quality/audit.py`、`amara-study/study/outputs/STUDY-acceptance-pack.md`、`amara-study/study/outputs/STUDY-audit.md`。
    重点：SG1-SG9 不伪装全绿；Moon/Ark 分源 archive summary、Video Phase V2 batch pack、SG1 duplicate-layout 证据都纳入 expected evidence。
 
-3. **blocker 写入器去重**
+4. **blocker 写入器去重**
    入口：`amara-study/study/ingest/blockers.py`、`amara-study/study/ingest/lightweight_pipeline.py`、`amara-study/study/watch/incremental.py`。
    重点：archive 与 incremental 共用 `write_ingest_blocker`，保留 source/kind/content_hash、per-file blocker 命名、Houdini best-effort inspection metadata。
 
-4. **文档状态与 Opus 复审材料**
+5. **文档状态与 Opus 复审材料**
    入口：`TASK-BACKLOG.md`、`../opus-review/SG1-SG9-REVIEW.md`、本文。
    重点：SG3/SG4 deferred、SG5 not yet satisfied 是真实边界，不是遗漏；真实课程 Phase V2 复跑仍待用户授权。
 
@@ -31,6 +35,8 @@
 
 | Commit | 内容 |
 | --- | --- |
+| `e2096d4` | `fix(study): 扩展LiquiGen轻量模板推断` |
+| 本提交 | `docs(study): 整理LiquiGen模板推断评审交接` |
 | `ea8aeaf` | `feat(study): 增强轻量工程资产细节与 KB 观测` |
 | `56f5b93` | `test(study): 加强审计与验收包证据门禁` |
 | `0327512` | `fix(study): 补齐轻量解包与多语免责声明过滤` |
@@ -58,6 +64,7 @@
 - RedefineFX / Moon / Ark / G 盘工程包轻量学习证据。
 - TechniqueCard 本地 SQLite store、local-hash embedding、KB query。
 - `study kb stats` store 观测命令，可统计卡片来源、置信度、review、tool/template、typed `asset_details` source/type、embedding 与反馈复利信号。
+- LiquiGen 工程卡轻量模板候选已覆盖 water attack、portal、bubble、gravity、boat/wake、fountain、pipe/pipeline 等本地字符串信号；新增喷泉/管道覆盖只产 `maps_to_templates` 候选，不执行 UE 或生成 Niagara 资产。
 - 文本层 PDF 若含参数表/参数值行，可升为 `executable_confidence="mid"`；普通轻量文档仍保持低置信度。
 - `.uproject` 本地轻量解析已从 redacted Config `.ini` 条目与 C++ 源码文本提取 `/Game/...` 资产引用；Config 引用逐条带 `inferred_type`，源码 metadata 保留兼容的 `asset_references` 字符串列表并新增 `asset_reference_details[]` typed payload；同时生成 `config_asset_type_summary` / `source_asset_type_summary`，并把这些 references/types 并入工程卡 `assets`、searchable `asset_details`、tags 与 template candidates，作为 headless UE 不可用时的 asset registry 替代证据之一。
 - 小行星与全源 asset catalog，供 `amara_local` 只读消费。
@@ -81,8 +88,8 @@
 
 | 范围 | 结果 |
 | --- | --- |
-| Full repo default pytest | `496 passed` |
-| `amara-study/study/tests/study` | `152 passed` |
+| Full repo default pytest | `497 passed` |
+| `amara-study/study/tests/study` | `153 passed` |
 | Expanded coverage scope | historical snapshot: `281 passed`, total coverage `91%` |
 | Video focused + subtitle reuse | `26 passed` |
 | `study audit` | `pass` |
@@ -99,7 +106,7 @@ python -m pytest amara-study\study\tests\study -q
 $files = @(Get-ChildItem amara-study\study\tests\study -Filter test_video_*.py | ForEach-Object { $_.FullName }); $files += (Resolve-Path amara-study\study\tests\study\test_subtitle_reuse.py).Path; python -m pytest @files -q
 coverage erase; coverage run --source=study,amara_local --omit="amara-study/study/tests/*,amara-local/src/amara_local/tests/*,tests/*" -m pytest tests amara-study\study\tests amara-local\src\amara_local\tests -q; coverage report -m
 python -m study.cli audit --project-root . --output amara-study\study\outputs\STUDY-audit.json --markdown-output amara-study\study\outputs\STUDY-audit.md --json
-python -m study.cli acceptance-pack --project-root . --output amara-study\study\outputs\STUDY-acceptance-pack.md --pytest-result "152 passed" --coverage-result "full repo pytest: 496 passed; study package pytest: 152 passed" --json
+python -m study.cli acceptance-pack --project-root . --output amara-study\study\outputs\STUDY-acceptance-pack.md --pytest-result "153 passed" --coverage-result "full repo pytest: 497 passed; study package pytest: 153 passed" --json
 ```
 
 ---

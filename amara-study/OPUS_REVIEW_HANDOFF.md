@@ -16,6 +16,15 @@
 3. `study/TASK-BACKLOG.md`
 4. `opus-review/SG1-SG9-REVIEW.md`
 
+## 2026-06-08 Opus Review Delta
+
+- Latest Study-focused commits prepared for Opus:
+  - `e2096d4 fix(study): 扩展LiquiGen轻量模板推断`
+  - 本提交 `docs(study): 整理LiquiGen模板推断评审交接`
+- `e2096d4` centralizes LiquiGen project-card inference into rule tables and adds lightweight template candidates for fountain and pipe/pipeline signals.
+- New regression coverage: `test_build_project_card_infers_liquigen_fountain_and_pipe_templates` verifies a local `44_Fountain_Pipeline.liquigen` sample maps to `fx.water_fountain` / `fx.pipe_flow` and `niagara.water_fountain` / `niagara.pipe_flow`.
+- Boundary for Opus: this is still Study lightweight template-candidate inference. It does not claim UE execution, Niagara asset generation, MRQ output, video transcription, OCR/VLM, or SG5 multimodal completion.
+
 ## 2026-06-07 Opus Review Delta
 
 - Latest Study-focused commits prepared for Opus:
@@ -48,17 +57,17 @@ Commands below assume the repository root (`D:\workspace\ue5-niagara`) as cwd. F
 ```bash
 python -m pytest amara-study/study/tests/study -q
 python -m study.cli audit --project-root . --json
-python -m study.cli acceptance-pack --project-root . --output amara-study\study\outputs\STUDY-acceptance-pack.md --pytest-result "152 passed" --coverage-result "full repo pytest: 496 passed; study package pytest: 152 passed" --json
+python -m study.cli acceptance-pack --project-root . --output amara-study\study\outputs\STUDY-acceptance-pack.md --pytest-result "153 passed" --coverage-result "full repo pytest: 497 passed; study package pytest: 153 passed" --json
 ```
 
 Current evidence snapshot:
 
 ```text
 python -m pytest amara-study\study\tests\study -q
-152 passed
+153 passed
 
 python -m pytest -q
-496 passed
+497 passed
 
 python -m study.cli audit --project-root . --json
 status=pass
