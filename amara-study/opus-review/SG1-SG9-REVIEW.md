@@ -8,6 +8,13 @@
 
 ## 评审总览
 
+### 2026-06-08 复审补充
+
+- `e2096d4 fix(study): 扩展LiquiGen轻量模板推断` 已关闭下文 SG5 中指出的 LiquiGen 关键词推断硬编码低风险项：工程卡推断已集中到规则表，并新增 `fountain` / `pipe|pipeline` 到 `fx.water_fountain` / `fx.pipe_flow` 与 `niagara.water_fountain` / `niagara.pipe_flow` 的轻量候选映射。
+- 当前 Study 包级复验：`python -m pytest amara-study\study\tests\study -q` 为 `153 passed`。
+- 当前仓库级复验：`python -m pytest -q` 为 `497 passed`。
+- 边界保持不变：该项只增强 Study 轻量模板候选推断，不代表 UE 执行、Niagara 资产生成、MRQ 输出、真实视频转录、OCR/VLM 或完整 SG5 多模态完成。
+
 ### 2026-06-07 复审补充
 
 - `3e9ad6c fix(study): 拆分 Houdini 可用性与轻量置信度` 已关闭下文 SG2 中指出的 Houdini metadata 语义风险：当前 parser 与 acceptance-pack summary 显式区分 `hython_status`、`trusted_node_graph_available`、`trusted_node_graph_blocker` 与 `best_effort_confidence`。
@@ -15,8 +22,6 @@
 - `24e68a7 fix(study): 按资产匹配目录预览图` 已关闭下文 SG6 中指出的 `_preview_refs` 全局首图低风险项：static mesh 现在按同目录、同名/token、preview hint 与目录距离独立选择预览图。
 - `4638e44 fix(study): 限制检索断字压缩范围` 已关闭下文 SG7 中指出的 `_searchable_text` Unicode compact 低风险项：断字压缩仅跨 ASCII 字母数字，保留英文 PDF 断字兼容，不再跨 CJK 普通空格拼接。
 - `8b982a0 fix(study): 收窄本地卡片向量文本输入` 已关闭下文 SG5 中指出的 `_card_text` 整卡 JSON 序列化低风险项：`local-hash` 现在只消费有界语义字段，并限制 assets / asset_details 尾部噪声。
-- 当前 Study 包级复验：`python -m pytest amara-study\study\tests\study -q` 为 `152 passed`。
-- 当前仓库级复验：`python -m pytest -q` 为 `496 passed`。
 - 当前审计/验收包复验：`study audit` 为 `status=pass`，`study acceptance-pack` 为 `evidence_issues=[]`。
 - P1 Houdini best-effort gzip 项已补齐：`.hip/.hiplc/.hda` 无 hython 时可抽取 whole-file gzip 与 embedded gzip member 文本信号，但仍保持 `status=blocked`、`inspection_confidence=low`。
 - P2 store 观测项已补齐：新增 `study kb stats --output` / `study.store.stats.summarize_store()`，可输出并写出卡片来源、置信度、review、tool/template、typed `asset_details` source/type、embedding 覆盖与 feedback 聚合；`study kb query --output --asset-details-limit --payload-field --asset-detail-source --asset-detail-type` 可生成紧凑/过滤 typed asset payload 证据；真实 `store_stats_summary.json` 当前记录 `asset_details_total=201`，`typed_asset_details_query.json` 记录 Config `EditorStartupMap` 的 1/1 filtered-from-201 map reference。
@@ -38,7 +43,7 @@
 | SG6 资产馈送 | ✅ 通过 | 小行星 74 条 + 全源合并 199 条；amara_local 可读 |
 | SG7 检索 API | ✅ 通过 | 严格匹配 + 本地 embedding 兜底；跨工程联调已验证 |
 | SG8 持续学习 | ✅ 通过 | 内容哈希增量；首次吸收/二次跳过/源卡刷新已验证 |
-| SG9 质量/IP | ✅ 通过 | Study tests 152 passed；full repo 496 passed；审计 pass；blocker 完整 |
+| SG9 质量/IP | ✅ 通过 | Study tests 153 passed；full repo 497 passed；审计 pass；blocker 完整 |
 
 **总体结论**：轻量路径（工程文件/文档/资产/检索/增量/质量）执行质量高，代码工程化程度好。重任务（转录/OCR/VLM）按用户指令正确暂缓，未伪造。Houdini 深度解析正确封锁于无 hython。
 
@@ -138,9 +143,9 @@
 ### 轻量路径评审
 
 #### 卡片组装（`cards/lightweight.py`）
-- `build_project_card` 对 LiquiGen 做文件名关键词推断（water+attack→fx.water_attack）。
+- `build_project_card` 对 LiquiGen 做表驱动字符串信号推断：water+attack、portal、bubble、gravity、boat/wake、fountain、pipe/pipeline 等本地轻量信号会映射为对应 `fx.*` tags。
 - 对 UE 工程做 asset type→tag 映射（niagara→ue.niagara, material→ue.materials 等）。
-- `maps_to_templates` 映射表完整：water_attack→niagara.water_attack、niagara→niagara.fx_system、material→ue.material_lookdev、PCG→ue.pcg_scatter 等。
+- `maps_to_templates` 映射表覆盖 LiquiGen lightweight candidates 与 UE tags：water_attack→niagara.water_attack、water_fountain→niagara.water_fountain、pipe_flow→niagara.pipe_flow、niagara→niagara.fx_system、material→ue.material_lookdev、PCG→ue.pcg_scatter 等。
 - `_project_assets` 从 ue_assets、Config `config_asset_references` 和 source_code_details 收集资产路径；顶层 `asset_details` 会把 Content/Config/Source 引用的 `reference`、`source`、`inferred_type` 与上下文带给 `kb query --include-payload`，并参与检索与 local-hash embedding 文本；Config/source-derived per-reference types 和 summary types 也会参与 UE 工程卡 tag/template 推断。
 
 #### 本地 Embedding（`cards/embeddings.py`）
@@ -157,7 +162,7 @@
 
 ### 发现的问题
 
-1. **LiquiGen 关键词推断是硬编码规则** (lightweight.py:68-78)：`"water" in text and "attack" in text` 只能匹配水攻击，对其他 LiquiGen 工程（喷泉/管道/气泡）的覆盖有限。当前已覆盖 water_attack/portal/bubble/gravity/boat 五种。
+1. **已关闭：LiquiGen 关键词推断是硬编码规则** (lightweight.py)：`e2096d4` 已将 LiquiGen 工程卡推断收敛为 `_LIQUIGEN_TECHNIQUE_RULES` 与 `_PROJECT_TEMPLATE_BY_TAG` 表；当前覆盖 water_attack/portal/bubble/gravity/boat_or_wake/fountain/pipe_or_pipeline，并用 `test_build_project_card_infers_liquigen_fountain_and_pipe_templates` 锁住喷泉与管道候选。
 
 2. **已关闭：文档卡 PDF text-layer 参数表置信度**：轻量文档路径仍不能产出高置信度可执行知识；当前仅当 PDF 文本层包含参数表/参数值行时升为 `"mid"`，普通文档与普通 PDF 仍保持 `"low"`。
 
@@ -260,10 +265,10 @@
 
 ```
 python -m pytest amara-study\study\tests\study -q
-152 passed
+153 passed
 
 python -m pytest -q
-496 passed
+497 passed
 
 历史 expanded coverage snapshot：281 passed，覆盖率 91%
 ```
