@@ -19,6 +19,7 @@
 ## 2026-06-08 Opus Review Delta
 
 - Latest Study-focused commits prepared for Opus:
+  - `78583bf feat(study): 收口SG1验收包证据加载`
   - `fc6b049 test(study): 在验收包呈现向量来源覆盖`
   - `e2096d4 fix(study): 扩展LiquiGen轻量模板推断`
   - `9e4ebd1 docs(study): 整理LiquiGen模板推断评审交接`
@@ -37,6 +38,7 @@
 - `49bb3cc` extends `study kb stats` / `study.store.stats.summarize_store()` with `by_embedding_ref_provider` and `by_persisted_embedding_ref_provider`, making local-hash versus future bge-m3/sentence-transformers coverage observable without ad hoc SQL.
 - `70237f1` moves those provider stats from optional observability into audit evidence gates: `store_stats_observability_payload` now requires and total-checks both provider maps.
 - `fc6b049` renders the same provider distribution in the main `study acceptance-pack` Markdown, so Opus can review local-hash versus future semantic-provider coverage directly from the handoff pack.
+- `78583bf` closes another acceptance-pack evidence gap: SG1 now loads `all_sources_queue.json` and `houdini_duplicate_layout_report.json` as required evidence, reports missing queue evidence, and renders queue kind coverage plus duplicate-layout counts/bytes/evidence level.
 - Boundary for Opus: this does not claim semantic embedding replacement is complete; it only prevents provider-mismatched fallback while the explicit `local-hash` placeholder remains in use.
 
 ## 2026-06-07 Opus Review Delta

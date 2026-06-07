@@ -29,7 +29,7 @@
 
 5. **主验收包与审计证据收口**
    入口：`amara-study/study/quality/acceptance_pack.py`、`amara-study/study/quality/audit.py`、`amara-study/study/outputs/STUDY-acceptance-pack.md`、`amara-study/study/outputs/STUDY-audit.md`。
-   重点：SG1-SG9 不伪装全绿；Moon/Ark 分源 archive summary、Video Phase V2 batch pack、SG1 duplicate-layout 证据都纳入 expected evidence。
+   重点：SG1-SG9 不伪装全绿；Moon/Ark 分源 archive summary、Video Phase V2 batch pack、SG1 queue 与 duplicate-layout 证据都纳入主验收包 evidence health。
 
 6. **blocker 写入器去重**
    入口：`amara-study/study/ingest/blockers.py`、`amara-study/study/ingest/lightweight_pipeline.py`、`amara-study/study/watch/incremental.py`。
@@ -43,6 +43,7 @@
 
 | Commit | 内容 |
 | --- | --- |
+| `78583bf` | `feat(study): 收口SG1验收包证据加载` |
 | `fc6b049` | `test(study): 在验收包呈现向量来源覆盖` |
 | `70237f1` | `test(study): 门禁向量来源统计证据` |
 | `49bb3cc` | `feat(study): 统计卡片向量来源分布` |
@@ -134,6 +135,7 @@ python -m study.cli acceptance-pack --project-root . --output amara-study\study\
 轻量全局证据：
 
 - `amara-study/study/outputs/lightweight/all_sources_summary.json`：六源 1,109 文件轻量盘点。
+- `amara-study/study/outputs/lightweight/all_sources_queue.json`：117 个轻量队列项；视频/音频默认不入队。
 - `amara-study/study/outputs/lightweight/houdini_duplicate_layout_report.json`：Houdini duplicate layout 证据。
 - `amara-study/study/outputs/lightweight/all_sources_archive_reports/summary.json`：34 archives，22 done，12 blocked，7 cards，198 assets。
 - `amara-study/study/outputs/lightweight/redefinefx_archive_reports/summary.json`：RedefineFX 7/7 done，5 cards，3 assets。
@@ -154,7 +156,7 @@ KB / asset / amara_local 证据：
 质量 / 验收证据：
 
 - `amara-study/study/outputs/STUDY-audit.json` / `.md`：local-first、外部 API/VLM 关闭、runtime 路径、gitignore、source dirs、blocker 完整性、sensitive evidence redaction、expected evidence；并校验 incremental pair、store refresh/store stats（含 embedding provider maps）、typed asset query compactness、Video V2 batch summary consistency 与 BVSG pack/summary cross-artifact completeness。
-- `amara-study/study/outputs/STUDY-acceptance-pack.md`：主 SG1-SG9 验收包；SG3/SG4 deferred，SG5 not yet satisfied，并在 SG5 evidence 中渲染 embedding provider coverage，便于复核 local-hash 与后续语义 provider 迁移边界。
+- `amara-study/study/outputs/STUDY-acceptance-pack.md`：主 SG1-SG9 验收包；SG1 evidence health 直接加载 `all_sources_queue.json` 与 `houdini_duplicate_layout_report.json` 并渲染队列 kind 覆盖、重复布局计数/字节/evidence_level；SG3/SG4 deferred，SG5 not yet satisfied，并在 SG5 evidence 中渲染 embedding provider coverage，便于复核 local-hash 与后续语义 provider 迁移边界。
 - `amara-study/study/outputs/video/VIDEO-V1-acceptance-pack.md`：Phase V1 fixture/授权片段闭环验收。
 - `amara-study/study/outputs/video/VIDEO-V2-batch-acceptance-pack.md`：Phase V2 batch BVSG1-BVSG7 验收；done card 与 blocked blocker 都有证据。
 
@@ -223,7 +225,7 @@ python -m study.cli video batch-acceptance-pack --summary <process_summary.json>
 
 - `study video batch-process` 是否在所有缺证据路径都保持 blocker-only，不触发重任务。
 - `VIDEO-V2-batch-acceptance-pack.md` 的 BVSG1-BVSG7 是否覆盖 queue、summary、store card、blocker report 与 `vlm_calls=0`。
-- 主 `acceptance-pack` 是否诚实区分 SG3/SG4 deferred、SG5 not yet satisfied，并直接呈现 embedding provider coverage。
+- 主 `acceptance-pack` 是否诚实区分 SG3/SG4 deferred、SG5 not yet satisfied，并直接呈现 SG1 queue/duplicate-layout evidence 与 embedding provider coverage。
 - `study audit` 的 expected evidence 是否不会循环依赖自身，并能捕获 missing/empty/invalid evidence。
 - 共享 `write_ingest_blocker` 是否保持 archive per-file blocker 命名和 Houdini inspection metadata。
 - 文档中任何 “pass” 是否都有可复跑命令或 JSON/Markdown evidence 支撑。
