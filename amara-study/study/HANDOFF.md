@@ -43,6 +43,7 @@
 
 | Commit | 内容 |
 | --- | --- |
+| `7b9c70c` | `test(study): 门禁轻量队列结构完整性` |
 | `749dda7` | `test(study): 门禁轻量队列排除重媒体` |
 | `a9ffbe1` | `fix(study): 允许队列证据使用JSON数组` |
 | `dd0110f` | `fix(study): 同步SG1队列审计期望证据` |
@@ -110,8 +111,8 @@
 
 | 范围 | 结果 |
 | --- | --- |
-| Full repo default pytest | `502 passed` |
-| `amara-study/study/tests/study` | `158 passed` |
+| Full repo default pytest | `503 passed` |
+| `amara-study/study/tests/study` | `159 passed` |
 | Expanded coverage scope | historical snapshot: `281 passed`, total coverage `91%` |
 | Video focused + subtitle reuse | `26 passed` |
 | `study audit` | `pass` |
@@ -128,7 +129,7 @@ python -m pytest amara-study\study\tests\study -q
 $files = @(Get-ChildItem amara-study\study\tests\study -Filter test_video_*.py | ForEach-Object { $_.FullName }); $files += (Resolve-Path amara-study\study\tests\study\test_subtitle_reuse.py).Path; python -m pytest @files -q
 coverage erase; coverage run --source=study,amara_local --omit="amara-study/study/tests/*,amara-local/src/amara_local/tests/*,tests/*" -m pytest tests amara-study\study\tests amara-local\src\amara_local\tests -q; coverage report -m
 python -m study.cli audit --project-root . --output amara-study\study\outputs\STUDY-audit.json --markdown-output amara-study\study\outputs\STUDY-audit.md --json
-python -m study.cli acceptance-pack --project-root . --output amara-study\study\outputs\STUDY-acceptance-pack.md --pytest-result "158 passed" --coverage-result "full repo pytest: 502 passed; study package pytest: 158 passed" --json
+python -m study.cli acceptance-pack --project-root . --output amara-study\study\outputs\STUDY-acceptance-pack.md --pytest-result "159 passed" --coverage-result "full repo pytest: 503 passed; study package pytest: 159 passed" --json
 ```
 
 ---
@@ -158,7 +159,7 @@ KB / asset / amara_local 证据：
 
 质量 / 验收证据：
 
-- `amara-study/study/outputs/STUDY-audit.json` / `.md`：local-first、外部 API/VLM 关闭、runtime 路径、gitignore、source dirs、blocker 完整性、sensitive evidence redaction、expected evidence（含 JSON array 结构的 `all_sources_queue.json` 与 SG1 duplicate-layout；普通 JSON evidence 仍要求 object）；并校验 `all_sources_queue_lightweight_scope`（默认轻量队列不得含 video/audio）、incremental pair、store refresh/store stats（含 embedding provider maps）、typed asset query compactness、Video V2 batch summary consistency 与 BVSG pack/summary cross-artifact completeness。
+- `amara-study/study/outputs/STUDY-audit.json` / `.md`：local-first、外部 API/VLM 关闭、runtime 路径、gitignore、source dirs、blocker 完整性、sensitive evidence redaction、expected evidence（含 JSON array 结构的 `all_sources_queue.json` 与 SG1 duplicate-layout；普通 JSON evidence 仍要求 object）；并校验 `all_sources_queue_lightweight_scope`（默认轻量队列不得含 video/audio）、`all_sources_queue_integrity`（item_id/kind/content_hash、item_id 唯一性与轻量 kind 白名单）、incremental pair、store refresh/store stats（含 embedding provider maps）、typed asset query compactness、Video V2 batch summary consistency 与 BVSG pack/summary cross-artifact completeness。
 - `amara-study/study/outputs/STUDY-acceptance-pack.md`：主 SG1-SG9 验收包；SG1 evidence health 直接加载 `all_sources_queue.json` 与 `houdini_duplicate_layout_report.json` 并渲染队列 kind 覆盖、重复布局计数/字节/evidence_level；SG3/SG4 deferred，SG5 not yet satisfied，并在 SG5 evidence 中渲染 embedding provider coverage，便于复核 local-hash 与后续语义 provider 迁移边界。
 - `amara-study/study/outputs/video/VIDEO-V1-acceptance-pack.md`：Phase V1 fixture/授权片段闭环验收。
 - `amara-study/study/outputs/video/VIDEO-V2-batch-acceptance-pack.md`：Phase V2 batch BVSG1-BVSG7 验收；done card 与 blocked blocker 都有证据。

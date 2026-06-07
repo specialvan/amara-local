@@ -19,6 +19,7 @@
 ## 2026-06-08 Opus Review Delta
 
 - Latest Study-focused commits prepared for Opus:
+  - `7b9c70c test(study): 门禁轻量队列结构完整性`
   - `749dda7 test(study): 门禁轻量队列排除重媒体`
   - `a9ffbe1 fix(study): 允许队列证据使用JSON数组`
   - `dd0110f fix(study): 同步SG1队列审计期望证据`
@@ -45,6 +46,7 @@
 - `dd0110f` keeps audit and acceptance-pack evidence contracts aligned by adding `all_sources_queue.json` to the default `study audit` expected evidence list.
 - `a9ffbe1` teaches `study audit` that the queue evidence root is a JSON array, while other JSON evidence remains object-gated.
 - `749dda7` adds an `all_sources_queue_lightweight_scope` audit gate so the default lightweight queue fails if `video` or `audio` heavy-media items enter the queue.
+- `7b9c70c` adds an `all_sources_queue_integrity` audit gate so the default lightweight queue fails on malformed items, duplicate `item_id`, missing `content_hash`, or unsupported lightweight `kind`.
 - Boundary for Opus: this does not claim semantic embedding replacement is complete; it only prevents provider-mismatched fallback while the explicit `local-hash` placeholder remains in use.
 
 ## 2026-06-07 Opus Review Delta
@@ -79,17 +81,17 @@ Commands below assume the repository root (`D:\workspace\ue5-niagara`) as cwd. F
 ```bash
 python -m pytest amara-study/study/tests/study -q
 python -m study.cli audit --project-root . --json
-python -m study.cli acceptance-pack --project-root . --output amara-study\study\outputs\STUDY-acceptance-pack.md --pytest-result "158 passed" --coverage-result "full repo pytest: 502 passed; study package pytest: 158 passed" --json
+python -m study.cli acceptance-pack --project-root . --output amara-study\study\outputs\STUDY-acceptance-pack.md --pytest-result "159 passed" --coverage-result "full repo pytest: 503 passed; study package pytest: 159 passed" --json
 ```
 
 Current evidence snapshot:
 
 ```text
 python -m pytest amara-study\study\tests\study -q
-158 passed
+159 passed
 
 python -m pytest -q
-502 passed
+503 passed
 
 python -m study.cli audit --project-root . --json
 status=pass

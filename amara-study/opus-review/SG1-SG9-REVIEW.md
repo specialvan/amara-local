@@ -17,8 +17,9 @@
 - `dd0110f fix(study): 同步SG1队列审计期望证据` 已把 `all_sources_queue.json` 同步加入 `study audit` 默认 expected evidence，保持 audit 与 acceptance-pack 输入集合一致。
 - `a9ffbe1 fix(study): 允许队列证据使用JSON数组` 已让 `study audit` 对 `all_sources_queue.json` 允许 JSON array 根结构，同时保留其他 JSON evidence 必须为 object 的门禁。
 - `749dda7 test(study): 门禁轻量队列排除重媒体` 已新增 `all_sources_queue_lightweight_scope` 审计项，若默认轻量队列出现 `video`/`audio` 重媒体项会 fail，防止误触发真实视频/音频处理入口。
-- 当前 Study 包级复验：`python -m pytest amara-study\study\tests\study -q` 为 `158 passed`。
-- 当前仓库级复验：`python -m pytest -q` 为 `502 passed`。
+- `7b9c70c test(study): 门禁轻量队列结构完整性` 已新增 `all_sources_queue_integrity` 审计项，若默认轻量队列条目缺 `item_id`/`kind`/`content_hash`、`item_id` 重复或 kind 不在轻量白名单内会 fail。
+- 当前 Study 包级复验：`python -m pytest amara-study\study\tests\study -q` 为 `159 passed`。
+- 当前仓库级复验：`python -m pytest -q` 为 `503 passed`。
 - 边界保持不变：该项只增强 Study 轻量模板候选推断，不代表 UE 执行、Niagara 资产生成、MRQ 输出、真实视频转录、OCR/VLM 或完整 SG5 多模态完成。
 
 ### 2026-06-07 复审补充
@@ -49,7 +50,7 @@
 | SG6 资产馈送 | ✅ 通过 | 小行星 74 条 + 全源合并 199 条；amara_local 可读 |
 | SG7 检索 API | ✅ 通过 | 严格匹配 + 本地 embedding 兜底；跨工程联调已验证 |
 | SG8 持续学习 | ✅ 通过 | 内容哈希增量；首次吸收/二次跳过/源卡刷新已验证 |
-| SG9 质量/IP | ✅ 通过 | Study tests 158 passed；full repo 502 passed；审计 pass；blocker 完整 |
+| SG9 质量/IP | ✅ 通过 | Study tests 159 passed；full repo 503 passed；审计 pass；blocker 完整 |
 
 **总体结论**：轻量路径（工程文件/文档/资产/检索/增量/质量）执行质量高，代码工程化程度好。重任务（转录/OCR/VLM）按用户指令正确暂缓，未伪造。Houdini 深度解析正确封锁于无 hython。
 
@@ -64,7 +65,7 @@
 | `all_sources_summary.json` | 1109 文件，17 重复，按 kind 分类 | ✅ 存在且有效 |
 | `all_sources_queue.json` | 117 轻量项入队，视频/音频不入队 | ✅ 符合轻量优先策略 |
 | `houdini_duplicate_layout_report.json` | 444/444 文件 relative_path+ext+size 一致，总字节相同 | ✅ 重复识别正确 |
-| `STUDY-acceptance-pack.md` / `STUDY-audit.json` | SG1 渲染 queue kind 分布与 duplicate-layout status/evidence/counts/bytes；缺 queue 会报 `evidence_issues`；audit 允许 queue JSON array、普通 JSON 仍需 object，并门禁 queue 不含 video/audio | ✅ 主验收包与审计自检闭环 |
+| `STUDY-acceptance-pack.md` / `STUDY-audit.json` | SG1 渲染 queue kind 分布与 duplicate-layout status/evidence/counts/bytes；缺 queue 会报 `evidence_issues`；audit 允许 queue JSON array、普通 JSON 仍需 object，并门禁 queue 不含 video/audio、条目结构完整且 item_id 唯一 | ✅ 主验收包与审计自检闭环 |
 
 ### 评审意见
 
@@ -285,10 +286,10 @@
 
 ```
 python -m pytest amara-study\study\tests\study -q
-158 passed
+159 passed
 
 python -m pytest -q
-502 passed
+503 passed
 
 历史 expanded coverage snapshot：281 passed，覆盖率 91%
 ```
