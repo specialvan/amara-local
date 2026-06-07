@@ -1901,6 +1901,278 @@ def test_flipbook_atlas_runtime_playback_mrq_executor_uses_single_job_runtime_ma
     assert "custom_end_frame = 3" in source
 
 
+def _flipbook_atlas_sequencer_parameter_mrq_validator():
+    check = getattr(
+        validator,
+        "check_ue_flipbook_atlas_sequencer_parameter_mrq_report_data",
+        None,
+    )
+    assert callable(check), "missing S32 flipbook atlas Sequencer parameter MRQ validator"
+    return check
+
+
+def _flipbook_atlas_sequencer_parameter_mrq_report_for(tmp_path: Path) -> dict:
+    s29 = _flipbook_atlas_frame_index_material_report_for(tmp_path)
+    s31 = _flipbook_atlas_runtime_playback_mrq_report_for(tmp_path)
+    outputs = [
+        {
+            "path": str(tmp_path / "s32_sequencer_parameter_0000.png"),
+            "size_bytes": 32123,
+            "sha256": "e" * 64,
+            "frame_number": 0,
+            "frame_index_estimate": 0,
+            "pixel_analysis": _decoded_pixel_analysis(4300, 512),
+        },
+        {
+            "path": str(tmp_path / "s32_sequencer_parameter_0001.png"),
+            "size_bytes": 35234,
+            "sha256": "f" * 64,
+            "frame_number": 1,
+            "frame_index_estimate": 1,
+            "pixel_analysis": _decoded_pixel_analysis(5700, 790),
+        },
+    ]
+    tracks = []
+    for item in s29["frame_index_materials"]:
+        tracks.append(
+            {
+                "primitive_id": item["primitive_id"],
+                "actor_label": f"Amara_Toon_S32_{item['primitive_id']}_SequencerCard",
+                "binding_id": f"binding-{item['primitive_id']}",
+                "track_class": "MovieSceneComponentMaterialTrack",
+                "section_class": "MovieSceneParameterSection",
+                "material_index": 0,
+                "parameter_name": "FrameIndex",
+                "keyframes": [
+                    {"frame_number": 0, "value": 0.0},
+                    {"frame_number": 1, "value": 1.0},
+                ],
+                "keyframe_count": 2,
+                "frame_index_keyframes_created": True,
+                "api_surface_used": [
+                    "LevelSequence.add_possessable",
+                    "MovieSceneBindingProxy.add_track",
+                    "MovieSceneParameterSection.add_scalar_parameter_key",
+                ],
+            }
+        )
+
+    return {
+        "mode": "flipbook_atlas_sequencer_parameter_mrq_probe",
+        "plan_trace_id": "trace-001",
+        "styleboard_id": "style-001",
+        "inside_unreal": True,
+        "engine_version": "5.8.0",
+        "target_primitive_ids": ["fx_manga_focus_burst_v1", "fx_sword_slash_arc_v1"],
+        "source_reports": {
+            "s29_flipbook_atlas_frame_index_material": {
+                "exists": True,
+                "path": "toon/ue_flipbook_atlas_frame_index_material.latest.json",
+                "evidence_level": s29["summary"]["highest_evidence_level"],
+                "frame_index_material_count": s29["summary"]["frame_index_material_count"],
+                "frame_index_graph_bound_count": s29["summary"]["frame_index_graph_bound_count"],
+                "frame_index_parameter_binding_count": s29["summary"]["frame_index_parameter_binding_count"],
+                "playback_verified": s29["summary"]["playback_verified"],
+                "frames_rendered": s29["summary"]["frames_rendered"],
+                "mrq_frames_rendered": s29["summary"]["mrq_frames_rendered"],
+            },
+            "s31_flipbook_atlas_runtime_playback_mrq": {
+                "exists": True,
+                "path": "toon/ue_flipbook_atlas_runtime_playback_mrq.latest.json",
+                "evidence_level": s31["summary"]["highest_evidence_level"],
+                "frames_rendered": s31["summary"]["frames_rendered"],
+                "mrq_frames_rendered": s31["summary"]["mrq_frames_rendered"],
+                "unique_output_hash_count": s31["summary"]["unique_output_hash_count"],
+                "runtime_playback_verified": s31["summary"]["runtime_playback_verified"],
+                "single_mrq_job_verified": s31["summary"]["single_mrq_job_verified"],
+                "sequencer_animation_verified": s31["summary"]["sequencer_animation_verified"],
+                "render_layer_aov_output": s31["summary"]["render_layer_aov_output"],
+            },
+        },
+        "render_level": {
+            "asset_path": "/Game/Amara/Toon/Preview/LV_FlipbookAtlasSequencerParameterMRQProbe",
+            "exists": True,
+        },
+        "render_sequence": {
+            "asset_path": "/Game/Amara/Toon/Sequencer/LS_S32_FlipbookAtlasSequencerParameterMRQProbe",
+            "exists": True,
+            "frame_start": 0,
+            "frame_end": 2,
+            "camera_cut_created": True,
+            "card_binding_count": 2,
+            "sequencer_material_parameter_tracks": 2,
+            "frame_index_keyframes_created": True,
+            "frame_index_parameter": "FrameIndex",
+            "frame_index_source": "sequencer_material_parameter_track",
+        },
+        "sequencer_material_parameter_tracks": tracks,
+        "commandline_job": {
+            "executor_class": "AmaraToonS32SequencerParameterMRQExecutor",
+            "job_created": True,
+            "render_requested": True,
+            "executor_finished": True,
+            "executor_success": True,
+            "single_mrq_job": True,
+            "frame_range": {"start": 0, "end": 2},
+        },
+        "outputs": {
+            "output_root": str(tmp_path).replace("\\", "/"),
+            "manifest_path": str(tmp_path / "s32_sequencer_parameter_mrq_manifest.json").replace("\\", "/"),
+            "files": outputs,
+        },
+        "sequencer_playback_analysis": {
+            "frame_index_source": "sequencer_material_parameter_track",
+            "sequence_display_rate": 24,
+            "frame_index_values": [0, 1],
+            "hash_delta_verified": True,
+            "pixel_delta_verified": True,
+            "material_parameter_keyframes_verified": True,
+            "single_mrq_job_verified": True,
+            "unique_output_hash_count": 2,
+        },
+        "summary": {
+            "highest_evidence_level": "flipbook_atlas_sequencer_parameter_mrq_frames",
+            "frames_rendered": 2,
+            "mrq_frames_rendered": 2,
+            "output_hash_count": 2,
+            "unique_output_hash_count": 2,
+            "visible_card_count": 2,
+            "sequencer_animation_verified": True,
+            "material_parameter_keyframes_verified": True,
+            "single_mrq_job_verified": True,
+            "runtime_data_channel_receipt": False,
+            "visible_niagara": False,
+            "render_layer_aov_output": False,
+            "final_toon_quality_verified": False,
+            "boundary": (
+                "Sequencer-driven material parameter MRQ evidence only; does "
+                "not prove runtime Data Channel receipt, visible Niagara, true "
+                "render layers, AOV output, production compositing quality, or "
+                "final toon quality."
+            ),
+            "primary_blocker": None,
+        },
+        "remaining_gates": [
+            "Promote verified Sequencer material-parameter playback into true beauty/debug render-layer or AOV output.",
+            "Repeat with Data Channel impact or project-owned visible Niagara.",
+        ],
+    }
+
+
+def test_flipbook_atlas_sequencer_parameter_mrq_accepts_keyed_material_parameter_playback(
+    tmp_path: Path,
+) -> None:
+    check = _flipbook_atlas_sequencer_parameter_mrq_validator()
+    check(_flipbook_atlas_sequencer_parameter_mrq_report_for(tmp_path))
+
+
+def test_flipbook_atlas_sequencer_parameter_mrq_rejects_missing_s31_runtime_playback(
+    tmp_path: Path,
+) -> None:
+    check = _flipbook_atlas_sequencer_parameter_mrq_validator()
+    report = _flipbook_atlas_sequencer_parameter_mrq_report_for(tmp_path)
+    report["source_reports"]["s31_flipbook_atlas_runtime_playback_mrq"][
+        "runtime_playback_verified"
+    ] = False
+
+    with pytest.raises(SystemExit, match="S31"):
+        check(report)
+
+
+def test_flipbook_atlas_sequencer_parameter_mrq_rejects_missing_frame_index_keyframes(
+    tmp_path: Path,
+) -> None:
+    check = _flipbook_atlas_sequencer_parameter_mrq_validator()
+    report = _flipbook_atlas_sequencer_parameter_mrq_report_for(tmp_path)
+    report["render_sequence"]["sequencer_material_parameter_tracks"] = 1
+    report["sequencer_material_parameter_tracks"][1]["keyframes"] = []
+
+    with pytest.raises(SystemExit, match="Sequencer material parameter"):
+        check(report)
+
+
+def test_flipbook_atlas_sequencer_parameter_mrq_rejects_missing_frame_index_delta(
+    tmp_path: Path,
+) -> None:
+    check = _flipbook_atlas_sequencer_parameter_mrq_validator()
+    report = _flipbook_atlas_sequencer_parameter_mrq_report_for(tmp_path)
+    for output in report["outputs"]["files"]:
+        output["frame_index_estimate"] = 0
+    report["sequencer_playback_analysis"]["frame_index_values"] = [0]
+
+    with pytest.raises(SystemExit, match="frame-index delta"):
+        check(report)
+
+
+def test_flipbook_atlas_sequencer_parameter_mrq_rejects_downstream_overclaims(
+    tmp_path: Path,
+) -> None:
+    check = _flipbook_atlas_sequencer_parameter_mrq_validator()
+    overclaim_fields = [
+        ("runtime_data_channel_receipt", "Data Channel"),
+        ("visible_niagara", "Niagara"),
+        ("render_layer_aov_output", "render layers/AOV"),
+        ("final_toon_quality_verified", "final toon quality"),
+    ]
+    for field, message in overclaim_fields:
+        report = _flipbook_atlas_sequencer_parameter_mrq_report_for(tmp_path)
+        report["summary"][field] = True
+        with pytest.raises(SystemExit, match=message):
+            check(report)
+
+
+def test_flipbook_atlas_sequencer_parameter_mrq_gate_is_wired_into_package_validation() -> None:
+    assert "ue_flipbook_atlas_sequencer_parameter_mrq.schema.json" in validator.REQUIRED_FILES
+    assert "ue_flipbook_atlas_sequencer_parameter_mrq.latest.json" in validator.REQUIRED_FILES
+    assert "ue_scripts/toon_probe_flipbook_atlas_sequencer_parameter_mrq.py" in validator.REQUIRED_FILES
+    assert "UE58McpProbe/Content/Python/AmaraToonS32SequencerParameterMRQExecutor.py" in validator.REQUIRED_FILES
+    assert (
+        "ue_flipbook_atlas_sequencer_parameter_mrq.schema.json",
+        "ue_flipbook_atlas_sequencer_parameter_mrq.latest.json",
+    ) in validator.SCHEMA_PAIRS
+    assert callable(
+        getattr(validator, "check_ue_flipbook_atlas_sequencer_parameter_mrq_report", None)
+    )
+    assert "check_ue_flipbook_atlas_sequencer_parameter_mrq_report()" in inspect.getsource(
+        validator.main
+    )
+
+
+def test_flipbook_atlas_sequencer_parameter_probe_creates_material_parameter_tracks() -> None:
+    source = Path(
+        "toon/ue_scripts/toon_probe_flipbook_atlas_sequencer_parameter_mrq.py"
+    ).read_text(encoding="utf-8")
+
+    assert "MovieSceneComponentMaterialTrack" in source
+    assert "add_scalar_parameter_key" in source
+    assert "FrameIndex" in source
+    assert "material_time_node_runtime_playback" not in source
+
+
+def test_flipbook_atlas_sequencer_parameter_mrq_executor_uses_single_job_sequence_only() -> None:
+    source = Path(
+        "UE58McpProbe/Content/Python/AmaraToonS32SequencerParameterMRQExecutor.py"
+    ).read_text(encoding="utf-8")
+
+    assert "create_dynamic_material_instance" not in source
+    assert "set_scalar_parameter_value" not in source
+    assert "allocate_new_job" in source
+    assert "single_mrq_job" in source
+    assert "custom_start_frame = 0" in source
+    assert "custom_end_frame = 2" in source
+
+
+def test_flipbook_atlas_sequencer_parameter_mrq_executor_is_registered_for_command_line() -> None:
+    source = Path("UE58McpProbe/Content/Python/init_unreal.py").read_text(encoding="utf-8")
+
+    assert "import AmaraToonS32SequencerParameterMRQExecutor" in source
+    assert "s32sequencerparameter" in source
+    assert (
+        "AmaraToonS32SequencerParameterMRQExecutor.AmaraToonS32SequencerParameterMRQExecutor"
+        in source
+    )
+
+
 def _texture_material_adherence_validator():
     check = getattr(validator, "check_ue_texture_material_adherence_report_data", None)
     assert callable(check), "missing S21 material adherence validator"

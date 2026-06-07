@@ -113,6 +113,8 @@ REQUIRED_FILES = [
     "ue_flipbook_atlas_frame_index_state_mrq.latest.json",
     "ue_flipbook_atlas_runtime_playback_mrq.schema.json",
     "ue_flipbook_atlas_runtime_playback_mrq.latest.json",
+    "ue_flipbook_atlas_sequencer_parameter_mrq.schema.json",
+    "ue_flipbook_atlas_sequencer_parameter_mrq.latest.json",
     "ue_ndc_toon_impact_bridge.schema.json",
     "ue_ndc_toon_impact_bridge.latest.json",
     "ue_fbx_cache_sequence_ingest.schema.json",
@@ -132,6 +134,7 @@ REQUIRED_FILES = [
     "ue_scripts/toon_probe_flipbook_atlas_frame_index_material.py",
     "ue_scripts/toon_probe_flipbook_atlas_frame_index_state_mrq.py",
     "ue_scripts/toon_probe_flipbook_atlas_runtime_playback_mrq.py",
+    "ue_scripts/toon_probe_flipbook_atlas_sequencer_parameter_mrq.py",
     "ue_scripts/toon_smoke_probe.py",
     "ue_scripts/toon_create_sequence_sandbox.py",
     "ue_scripts/toon_create_niagara_placeholders.py",
@@ -152,6 +155,7 @@ REQUIRED_FILES = [
     "UE58McpProbe/Content/Python/AmaraToonS28FlipbookAtlasCardMRQExecutor.py",
     "UE58McpProbe/Content/Python/AmaraToonS30FrameIndexStateMRQExecutor.py",
     "UE58McpProbe/Content/Python/AmaraToonS31RuntimePlaybackMRQExecutor.py",
+    "UE58McpProbe/Content/Python/AmaraToonS32SequencerParameterMRQExecutor.py",
     "fixtures/fx_sword_slash_arc_v1.json",
     "fixtures/fx_manga_focus_burst_v1.json",
     "fixtures/ndc_toon_impact_v1.json",
@@ -199,6 +203,7 @@ SCHEMA_PAIRS = [
     ("ue_flipbook_atlas_frame_index_material.schema.json", "ue_flipbook_atlas_frame_index_material.latest.json"),
     ("ue_flipbook_atlas_frame_index_state_mrq.schema.json", "ue_flipbook_atlas_frame_index_state_mrq.latest.json"),
     ("ue_flipbook_atlas_runtime_playback_mrq.schema.json", "ue_flipbook_atlas_runtime_playback_mrq.latest.json"),
+    ("ue_flipbook_atlas_sequencer_parameter_mrq.schema.json", "ue_flipbook_atlas_sequencer_parameter_mrq.latest.json"),
     ("ue_ndc_toon_impact_bridge.schema.json", "ue_ndc_toon_impact_bridge.latest.json"),
     ("ue_fbx_cache_sequence_ingest.schema.json", "ue_fbx_cache_sequence_ingest.latest.json"),
     ("vfx_candidate_registry.schema.json", "vfx_candidate_registry.seed.json"),
@@ -249,6 +254,7 @@ COVERAGE_PATTERNS = {
     "flipbook-atlas-frame-index-material-probe": r"S29|flipbook_atlas_frame_index_material|ue_flipbook_atlas_frame_index_material_graph_bound|ue_flipbook_atlas_frame_index_material",
     "flipbook-atlas-frame-index-state-mrq-probe": r"S30|flipbook_atlas_frame_index_state_mrq|flipbook_atlas_frame_index_state_delta_mrq_frames|ue_flipbook_atlas_frame_index_state_mrq",
     "flipbook-atlas-runtime-playback-mrq-probe": r"S31|flipbook_atlas_runtime_playback_mrq|flipbook_atlas_runtime_frame_index_playback_mrq_frames|ue_flipbook_atlas_runtime_playback_mrq",
+    "flipbook-atlas-sequencer-parameter-mrq-probe": r"S32|flipbook_atlas_sequencer_parameter_mrq|flipbook_atlas_sequencer_parameter_mrq|ue_flipbook_atlas_sequencer_parameter_mrq",
     "ndc-impact-listener-probe": r"S18|ndc_toon_impact_bridge|ndc_payload_contract|ndc_toon_impact_v1|ue_ndc_toon_impact_bridge",
     "mature-casebook": r"Gundam|Secret Level|War Is Over|Spice Frontier|BellyFant|S17|mrq_commandline_preview_hash",
     "market-pipeline-addendum": r"Malanca|OddBot|Odyssey|S18A|fbx_cache_sequence_ingest|groom_toon_surface_probe",
@@ -4055,6 +4061,313 @@ def check_ue_flipbook_atlas_runtime_playback_mrq_report() -> None:
     )
 
 
+SUPPORTED_SEQUENCER_PARAMETER_MRQ_EVIDENCE = {
+    "flipbook_atlas_sequencer_parameter_mrq_frames",
+    "flipbook_atlas_sequencer_parameter_mrq_api_blocked",
+    "flipbook_atlas_sequencer_parameter_mrq_render_blocked",
+}
+
+
+def _check_sequencer_parameter_sources(report: dict) -> None:
+    sources = report.get("source_reports", {})
+    s29 = sources.get("s29_flipbook_atlas_frame_index_material", {})
+    if s29.get("exists") is not True:
+        fail("UE flipbook atlas Sequencer parameter MRQ missing S29 material reference")
+    if s29.get("evidence_level") != "ue_flipbook_atlas_frame_index_material_graph_bound":
+        fail("UE flipbook atlas Sequencer parameter MRQ S29 evidence level is unsupported")
+    for key, expected in [
+        ("frame_index_material_count", 2),
+        ("frame_index_graph_bound_count", 2),
+        ("frame_index_parameter_binding_count", 2),
+        ("playback_verified", False),
+        ("frames_rendered", 0),
+        ("mrq_frames_rendered", 0),
+    ]:
+        if s29.get(key) != expected:
+            fail(f"UE flipbook atlas Sequencer parameter MRQ S29 evidence is stale: {key}")
+
+    s31 = sources.get("s31_flipbook_atlas_runtime_playback_mrq", {})
+    if s31.get("exists") is not True:
+        fail("UE flipbook atlas Sequencer parameter MRQ missing S31 runtime playback reference")
+    if s31.get("evidence_level") != "flipbook_atlas_runtime_frame_index_playback_mrq_frames":
+        fail("UE flipbook atlas Sequencer parameter MRQ S31 evidence level is unsupported")
+    for key in ["frames_rendered", "mrq_frames_rendered", "unique_output_hash_count"]:
+        if int(s31.get(key, 0)) < 2:
+            fail(f"UE flipbook atlas Sequencer parameter MRQ S31 evidence is incomplete: {key}")
+    if s31.get("runtime_playback_verified") is not True:
+        fail("UE flipbook atlas Sequencer parameter MRQ S31 runtime playback is not verified")
+    if s31.get("single_mrq_job_verified") is not True:
+        fail("UE flipbook atlas Sequencer parameter MRQ S31 single-job evidence is not verified")
+    if s31.get("sequencer_animation_verified") is not False:
+        fail("UE flipbook atlas Sequencer parameter MRQ S31 overclaims Sequencer animation")
+    if s31.get("render_layer_aov_output") is not False:
+        fail("UE flipbook atlas Sequencer parameter MRQ S31 overclaims render layers/AOV")
+
+
+def _check_sequencer_parameter_track(track: dict, expected_ids: set[str]) -> tuple[str, list[int]]:
+    primitive_id = track.get("primitive_id")
+    if primitive_id not in expected_ids:
+        fail("UE flipbook atlas Sequencer material parameter track primitive is unexpected")
+    if track.get("track_class") not in {
+        "MovieSceneComponentMaterialTrack",
+        "MovieSceneMaterialTrack",
+    }:
+        fail("UE flipbook atlas Sequencer material parameter track class is unsupported")
+    if track.get("section_class") not in {
+        "MovieSceneParameterSection",
+        "MovieSceneComponentMaterialParameterSection",
+    }:
+        fail("UE flipbook atlas Sequencer material parameter section class is unsupported")
+    if track.get("parameter_name") != "FrameIndex":
+        fail("UE flipbook atlas Sequencer material parameter name is unsupported")
+    if track.get("frame_index_keyframes_created") is not True:
+        fail("UE flipbook atlas Sequencer material parameter keyframes are missing")
+    if not isinstance(track.get("material_index"), int) or track["material_index"] < 0:
+        fail("UE flipbook atlas Sequencer material parameter material_index is invalid")
+
+    values: list[int] = []
+    keyframes = track.get("keyframes", [])
+    if not isinstance(keyframes, list) or len(keyframes) < 2:
+        fail("UE flipbook atlas Sequencer material parameter keyframes are missing")
+    for keyframe in keyframes:
+        frame_number = keyframe.get("frame_number")
+        value = keyframe.get("value")
+        if not isinstance(frame_number, int) or frame_number < 0:
+            fail("UE flipbook atlas Sequencer material parameter keyframe frame is invalid")
+        if not isinstance(value, (int, float)) or value < 0:
+            fail("UE flipbook atlas Sequencer material parameter keyframe value is invalid")
+        int_value = int(value)
+        if int_value != value:
+            fail("UE flipbook atlas Sequencer material parameter keyframe value must be frame index integer")
+        if int_value >= EXPECTED_FLIPBOOK_SCALARS_BY_PRIMITIVE[primitive_id]["FlipbookFrameCount"]:
+            fail("UE flipbook atlas Sequencer material parameter keyframe exceeds frame count")
+        values.append(int_value)
+    if set(values) != {0, 1}:
+        fail("UE flipbook atlas Sequencer material parameter keyframes must include FrameIndex 0 and 1")
+    if int(track.get("keyframe_count", len(keyframes))) != len(keyframes):
+        fail("UE flipbook atlas Sequencer material parameter keyframe count is stale")
+    return primitive_id, values
+
+
+def check_ue_flipbook_atlas_sequencer_parameter_mrq_report_data(report: dict) -> None:
+    if report.get("mode") != "flipbook_atlas_sequencer_parameter_mrq_probe":
+        fail(
+            "UE flipbook atlas Sequencer parameter MRQ mode is unexpected: "
+            f"{report.get('mode')}"
+        )
+    if report.get("inside_unreal") is not True:
+        fail("UE flipbook atlas Sequencer parameter MRQ should be generated inside Unreal")
+
+    expected_ids = {"fx_manga_focus_burst_v1", "fx_sword_slash_arc_v1"}
+    target_ids = set(report.get("target_primitive_ids", []))
+    if target_ids != expected_ids:
+        fail(
+            "UE flipbook atlas Sequencer parameter MRQ primitive set is unexpected: "
+            f"{sorted(target_ids)}"
+        )
+    _check_sequencer_parameter_sources(report)
+
+    summary = report.get("summary", {})
+    evidence = summary.get("highest_evidence_level")
+    if evidence not in SUPPORTED_SEQUENCER_PARAMETER_MRQ_EVIDENCE:
+        fail("UE flipbook atlas Sequencer parameter MRQ evidence level is unsupported")
+    if summary.get("runtime_data_channel_receipt") is not False:
+        fail("UE flipbook atlas Sequencer parameter MRQ overclaims Data Channel receipt")
+    if summary.get("visible_niagara") is not False:
+        fail("UE flipbook atlas Sequencer parameter MRQ overclaims visible Niagara")
+    if summary.get("render_layer_aov_output") is not False:
+        fail("UE flipbook atlas Sequencer parameter MRQ overclaims render layers/AOV")
+    if summary.get("final_toon_quality_verified") is not False:
+        fail("UE flipbook atlas Sequencer parameter MRQ overclaims final toon quality")
+    boundary = summary.get("boundary", "")
+    for term in ["does not prove", "runtime Data Channel receipt", "visible Niagara", "final toon quality"]:
+        if term not in boundary:
+            fail(f"UE flipbook atlas Sequencer parameter MRQ boundary missing {term}")
+
+    sequence = report.get("render_sequence", {})
+    if evidence == "flipbook_atlas_sequencer_parameter_mrq_frames":
+        if sequence.get("exists") is not True:
+            fail("UE flipbook atlas Sequencer parameter MRQ render sequence is missing")
+        if sequence.get("camera_cut_created") is not True:
+            fail("UE flipbook atlas Sequencer parameter MRQ camera cut is missing")
+        if sequence.get("card_binding_count") != 2:
+            fail("UE flipbook atlas Sequencer parameter MRQ card binding count is unexpected")
+        if int(sequence.get("sequencer_material_parameter_tracks", 0)) < 2:
+            fail("UE flipbook atlas Sequencer material parameter tracks are missing")
+        if sequence.get("frame_index_keyframes_created") is not True:
+            fail("UE flipbook atlas Sequencer material parameter keyframes are missing")
+        if sequence.get("frame_index_parameter") != "FrameIndex":
+            fail("UE flipbook atlas Sequencer material parameter name is unsupported")
+        if sequence.get("frame_index_source") != "sequencer_material_parameter_track":
+            fail("UE flipbook atlas Sequencer parameter MRQ frame-index source is unsupported")
+
+        tracks = report.get("sequencer_material_parameter_tracks", [])
+        if not isinstance(tracks, list) or len(tracks) < 2:
+            fail("UE flipbook atlas Sequencer material parameter tracks are missing")
+        track_ids: set[str] = set()
+        track_values: list[int] = []
+        for track in tracks:
+            primitive_id, values = _check_sequencer_parameter_track(track, expected_ids)
+            track_ids.add(primitive_id)
+            track_values.extend(values)
+        if track_ids != expected_ids:
+            fail("UE flipbook atlas Sequencer material parameter track primitive set is incomplete")
+        if len(set(track_values)) < 2:
+            fail("UE flipbook atlas Sequencer parameter MRQ frame-index delta is missing")
+
+        job = report.get("commandline_job", {})
+        if job.get("executor_class") != "AmaraToonS32SequencerParameterMRQExecutor":
+            fail("UE flipbook atlas Sequencer parameter MRQ executor class is unexpected")
+        if job.get("single_mrq_job") is not True:
+            fail("UE flipbook atlas Sequencer parameter MRQ should render in one MRQ job")
+        if job.get("job_created") is not True or job.get("render_requested") is not True:
+            fail("UE flipbook atlas Sequencer parameter MRQ render was not requested")
+
+        files = report.get("outputs", {}).get("files", [])
+        file_hashes: list[str] = []
+        frame_indices: list[int] = []
+        for output in files:
+            output_hash = output.get("sha256")
+            if not isinstance(output_hash, str) or not SHA256_PATTERN.fullmatch(output_hash):
+                fail("UE flipbook atlas Sequencer parameter MRQ output hash is invalid")
+            file_hashes.append(output_hash)
+            frame_index = output.get("frame_index_estimate")
+            if not isinstance(frame_index, int) or frame_index < 0:
+                fail("UE flipbook atlas Sequencer parameter MRQ output lacks frame index estimate")
+            frame_indices.append(frame_index)
+            analysis = output.get("pixel_analysis", {})
+            if analysis.get("decode_status") != "decoded":
+                fail("UE flipbook atlas Sequencer parameter MRQ output pixel analysis is unavailable")
+            if analysis.get("visual_evidence_level") != "nonblack_render_frame":
+                fail("UE flipbook atlas Sequencer parameter MRQ output is not nonblack")
+            if int(analysis.get("non_black_pixels", 0)) <= 0:
+                fail("UE flipbook atlas Sequencer parameter MRQ output has no nonblack pixels")
+            if set(analysis.get("visible_color_regions", [])) != {"cyan_focus", "magenta_slash"}:
+                fail("UE flipbook atlas Sequencer parameter MRQ output did not show both color regions")
+
+        playback = report.get("sequencer_playback_analysis", {})
+        unique_hash_count = len(set(file_hashes))
+        if playback.get("frame_index_source") != "sequencer_material_parameter_track":
+            fail("UE flipbook atlas Sequencer parameter MRQ playback source is unsupported")
+        if playback.get("material_parameter_keyframes_verified") is not True:
+            fail("UE flipbook atlas Sequencer material parameter keyframe evidence is missing")
+        if playback.get("single_mrq_job_verified") is not True and files:
+            fail("UE flipbook atlas Sequencer parameter MRQ single-job evidence is missing")
+        if playback.get("unique_output_hash_count") != unique_hash_count:
+            fail("UE flipbook atlas Sequencer parameter MRQ unique hash count is stale")
+        if playback.get("frame_index_values") != sorted(set(frame_indices)):
+            fail("UE flipbook atlas Sequencer parameter MRQ frame-index values are stale")
+        if files and unique_hash_count < 2:
+            fail("UE flipbook atlas Sequencer parameter MRQ hash delta is missing")
+        if files and len(set(frame_indices)) < 2:
+            fail("UE flipbook atlas Sequencer parameter MRQ frame-index delta is missing")
+
+        if len(files) < 2:
+            fail("UE flipbook atlas Sequencer parameter MRQ positive evidence lacks frames")
+        if summary.get("frames_rendered") != len(files):
+            fail("UE flipbook atlas Sequencer parameter MRQ frame count mismatch")
+        if summary.get("mrq_frames_rendered") != len(files):
+            fail("UE flipbook atlas Sequencer parameter MRQ MRQ frame count mismatch")
+        if summary.get("output_hash_count") != len(file_hashes):
+            fail("UE flipbook atlas Sequencer parameter MRQ output hash count mismatch")
+        if summary.get("unique_output_hash_count") != unique_hash_count:
+            fail("UE flipbook atlas Sequencer parameter MRQ unique hash count mismatch")
+        if summary.get("sequencer_animation_verified") is not True:
+            fail("UE flipbook atlas Sequencer parameter MRQ does not verify Sequencer animation")
+        if summary.get("material_parameter_keyframes_verified") is not True:
+            fail("UE flipbook atlas Sequencer material parameter keyframe summary is missing")
+        if summary.get("single_mrq_job_verified") is not True:
+            fail("UE flipbook atlas Sequencer parameter MRQ single-job summary is missing")
+        if summary.get("visible_card_count") != 2:
+            fail("UE flipbook atlas Sequencer parameter MRQ visible card count is incomplete")
+        if playback.get("hash_delta_verified") is not True:
+            fail("UE flipbook atlas Sequencer parameter MRQ hash delta is not verified")
+        if summary.get("primary_blocker") is not None:
+            fail("UE flipbook atlas Sequencer parameter MRQ positive evidence should not have blocker")
+    else:
+        if summary.get("sequencer_animation_verified") is not False:
+            fail("UE flipbook atlas Sequencer parameter MRQ blocked evidence overclaims Sequencer animation")
+        if (
+            evidence == "flipbook_atlas_sequencer_parameter_mrq_api_blocked"
+            and summary.get("material_parameter_keyframes_verified") is not False
+        ):
+            fail("UE flipbook atlas Sequencer parameter MRQ blocked evidence overclaims material keyframes")
+        if (
+            evidence == "flipbook_atlas_sequencer_parameter_mrq_render_blocked"
+            and summary.get("material_parameter_keyframes_verified") is not True
+        ):
+            fail("UE flipbook atlas Sequencer parameter MRQ render-blocked evidence lacks material keyframes")
+        if evidence == "flipbook_atlas_sequencer_parameter_mrq_render_blocked":
+            if int(sequence.get("sequencer_material_parameter_tracks", 0)) < 2:
+                fail("UE flipbook atlas Sequencer material parameter render-blocked tracks are missing")
+            if sequence.get("frame_index_keyframes_created") is not True:
+                fail("UE flipbook atlas Sequencer material parameter render-blocked keyframes are missing")
+            tracks = report.get("sequencer_material_parameter_tracks", [])
+            if not isinstance(tracks, list) or len(tracks) < 2:
+                fail("UE flipbook atlas Sequencer material parameter render-blocked track records are missing")
+            track_ids: set[str] = set()
+            for track in tracks:
+                primitive_id, _values = _check_sequencer_parameter_track(track, expected_ids)
+                track_ids.add(primitive_id)
+            if track_ids != expected_ids:
+                fail("UE flipbook atlas Sequencer material parameter render-blocked primitive set is incomplete")
+        if not summary.get("primary_blocker"):
+            fail("UE flipbook atlas Sequencer parameter MRQ blocked evidence lacks primary_blocker")
+
+
+def check_ue_flipbook_atlas_sequencer_parameter_mrq_report() -> None:
+    plan = load_json("fixtures/operation_plan.three_shot_vfx.sample.json")
+    s29_report = load_json("ue_flipbook_atlas_frame_index_material.latest.json")
+    s31_report = load_json("ue_flipbook_atlas_runtime_playback_mrq.latest.json")
+    report = load_json("ue_flipbook_atlas_sequencer_parameter_mrq.latest.json")
+    if report["plan_trace_id"] != plan["trace_id"]:
+        fail("UE flipbook atlas Sequencer parameter MRQ plan_trace_id does not match operation plan trace_id")
+    if report["styleboard_id"] != plan["styleboard_id"]:
+        fail("UE flipbook atlas Sequencer parameter MRQ styleboard_id does not match operation plan styleboard_id")
+
+    linked_s29 = report["source_reports"]["s29_flipbook_atlas_frame_index_material"]
+    s29_summary = s29_report["summary"]
+    if linked_s29["evidence_level"] != s29_summary["highest_evidence_level"]:
+        fail("UE flipbook atlas Sequencer parameter MRQ S29 evidence level is stale")
+    for key in [
+        "frame_index_material_count",
+        "frame_index_graph_bound_count",
+        "frame_index_parameter_binding_count",
+        "playback_verified",
+        "frames_rendered",
+        "mrq_frames_rendered",
+    ]:
+        if linked_s29[key] != s29_summary[key]:
+            fail(f"UE flipbook atlas Sequencer parameter MRQ S29 {key} is stale")
+
+    linked_s31 = report["source_reports"]["s31_flipbook_atlas_runtime_playback_mrq"]
+    s31_summary = s31_report["summary"]
+    for link_key, summary_key in [
+        ("evidence_level", "highest_evidence_level"),
+        ("frames_rendered", "frames_rendered"),
+        ("mrq_frames_rendered", "mrq_frames_rendered"),
+        ("unique_output_hash_count", "unique_output_hash_count"),
+        ("runtime_playback_verified", "runtime_playback_verified"),
+        ("single_mrq_job_verified", "single_mrq_job_verified"),
+        ("sequencer_animation_verified", "sequencer_animation_verified"),
+        ("render_layer_aov_output", "render_layer_aov_output"),
+    ]:
+        if linked_s31[link_key] != s31_summary[summary_key]:
+            fail(f"UE flipbook atlas Sequencer parameter MRQ S31 {link_key} is stale")
+
+    if report["summary"].get("highest_evidence_level") == "flipbook_atlas_sequencer_parameter_mrq_frames":
+        check_output_file_hashes(report, "UE flipbook atlas Sequencer parameter MRQ")
+    check_ue_flipbook_atlas_sequencer_parameter_mrq_report_data(report)
+    summary = report["summary"]
+    print(
+        "UE FLIPBOOK ATLAS SEQUENCER PARAMETER MRQ PROBE "
+        f"evidence={summary['highest_evidence_level']} "
+        f"frames={summary['frames_rendered']} "
+        f"unique_hashes={summary['unique_output_hash_count']} "
+        f"sequencer={summary['sequencer_animation_verified']}"
+    )
+
+
 def check_ue_ndc_toon_impact_bridge_report() -> None:
     plan = load_json("fixtures/operation_plan.three_shot_vfx.sample.json")
     primitive = load_json("fixtures/ndc_toon_impact_v1.json")
@@ -4333,6 +4646,7 @@ def main() -> int:
     check_ue_flipbook_atlas_frame_index_material_report()
     check_ue_flipbook_atlas_frame_index_state_mrq_report()
     check_ue_flipbook_atlas_runtime_playback_mrq_report()
+    check_ue_flipbook_atlas_sequencer_parameter_mrq_report()
     check_ue_ndc_toon_impact_bridge_report()
     check_ue_fbx_cache_sequence_ingest_report()
     ids = source_ids()

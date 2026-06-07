@@ -5,6 +5,7 @@ import AmaraToonS23TextureCardMRQExecutor
 import AmaraToonS28FlipbookAtlasCardMRQExecutor
 import AmaraToonS30FrameIndexStateMRQExecutor
 import AmaraToonS31RuntimePlaybackMRQExecutor
+import AmaraToonS32SequencerParameterMRQExecutor
 
 
 def cmd_param(name, default=None):
@@ -20,6 +21,19 @@ def cmd_param(name, default=None):
 
 executor_name = str(cmd_param("AmaraToonExecutor", "S17")).lower()
 if executor_name in {
+    "s32",
+    "s32sequencer",
+    "s32_sequencer",
+    "s32sequencerparameter",
+    "s32_sequencer_parameter",
+    "s32sequencerparametermrq",
+    "s32_sequencer_parameter_mrq",
+}:
+    unreal.get_default_object(
+        unreal.MoviePipelinePythonHostExecutor
+    ).executor_class = AmaraToonS32SequencerParameterMRQExecutor.AmaraToonS32SequencerParameterMRQExecutor
+    unreal.log("Amara S32 Sequencer-parameter command-line MRQ executor registered.")
+elif executor_name in {
     "s31",
     "s31runtime",
     "s31_runtime",
