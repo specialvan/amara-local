@@ -245,6 +245,7 @@ def _render_markdown(
     blockers_detail = _audit_detail(audit, "blocker_reports_complete")
     queue_scope_detail = _audit_detail(audit, "all_sources_queue_lightweight_scope")
     queue_integrity_detail = _audit_detail(audit, "all_sources_queue_integrity")
+    expected_evidence_detail = _audit_detail(audit, "expected_evidence_present")
     sensitive_detail = _audit_detail(audit, "sensitive_evidence_redacted")
     incremental_detail = _audit_detail(audit, "incremental_summary_pair_consistent")
     refresh_detail = _audit_detail(audit, "store_refresh_summary_consistent")
@@ -382,6 +383,7 @@ def _render_markdown(
         f"- Blocker report completeness: {blockers_detail}",
         f"- Queue lightweight scope: {queue_scope_detail}",
         f"- Queue integrity: {queue_integrity_detail}",
+        f"- Expected evidence health: {expected_evidence_detail}",
         f"- Sensitive evidence redaction: {sensitive_detail}",
         f"- Store stats observability: {store_stats_detail}",
         f"- Typed asset query compactness: {typed_asset_compact_detail}",

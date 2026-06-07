@@ -317,6 +317,11 @@ def test_acceptance_pack_cli_generates_sg_evidence_markdown(tmp_path, capsys):
                         "status": "pass",
                         "detail": "All-source lightweight queue items are well-formed: 2 item(s); unique item_id=2; kinds: asset=1, project_zip=1.",
                     },
+                    {
+                        "name": "expected_evidence_present",
+                        "status": "pass",
+                        "detail": "26 expected evidence artifact(s) are present and valid for their file types.",
+                    },
                         {
                             "name": "sensitive_evidence_redacted",
                             "status": "pass",
@@ -419,6 +424,7 @@ def test_acceptance_pack_cli_generates_sg_evidence_markdown(tmp_path, capsys):
     assert "Embedding provider coverage: refs: bge-m3=1, local-hash=2; persisted: local-hash=2." in markdown
     assert "Local embedding refs: `vec://study/local-hash/project/Water/abc`, `vec://study/local-hash/doc/C02/pdf`, `vec://study/local-hash/project/AzielArts_Material/be4b24c519e3`" in markdown
     assert "Sensitive evidence redaction: 7 JSON evidence file(s) checked" in markdown
+    assert "Expected evidence health: 26 expected evidence artifact(s) are present and valid for their file types." in markdown
     assert "Queue lightweight scope: All-source lightweight queue excludes heavy media: 2 item(s)" in markdown
     assert "Queue integrity: All-source lightweight queue items are well-formed: 2 item(s)" in markdown
     assert "Store stats observability: Store stats artifact is observable: 3 card(s), 2 asset detail(s)" in markdown
