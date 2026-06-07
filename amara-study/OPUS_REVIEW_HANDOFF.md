@@ -19,6 +19,7 @@
 ## 2026-06-08 Opus Review Delta
 
 - Latest Study-focused commits prepared for Opus:
+  - `43db83e test(study): 在验收包呈现队列审计细节`
   - `7b9c70c test(study): 门禁轻量队列结构完整性`
   - `749dda7 test(study): 门禁轻量队列排除重媒体`
   - `a9ffbe1 fix(study): 允许队列证据使用JSON数组`
@@ -47,6 +48,7 @@
 - `a9ffbe1` teaches `study audit` that the queue evidence root is a JSON array, while other JSON evidence remains object-gated.
 - `749dda7` adds an `all_sources_queue_lightweight_scope` audit gate so the default lightweight queue fails if `video` or `audio` heavy-media items enter the queue.
 - `7b9c70c` adds an `all_sources_queue_integrity` audit gate so the default lightweight queue fails on malformed items, duplicate `item_id`, missing `content_hash`, or unsupported lightweight `kind`.
+- `43db83e` renders both queue audit details directly in the main `study acceptance-pack` SG1 and SG9 sections, so Opus can review the queue boundary without opening `STUDY-audit.json`.
 - Boundary for Opus: this does not claim semantic embedding replacement is complete; it only prevents provider-mismatched fallback while the explicit `local-hash` placeholder remains in use.
 
 ## 2026-06-07 Opus Review Delta
