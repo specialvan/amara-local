@@ -498,6 +498,30 @@ def test_lightweight_uproject_manifest_reports_truncated_asset_sample_with_total
     assert result.metadata["asset_summary"] == {"asset": 201, "map": 1}
 
 
+def test_lightweight_uproject_manifest_keeps_rare_asset_types_in_truncated_sample(tmp_path):
+    project_file = tmp_path / "RareTypesProject.uproject"
+    project_file.write_text('{"FileVersion": 3}', encoding="utf-8")
+    content_dir = tmp_path / "Content"
+    generic_dir = content_dir / "A_Generic"
+    generic_dir.mkdir(parents=True)
+    for index in range(210):
+        (generic_dir / f"Asset_{index:03d}.uasset").write_bytes(b"uasset")
+    rare_dir = content_dir / "Z_Rare"
+    rare_dir.mkdir()
+    (rare_dir / "NS_FinalSplash.uasset").write_bytes(b"uasset")
+
+    result = inspect_project_file(project_file)
+    sampled_paths = [asset["relative_path"] for asset in result.metadata["ue_assets"]]
+    sampled_types = [asset["inferred_type"] for asset in result.metadata["ue_assets"]]
+
+    assert len(result.metadata["ue_assets"]) == 200
+    assert result.metadata["ue_assets_count"] == 211
+    assert result.metadata["ue_assets_truncated"] is True
+    assert result.metadata["ue_asset_type_summary"] == {"asset": 210, "niagara_system": 1}
+    assert "Content/Z_Rare/NS_FinalSplash.uasset" in sampled_paths
+    assert "niagara_system" in sampled_types
+
+
 def test_lightweight_uproject_manifest_infers_common_ue_asset_types(tmp_path):
     project_file = tmp_path / "TypedAssets.uproject"
     project_file.write_text('{"FileVersion": 3}', encoding="utf-8")

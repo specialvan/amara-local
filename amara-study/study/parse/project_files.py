@@ -75,13 +75,14 @@ def _scan_ue_project_manifest(project_dir: Path, *, limit: int = 200) -> dict[st
     config_summary = _summarize_ini_configs(project_dir, config_files)
     config_asset_references = _config_asset_references(config_summary["entries"])
     source_code_details = _summarize_source_code_files(project_dir, source_code_files)
+    ue_asset_sample_paths = _sample_ue_asset_paths(ue_asset_paths, limit=limit)
     ue_assets = [
         {
             "relative_path": relative_path,
             "type": "map" if Path(relative_path).suffix.lower() == ".umap" else "asset",
             "inferred_type": _infer_ue_asset_type(relative_path),
         }
-        for relative_path in ue_asset_paths[:limit]
+        for relative_path in ue_asset_sample_paths
     ]
     asset_summary = {
         "asset": sum(1 for path in ue_asset_paths if Path(path).suffix.lower() == ".uasset"),
@@ -104,6 +105,7 @@ def _scan_ue_project_manifest(project_dir: Path, *, limit: int = 200) -> dict[st
         "ue_assets_count": len(ue_asset_paths),
         "ue_assets_limit": limit,
         "ue_assets_truncated": len(ue_asset_paths) > limit,
+        "ue_assets_sample_strategy": "sorted_prefix_with_type_representatives",
         "asset_summary": asset_summary,
         "ue_asset_type_summary": _ue_asset_type_summary(ue_asset_paths),
     }
@@ -579,6 +581,41 @@ def _source_asset_type_summary(details: list[dict[str, object]]) -> dict[str, in
 def _ue_asset_type_summary(relative_paths: list[str]) -> dict[str, int]:
     counts = Counter(_infer_ue_asset_type(relative_path) for relative_path in relative_paths)
     return {asset_type: counts[asset_type] for asset_type in sorted(counts)}
+
+
+def _sample_ue_asset_paths(relative_paths: list[str], *, limit: int) -> list[str]:
+    sample = list(relative_paths[:limit])
+    if len(relative_paths) <= limit or limit <= 0:
+        return sample
+
+    sampled_types = {_infer_ue_asset_type(relative_path) for relative_path in sample}
+    representatives_by_type: dict[str, str] = {}
+    for relative_path in relative_paths:
+        asset_type = _infer_ue_asset_type(relative_path)
+        representatives_by_type.setdefault(asset_type, relative_path)
+
+    missing_representatives = [
+        representative
+        for asset_type, representative in sorted(representatives_by_type.items())
+        if asset_type not in sampled_types
+    ]
+    if not missing_representatives:
+        return sample
+
+    sample_set = set(sample)
+    protected_paths = set(missing_representatives)
+    for representative in missing_representatives:
+        if representative in sample_set:
+            continue
+        if len(sample) >= limit:
+            removable_index = next(
+                (index for index in range(len(sample) - 1, -1, -1) if sample[index] not in protected_paths),
+                len(sample) - 1,
+            )
+            sample_set.remove(sample.pop(removable_index))
+        sample.append(representative)
+        sample_set.add(representative)
+    return sample
 
 
 def _infer_ue_asset_type(relative_path: str) -> str:
