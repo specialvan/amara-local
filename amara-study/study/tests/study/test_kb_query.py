@@ -1,7 +1,7 @@
 import json
 
 from study import cli
-from study.cards.embeddings import local_card_embedding
+from study.cards.embeddings import local_card_embedding, local_text_embedding
 from study.store.models import TechniqueCard
 from study.store.retrieval import query_cards
 from study.store.stats import summarize_store
@@ -421,6 +421,27 @@ def test_query_cards_uses_local_embedding_fallback_when_strict_tokens_do_not_all
 
     assert [result.card.card_id for result in results] == ["project/water"]
     assert "embedding" in results[0].matched_fields
+
+
+def test_query_cards_skips_non_local_hash_vectors_for_local_embedding_fallback(tmp_path):
+    store = StudyStore(tmp_path / "study.sqlite")
+    store.initialize()
+    semantic_card = TechniqueCard(
+        card_id="project/semantic-water",
+        title="Water Materials",
+        source={"path": "study/work/SemanticWater.uproject", "kind": "project_file"},
+        content_hash="sha256:" + "3" * 64,
+        tools=["UE5"],
+        technique_tags=["ue.materials"],
+        maps_to_templates=["ue.material_lookdev"],
+        executable_confidence="low",
+        embedding_ref="vec://study/bge-m3/project/semantic-water",
+    )
+    store.upsert_card(semantic_card, embedding=local_text_embedding("water impact"))
+
+    results = query_cards(tmp_path / "study.sqlite", "water impact", limit=3)
+
+    assert results == []
 
 
 def test_summarize_store_reports_card_distribution_embedding_and_feedback(tmp_path):

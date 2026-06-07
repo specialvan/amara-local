@@ -22,6 +22,10 @@ def local_embedding_ref(card_id: str) -> str:
     return f"{LOCAL_HASH_EMBEDDING_PREFIX}{card_id}"
 
 
+def is_local_hash_embedding_ref(embedding_ref: str) -> bool:
+    return embedding_ref.startswith(LOCAL_HASH_EMBEDDING_PREFIX)
+
+
 def local_card_embedding(card: TechniqueCard, *, dimensions: int = LOCAL_HASH_EMBEDDING_DIMENSIONS) -> list[float]:
     """Return a small deterministic local vector from card text fields.
 

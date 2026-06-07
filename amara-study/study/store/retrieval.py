@@ -7,7 +7,7 @@ import re
 from dataclasses import dataclass
 from pathlib import Path
 
-from study.cards.embeddings import cosine_similarity, local_text_embedding
+from study.cards.embeddings import cosine_similarity, is_local_hash_embedding_ref, local_text_embedding
 from study.store.models import TechniqueCard
 from study.store.sqlite_store import StudyStore
 
@@ -143,6 +143,8 @@ def _embedding_fallback_results(store: StudyStore, cards: list[TechniqueCard], q
     query_vector = local_text_embedding(query)
     results: list[QueryResult] = []
     for card in cards:
+        if not is_local_hash_embedding_ref(card.embedding_ref):
+            continue
         vector = store.get_embedding(card.card_id)
         if vector is None:
             continue
