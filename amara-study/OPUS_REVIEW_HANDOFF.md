@@ -18,24 +18,36 @@
 
 ## 2026-06-07 Opus Review Delta
 
-- Latest Study-focused code commit: `3e9ad6c fix(study): 拆分 Houdini 可用性与轻量置信度`.
-- Houdini lightweight inspection now separates `hython_status`, `trusted_node_graph_available`, `trusted_node_graph_blocker`, and `best_effort_confidence`; Opus should not read hython availability as trusted node-graph evidence.
+- Latest Study-focused commits prepared for Opus:
+  - `ea8aeaf feat(study): 增强轻量工程资产细节与 KB 观测`
+  - `56f5b93 test(study): 加强审计与验收包证据门禁`
+  - `0327512 fix(study): 补齐轻量解包与多语免责声明过滤`
+  - Final handoff/docs commit: this document update.
+- Earlier Study baseline commit: `3e9ad6c fix(study): 拆分 Houdini 可用性与轻量置信度`.
+- Houdini lightweight inspection now separates `hython_status`, `trusted_node_graph_available`, `trusted_node_graph_blocker`, and `best_effort_confidence`; Opus should not read hython availability as trusted node-graph evidence. Best-effort gzip evidence now covers both whole-file gzip and embedded gzip members, still with `status=blocked` and low confidence.
 - `study acceptance-pack` continues to report SG3/SG4 as deferred and SG5 as not yet satisfied; this is the intended boundary while real transcript/OCR/VLM work remains user-authorized only.
+- Opus P2 store/document observability is now tighter: `study kb stats --output` writes store health evidence, including typed `asset_details` source/type coverage, and text-layer PDF cards with parameter-table evidence can rise to `executable_confidence="mid"` without treating lightweight documents as high confidence.
+- Locale disclaimer filtering now covers Chinese/English/Korean/Japanese non-technique disclaimer documents; the Korean/Japanese cases are covered by `test_lightweight_document_extraction_rejects_korean_and_japanese_disclaimer_documents`.
+- S06 unpack now supports `.7z` archives through lazy `py7zr` extraction when the dependency is available, still blocks `.rar`, and prevalidates `.7z` member paths with the same `_safe_destination` traversal guard used for zip files.
+- Latest audit evidence includes `incremental_summary_pair_consistent`, which validates first-run plus no-op rerun evidence, `store_refresh_summary_consistent`, which validates derived-card refresh counters, `store_stats_observability_payload`, which validates store stats count maps and embedding/card totals, `typed_asset_query_payload_compact`, which fails if the compact typed asset query regresses into heavyweight `project_graph`/`assets` payload dumps, `video_v2_batch_summary_consistent`, which validates Video Phase V2 done/blocked/cost/vlm_calls consistency, plus `video_v2_batch_acceptance_pack_complete`, which validates BVSG1-BVSG7, `vlm_calls=0`, and BVSG evidence values matching the Video Phase V2 summary. These now surface in SG8/SG9 and Video Phase V2 acceptance evidence.
+- UE lightweight `.uproject` parsing now extracts redacted Config `.ini` and source-code `/Game/...` asset references, adds per-reference type metadata (`config_asset_references[].inferred_type` and source `asset_reference_details[]`), summarizes inferred types in `config_asset_type_summary` / `source_asset_type_summary`, and project cards include those references in `assets` plus searchable `asset_details` while using their types for read-only tag/template inference.
 - `amara-study` remains a producer package. `amara-local` may read generated store/catalog outputs, but Study does not execute UE edits.
 
 ## Verification
 
+Commands below assume the repository root (`D:\workspace\ue5-niagara`) as cwd. From `amara-study/`, use `--project-root ..` for audit/acceptance commands and package-local output paths.
+
 ```bash
 python -m pytest amara-study/study/tests/study -q
 python -m study.cli audit --project-root . --json
-python -m study.cli acceptance-pack --project-root . --output amara-study\study\outputs\STUDY-acceptance-pack.md --pytest-result "123 passed" --coverage-result "full repo pytest: 467 passed; study package pytest: 123 passed" --json
+python -m study.cli acceptance-pack --project-root . --output amara-study\study\outputs\STUDY-acceptance-pack.md --pytest-result "147 passed" --coverage-result "full repo pytest: 491 passed; study package pytest: 147 passed" --json
 ```
 
 Current evidence snapshot:
 
 ```text
 python -m pytest amara-study\study\tests\study -q
-123 passed
+147 passed
 
 python -m study.cli audit --project-root . --json
 status=pass

@@ -11,9 +11,17 @@
 ### 2026-06-07 复审补充
 
 - `3e9ad6c fix(study): 拆分 Houdini 可用性与轻量置信度` 已关闭下文 SG2 中指出的 Houdini metadata 语义风险：当前 parser 与 acceptance-pack summary 显式区分 `hython_status`、`trusted_node_graph_available`、`trusted_node_graph_blocker` 与 `best_effort_confidence`。
-- 当前 Study 包级复验：`python -m pytest amara-study\study\tests\study -q` 为 `123 passed`。
-- 当前仓库级复验：`python -m pytest -q` 为 `467 passed`。
+- 当前 Study 包级复验：`python -m pytest amara-study\study\tests\study -q` 为 `147 passed`。
+- 当前仓库级复验：`python -m pytest -q` 为 `491 passed`。
 - 当前审计/验收包复验：`study audit` 为 `status=pass`，`study acceptance-pack` 为 `evidence_issues=[]`。
+- P1 Houdini best-effort gzip 项已补齐：`.hip/.hiplc/.hda` 无 hython 时可抽取 whole-file gzip 与 embedded gzip member 文本信号，但仍保持 `status=blocked`、`inspection_confidence=low`。
+- P2 store 观测项已补齐：新增 `study kb stats --output` / `study.store.stats.summarize_store()`，可输出并写出卡片来源、置信度、review、tool/template、typed `asset_details` source/type、embedding 覆盖与 feedback 聚合；`study kb query --output --asset-details-limit --payload-field --asset-detail-source --asset-detail-type` 可生成紧凑/过滤 typed asset payload 证据；真实 `store_stats_summary.json` 当前记录 `asset_details_total=201`，`typed_asset_details_query.json` 记录 Config `EditorStartupMap` 的 1/1 filtered-from-201 map reference。
+- P2 UE 生成物过滤项已补齐：`_is_generated_engine_artifact` 已覆盖 `Intermediate`、`Saved/ShaderDebugInfo`、`Saved/DerivedDataCache`、`Saved/Autosaves`、`Saved/Logs`、`Saved/Crashes`、`Binaries`、`Build`、`.vs` 与 `DDCKey-*` 文件；`test_lightweight_document_extraction_rejects_generated_engine_artifact_roots` 覆盖 `Binaries/Win64/BuildReceipt.txt`、`Build/Windows/FileOpenOrder.txt`、`.vs/AzielArts/v17/BrowseDatabase.txt`。
+- P2 locale disclaimer 过滤项已补齐：`_validate_lightweight_document_text` 现在覆盖 `免责声明`、`disclaimer`、`면책조항`、`免責事項`，并由 `test_lightweight_document_extraction_rejects_korean_and_japanese_disclaimer_documents` 回归 Korean/Japanese 样本。
+- S06 `.7z` unpack 项已补齐：`.zip` 仍走 `zipfile`，`.7z` 通过 lazy `py7zr` 解包；缺 `py7zr` 时写 blocker，`.rar` 仍 blocker；`.7z` members 在 `extractall` 前复用 `_safe_destination` 做目录穿越防护。
+- Video Phase V2 batch 审计项已补齐：`video_v2_batch_summary_consistent` 会校验 selected/max/total、done/blocked status_counts、blocker/card_id、aggregate/per-job cost 与 `vlm_calls=0`；`video_v2_batch_acceptance_pack_complete` 会校验 BVSG1-BVSG7 全 pass、BVSG7 证据含 `vlm_calls=0`，且 BVSG1/BVSG2/BVSG5/BVSG7 evidence 值与 batch summary 一致；两者都会在主 acceptance pack 的 Video Phase V2 evidence 中渲染。
+- P2 PDF 文档置信度项已补齐：文本层 PDF 若含参数表/参数值行，可标为 `executable_confidence="mid"`；普通轻量文档与普通 PDF 仍为 `low`。
+- UE Config/Source 资产引用项已补齐：`.uproject` 轻量解析会从已脱敏的 Config `.ini` 条目与 C++ 源码文本抽取 `/Game/...` references；Config reference records 逐条带 `inferred_type`，source details 保留兼容的 `asset_references` 并新增 `asset_reference_details[]`；汇总 `config_asset_type_summary` / `source_asset_type_summary`，并让工程卡 `assets`、searchable `asset_details`、tags、template candidates 纳入这些引用供 amara_local 只读检索消费。
 - 本文原始 Opus 评审日期仍保留为 2026-06-05；本节只记录后续 closure delta。
 
 | 维度 | 评级 | 说明 |
@@ -26,7 +34,7 @@
 | SG6 资产馈送 | ✅ 通过 | 小行星 74 条 + 全源合并 199 条；amara_local 可读 |
 | SG7 检索 API | ✅ 通过 | 严格匹配 + 本地 embedding 兜底；跨工程联调已验证 |
 | SG8 持续学习 | ✅ 通过 | 内容哈希增量；首次吸收/二次跳过/源卡刷新已验证 |
-| SG9 质量/IP | ✅ 通过 | Study tests 123 passed；full repo 467 passed；审计 pass；blocker 完整 |
+| SG9 质量/IP | ✅ 通过 | Study tests 147 passed；full repo 491 passed；审计 pass；blocker 完整 |
 
 **总体结论**：轻量路径（工程文件/文档/资产/检索/增量/质量）执行质量高，代码工程化程度好。重任务（转录/OCR/VLM）按用户指令正确暂缓，未伪造。Houdini 深度解析正确封锁于无 hython。
 
@@ -67,8 +75,8 @@
 ### 逐模块评审
 
 #### S06 解压与识别（`unpack.py`）
-- `unpack_project_archive()` 仅支持 `.zip`，对 `.7z`/`.rar` 写 blocker——正确策略（7z 需外部工具且已 probe）。
-- `_safe_destination()` 用 `Path.is_relative_to()` 防 zip slip 攻击——**安全关键代码，正确实现**。
+- `unpack_project_archive()` 支持 `.zip` 与 `.7z`：`.zip` 使用标准库 `zipfile`，`.7z` lazy import `py7zr`；环境缺 `py7zr` 时写明确 blocker，`.rar` 仍 blocker。
+- `_safe_destination()` 用 `Path.is_relative_to()` 防 zip slip/path traversal；`.zip` 单文件写出前校验，`.7z` 在 `extractall` 前预校验 `getnames()` 全部 member——**安全关键代码，正确实现**。
 - 解压目录名含 SHA-256 前16位，避免同名覆盖。
 
 #### S07 Houdini .hip 解析（`project_files.py:_inspect_houdini`）
@@ -79,9 +87,10 @@
 #### S08 UE .uproject 解析（`project_files.py:_inspect_uproject`）
 - 覆盖层次完整：EngineAssociation → Modules → Plugins → Config/*.ini → Content/*.uasset/*.umap → Plugins/*.uplugin → Source/*.Build.cs/*.Target.cs → Source/*.cpp/*.h
 - `_summarize_ini_configs` 用 `_redact_config_value` 脱敏 `SecurityToken/Password` 等键——**IP 安全关键**。
+- `_config_asset_references` 在 Config 值已脱敏后抽取 `/Game/...` references，并保留 file/section/key/value/reference/inferred_type 上下文；`_config_asset_type_summary` 会按 UE 资产命名前缀/路径汇总类型，且普通非地图 `/Game/...` 资产不再误进 `map_references`；敏感 key 不会泄露资产路径。
 - `_infer_ue_asset_type` 用前缀规则（NE_、NS_、MI_、MF_、M_、BP_、T_、SM_、SK_）加路径规则，覆盖面好。
 - `_summarize_source_rule_files` 用正则解析 C# Build.cs/Target.cs，提取模块依赖——可用 `Niagara` 依赖驱动模板候选。
-- `_summarize_source_code_files` 扫描 C++ 源码提取 UE API token（UNiagaraSystem、UMaterialInstanceDynamic 等）和 `/Game/...` 资产引用。
+- `_summarize_source_code_files` 扫描 C++ 源码提取 UE API token（UNiagaraSystem、UMaterialInstanceDynamic 等）和 `/Game/...` 资产引用；兼容字段 `asset_references` 仍为字符串列表，新增 `asset_reference_details[]` 逐条携带 `inferred_type`；`source_asset_type_summary` 会把源码引用按 UE 命名前缀/路径汇总成轻量资产类型证据。
 - **限制**：Content 资产采样上限 200（`ue_assets_limit=200`），可截断。源码扫描是文本级，不编译、不解析 AST。
 
 #### LiquiGen 解析（`_inspect_liquigen`）
@@ -128,7 +137,7 @@
 - `build_project_card` 对 LiquiGen 做文件名关键词推断（water+attack→fx.water_attack）。
 - 对 UE 工程做 asset type→tag 映射（niagara→ue.niagara, material→ue.materials 等）。
 - `maps_to_templates` 映射表完整：water_attack→niagara.water_attack、niagara→niagara.fx_system、material→ue.material_lookdev、PCG→ue.pcg_scatter 等。
-- `_project_assets` 从 ue_assets 和 source_code_details 收集资产路径。
+- `_project_assets` 从 ue_assets、Config `config_asset_references` 和 source_code_details 收集资产路径；顶层 `asset_details` 会把 Content/Config/Source 引用的 `reference`、`source`、`inferred_type` 与上下文带给 `kb query --include-payload`，并参与检索与 local-hash embedding 文本；Config/source-derived per-reference types 和 summary types 也会参与 UE 工程卡 tag/template 推断。
 
 #### 本地 Embedding（`cards/embeddings.py`）
 - `local_card_embedding` 用 BLAKE2b 哈希分配 64 维向量——**无外部调用、可复现、低开销**。
@@ -146,7 +155,7 @@
 
 1. **LiquiGen 关键词推断是硬编码规则** (lightweight.py:68-78)：`"water" in text and "attack" in text` 只能匹配水攻击，对其他 LiquiGen 工程（喷泉/管道/气泡）的覆盖有限。当前已覆盖 water_attack/portal/bubble/gravity/boat 五种。
 
-2. **文档卡 `executable_confidence` 始终为 `"low"`** (lightweight.py:54)：正确——轻量文档路径无法产出高置信度可执行知识。但考虑：PDF 文本层可能包含参数表，似可升到 `"mid"` 但当前实现未区分。
+2. **已关闭：文档卡 PDF text-layer 参数表置信度**：轻量文档路径仍不能产出高置信度可执行知识；当前仅当 PDF 文本层包含参数表/参数值行时升为 `"mid"`，普通文档与普通 PDF 仍保持 `"low"`。
 
 3. **`_card_text` 使用 `sort_keys=True` 可能过度序列化** (embeddings.py:63)：整个 card 序列化为 JSON 再 tokenize——对于存有大量 ue_assets 的工程卡可能产生很长的 token 序列，但 64 维 BLAKE2b 哈希聚合对字符长度不敏感。
 
@@ -247,10 +256,10 @@
 
 ```
 python -m pytest amara-study\study\tests\study -q
-123 passed
+147 passed
 
 python -m pytest -q
-467 passed
+491 passed
 
 历史 expanded coverage snapshot：281 passed，覆盖率 91%
 ```
@@ -266,8 +275,8 @@ python -m pytest -q
 | gitignore_runtime_ip_patterns | pass | 保护 study/work/, outputs/, store/ |
 | source_dirs_readable | pass | 六源目录存在 |
 | blocker_reports_complete | pass | 21 个 blocker 含 source/kind/content_hash/reason |
-| sensitive_evidence_redacted | pass | 183 JSON evidence 无不脱敏敏感值 |
-| expected_evidence_present | pass | 22 个关键 evidence artifact 存在且有效 |
+| sensitive_evidence_redacted | pass | 186 JSON evidence 无不脱敏敏感值 |
+| expected_evidence_present | pass | 24 个关键 evidence artifact 存在且有效 |
 
 ### IP/安全扫描
 
@@ -279,9 +288,9 @@ python -m pytest -q
 
 ### 发现的问题
 
-1. **`_is_generated_engine_artifact` 黑名单不完整** (documents.py:98-106)：检查 `Intermediate`、`DDCKey-`、`Saved/ShaderDebugInfo/DerivedDataCache/Autosaves/Logs/Crashes`——标准 UE 生成物。但未覆盖 `Binaries`、`Build`、`.vs`。**低风险**——这些目录通常不在工程 zip 内，且已在 gitignore。
+1. **已关闭：`_is_generated_engine_artifact` 生成物黑名单补齐** (documents.py:98-108)：当前已覆盖 `Intermediate`、`DDCKey-*`、`Saved/ShaderDebugInfo/DerivedDataCache/Autosaves/Logs/Crashes`，并补齐 `Binaries`、`Build`、`.vs` 根目录过滤；`test_lightweight_document_extraction_rejects_generated_engine_artifact_roots` 已回归。
 
-2. **`_validate_lightweight_document_text` 仅检查简体中文免责声明** (documents.py:89-95)：`免责声明` 和 `disclaimer` 检查覆盖了中英文，但未覆盖韩文（면책조항）/日文（免責事項）。韩国方舟资料可能含这些。**低风险**——当前 `prune-invalid` 已手动清理。
+2. **已关闭：`_validate_lightweight_document_text` locale disclaimer 覆盖** (documents.py:89-101)：当前检查覆盖中文 `免责声明`、英文 `disclaimer`、韩文 `면책조항` 与日文 `免責事項`，并继续要求版权/非商用等 disclaimer 信号；Korean/Japanese 样本已回归。
 
 ### 编码规范遵循
 
@@ -335,7 +344,7 @@ cli.py (536行, 命令路由)
 
 3. **`local-hash` embedding 是占位方案**：64 维 BLAKE2b hash 聚合不是语义 embedding。对 `"water attack impact"` 这类含多余 token 的查询能兜底命中已是意外之喜，不应依赖。后续需替换为 bge-m3 或其他本地 embedding 模型——**已显式标记为 `vec://study/local-hash/`，消费者可识别**。
 
-4. **无 `.hip` 二进制解析**：当前仅扫描前 2MB 可打印字符串。即便无 hython，`.hip` 文件是 gzip 压缩的 XML/JSON-like 结构，可尝试解压后解析文本节点名（类似 `_extract_pdf_text` 的 best-effort 方法）。**建议后续增强 best-effort 路径**。
+4. **已关闭：`.hip` gzip best-effort 文本解析**：当前仍不解析可信节点图；无 hython 时会扫描可打印字符串，并对 whole-file gzip 与 embedded gzip member 做低置信文本抽取，写入 `best_effort_decoded_payloads`。
 
 ---
 
@@ -393,14 +402,15 @@ cli.py (536行, 命令路由)
 
 ### P1 (下一个迭代应修)
 1. 已提取共享 blocker writer 到 `ingest/blockers.py`，消除 `lightweight_pipeline.py` 与 `incremental.py` 的重复；后续继续关注真实 hython/headless UE 能力补齐。
-2. `.hip` 文件 best-effort 增加 gzip 解压+文本解析，提升无 hython 时的信息提取质量。
+2. 已补齐：`.hip` 文件 best-effort 支持 whole-file gzip 与 embedded gzip member 文本解析，提升无 hython 时的信息提取质量。
 3. 替换 `local-hash` embedding 为 bge-m3 或 sentence-transformers（当 GPU/向量库就绪时）。
 
 ### P2 (建议)
 1. 拆分 `cli.py` 为 `cli/` 包，按功能域分子模块。
-2. `_is_generated_engine_artifact` 增加 `Binaries`/`Build`/`.vs` 过滤。
-3. 文档卡 `executable_confidence` 对含参数表的 PDF text-layer 可升为 `"mid"`。
-4. 增加 `study kb stats` 子命令输出卡类型/数量/置信度分布。
+2. 已补齐：`_is_generated_engine_artifact` 增加 `Binaries`/`Build`/`.vs` 过滤，并有轻量文档抽取回归测试覆盖。
+3. 已补齐：文档卡 `executable_confidence` 对含参数表的 PDF text-layer 可升为 `"mid"`；普通轻量文档仍保持 `"low"`。
+4. 已补齐：`study kb stats` 子命令输出/写出卡类型、数量、置信度、review、tool/template、typed `asset_details` source/type、embedding 覆盖与反馈聚合分布。
+5. 已补齐：UE Config `.ini` 与源码文本中的 `/Game/...` asset references、`config_asset_type_summary`、`source_asset_type_summary` 会进入 parser metadata；工程卡 `assets`、searchable `asset_details` 与 tag/template 推断会消费这些轻量证据，作为 headless UE asset registry 不可用时的替代路径。
 
 ---
 

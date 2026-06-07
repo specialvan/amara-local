@@ -31,6 +31,10 @@
 
 | Commit | 内容 |
 | --- | --- |
+| `ea8aeaf` | `feat(study): 增强轻量工程资产细节与 KB 观测` |
+| `56f5b93` | `test(study): 加强审计与验收包证据门禁` |
+| `0327512` | `fix(study): 补齐轻量解包与多语免责声明过滤` |
+| 本提交 | `docs(study): 整理 Opus 评审交接材料` |
 | `3e9ad6c` | `fix(study): 拆分 Houdini 可用性与轻量置信度` |
 | `c71bc14` | `docs(opus): 梳理根级评审入口与提交边界` |
 | `d40cbc5` | `docs(amara_local): 更新 Opus 评审交接状态` |
@@ -53,6 +57,9 @@
 - 六源轻量盘点、队列、解包、文档/工程轻量解析。
 - RedefineFX / Moon / Ark / G 盘工程包轻量学习证据。
 - TechniqueCard 本地 SQLite store、local-hash embedding、KB query。
+- `study kb stats` store 观测命令，可统计卡片来源、置信度、review、tool/template、typed `asset_details` source/type、embedding 与反馈复利信号。
+- 文本层 PDF 若含参数表/参数值行，可升为 `executable_confidence="mid"`；普通轻量文档仍保持低置信度。
+- `.uproject` 本地轻量解析已从 redacted Config `.ini` 条目与 C++ 源码文本提取 `/Game/...` 资产引用；Config 引用逐条带 `inferred_type`，源码 metadata 保留兼容的 `asset_references` 字符串列表并新增 `asset_reference_details[]` typed payload；同时生成 `config_asset_type_summary` / `source_asset_type_summary`，并把这些 references/types 并入工程卡 `assets`、searchable `asset_details`、tags 与 template candidates，作为 headless UE 不可用时的 asset registry 替代证据之一。
 - 小行星与全源 asset catalog，供 `amara_local` 只读消费。
 - Phase V1 授权片段/fixture 的字幕 + OCR + 时间线 + 视频卡 + feedback + acceptance pack 闭环。
 - Phase V2 批次计划、批次处理、批次验收包：只处理显式证据，不触发重任务。
@@ -63,7 +70,7 @@
 - 真实课程视频转录（SG3）仍 deferred。
 - 真实课程帧 OCR（SG4）仍 deferred。
 - narration + OCR + VLM 时间对齐的完整多模态卡（SG5）仍 not yet satisfied。
-- Houdini `.hip` 可信节点图导出仍待 hython/hou；无 hython 时的低置信度 best-effort 已能识别小型 gzip payload 并抽取文本 token，且 parser metadata 已显式区分 `hython_status`、`trusted_node_graph_available` 与 `best_effort_confidence`。
+- Houdini `.hip` 可信节点图导出仍待 hython/hou；无 hython 时的低置信度 best-effort 已能识别 whole-file gzip 与 embedded gzip member，并抽取文本 token，且 parser metadata 已显式区分 `hython_status`、`trusted_node_graph_available` 与 `best_effort_confidence`。
 - UE asset registry / Niagara / 材质深度导出仍待 headless UE 或 MCP live 能力。
 
 ---
@@ -74,8 +81,8 @@
 
 | 范围 | 结果 |
 | --- | --- |
-| Full repo default pytest | `467 passed` |
-| `amara-study/study/tests/study` | `123 passed` |
+| Full repo default pytest | `491 passed` |
+| `amara-study/study/tests/study` | `147 passed` |
 | Expanded coverage scope | historical snapshot: `281 passed`, total coverage `91%` |
 | Video focused + subtitle reuse | `26 passed` |
 | `study audit` | `pass` |
@@ -84,13 +91,15 @@
 
 关键命令：
 
+> 以下命令默认从仓库根目录 `D:\workspace\ue5-niagara` 执行；若当前目录是 `amara-study/`，`audit` / `acceptance-pack` 使用 `--project-root ..`。
+
 ```powershell
 python -m pytest -q
 python -m pytest amara-study\study\tests\study -q
 $files = @(Get-ChildItem amara-study\study\tests\study -Filter test_video_*.py | ForEach-Object { $_.FullName }); $files += (Resolve-Path amara-study\study\tests\study\test_subtitle_reuse.py).Path; python -m pytest @files -q
 coverage erase; coverage run --source=study,amara_local --omit="amara-study/study/tests/*,amara-local/src/amara_local/tests/*,tests/*" -m pytest tests amara-study\study\tests amara-local\src\amara_local\tests -q; coverage report -m
 python -m study.cli audit --project-root . --output amara-study\study\outputs\STUDY-audit.json --markdown-output amara-study\study\outputs\STUDY-audit.md --json
-python -m study.cli acceptance-pack --project-root . --output amara-study\study\outputs\STUDY-acceptance-pack.md --pytest-result "123 passed" --coverage-result "full repo pytest: 467 passed; study package pytest: 123 passed" --json
+python -m study.cli acceptance-pack --project-root . --output amara-study\study\outputs\STUDY-acceptance-pack.md --pytest-result "147 passed" --coverage-result "full repo pytest: 491 passed; study package pytest: 147 passed" --json
 ```
 
 ---
@@ -113,10 +122,13 @@ KB / asset / amara_local 证据：
 - `amara-study/study/outputs/lightweight/g_liquigen_azielarts_payload_query.json`：UE 工程卡 payload 查询，敏感值 redacted。
 - `amara-study/study/outputs/lightweight/redefinefx_template_query_water_attack.json`：LiquiGen 水攻击卡映射 `niagara.water_attack`。
 - `amara-study/study/outputs/lightweight/ark_pdf_template_query_vat_houdini.json`：Ark 文本层 PDF 命中 Houdini VAT 模板候选。
+- `study kb stats --store-db <study.sqlite> --output <stats.json> --json`：无需 ad hoc SQL，直接查看并写出 store 卡片分布、typed `asset_details` source/type 覆盖、embedding 覆盖与 feedback 聚合；真实证据 `amara-study/study/outputs/lightweight/store_stats_summary.json` 当前为 `asset_details_total=201`、`by_asset_detail_source={content: 200, config: 1}`，并记录 asset/audio/blueprint/map/material/material_function/material_instance/pcg_graph/static_mesh/texture inferred type 分布；测试覆盖位于 `study/tests/study/test_kb_query.py`。
+- `study kb query --output --asset-details-limit <N> --payload-field asset_details --asset-detail-source <source> --asset-detail-type <type>`：生成紧凑 typed asset payload 证据；真实 `typed_asset_details_query.json` 为 `config entries` 命中 `project/AzielArts_Material/be4b24c519e3`，返回 Config `EditorStartupMap` 的 1/1 filtered-from-201 map reference，且 `asset_details_truncated=false`。
+- `study kb query --include-payload`：工程卡 payload 现在返回 searchable `asset_details`，把 Content、Config、源码 `/Game/...` 引用的 `reference`、`source`、`inferred_type` 和上下文 file/section/key 暴露给 amara_local 等只读消费者，同时保留原 `assets` 字符串列表兼容性。
 
 质量 / 验收证据：
 
-- `amara-study/study/outputs/STUDY-audit.json` / `.md`：local-first、外部 API/VLM 关闭、runtime 路径、gitignore、source dirs、blocker 完整性、sensitive evidence redaction、expected evidence。
+- `amara-study/study/outputs/STUDY-audit.json` / `.md`：local-first、外部 API/VLM 关闭、runtime 路径、gitignore、source dirs、blocker 完整性、sensitive evidence redaction、expected evidence；并校验 incremental pair、store refresh/store stats、typed asset query compactness、Video V2 batch summary consistency 与 BVSG pack/summary cross-artifact completeness。
 - `amara-study/study/outputs/STUDY-acceptance-pack.md`：主 SG1-SG9 验收包；SG3/SG4 deferred，SG5 not yet satisfied。
 - `amara-study/study/outputs/video/VIDEO-V1-acceptance-pack.md`：Phase V1 fixture/授权片段闭环验收。
 - `amara-study/study/outputs/video/VIDEO-V2-batch-acceptance-pack.md`：Phase V2 batch BVSG1-BVSG7 验收；done card 与 blocked blocker 都有证据。
@@ -137,7 +149,7 @@ blocker 证据：
 | `E:\panbaidu\RedefineFX LiquiGen工程` | 7 个工程 zip | 已轻量处理完成 |
 | `E:\panbaidu\月神三彩世界` | 攻击动效视频 + 工程包 | 只处理工程包/文本证据，视频待授权 |
 | `E:\panbaidu\韩国方舟第九期` | 视频 + 工程 + PDF/字幕线索 | PDF 文本层已处理，视频待授权 |
-| `G:\LiquiGen实时流体&UE5` | UE 工程/视频 | `.uproject` 轻量解析已验证；已覆盖工程根与插件 `Plugins/**/Source` 的规则/源码文本信号，视频待授权 |
+| `G:\LiquiGen实时流体&UE5` | UE 工程/视频 | `.uproject` 轻量解析已验证；已覆盖 Config `/Game/...` 资产引用、工程根与插件 `Plugins/**/Source` 的规则/源码文本信号，视频待授权 |
 | `E:\panbaidu\Houdini more特效第五期` | Houdini 视频目录 | duplicate layout 已记录，视频待授权 |
 | `E:\panbaidu\小行星资产` | tif/obj/fbx asset pack | 已编目为 amara_local 共享资产目录 |
 
@@ -147,7 +159,7 @@ blocker 证据：
 - 不在未授权情况下启动 Whisper、OCR、VLM 或真实长视频处理。
 - 扫描件/不可读 PDF 只写 blocker，不启动 OCR。
 - Houdini 无 hython 时不伪造节点图；只写 blocker + low-confidence best-effort metadata。
-- `.hip/.hiplc/.hda` gzip 解码只作为 best-effort evidence，不提升 `status` 或 `inspection_confidence`。
+- `.hip/.hiplc/.hda` whole-file gzip 与 embedded gzip member 解码只作为 best-effort evidence，不提升 `status` 或 `inspection_confidence`。
 - 失败写 blocker，不伪造 TechniqueCard。
 - runtime/IP 输出留在 `amara-study/study/work`、`amara-study/study/store`、`amara-study/study/outputs` 等 gitignore 路径。
 
@@ -198,8 +210,8 @@ python -m study.cli video batch-acceptance-pack --summary <process_summary.json>
 无需用户授权即可继续的工作：
 
 - 继续轻量扩大 Moon / Ark / G 盘工程包 coverage。
-- 继续提高 `.uproject` 本地轻量解析的 asset registry 替代证据、config 关联与真实工程 coverage；插件 `Plugins/**/Source` 规则/源码文本扫描已补齐，仍不执行 C#、UE 或资产二进制读取。
-- 继续清理 Opus P1/P2 代码质量项；Houdini best-effort confidence 与 hython availability 已在 parser metadata 和 acceptance-pack summary 中拆分，后续可继续关注真实 hython/headless UE 能力补齐。
+- 继续提高 `.uproject` 本地轻量解析的 asset registry 替代证据与真实工程 coverage；Config `/Game/...` 资产引用、插件 `Plugins/**/Source` 规则/源码文本扫描已补齐，仍不执行 C#、UE 或资产二进制读取。
+- 继续清理 Opus P1/P2 代码质量项；Houdini best-effort confidence 与 hython availability 已在 parser metadata 和 acceptance-pack summary 中拆分，whole-file/embedded gzip best-effort、`study kb stats` 与 PDF 参数表 mid-confidence 规则已补齐，后续可继续关注真实 hython/headless UE 能力补齐。
 - 如需扩大 Houdini 轻量路径，可复跑真实 `.hip/.hiplc/.hda` archive evidence，让新 gzip best-effort 字段进入 blocker/inspection 输出。
 
 需要用户显式授权后才能做的工作：
