@@ -19,6 +19,7 @@
 ## 2026-06-08 Opus Review Delta
 
 - Latest Study-focused commits prepared for Opus:
+  - `a9ffbe1 fix(study): 允许队列证据使用JSON数组`
   - `dd0110f fix(study): 同步SG1队列审计期望证据`
   - `78583bf feat(study): 收口SG1验收包证据加载`
   - `fc6b049 test(study): 在验收包呈现向量来源覆盖`
@@ -41,6 +42,7 @@
 - `fc6b049` renders the same provider distribution in the main `study acceptance-pack` Markdown, so Opus can review local-hash versus future semantic-provider coverage directly from the handoff pack.
 - `78583bf` closes another acceptance-pack evidence gap: SG1 now loads `all_sources_queue.json` and `houdini_duplicate_layout_report.json` as required evidence, reports missing queue evidence, and renders queue kind coverage plus duplicate-layout counts/bytes/evidence level.
 - `dd0110f` keeps audit and acceptance-pack evidence contracts aligned by adding `all_sources_queue.json` to the default `study audit` expected evidence list.
+- `a9ffbe1` teaches `study audit` that the queue evidence root is a JSON array, while other JSON evidence remains object-gated.
 - Boundary for Opus: this does not claim semantic embedding replacement is complete; it only prevents provider-mismatched fallback while the explicit `local-hash` placeholder remains in use.
 
 ## 2026-06-07 Opus Review Delta

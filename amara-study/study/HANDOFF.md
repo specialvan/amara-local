@@ -43,6 +43,7 @@
 
 | Commit | 内容 |
 | --- | --- |
+| `a9ffbe1` | `fix(study): 允许队列证据使用JSON数组` |
 | `dd0110f` | `fix(study): 同步SG1队列审计期望证据` |
 | `78583bf` | `feat(study): 收口SG1验收包证据加载` |
 | `fc6b049` | `test(study): 在验收包呈现向量来源覆盖` |
@@ -156,7 +157,7 @@ KB / asset / amara_local 证据：
 
 质量 / 验收证据：
 
-- `amara-study/study/outputs/STUDY-audit.json` / `.md`：local-first、外部 API/VLM 关闭、runtime 路径、gitignore、source dirs、blocker 完整性、sensitive evidence redaction、expected evidence（含 `all_sources_queue.json` 与 SG1 duplicate-layout）；并校验 incremental pair、store refresh/store stats（含 embedding provider maps）、typed asset query compactness、Video V2 batch summary consistency 与 BVSG pack/summary cross-artifact completeness。
+- `amara-study/study/outputs/STUDY-audit.json` / `.md`：local-first、外部 API/VLM 关闭、runtime 路径、gitignore、source dirs、blocker 完整性、sensitive evidence redaction、expected evidence（含 JSON array 结构的 `all_sources_queue.json` 与 SG1 duplicate-layout；普通 JSON evidence 仍要求 object）；并校验 incremental pair、store refresh/store stats（含 embedding provider maps）、typed asset query compactness、Video V2 batch summary consistency 与 BVSG pack/summary cross-artifact completeness。
 - `amara-study/study/outputs/STUDY-acceptance-pack.md`：主 SG1-SG9 验收包；SG1 evidence health 直接加载 `all_sources_queue.json` 与 `houdini_duplicate_layout_report.json` 并渲染队列 kind 覆盖、重复布局计数/字节/evidence_level；SG3/SG4 deferred，SG5 not yet satisfied，并在 SG5 evidence 中渲染 embedding provider coverage，便于复核 local-hash 与后续语义 provider 迁移边界。
 - `amara-study/study/outputs/video/VIDEO-V1-acceptance-pack.md`：Phase V1 fixture/授权片段闭环验收。
 - `amara-study/study/outputs/video/VIDEO-V2-batch-acceptance-pack.md`：Phase V2 batch BVSG1-BVSG7 验收；done card 与 blocked blocker 都有证据。

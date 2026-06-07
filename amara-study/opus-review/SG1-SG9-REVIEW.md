@@ -15,6 +15,7 @@
 - `fc6b049 test(study): 在验收包呈现向量来源覆盖` 已把 `store_stats_summary.json` 中的 embedding provider 分布渲染进主 `study acceptance-pack`，Opus 可直接从验收包核对 local-hash 与后续 bge-m3/sentence-transformers 迁移边界。
 - `78583bf feat(study): 收口SG1验收包证据加载` 已把 `all_sources_queue.json` 与 `houdini_duplicate_layout_report.json` 纳入主 `study acceptance-pack` 的 evidence health，并在 SG1 渲染 queue kind 分布、Houdini duplicate layout 的 status/evidence_level/计数/字节；缺 queue 时会进入 `evidence_issues`。
 - `dd0110f fix(study): 同步SG1队列审计期望证据` 已把 `all_sources_queue.json` 同步加入 `study audit` 默认 expected evidence，保持 audit 与 acceptance-pack 输入集合一致。
+- `a9ffbe1 fix(study): 允许队列证据使用JSON数组` 已让 `study audit` 对 `all_sources_queue.json` 允许 JSON array 根结构，同时保留其他 JSON evidence 必须为 object 的门禁。
 - 当前 Study 包级复验：`python -m pytest amara-study\study\tests\study -q` 为 `156 passed`。
 - 当前仓库级复验：`python -m pytest -q` 为 `500 passed`。
 - 边界保持不变：该项只增强 Study 轻量模板候选推断，不代表 UE 执行、Niagara 资产生成、MRQ 输出、真实视频转录、OCR/VLM 或完整 SG5 多模态完成。
@@ -62,7 +63,7 @@
 | `all_sources_summary.json` | 1109 文件，17 重复，按 kind 分类 | ✅ 存在且有效 |
 | `all_sources_queue.json` | 117 轻量项入队，视频/音频不入队 | ✅ 符合轻量优先策略 |
 | `houdini_duplicate_layout_report.json` | 444/444 文件 relative_path+ext+size 一致，总字节相同 | ✅ 重复识别正确 |
-| `STUDY-acceptance-pack.md` | SG1 渲染 queue kind 分布与 duplicate-layout status/evidence/counts/bytes；缺 queue 会报 `evidence_issues` | ✅ 主验收包自检闭环 |
+| `STUDY-acceptance-pack.md` / `STUDY-audit.json` | SG1 渲染 queue kind 分布与 duplicate-layout status/evidence/counts/bytes；缺 queue 会报 `evidence_issues`；audit 允许 queue JSON array 且普通 JSON 仍需 object | ✅ 主验收包与审计自检闭环 |
 
 ### 评审意见
 
