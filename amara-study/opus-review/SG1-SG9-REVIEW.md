@@ -14,6 +14,7 @@
 - `a88b77e fix(study): 保留UE资产截断样本稀有类型` 已关闭下文 SG2 中指出的 `ue_assets_limit=200` 排序前缀截断风险：payload 上限仍保持 200，但截断样本会保留每个全量 inferred asset type 的代表项，避免尾部 Niagara system / map 等关键类型完全消失。
 - `fc6b049 test(study): 在验收包呈现向量来源覆盖` 已把 `store_stats_summary.json` 中的 embedding provider 分布渲染进主 `study acceptance-pack`，Opus 可直接从验收包核对 local-hash 与后续 bge-m3/sentence-transformers 迁移边界。
 - `78583bf feat(study): 收口SG1验收包证据加载` 已把 `all_sources_queue.json` 与 `houdini_duplicate_layout_report.json` 纳入主 `study acceptance-pack` 的 evidence health，并在 SG1 渲染 queue kind 分布、Houdini duplicate layout 的 status/evidence_level/计数/字节；缺 queue 时会进入 `evidence_issues`。
+- `dd0110f fix(study): 同步SG1队列审计期望证据` 已把 `all_sources_queue.json` 同步加入 `study audit` 默认 expected evidence，保持 audit 与 acceptance-pack 输入集合一致。
 - 当前 Study 包级复验：`python -m pytest amara-study\study\tests\study -q` 为 `156 passed`。
 - 当前仓库级复验：`python -m pytest -q` 为 `500 passed`。
 - 边界保持不变：该项只增强 Study 轻量模板候选推断，不代表 UE 执行、Niagara 资产生成、MRQ 输出、真实视频转录、OCR/VLM 或完整 SG5 多模态完成。
@@ -302,7 +303,7 @@ python -m pytest -q
 | source_dirs_readable | pass | 六源目录存在 |
 | blocker_reports_complete | pass | 21 个 blocker 含 source/kind/content_hash/reason |
 | sensitive_evidence_redacted | pass | 186 JSON evidence 无不脱敏敏感值 |
-| expected_evidence_present | pass | 24 个关键 evidence artifact 存在且有效 |
+| expected_evidence_present | pass | 25 个关键 evidence artifact 存在且有效 |
 
 ### IP/安全扫描
 
