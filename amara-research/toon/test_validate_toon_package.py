@@ -2173,6 +2173,255 @@ def test_flipbook_atlas_sequencer_parameter_mrq_executor_is_registered_for_comma
     )
 
 
+def _flipbook_atlas_render_budget_validator():
+    check = getattr(
+        validator,
+        "check_ue_flipbook_atlas_render_budget_report_data",
+        None,
+    )
+    assert callable(check), "missing S33 flipbook atlas render budget validator"
+    return check
+
+
+def _render_budget_for(
+    *,
+    gate_id: str,
+    elapsed_seconds: float,
+    frame_count: int,
+    output_total_bytes: int,
+) -> dict:
+    seconds_per_frame = round(elapsed_seconds / frame_count, 3)
+    return {
+        "gate_id": gate_id,
+        "status": "within_advisory_budget",
+        "measured": True,
+        "started_at": "2026-06-07T00:00:00+00:00",
+        "finished_at": "2026-06-07T00:00:01+00:00",
+        "elapsed_seconds": elapsed_seconds,
+        "frame_count": frame_count,
+        "seconds_per_frame": seconds_per_frame,
+        "output_file_count": frame_count,
+        "output_total_bytes": output_total_bytes,
+        "advisory_thresholds": {
+            "max_seconds_per_frame": 120.0,
+            "max_bytes_per_frame": 5000000,
+        },
+        "budget_verdict": (
+            f"{frame_count} frame(s) rendered in {elapsed_seconds:.3f}s "
+            f"({seconds_per_frame:.3f}s/frame), {output_total_bytes} output bytes."
+        ),
+    }
+
+
+def _flipbook_atlas_render_budget_report_for(tmp_path: Path) -> dict:
+    s31 = _flipbook_atlas_runtime_playback_mrq_report_for(tmp_path)
+    s32 = _flipbook_atlas_sequencer_parameter_mrq_report_for(tmp_path)
+    s31["render_budget"] = _render_budget_for(
+        gate_id="S31_flipbook_atlas_runtime_playback_render_budget_manifest",
+        elapsed_seconds=0.541,
+        frame_count=len(s31["outputs"]["files"]),
+        output_total_bytes=sum(item["size_bytes"] for item in s31["outputs"]["files"]),
+    )
+    s32["render_budget"] = _render_budget_for(
+        gate_id="S32_flipbook_atlas_sequencer_parameter_render_budget_manifest",
+        elapsed_seconds=0.489,
+        frame_count=len(s32["outputs"]["files"]),
+        output_total_bytes=sum(item["size_bytes"] for item in s32["outputs"]["files"]),
+    )
+    source_reports = {
+        "s31_flipbook_atlas_runtime_playback_mrq": {
+            "exists": True,
+            "path": "toon/ue_flipbook_atlas_runtime_playback_mrq.latest.json",
+            "evidence_level": s31["summary"]["highest_evidence_level"],
+            "frames_rendered": s31["summary"]["frames_rendered"],
+            "mrq_frames_rendered": s31["summary"]["mrq_frames_rendered"],
+            "output_hash_count": s31["summary"]["output_hash_count"],
+            "unique_output_hash_count": s31["summary"]["unique_output_hash_count"],
+            "runtime_playback_verified": s31["summary"]["runtime_playback_verified"],
+            "single_mrq_job_verified": s31["summary"]["single_mrq_job_verified"],
+            "sequencer_animation_verified": s31["summary"]["sequencer_animation_verified"],
+            "render_layer_aov_output": s31["summary"]["render_layer_aov_output"],
+            "render_budget": s31["render_budget"],
+        },
+        "s32_flipbook_atlas_sequencer_parameter_mrq": {
+            "exists": True,
+            "path": "toon/ue_flipbook_atlas_sequencer_parameter_mrq.latest.json",
+            "evidence_level": s32["summary"]["highest_evidence_level"],
+            "frames_rendered": s32["summary"]["frames_rendered"],
+            "mrq_frames_rendered": s32["summary"]["mrq_frames_rendered"],
+            "output_hash_count": s32["summary"]["output_hash_count"],
+            "unique_output_hash_count": s32["summary"]["unique_output_hash_count"],
+            "sequencer_animation_verified": s32["summary"]["sequencer_animation_verified"],
+            "material_parameter_keyframes_verified": s32["summary"]["material_parameter_keyframes_verified"],
+            "single_mrq_job_verified": s32["summary"]["single_mrq_job_verified"],
+            "runtime_data_channel_receipt": s32["summary"]["runtime_data_channel_receipt"],
+            "visible_niagara": s32["summary"]["visible_niagara"],
+            "render_layer_aov_output": s32["summary"]["render_layer_aov_output"],
+            "final_toon_quality_verified": s32["summary"]["final_toon_quality_verified"],
+            "render_budget": s32["render_budget"],
+        },
+    }
+    output_records = []
+    for source_key, source_report in [
+        ("s31_flipbook_atlas_runtime_playback_mrq", s31),
+        ("s32_flipbook_atlas_sequencer_parameter_mrq", s32),
+    ]:
+        for item in source_report["outputs"]["files"]:
+            output_records.append(
+                {
+                    "source_report_key": source_key,
+                    "path": item["path"],
+                    "sha256": item["sha256"],
+                    "size_bytes": item["size_bytes"],
+                    "frame_number": item["frame_number"],
+                    "frame_index_estimate": item["frame_index_estimate"],
+                    "visible_color_regions": item["pixel_analysis"]["visible_color_regions"],
+                }
+            )
+    total_elapsed = round(
+        sum(entry["render_budget"]["elapsed_seconds"] for entry in source_reports.values()),
+        3,
+    )
+    total_frames = sum(entry["frames_rendered"] for entry in source_reports.values())
+    total_bytes = sum(entry["render_budget"]["output_total_bytes"] for entry in source_reports.values())
+
+    return {
+        "generated_at": "2026-06-08T00:00:00+00:00",
+        "inside_unreal": False,
+        "mode": "flipbook_atlas_render_budget_probe",
+        "plan_trace_id": "trace-001",
+        "styleboard_id": "style-001",
+        "target_primitive_ids": ["fx_manga_focus_burst_v1", "fx_sword_slash_arc_v1"],
+        "source_reports": source_reports,
+        "output_records": output_records,
+        "render_budget": {
+            "gate_id": "S33_flipbook_atlas_render_budget_manifest",
+            "status": "within_advisory_budget",
+            "measured": True,
+            "source_gate_count": 2,
+            "frame_count": total_frames,
+            "mrq_job_count": 2,
+            "output_file_count": len(output_records),
+            "output_hash_count": len(output_records),
+            "unique_output_hash_count": len({item["sha256"] for item in output_records}),
+            "output_total_bytes": total_bytes,
+            "elapsed_seconds": total_elapsed,
+            "average_seconds_per_frame": round(total_elapsed / total_frames, 3),
+            "max_seconds_per_frame": 0.271,
+            "advisory_thresholds": {
+                "max_seconds_per_frame": 120.0,
+                "max_bytes_per_frame": 5000000,
+            },
+        },
+        "summary": {
+            "highest_evidence_level": "flipbook_atlas_render_budget_manifest",
+            "source_gate_count": 2,
+            "frames_rendered": total_frames,
+            "mrq_frames_rendered": total_frames,
+            "mrq_job_count": 2,
+            "output_hash_count": len(output_records),
+            "unique_output_hash_count": len({item["sha256"] for item in output_records}),
+            "output_total_bytes": total_bytes,
+            "measured_render_budget": True,
+            "within_advisory_budget": True,
+            "new_frames_rendered": 0,
+            "runtime_data_channel_receipt": False,
+            "visible_niagara": False,
+            "render_layer_aov_output": False,
+            "final_toon_quality_verified": False,
+            "boundary": (
+                "Render budget manifest over S31/S32 MRQ playback evidence only; "
+                "does not prove runtime Data Channel receipt, visible Niagara, true "
+                "render layers, AOV output, production compositing quality, or final "
+                "toon quality."
+            ),
+            "primary_blocker": None,
+        },
+        "remaining_gates": [
+            "Promote S31/S32 playback output into true beauty/debug render-layer or AOV output.",
+            "Repeat the budget manifest with runtime Data Channel impact-frame evidence.",
+        ],
+    }
+
+
+def test_flipbook_atlas_render_budget_accepts_s31_s32_budget_manifest(
+    tmp_path: Path,
+) -> None:
+    check = _flipbook_atlas_render_budget_validator()
+    check(_flipbook_atlas_render_budget_report_for(tmp_path))
+
+
+def test_flipbook_atlas_render_budget_rejects_missing_source_budget(
+    tmp_path: Path,
+) -> None:
+    check = _flipbook_atlas_render_budget_validator()
+    report = _flipbook_atlas_render_budget_report_for(tmp_path)
+    del report["source_reports"]["s31_flipbook_atlas_runtime_playback_mrq"]["render_budget"][
+        "elapsed_seconds"
+    ]
+
+    with pytest.raises(SystemExit, match="render budget"):
+        check(report)
+
+
+def test_flipbook_atlas_render_budget_rejects_stale_source_evidence(
+    tmp_path: Path,
+) -> None:
+    check = _flipbook_atlas_render_budget_validator()
+    report = _flipbook_atlas_render_budget_report_for(tmp_path)
+    report["source_reports"]["s31_flipbook_atlas_runtime_playback_mrq"][
+        "runtime_playback_verified"
+    ] = False
+
+    with pytest.raises(SystemExit, match="S31"):
+        check(report)
+
+
+def test_flipbook_atlas_render_budget_rejects_output_total_mismatch(
+    tmp_path: Path,
+) -> None:
+    check = _flipbook_atlas_render_budget_validator()
+    report = _flipbook_atlas_render_budget_report_for(tmp_path)
+    report["render_budget"]["output_total_bytes"] += 1
+
+    with pytest.raises(SystemExit, match="output_total_bytes"):
+        check(report)
+
+
+def test_flipbook_atlas_render_budget_rejects_downstream_overclaims(
+    tmp_path: Path,
+) -> None:
+    check = _flipbook_atlas_render_budget_validator()
+    overclaim_fields = [
+        ("runtime_data_channel_receipt", "Data Channel"),
+        ("visible_niagara", "Niagara"),
+        ("render_layer_aov_output", "render layers/AOV"),
+        ("final_toon_quality_verified", "final toon quality"),
+    ]
+    for field, message in overclaim_fields:
+        report = _flipbook_atlas_render_budget_report_for(tmp_path)
+        report["summary"][field] = True
+        with pytest.raises(SystemExit, match=message):
+            check(report)
+
+
+def test_flipbook_atlas_render_budget_gate_is_wired_into_package_validation() -> None:
+    assert "ue_flipbook_atlas_render_budget.schema.json" in validator.REQUIRED_FILES
+    assert "ue_flipbook_atlas_render_budget.latest.json" in validator.REQUIRED_FILES
+    assert "scripts/toon_probe_flipbook_atlas_render_budget.py" in validator.REQUIRED_FILES
+    assert (
+        "ue_flipbook_atlas_render_budget.schema.json",
+        "ue_flipbook_atlas_render_budget.latest.json",
+    ) in validator.SCHEMA_PAIRS
+    assert "flipbook-atlas-render-budget-probe" in validator.COVERAGE_PATTERNS
+    assert callable(
+        getattr(validator, "check_ue_flipbook_atlas_render_budget_report", None)
+    )
+    assert "check_ue_flipbook_atlas_render_budget_report()" in inspect.getsource(
+        validator.main
+    )
+
+
 def _texture_material_adherence_validator():
     check = getattr(validator, "check_ue_texture_material_adherence_report_data", None)
     assert callable(check), "missing S21 material adherence validator"

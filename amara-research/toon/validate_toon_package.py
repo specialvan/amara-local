@@ -115,6 +115,8 @@ REQUIRED_FILES = [
     "ue_flipbook_atlas_runtime_playback_mrq.latest.json",
     "ue_flipbook_atlas_sequencer_parameter_mrq.schema.json",
     "ue_flipbook_atlas_sequencer_parameter_mrq.latest.json",
+    "ue_flipbook_atlas_render_budget.schema.json",
+    "ue_flipbook_atlas_render_budget.latest.json",
     "ue_ndc_toon_impact_bridge.schema.json",
     "ue_ndc_toon_impact_bridge.latest.json",
     "ue_fbx_cache_sequence_ingest.schema.json",
@@ -127,6 +129,7 @@ REQUIRED_FILES = [
     "scripts/toon_probe_texture_card_layer_split.py",
     "scripts/toon_probe_flipbook_tile_policy.py",
     "scripts/toon_generate_flipbook_atlas_source.py",
+    "scripts/toon_probe_flipbook_atlas_render_budget.py",
     "ue_scripts/toon_probe_texture_material_import.py",
     "ue_scripts/toon_probe_texture_card_mrq.py",
     "ue_scripts/toon_probe_flipbook_atlas_material_import.py",
@@ -204,6 +207,7 @@ SCHEMA_PAIRS = [
     ("ue_flipbook_atlas_frame_index_state_mrq.schema.json", "ue_flipbook_atlas_frame_index_state_mrq.latest.json"),
     ("ue_flipbook_atlas_runtime_playback_mrq.schema.json", "ue_flipbook_atlas_runtime_playback_mrq.latest.json"),
     ("ue_flipbook_atlas_sequencer_parameter_mrq.schema.json", "ue_flipbook_atlas_sequencer_parameter_mrq.latest.json"),
+    ("ue_flipbook_atlas_render_budget.schema.json", "ue_flipbook_atlas_render_budget.latest.json"),
     ("ue_ndc_toon_impact_bridge.schema.json", "ue_ndc_toon_impact_bridge.latest.json"),
     ("ue_fbx_cache_sequence_ingest.schema.json", "ue_fbx_cache_sequence_ingest.latest.json"),
     ("vfx_candidate_registry.schema.json", "vfx_candidate_registry.seed.json"),
@@ -255,6 +259,7 @@ COVERAGE_PATTERNS = {
     "flipbook-atlas-frame-index-state-mrq-probe": r"S30|flipbook_atlas_frame_index_state_mrq|flipbook_atlas_frame_index_state_delta_mrq_frames|ue_flipbook_atlas_frame_index_state_mrq",
     "flipbook-atlas-runtime-playback-mrq-probe": r"S31|flipbook_atlas_runtime_playback_mrq|flipbook_atlas_runtime_frame_index_playback_mrq_frames|ue_flipbook_atlas_runtime_playback_mrq",
     "flipbook-atlas-sequencer-parameter-mrq-probe": r"S32|flipbook_atlas_sequencer_parameter_mrq|flipbook_atlas_sequencer_parameter_mrq|ue_flipbook_atlas_sequencer_parameter_mrq",
+    "flipbook-atlas-render-budget-probe": r"S33|flipbook_atlas_render_budget|flipbook_atlas_render_budget_manifest|ue_flipbook_atlas_render_budget",
     "ndc-impact-listener-probe": r"S18|ndc_toon_impact_bridge|ndc_payload_contract|ndc_toon_impact_v1|ue_ndc_toon_impact_bridge",
     "mature-casebook": r"Gundam|Secret Level|War Is Over|Spice Frontier|BellyFant|S17|mrq_commandline_preview_hash",
     "market-pipeline-addendum": r"Malanca|OddBot|Odyssey|S18A|fbx_cache_sequence_ingest|groom_toon_surface_probe",
@@ -4368,6 +4373,281 @@ def check_ue_flipbook_atlas_sequencer_parameter_mrq_report() -> None:
     )
 
 
+def _check_render_budget_block(block: dict, label: str, expected_gate_id: str, expected_frames: int) -> None:
+    if not isinstance(block, dict):
+        fail(f"UE flipbook atlas render budget {label} render budget is missing")
+    if block.get("gate_id") != expected_gate_id:
+        fail(f"UE flipbook atlas render budget {label} render budget gate_id mismatch")
+    if block.get("measured") is not True:
+        fail(f"UE flipbook atlas render budget {label} render budget is not measured")
+    if block.get("status") != "within_advisory_budget":
+        fail(f"UE flipbook atlas render budget {label} status is not within advisory budget")
+    if block.get("frame_count") != expected_frames:
+        fail(f"UE flipbook atlas render budget {label} frame_count mismatch")
+    if block.get("output_file_count") != expected_frames:
+        fail(f"UE flipbook atlas render budget {label} output_file_count mismatch")
+    for key in ["elapsed_seconds", "seconds_per_frame"]:
+        value = block.get(key)
+        if not isinstance(value, (int, float)) or value <= 0:
+            fail(f"UE flipbook atlas render budget {label} render budget missing {key}")
+    output_total = block.get("output_total_bytes")
+    if not isinstance(output_total, int) or output_total <= 0:
+        fail(f"UE flipbook atlas render budget {label} output_total_bytes is invalid")
+    thresholds = block.get("advisory_thresholds", {})
+    max_spf = thresholds.get("max_seconds_per_frame")
+    max_bpf = thresholds.get("max_bytes_per_frame")
+    if not isinstance(max_spf, (int, float)) or max_spf <= 0:
+        fail(f"UE flipbook atlas render budget {label} max_seconds_per_frame is invalid")
+    if not isinstance(max_bpf, (int, float)) or max_bpf <= 0:
+        fail(f"UE flipbook atlas render budget {label} max_bytes_per_frame is invalid")
+    if block["seconds_per_frame"] > max_spf:
+        fail(f"UE flipbook atlas render budget {label} exceeds seconds-per-frame threshold")
+    if output_total / expected_frames > max_bpf:
+        fail(f"UE flipbook atlas render budget {label} exceeds bytes-per-frame threshold")
+
+
+def _check_flipbook_atlas_render_budget_sources(report: dict) -> tuple[dict, dict]:
+    sources = report.get("source_reports", {})
+    s31 = sources.get("s31_flipbook_atlas_runtime_playback_mrq", {})
+    if s31.get("exists") is not True:
+        fail("UE flipbook atlas render budget missing S31 source report")
+    if s31.get("evidence_level") != "flipbook_atlas_runtime_frame_index_playback_mrq_frames":
+        fail("UE flipbook atlas render budget S31 evidence level is unsupported")
+    for key in ["frames_rendered", "mrq_frames_rendered", "output_hash_count", "unique_output_hash_count"]:
+        if int(s31.get(key, 0)) < 2:
+            fail(f"UE flipbook atlas render budget S31 evidence is incomplete: {key}")
+    if s31.get("runtime_playback_verified") is not True:
+        fail("UE flipbook atlas render budget S31 runtime playback is not verified")
+    if s31.get("single_mrq_job_verified") is not True:
+        fail("UE flipbook atlas render budget S31 single-job evidence is missing")
+    if s31.get("sequencer_animation_verified") is not False:
+        fail("UE flipbook atlas render budget S31 overclaims Sequencer animation")
+    if s31.get("render_layer_aov_output") is not False:
+        fail("UE flipbook atlas render budget S31 overclaims render layers/AOV")
+    _check_render_budget_block(
+        s31.get("render_budget"),
+        "S31",
+        "S31_flipbook_atlas_runtime_playback_render_budget_manifest",
+        int(s31["frames_rendered"]),
+    )
+
+    s32 = sources.get("s32_flipbook_atlas_sequencer_parameter_mrq", {})
+    if s32.get("exists") is not True:
+        fail("UE flipbook atlas render budget missing S32 source report")
+    if s32.get("evidence_level") != "flipbook_atlas_sequencer_parameter_mrq_frames":
+        fail("UE flipbook atlas render budget S32 evidence level is unsupported")
+    for key in ["frames_rendered", "mrq_frames_rendered", "output_hash_count", "unique_output_hash_count"]:
+        if int(s32.get(key, 0)) < 2:
+            fail(f"UE flipbook atlas render budget S32 evidence is incomplete: {key}")
+    if s32.get("sequencer_animation_verified") is not True:
+        fail("UE flipbook atlas render budget S32 Sequencer animation is not verified")
+    if s32.get("material_parameter_keyframes_verified") is not True:
+        fail("UE flipbook atlas render budget S32 material parameter keyframes are not verified")
+    if s32.get("single_mrq_job_verified") is not True:
+        fail("UE flipbook atlas render budget S32 single-job evidence is missing")
+    if s32.get("runtime_data_channel_receipt") is not False:
+        fail("UE flipbook atlas render budget S32 overclaims Data Channel receipt")
+    if s32.get("visible_niagara") is not False:
+        fail("UE flipbook atlas render budget S32 overclaims visible Niagara")
+    if s32.get("render_layer_aov_output") is not False:
+        fail("UE flipbook atlas render budget S32 overclaims render layers/AOV")
+    if s32.get("final_toon_quality_verified") is not False:
+        fail("UE flipbook atlas render budget S32 overclaims final toon quality")
+    _check_render_budget_block(
+        s32.get("render_budget"),
+        "S32",
+        "S32_flipbook_atlas_sequencer_parameter_render_budget_manifest",
+        int(s32["frames_rendered"]),
+    )
+    return s31, s32
+
+
+def check_ue_flipbook_atlas_render_budget_report_data(report: dict) -> None:
+    if report.get("mode") != "flipbook_atlas_render_budget_probe":
+        fail(
+            "UE flipbook atlas render budget mode is unexpected: "
+            f"{report.get('mode')}"
+        )
+    if report.get("inside_unreal") is not False:
+        fail("UE flipbook atlas render budget should be generated outside Unreal")
+
+    expected_ids = {"fx_manga_focus_burst_v1", "fx_sword_slash_arc_v1"}
+    target_ids = set(report.get("target_primitive_ids", []))
+    if target_ids != expected_ids:
+        fail(
+            "UE flipbook atlas render budget primitive set is unexpected: "
+            f"{sorted(target_ids)}"
+        )
+    s31, s32 = _check_flipbook_atlas_render_budget_sources(report)
+
+    output_records = report.get("output_records", [])
+    if not isinstance(output_records, list) or not output_records:
+        fail("UE flipbook atlas render budget output records are missing")
+    file_hashes: list[str] = []
+    total_output_bytes = 0
+    allowed_sources = {
+        "s31_flipbook_atlas_runtime_playback_mrq",
+        "s32_flipbook_atlas_sequencer_parameter_mrq",
+    }
+    for item in output_records:
+        if item.get("source_report_key") not in allowed_sources:
+            fail("UE flipbook atlas render budget output record source is unsupported")
+        output_hash = item.get("sha256")
+        if not isinstance(output_hash, str) or not SHA256_PATTERN.fullmatch(output_hash):
+            fail("UE flipbook atlas render budget output hash is invalid")
+        file_hashes.append(output_hash)
+        size_bytes = item.get("size_bytes")
+        if not isinstance(size_bytes, int) or size_bytes <= 0:
+            fail("UE flipbook atlas render budget output size is invalid")
+        total_output_bytes += size_bytes
+        if not isinstance(item.get("frame_number"), int) or item["frame_number"] < 0:
+            fail("UE flipbook atlas render budget output frame number is invalid")
+        if not isinstance(item.get("frame_index_estimate"), int) or item["frame_index_estimate"] < 0:
+            fail("UE flipbook atlas render budget output frame index estimate is invalid")
+        if set(item.get("visible_color_regions", [])) != {"cyan_focus", "magenta_slash"}:
+            fail("UE flipbook atlas render budget output did not preserve visible regions")
+
+    expected_frames = int(s31["frames_rendered"]) + int(s32["frames_rendered"])
+    expected_mrq_frames = int(s31["mrq_frames_rendered"]) + int(s32["mrq_frames_rendered"])
+    expected_hash_count = int(s31["output_hash_count"]) + int(s32["output_hash_count"])
+    expected_bytes = int(s31["render_budget"]["output_total_bytes"]) + int(s32["render_budget"]["output_total_bytes"])
+    expected_elapsed = round(float(s31["render_budget"]["elapsed_seconds"]) + float(s32["render_budget"]["elapsed_seconds"]), 3)
+    unique_hash_count = len(set(file_hashes))
+
+    if len(output_records) != expected_hash_count:
+        fail("UE flipbook atlas render budget output record count mismatch")
+    if total_output_bytes != expected_bytes:
+        fail("UE flipbook atlas render budget output_total_bytes does not match output records")
+
+    budget = report.get("render_budget", {})
+    if budget.get("gate_id") != "S33_flipbook_atlas_render_budget_manifest":
+        fail("UE flipbook atlas render budget gate_id mismatch")
+    if budget.get("status") != "within_advisory_budget":
+        fail("UE flipbook atlas render budget status is not within advisory budget")
+    if budget.get("measured") is not True:
+        fail("UE flipbook atlas render budget is not measured")
+    if budget.get("source_gate_count") != 2:
+        fail("UE flipbook atlas render budget source_gate_count mismatch")
+    if budget.get("frame_count") != expected_frames:
+        fail("UE flipbook atlas render budget frame_count mismatch")
+    if budget.get("mrq_job_count") != 2:
+        fail("UE flipbook atlas render budget mrq_job_count mismatch")
+    if budget.get("output_file_count") != expected_hash_count:
+        fail("UE flipbook atlas render budget output_file_count mismatch")
+    if budget.get("output_hash_count") != expected_hash_count:
+        fail("UE flipbook atlas render budget output_hash_count mismatch")
+    if budget.get("unique_output_hash_count") != unique_hash_count:
+        fail("UE flipbook atlas render budget unique_output_hash_count mismatch")
+    if budget.get("output_total_bytes") != expected_bytes:
+        fail("UE flipbook atlas render budget output_total_bytes mismatch")
+    if round(float(budget.get("elapsed_seconds", 0)), 3) != expected_elapsed:
+        fail("UE flipbook atlas render budget elapsed_seconds mismatch")
+    avg = budget.get("average_seconds_per_frame")
+    if not isinstance(avg, (int, float)) or avg <= 0:
+        fail("UE flipbook atlas render budget average_seconds_per_frame is invalid")
+    thresholds = budget.get("advisory_thresholds", {})
+    if not isinstance(thresholds.get("max_seconds_per_frame"), (int, float)):
+        fail("UE flipbook atlas render budget advisory threshold is missing")
+
+    summary = report.get("summary", {})
+    if summary.get("highest_evidence_level") != "flipbook_atlas_render_budget_manifest":
+        fail("UE flipbook atlas render budget evidence level is unsupported")
+    if summary.get("source_gate_count") != 2:
+        fail("UE flipbook atlas render budget summary source_gate_count mismatch")
+    if summary.get("frames_rendered") != expected_frames:
+        fail("UE flipbook atlas render budget summary frame count mismatch")
+    if summary.get("mrq_frames_rendered") != expected_mrq_frames:
+        fail("UE flipbook atlas render budget summary MRQ frame count mismatch")
+    if summary.get("mrq_job_count") != 2:
+        fail("UE flipbook atlas render budget summary MRQ job count mismatch")
+    if summary.get("output_hash_count") != expected_hash_count:
+        fail("UE flipbook atlas render budget summary output hash count mismatch")
+    if summary.get("unique_output_hash_count") != unique_hash_count:
+        fail("UE flipbook atlas render budget summary unique hash count mismatch")
+    if summary.get("output_total_bytes") != expected_bytes:
+        fail("UE flipbook atlas render budget summary output_total_bytes mismatch")
+    if summary.get("measured_render_budget") is not True:
+        fail("UE flipbook atlas render budget summary is not measured")
+    if summary.get("within_advisory_budget") is not True:
+        fail("UE flipbook atlas render budget summary is not within advisory budget")
+    if summary.get("new_frames_rendered") != 0:
+        fail("UE flipbook atlas render budget should not render new frames")
+    if summary.get("runtime_data_channel_receipt") is not False:
+        fail("UE flipbook atlas render budget overclaims Data Channel receipt")
+    if summary.get("visible_niagara") is not False:
+        fail("UE flipbook atlas render budget overclaims visible Niagara")
+    if summary.get("render_layer_aov_output") is not False:
+        fail("UE flipbook atlas render budget overclaims render layers/AOV")
+    if summary.get("final_toon_quality_verified") is not False:
+        fail("UE flipbook atlas render budget overclaims final toon quality")
+    boundary = summary.get("boundary", "")
+    for term in ["does not prove", "runtime Data Channel receipt", "visible Niagara", "final toon quality"]:
+        if term not in boundary:
+            fail(f"UE flipbook atlas render budget boundary missing {term}")
+    if not report.get("remaining_gates"):
+        fail("UE flipbook atlas render budget remaining gates are missing")
+
+
+def check_ue_flipbook_atlas_render_budget_report() -> None:
+    plan = load_json("fixtures/operation_plan.three_shot_vfx.sample.json")
+    s31_report = load_json("ue_flipbook_atlas_runtime_playback_mrq.latest.json")
+    s32_report = load_json("ue_flipbook_atlas_sequencer_parameter_mrq.latest.json")
+    report = load_json("ue_flipbook_atlas_render_budget.latest.json")
+    if report["plan_trace_id"] != plan["trace_id"]:
+        fail("UE flipbook atlas render budget plan_trace_id does not match operation plan trace_id")
+    if report["styleboard_id"] != plan["styleboard_id"]:
+        fail("UE flipbook atlas render budget styleboard_id does not match operation plan styleboard_id")
+
+    linked_s31 = report["source_reports"]["s31_flipbook_atlas_runtime_playback_mrq"]
+    s31_summary = s31_report["summary"]
+    for link_key, summary_key in [
+        ("evidence_level", "highest_evidence_level"),
+        ("frames_rendered", "frames_rendered"),
+        ("mrq_frames_rendered", "mrq_frames_rendered"),
+        ("output_hash_count", "output_hash_count"),
+        ("unique_output_hash_count", "unique_output_hash_count"),
+        ("runtime_playback_verified", "runtime_playback_verified"),
+        ("single_mrq_job_verified", "single_mrq_job_verified"),
+        ("sequencer_animation_verified", "sequencer_animation_verified"),
+        ("render_layer_aov_output", "render_layer_aov_output"),
+    ]:
+        if linked_s31[link_key] != s31_summary[summary_key]:
+            fail(f"UE flipbook atlas render budget S31 {link_key} is stale")
+    if linked_s31["render_budget"] != s31_report["render_budget"]:
+        fail("UE flipbook atlas render budget S31 render budget is stale")
+
+    linked_s32 = report["source_reports"]["s32_flipbook_atlas_sequencer_parameter_mrq"]
+    s32_summary = s32_report["summary"]
+    for link_key, summary_key in [
+        ("evidence_level", "highest_evidence_level"),
+        ("frames_rendered", "frames_rendered"),
+        ("mrq_frames_rendered", "mrq_frames_rendered"),
+        ("output_hash_count", "output_hash_count"),
+        ("unique_output_hash_count", "unique_output_hash_count"),
+        ("sequencer_animation_verified", "sequencer_animation_verified"),
+        ("material_parameter_keyframes_verified", "material_parameter_keyframes_verified"),
+        ("single_mrq_job_verified", "single_mrq_job_verified"),
+        ("runtime_data_channel_receipt", "runtime_data_channel_receipt"),
+        ("visible_niagara", "visible_niagara"),
+        ("render_layer_aov_output", "render_layer_aov_output"),
+        ("final_toon_quality_verified", "final_toon_quality_verified"),
+    ]:
+        if linked_s32[link_key] != s32_summary[summary_key]:
+            fail(f"UE flipbook atlas render budget S32 {link_key} is stale")
+    if linked_s32["render_budget"] != s32_report["render_budget"]:
+        fail("UE flipbook atlas render budget S32 render budget is stale")
+
+    check_ue_flipbook_atlas_render_budget_report_data(report)
+    summary = report["summary"]
+    print(
+        "UE FLIPBOOK ATLAS RENDER BUDGET PROBE "
+        f"evidence={summary['highest_evidence_level']} "
+        f"frames={summary['frames_rendered']} "
+        f"jobs={summary['mrq_job_count']} "
+        f"bytes={summary['output_total_bytes']}"
+    )
+
+
 def check_ue_ndc_toon_impact_bridge_report() -> None:
     plan = load_json("fixtures/operation_plan.three_shot_vfx.sample.json")
     primitive = load_json("fixtures/ndc_toon_impact_v1.json")
@@ -4647,6 +4927,7 @@ def main() -> int:
     check_ue_flipbook_atlas_frame_index_state_mrq_report()
     check_ue_flipbook_atlas_runtime_playback_mrq_report()
     check_ue_flipbook_atlas_sequencer_parameter_mrq_report()
+    check_ue_flipbook_atlas_render_budget_report()
     check_ue_ndc_toon_impact_bridge_report()
     check_ue_fbx_cache_sequence_ingest_report()
     ids = source_ids()

@@ -1,0 +1,271 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://amara.local/schemas/ue_flipbook_atlas_render_budget.schema.json",
+  "title": "UE Toon Flipbook Atlas Render Budget Manifest",
+  "type": "object",
+  "additionalProperties": true,
+  "required": [
+    "generated_at",
+    "inside_unreal",
+    "mode",
+    "plan_trace_id",
+    "styleboard_id",
+    "target_primitive_ids",
+    "source_reports",
+    "output_records",
+    "render_budget",
+    "summary",
+    "remaining_gates"
+  ],
+  "properties": {
+    "generated_at": { "type": "string", "minLength": 1 },
+    "inside_unreal": { "const": false },
+    "mode": { "const": "flipbook_atlas_render_budget_probe" },
+    "plan_trace_id": { "type": "string", "minLength": 1 },
+    "styleboard_id": { "type": "string", "minLength": 1 },
+    "target_primitive_ids": {
+      "type": "array",
+      "minItems": 2,
+      "maxItems": 2,
+      "items": {
+        "enum": [
+          "fx_manga_focus_burst_v1",
+          "fx_sword_slash_arc_v1"
+        ]
+      }
+    },
+    "source_reports": {
+      "type": "object",
+      "required": [
+        "s31_flipbook_atlas_runtime_playback_mrq",
+        "s32_flipbook_atlas_sequencer_parameter_mrq"
+      ],
+      "properties": {
+        "s31_flipbook_atlas_runtime_playback_mrq": { "$ref": "#/$defs/s31_source" },
+        "s32_flipbook_atlas_sequencer_parameter_mrq": { "$ref": "#/$defs/s32_source" }
+      }
+    },
+    "output_records": {
+      "type": "array",
+      "minItems": 1,
+      "items": { "$ref": "#/$defs/output_record" }
+    },
+    "render_budget": {
+      "type": "object",
+      "required": [
+        "gate_id",
+        "status",
+        "measured",
+        "source_gate_count",
+        "frame_count",
+        "mrq_job_count",
+        "output_file_count",
+        "output_hash_count",
+        "unique_output_hash_count",
+        "output_total_bytes",
+        "elapsed_seconds",
+        "average_seconds_per_frame",
+        "max_seconds_per_frame",
+        "advisory_thresholds"
+      ],
+      "properties": {
+        "gate_id": { "const": "S33_flipbook_atlas_render_budget_manifest" },
+        "status": { "const": "within_advisory_budget" },
+        "measured": { "const": true },
+        "source_gate_count": { "type": "integer", "minimum": 1 },
+        "frame_count": { "type": "integer", "minimum": 1 },
+        "mrq_job_count": { "type": "integer", "minimum": 1 },
+        "output_file_count": { "type": "integer", "minimum": 1 },
+        "output_hash_count": { "type": "integer", "minimum": 1 },
+        "unique_output_hash_count": { "type": "integer", "minimum": 1 },
+        "output_total_bytes": { "type": "integer", "minimum": 1 },
+        "elapsed_seconds": { "type": "number", "exclusiveMinimum": 0 },
+        "average_seconds_per_frame": { "type": "number", "exclusiveMinimum": 0 },
+        "max_seconds_per_frame": { "type": "number", "exclusiveMinimum": 0 },
+        "max_bytes_per_frame": { "type": "number", "exclusiveMinimum": 0 },
+        "advisory_thresholds": { "$ref": "#/$defs/advisory_thresholds" }
+      }
+    },
+    "summary": {
+      "type": "object",
+      "required": [
+        "highest_evidence_level",
+        "source_gate_count",
+        "frames_rendered",
+        "mrq_frames_rendered",
+        "mrq_job_count",
+        "output_hash_count",
+        "unique_output_hash_count",
+        "output_total_bytes",
+        "measured_render_budget",
+        "within_advisory_budget",
+        "new_frames_rendered",
+        "runtime_data_channel_receipt",
+        "visible_niagara",
+        "render_layer_aov_output",
+        "final_toon_quality_verified",
+        "boundary",
+        "primary_blocker"
+      ],
+      "properties": {
+        "highest_evidence_level": { "const": "flipbook_atlas_render_budget_manifest" },
+        "source_gate_count": { "type": "integer", "minimum": 1 },
+        "frames_rendered": { "type": "integer", "minimum": 1 },
+        "mrq_frames_rendered": { "type": "integer", "minimum": 1 },
+        "mrq_job_count": { "type": "integer", "minimum": 1 },
+        "output_hash_count": { "type": "integer", "minimum": 1 },
+        "unique_output_hash_count": { "type": "integer", "minimum": 1 },
+        "output_total_bytes": { "type": "integer", "minimum": 1 },
+        "measured_render_budget": { "const": true },
+        "within_advisory_budget": { "const": true },
+        "new_frames_rendered": { "const": 0 },
+        "runtime_data_channel_receipt": { "const": false },
+        "visible_niagara": { "const": false },
+        "render_layer_aov_output": { "const": false },
+        "final_toon_quality_verified": { "const": false },
+        "boundary": { "type": "string", "minLength": 1 },
+        "primary_blocker": { "type": ["string", "null"] }
+      }
+    },
+    "remaining_gates": {
+      "type": "array",
+      "minItems": 1,
+      "items": { "type": "string", "minLength": 1 }
+    }
+  },
+  "$defs": {
+    "advisory_thresholds": {
+      "type": "object",
+      "required": [
+        "max_seconds_per_frame",
+        "max_bytes_per_frame"
+      ],
+      "properties": {
+        "max_seconds_per_frame": { "type": "number", "exclusiveMinimum": 0 },
+        "max_bytes_per_frame": { "type": "number", "exclusiveMinimum": 0 }
+      }
+    },
+    "source_budget": {
+      "type": "object",
+      "required": [
+        "gate_id",
+        "status",
+        "measured",
+        "elapsed_seconds",
+        "frame_count",
+        "seconds_per_frame",
+        "output_file_count",
+        "output_total_bytes",
+        "advisory_thresholds"
+      ],
+      "properties": {
+        "gate_id": { "type": "string", "minLength": 1 },
+        "status": { "const": "within_advisory_budget" },
+        "measured": { "const": true },
+        "elapsed_seconds": { "type": "number", "exclusiveMinimum": 0 },
+        "frame_count": { "type": "integer", "minimum": 1 },
+        "seconds_per_frame": { "type": "number", "exclusiveMinimum": 0 },
+        "output_file_count": { "type": "integer", "minimum": 1 },
+        "output_total_bytes": { "type": "integer", "minimum": 1 },
+        "advisory_thresholds": { "$ref": "#/$defs/advisory_thresholds" }
+      }
+    },
+    "source_common": {
+      "type": "object",
+      "required": [
+        "exists",
+        "path",
+        "evidence_level",
+        "frames_rendered",
+        "mrq_frames_rendered",
+        "output_hash_count",
+        "unique_output_hash_count",
+        "single_mrq_job_verified",
+        "render_layer_aov_output",
+        "render_budget"
+      ],
+      "properties": {
+        "exists": { "const": true },
+        "path": { "type": "string", "minLength": 1 },
+        "evidence_level": { "type": "string", "minLength": 1 },
+        "frames_rendered": { "type": "integer", "minimum": 1 },
+        "mrq_frames_rendered": { "type": "integer", "minimum": 1 },
+        "output_hash_count": { "type": "integer", "minimum": 1 },
+        "unique_output_hash_count": { "type": "integer", "minimum": 1 },
+        "single_mrq_job_verified": { "type": "boolean" },
+        "render_layer_aov_output": { "const": false },
+        "render_budget": { "$ref": "#/$defs/source_budget" }
+      }
+    },
+    "s31_source": {
+      "allOf": [
+        { "$ref": "#/$defs/source_common" },
+        {
+          "type": "object",
+          "required": [
+            "runtime_playback_verified",
+            "sequencer_animation_verified"
+          ],
+          "properties": {
+            "evidence_level": { "const": "flipbook_atlas_runtime_frame_index_playback_mrq_frames" },
+            "runtime_playback_verified": { "const": true },
+            "sequencer_animation_verified": { "const": false }
+          }
+        }
+      ]
+    },
+    "s32_source": {
+      "allOf": [
+        { "$ref": "#/$defs/source_common" },
+        {
+          "type": "object",
+          "required": [
+            "sequencer_animation_verified",
+            "material_parameter_keyframes_verified",
+            "runtime_data_channel_receipt",
+            "visible_niagara",
+            "final_toon_quality_verified"
+          ],
+          "properties": {
+            "evidence_level": { "const": "flipbook_atlas_sequencer_parameter_mrq_frames" },
+            "sequencer_animation_verified": { "const": true },
+            "material_parameter_keyframes_verified": { "const": true },
+            "runtime_data_channel_receipt": { "const": false },
+            "visible_niagara": { "const": false },
+            "final_toon_quality_verified": { "const": false }
+          }
+        }
+      ]
+    },
+    "output_record": {
+      "type": "object",
+      "required": [
+        "source_report_key",
+        "path",
+        "sha256",
+        "size_bytes",
+        "frame_number",
+        "frame_index_estimate",
+        "visible_color_regions"
+      ],
+      "properties": {
+        "source_report_key": {
+          "enum": [
+            "s31_flipbook_atlas_runtime_playback_mrq",
+            "s32_flipbook_atlas_sequencer_parameter_mrq"
+          ]
+        },
+        "path": { "type": "string", "minLength": 1 },
+        "sha256": { "type": "string", "pattern": "^[a-f0-9]{64}$" },
+        "size_bytes": { "type": "integer", "minimum": 1 },
+        "frame_number": { "type": "integer", "minimum": 0 },
+        "frame_index_estimate": { "type": "integer", "minimum": 0 },
+        "visible_color_regions": {
+          "type": "array",
+          "minItems": 2,
+          "items": { "type": "string", "minLength": 1 }
+        }
+      }
+    }
+  }
+}
