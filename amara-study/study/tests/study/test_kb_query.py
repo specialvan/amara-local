@@ -493,9 +493,21 @@ def test_summarize_store_reports_card_distribution_embedding_and_feedback(tmp_pa
         executable_confidence="mid",
         embedding_ref="vec://study/local-hash/video/water",
     )
+    semantic_card = TechniqueCard(
+        card_id="project/semantic-water",
+        title="Semantic Water Material",
+        source={"path": "study/work/SemanticWater.uproject", "kind": "project_file"},
+        content_hash="sha256:" + "4" * 64,
+        tools=["UE5"],
+        technique_tags=["ue.materials"],
+        maps_to_templates=["ue.material_lookdev"],
+        executable_confidence="low",
+        embedding_ref="vec://study/bge-m3/project/semantic-water",
+    )
     store.upsert_card(project_card, embedding=local_card_embedding(project_card))
     store.upsert_card(doc_card)
     store.upsert_card(video_card, embedding=local_card_embedding(video_card))
+    store.upsert_card(semantic_card, embedding=local_text_embedding("semantic water material"))
     store.record_feedback(
         "project/water",
         template_id="niagara.water_attack",
@@ -506,20 +518,26 @@ def test_summarize_store_reports_card_distribution_embedding_and_feedback(tmp_pa
 
     stats = summarize_store(store_db)
 
-    assert stats["cards_total"] == 3
-    assert stats["by_source_kind"] == {"pdf": 1, "project_file": 1, "video": 1}
-    assert stats["by_executable_confidence"] == {"high": 1, "low": 1, "mid": 1}
-    assert stats["by_review_status"] == {"auto": 2, "curated": 1}
-    assert stats["by_tool"] == {"Houdini": 1, "LiquiGen": 1, "Niagara": 1, "UE5": 1}
-    assert stats["by_template"] == {"houdini.vertex_animation_texture": 1, "niagara.water_attack": 2}
+    assert stats["cards_total"] == 4
+    assert stats["by_source_kind"] == {"pdf": 1, "project_file": 2, "video": 1}
+    assert stats["by_executable_confidence"] == {"high": 1, "low": 2, "mid": 1}
+    assert stats["by_review_status"] == {"auto": 3, "curated": 1}
+    assert stats["by_tool"] == {"Houdini": 1, "LiquiGen": 1, "Niagara": 1, "UE5": 2}
+    assert stats["by_template"] == {
+        "houdini.vertex_animation_texture": 1,
+        "niagara.water_attack": 2,
+        "ue.material_lookdev": 1,
+    }
     assert stats["asset_details_total"] == 2
     assert stats["cards_with_asset_details"] == 1
     assert stats["by_asset_detail_source"] == {"config": 1, "content": 1}
     assert stats["by_asset_detail_inferred_type"] == {"material": 1, "niagara_system": 1}
-    assert stats["embedding_refs_total"] == 2
-    assert stats["persisted_embeddings_total"] == 2
+    assert stats["embedding_refs_total"] == 3
+    assert stats["persisted_embeddings_total"] == 3
     assert stats["cards_missing_embedding_ref"] == 1
     assert stats["cards_missing_persisted_embedding"] == 1
+    assert stats["by_embedding_ref_provider"] == {"bge-m3": 1, "local-hash": 2}
+    assert stats["by_persisted_embedding_ref_provider"] == {"bge-m3": 1, "local-hash": 2}
     assert stats["feedback"] == {
         "cards_with_feedback": 1,
         "uses": 1,

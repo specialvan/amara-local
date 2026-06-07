@@ -17,7 +17,8 @@ def summarize_store(store_db: str | Path) -> dict[str, object]:
     feedback = _feedback_summary(store, cards)
     asset_details = _asset_details(cards)
     embedding_refs_total = sum(1 for card in cards if card.embedding_ref)
-    persisted_embeddings_total = sum(1 for card in cards if store.get_embedding(card.card_id) is not None)
+    cards_with_persisted_embeddings = [card for card in cards if store.get_embedding(card.card_id) is not None]
+    persisted_embeddings_total = len(cards_with_persisted_embeddings)
     return {
         "cards_total": len(cards),
         "by_source_kind": _source_kind_counts(cards),
@@ -31,6 +32,14 @@ def summarize_store(store_db: str | Path) -> dict[str, object]:
         "by_asset_detail_inferred_type": _count(_detail_value(detail, "inferred_type") for detail in asset_details),
         "embedding_refs_total": embedding_refs_total,
         "persisted_embeddings_total": persisted_embeddings_total,
+        "by_embedding_ref_provider": _count(
+            _embedding_ref_provider(card.embedding_ref) for card in cards if card.embedding_ref
+        ),
+        "by_persisted_embedding_ref_provider": _count(
+            _embedding_ref_provider(card.embedding_ref)
+            for card in cards_with_persisted_embeddings
+            if card.embedding_ref
+        ),
         "cards_missing_embedding_ref": len(cards) - embedding_refs_total,
         "cards_missing_persisted_embedding": len(cards) - persisted_embeddings_total,
         "feedback": feedback,
@@ -55,6 +64,18 @@ def _detail_value(detail: dict[str, object], key: str) -> str:
     if isinstance(value, str) and value:
         return value
     return "unknown"
+
+
+def _embedding_ref_provider(embedding_ref: str) -> str:
+    if "://" not in embedding_ref:
+        return "unknown"
+    scheme, rest = embedding_ref.split("://", 1)
+    parts = [part for part in rest.split("/") if part]
+    if scheme == "vec" and parts[:1] == ["study"] and len(parts) >= 2:
+        return parts[1]
+    if parts:
+        return parts[0]
+    return scheme or "unknown"
 
 
 def _feedback_summary(store: StudyStore, cards: list[TechniqueCard]) -> dict[str, int]:
