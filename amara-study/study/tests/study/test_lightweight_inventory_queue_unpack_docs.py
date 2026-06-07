@@ -1,4 +1,6 @@
 import zipfile
+import sys
+import types
 from pathlib import Path
 
 import pytest
@@ -100,6 +102,71 @@ def test_s06_project_zip_unpacks_to_work_and_lists_project_files(tmp_path):
         "58_Water_Attack/scene.hip",
         "58_Water_Attack/scene.liquigen",
     ]
+
+
+def test_s06_project_7z_unpacks_with_py7zr_and_lists_project_files(tmp_path, monkeypatch):
+    source_7z = tmp_path / "source" / "MoonAttack.7z"
+    source_7z.parent.mkdir()
+    source_7z.write_bytes(b"fake-7z")
+    work_dir = tmp_path / "study" / "work"
+
+    class FakeSevenZipFile:
+        def __init__(self, archive_path):
+            self.archive_path = Path(archive_path)
+
+        def __enter__(self):
+            return self
+
+        def __exit__(self, exc_type, exc, tb):
+            return False
+
+        def getnames(self):
+            return ["MoonAttack/MoonAttack.uproject", "MoonAttack/readme.txt"]
+
+        def extractall(self, path):
+            root = Path(path)
+            (root / "MoonAttack").mkdir(parents=True)
+            (root / "MoonAttack" / "MoonAttack.uproject").write_text('{"FileVersion": 3}', encoding="utf-8")
+            (root / "MoonAttack" / "readme.txt").write_text("attack notes", encoding="utf-8")
+
+    monkeypatch.setitem(sys.modules, "py7zr", types.SimpleNamespace(SevenZipFile=FakeSevenZipFile))
+
+    result = unpack_project_archive(source_7z, work_dir)
+
+    assert result.status == "done"
+    assert result.extract_dir.is_relative_to(work_dir)
+    assert sorted(file.kind for file in result.project_files) == ["doc", "project_file"]
+    assert sorted(file.relative_path for file in result.project_files) == [
+        "MoonAttack/MoonAttack.uproject",
+        "MoonAttack/readme.txt",
+    ]
+
+
+def test_s06_project_7z_rejects_members_that_escape_work_dir(tmp_path, monkeypatch):
+    source_7z = tmp_path / "source" / "unsafe.7z"
+    source_7z.parent.mkdir()
+    source_7z.write_bytes(b"fake-7z")
+
+    class FakeSevenZipFile:
+        def __init__(self, archive_path):
+            self.archive_path = Path(archive_path)
+
+        def __enter__(self):
+            return self
+
+        def __exit__(self, exc_type, exc, tb):
+            return False
+
+        def getnames(self):
+            return ["../escape.txt"]
+
+        def extractall(self, path):
+            raise AssertionError("unsafe archive should be rejected before extraction")
+
+    monkeypatch.setitem(sys.modules, "py7zr", types.SimpleNamespace(SevenZipFile=FakeSevenZipFile))
+
+    with pytest.raises(ValueError, match="archive member escapes extraction root"):
+        unpack_project_archive(source_7z, tmp_path / "study" / "work")
 
 
 def test_lightweight_document_extraction_reads_text_without_media_transcription(tmp_path):
@@ -204,6 +271,23 @@ def test_lightweight_document_extraction_rejects_disclaimer_documents(tmp_path):
         "【免责声明】资源仅用于学习和研究使用，不得用于任何商业或者非法用途。",
         encoding="utf-8",
     )
+
+    with pytest.raises(ValueError, match="non-technique disclaimer"):
+        extract_document_text(document)
+
+
+@pytest.mark.parametrize(
+    ("filename", "text"),
+    [
+        ("면책조항.txt", "면책조항: 이 자료는 학습 목적으로만 제공되며 저작권 보호를 받습니다."),
+        ("免責事項.txt", "免責事項: この資料は学習目的のみで提供され、著作権で保護されています。"),
+    ],
+)
+def test_lightweight_document_extraction_rejects_korean_and_japanese_disclaimer_documents(
+    tmp_path, filename, text
+):
+    document = tmp_path / filename
+    document.write_text(text, encoding="utf-8")
 
     with pytest.raises(ValueError, match="non-technique disclaimer"):
         extract_document_text(document)

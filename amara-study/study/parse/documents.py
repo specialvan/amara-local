@@ -86,12 +86,16 @@ def _validate_lightweight_document_text(path: Path, text: str) -> None:
     if not text.strip():
         raise ValueError("no lightweight document text found")
     normalized_name = path.name.lower()
-    if normalized_name in {"免责声明.txt", "disclaimer.txt"}:
+    if normalized_name in {"免责声明.txt", "disclaimer.txt", "면책조항.txt", "免責事項.txt"}:
         raise ValueError("document skipped: non-technique disclaimer")
     compact = re.sub(r"\s+", "", text.lower())
     if "免责声明" in text and ("不得用于" in text or "版权" in text):
         raise ValueError("document skipped: non-technique disclaimer")
     if "disclaimer" in compact and ("copyright" in compact or "notforcommercial" in compact):
+        raise ValueError("document skipped: non-technique disclaimer")
+    if "면책조항" in text and ("저작권" in text or "상업" in text):
+        raise ValueError("document skipped: non-technique disclaimer")
+    if "免責事項" in text and ("著作権" in text or "商用" in text):
         raise ValueError("document skipped: non-technique disclaimer")
 
 
