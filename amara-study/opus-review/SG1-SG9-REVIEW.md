@@ -137,7 +137,7 @@
 | --- | --- |
 | 工程卡 technique_tags + maps_to_templates | ✅ 可用 |
 | 文档卡文本推断 + 模板候选 | ✅ 可用 |
-| 本地 local-hash embedding | ✅ 占位可用 |
+| 本地 local-hash embedding | ✅ 占位可用；fallback 仅限 `vec://study/local-hash/` |
 | card_embeddings 表写入 | ✅ |
 | narration + OCR + VLM 时间对齐卡 | ❌ 未实现（暂缓） |
 
@@ -152,6 +152,7 @@
 #### 本地 Embedding（`cards/embeddings.py`）
 - `local_card_embedding` 用 BLAKE2b 哈希分配 64 维向量——**无外部调用、可复现、低开销**。
 - `local_embedding_ref` 用 `vec://study/local-hash/{card_id}` 前缀明确标记为本地占位。
+- `query_cards()` 的 embedding fallback 只会对 `vec://study/local-hash/` 前缀卡片使用 `local_text_embedding(query)`，避免未来 bge-m3 / sentence-transformers 等非 hash 向量被错用同一查询向量比较。
 - `cosine_similarity` 实现正确。
 - **设计诚实**：前缀 `local-hash` 明确告知消费者这不是语义 embedding。
 
@@ -168,6 +169,8 @@
 2. **已关闭：文档卡 PDF text-layer 参数表置信度**：轻量文档路径仍不能产出高置信度可执行知识；当前仅当 PDF 文本层包含参数表/参数值行时升为 `"mid"`，普通文档与普通 PDF 仍保持 `"low"`。
 
 3. **已关闭：`_card_text` 使用 `sort_keys=True` 可能过度序列化** (embeddings.py)：`8b982a0` 已移除整卡 JSON 序列化，改为有界语义字段抽取：保留 title/source/tools/tags/templates、narration/screen_ocr/vlm_notes 关键字段、project_graph 标量值，并限制 assets 与 asset_details 输入数量，避免大型工程卡的低信号资产尾部主导本地占位向量。
+
+4. **已关闭：embedding fallback 未区分 provider 的未来兼容风险**：`1451c82` 已新增 `is_local_hash_embedding_ref()` 并在 `_embedding_fallback_results()` 过滤非 `vec://study/local-hash/` 卡片；回归测试 `test_query_cards_skips_non_local_hash_vectors_for_local_embedding_fallback` 覆盖非 local-hash ref 即使存在同维度持久化向量，也不会被本地 hash fallback 命中。
 
 **判决：🟡 未满足完整 SG5。** 轻量工程/文档卡可用（tags + templates + embedding），但缺少 narration+OCR+VLM 时间对齐的多模态卡。验收包正确标记为 `not_yet_satisfied`。
 
@@ -413,7 +416,7 @@ cli.py (536行, 命令路由)
 ### P1 (下一个迭代应修)
 1. 已提取共享 blocker writer 到 `ingest/blockers.py`，消除 `lightweight_pipeline.py` 与 `incremental.py` 的重复；后续继续关注真实 hython/headless UE 能力补齐。
 2. 已补齐：`.hip` 文件 best-effort 支持 whole-file gzip 与 embedded gzip member 文本解析，提升无 hython 时的信息提取质量。
-3. 替换 `local-hash` embedding 为 bge-m3 或 sentence-transformers（当 GPU/向量库就绪时）。
+3. 替换 `local-hash` embedding 为 bge-m3 或 sentence-transformers（当 GPU/向量库就绪时）；当前已先收窄 local fallback，只允许 `vec://study/local-hash/` 向量参与本地 hash 相似度，避免 provider 混用。
 
 ### P2 (建议)
 1. 拆分 `cli.py` 为 `cli/` 包，按功能域分子模块。

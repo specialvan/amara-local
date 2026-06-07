@@ -11,27 +11,31 @@
 
 建议按以下顺序审查本轮变更：
 
-1. **UE 资产截断采样修复**
+1. **Embedding provider 边界修复**
+   入口：`amara-study/study/cards/embeddings.py`、`amara-study/study/store/retrieval.py`、`amara-study/study/tests/study/test_kb_query.py`。
+   重点：`1451c82` 让 `query_cards()` 的 embedding fallback 只消费 `vec://study/local-hash/` 前缀的卡片向量，避免未来 bge-m3 / sentence-transformers 向量被 `local_text_embedding(query)` 误比对；这不等于语义 embedding 已替换完成。
+
+2. **UE 资产截断采样修复**
    入口：`amara-study/study/parse/project_files.py`、`amara-study/study/tests/study/test_lightweight_project_parsers.py`。
    重点：`a88b77e` 保留 `.uproject` 的 `ue_assets_limit=200` payload 上限，但截断样本会保留每个全量 inferred asset type 的代表项，避免排序尾部的 Niagara system / map 等关键类型完全消失；这仍不读取 `.uasset/.umap` 二进制，也不替代 headless UE asset registry。
 
-2. **LiquiGen 轻量模板候选补充**
+3. **LiquiGen 轻量模板候选补充**
    入口：`amara-study/study/cards/lightweight.py`、`amara-study/study/tests/study/test_lightweight_learning_cards.py`。
    重点：`e2096d4` 只把 LiquiGen 工程卡的字符串信号规则表化，并新增 `fountain` / `pipe|pipeline` 到 `fx.water_fountain` / `fx.pipe_flow` 与 `niagara.water_fountain` / `niagara.pipe_flow` 的候选映射；不要把它读成 UE 执行、Niagara 资产生成、MRQ 输出或 SG5 多模态完成。
 
-3. **Video Phase V2 批次治理**
+4. **Video Phase V2 批次治理**
    入口：`amara-study/study/video/batch.py`、`amara-study/study/cli.py`、`amara-study/study/quality/video_batch_acceptance.py`、`amara-study/study/codex-review/PHASE-V2-VIDEO-BATCH-GOVERNANCE.md`。
    重点：只消费显式 pending queue；每轮 `--max-jobs` 有界；只处理本地 transcript + OCR JSON 证据；缺证据 job 写 blocker，不启动 Whisper/OCR/VLM。
 
-4. **主验收包与审计证据收口**
+5. **主验收包与审计证据收口**
    入口：`amara-study/study/quality/acceptance_pack.py`、`amara-study/study/quality/audit.py`、`amara-study/study/outputs/STUDY-acceptance-pack.md`、`amara-study/study/outputs/STUDY-audit.md`。
    重点：SG1-SG9 不伪装全绿；Moon/Ark 分源 archive summary、Video Phase V2 batch pack、SG1 duplicate-layout 证据都纳入 expected evidence。
 
-5. **blocker 写入器去重**
+6. **blocker 写入器去重**
    入口：`amara-study/study/ingest/blockers.py`、`amara-study/study/ingest/lightweight_pipeline.py`、`amara-study/study/watch/incremental.py`。
    重点：archive 与 incremental 共用 `write_ingest_blocker`，保留 source/kind/content_hash、per-file blocker 命名、Houdini best-effort inspection metadata。
 
-6. **文档状态与 Opus 复审材料**
+7. **文档状态与 Opus 复审材料**
    入口：`TASK-BACKLOG.md`、`../opus-review/SG1-SG9-REVIEW.md`、本文。
    重点：SG3/SG4 deferred、SG5 not yet satisfied 是真实边界，不是遗漏；真实课程 Phase V2 复跑仍待用户授权。
 
@@ -39,6 +43,8 @@
 
 | Commit | 内容 |
 | --- | --- |
+| `1451c82` | `fix(study): 避免混用非本地向量检索兜底` |
+| `b1f6b20` | `docs(study): 固化Opus交接提交索引` |
 | `a88b77e` | `fix(study): 保留UE资产截断样本稀有类型` |
 | `68a7284` | `docs(study): 同步UE资产采样修复评审材料` |
 | `e2096d4` | `fix(study): 扩展LiquiGen轻量模板推断` |
@@ -69,7 +75,7 @@
 
 - 六源轻量盘点、队列、解包、文档/工程轻量解析。
 - RedefineFX / Moon / Ark / G 盘工程包轻量学习证据。
-- TechniqueCard 本地 SQLite store、local-hash embedding、KB query。
+- TechniqueCard 本地 SQLite store、local-hash embedding、KB query；embedding fallback 只对 `vec://study/local-hash/` 卡片向量启用，避免 provider 混用。
 - `study kb stats` store 观测命令，可统计卡片来源、置信度、review、tool/template、typed `asset_details` source/type、embedding 与反馈复利信号。
 - LiquiGen 工程卡轻量模板候选已覆盖 water attack、portal、bubble、gravity、boat/wake、fountain、pipe/pipeline 等本地字符串信号；新增喷泉/管道覆盖只产 `maps_to_templates` 候选，不执行 UE 或生成 Niagara 资产。
 - `.uproject` Content 资产 payload 截断仍受 200 条上限约束，但采样策略已从纯排序前缀改为 `sorted_prefix_with_type_representatives`，保留全量 inferred asset type 的代表项并继续输出 `ue_assets_count` / `ue_assets_truncated` / `ue_asset_type_summary`。
@@ -85,6 +91,7 @@
 - 真实课程视频转录（SG3）仍 deferred。
 - 真实课程帧 OCR（SG4）仍 deferred。
 - narration + OCR + VLM 时间对齐的完整多模态卡（SG5）仍 not yet satisfied。
+- bge-m3 / sentence-transformers 等语义 embedding 替换仍待本地模型与向量 provider 接入；当前只收窄了 `local-hash` fallback 的 provider 边界。
 - Houdini `.hip` 可信节点图导出仍待 hython/hou；无 hython 时的低置信度 best-effort 已能识别 whole-file gzip 与 embedded gzip member，并抽取文本 token，且 parser metadata 已显式区分 `hython_status`、`trusted_node_graph_available` 与 `best_effort_confidence`。
 - UE asset registry / Niagara / 材质深度导出仍待 headless UE 或 MCP live 能力。
 
