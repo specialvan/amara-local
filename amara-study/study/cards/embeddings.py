@@ -3,7 +3,6 @@
 from __future__ import annotations
 
 import hashlib
-import json
 import math
 import re
 from typing import Any
@@ -12,6 +11,11 @@ from study.store.models import TechniqueCard
 
 LOCAL_HASH_EMBEDDING_DIMENSIONS = 64
 LOCAL_HASH_EMBEDDING_PREFIX = "vec://study/local-hash/"
+LOCAL_HASH_ASSET_TEXT_LIMIT = 64
+LOCAL_HASH_ASSET_DETAIL_TEXT_LIMIT = 64
+LOCAL_HASH_PROJECT_VALUE_LIMIT = 160
+LOCAL_HASH_CHANNEL_ENTRY_LIMIT = 120
+LOCAL_HASH_VALUE_CHAR_LIMIT = 240
 
 
 def local_embedding_ref(card_id: str) -> str:
@@ -48,20 +52,81 @@ def cosine_similarity(left: list[float], right: list[float]) -> float:
 
 
 def _card_text(card: TechniqueCard) -> str:
-    payload: dict[str, Any] = {
-        "title": card.title,
-        "source": card.source,
-        "tools": card.tools,
-        "technique_tags": card.technique_tags,
-        "narration": card.narration,
-        "screen_ocr": card.screen_ocr,
-        "vlm_notes": card.vlm_notes,
-        "project_graph": card.project_graph,
-        "assets": card.assets,
-        "asset_details": card.asset_details,
-        "maps_to_templates": card.maps_to_templates,
-    }
-    return json.dumps(payload, ensure_ascii=False, sort_keys=True)
+    parts: list[str] = [
+        card.title,
+        *_source_values(card.source),
+        *card.tools,
+        *card.technique_tags,
+        *card.maps_to_templates,
+        *_channel_text(card.narration),
+        *_channel_text(card.screen_ocr),
+        *_channel_text(card.vlm_notes),
+        *_bounded_values(card.project_graph, limit=LOCAL_HASH_PROJECT_VALUE_LIMIT),
+        *card.assets[:LOCAL_HASH_ASSET_TEXT_LIMIT],
+        *_asset_detail_text(card.asset_details),
+    ]
+    return "\n".join(part for part in parts if part)
+
+
+def _source_values(source: dict[str, Any]) -> list[str]:
+    return [
+        _trim_text(value)
+        for key in ("kind", "path")
+        if (value := source.get(key)) is not None
+    ]
+
+
+def _channel_text(entries: list[dict[str, Any]]) -> list[str]:
+    values: list[str] = []
+    for entry in entries[:LOCAL_HASH_CHANNEL_ENTRY_LIMIT]:
+        for key in ("text", "label", "value", "note"):
+            value = entry.get(key)
+            if value is not None:
+                values.append(_trim_text(value))
+    return values
+
+
+def _asset_detail_text(details: list[dict[str, Any]]) -> list[str]:
+    values: list[str] = []
+    for detail in details[:LOCAL_HASH_ASSET_DETAIL_TEXT_LIMIT]:
+        for key in ("reference", "source", "inferred_type", "file", "section", "key"):
+            value = detail.get(key)
+            if value is not None:
+                values.append(_trim_text(value))
+    return values
+
+
+def _bounded_values(value: Any, *, limit: int) -> list[str]:
+    values: list[str] = []
+
+    def visit(item: Any) -> None:
+        if len(values) >= limit:
+            return
+        if isinstance(item, dict):
+            for key in sorted(item):
+                visit(item[key])
+                if len(values) >= limit:
+                    return
+            return
+        if isinstance(item, list):
+            for child in item:
+                visit(child)
+                if len(values) >= limit:
+                    return
+            return
+        if item is None:
+            return
+        values.append(_trim_text(item))
+
+    visit(value)
+    return values
+
+
+def _trim_text(value: Any) -> str:
+    text = str(value).strip()
+    if len(text) <= LOCAL_HASH_VALUE_CHAR_LIMIT:
+        return text
+    return text[:LOCAL_HASH_VALUE_CHAR_LIMIT]
 
 
 def _tokens(text: str) -> list[str]:
