@@ -577,6 +577,375 @@ def test_lightweight_uproject_manifest_infers_common_ue_asset_types(tmp_path):
     }
 
 
+def test_lightweight_uproject_manifest_infers_ue_script_and_collection_asset_types(tmp_path):
+    project_file = tmp_path / "ScriptAssets.uproject"
+    project_file.write_text('{"FileVersion": 3}', encoding="utf-8")
+    content_dir = tmp_path / "Content"
+    for relative_path in [
+        "FX/NM_UpdateFoam.uasset",
+        "FX/NFS_SampleVelocity.uasset",
+        "Materials/MPC_WaterGlobals.uasset",
+    ]:
+        path = content_dir / relative_path
+        path.parent.mkdir(parents=True, exist_ok=True)
+        path.write_bytes(b"uasset")
+
+    result = inspect_project_file(project_file)
+
+    inferred = {
+        asset["relative_path"]: asset["inferred_type"]
+        for asset in result.metadata["ue_assets"]
+    }
+    assert inferred == {
+        "Content/FX/NFS_SampleVelocity.uasset": "niagara_function_script",
+        "Content/FX/NM_UpdateFoam.uasset": "niagara_module_script",
+        "Content/Materials/MPC_WaterGlobals.uasset": "material_parameter_collection",
+    }
+    assert result.metadata["ue_asset_type_summary"] == {
+        "material_parameter_collection": 1,
+        "niagara_function_script": 1,
+        "niagara_module_script": 1,
+    }
+
+
+def test_lightweight_uproject_manifest_infers_additional_niagara_asset_prefixes(tmp_path):
+    project_file = tmp_path / "NiagaraScriptAssets.uproject"
+    project_file.write_text('{"FileVersion": 3}', encoding="utf-8")
+    content_dir = tmp_path / "Content" / "FX"
+    for asset_name in [
+        "NPC_WaterGlobals.uasset",
+        "NMS_SpawnFoam.uasset",
+        "NDI_SplineFlow.uasset",
+    ]:
+        asset_path = content_dir / asset_name
+        asset_path.parent.mkdir(parents=True, exist_ok=True)
+        asset_path.write_bytes(b"uasset")
+
+    result = inspect_project_file(project_file)
+
+    inferred = {
+        asset["relative_path"]: asset["inferred_type"]
+        for asset in result.metadata["ue_assets"]
+    }
+    assert inferred == {
+        "Content/FX/NDI_SplineFlow.uasset": "niagara_dynamic_input_script",
+        "Content/FX/NMS_SpawnFoam.uasset": "niagara_module_script",
+        "Content/FX/NPC_WaterGlobals.uasset": "niagara_parameter_collection",
+    }
+    assert result.metadata["ue_asset_type_summary"] == {
+        "niagara_dynamic_input_script": 1,
+        "niagara_module_script": 1,
+        "niagara_parameter_collection": 1,
+    }
+
+
+def test_lightweight_uproject_manifest_scans_plugin_content_assets(tmp_path):
+    project_file = tmp_path / "PluginContentProject.uproject"
+    project_file.write_text('{"FileVersion": 3}', encoding="utf-8")
+    for relative_path in [
+        "Plugins/FXTools/Content/FX/NS_PluginSplash.uasset",
+        "Plugins/FXTools/Content/Materials/M_PluginWater.uasset",
+        "Plugins/FXTools/Content/Maps/PluginDemo.umap",
+    ]:
+        asset_path = tmp_path / relative_path
+        asset_path.parent.mkdir(parents=True, exist_ok=True)
+        asset_path.write_bytes(b"uasset")
+
+    result = inspect_project_file(project_file)
+
+    assert result.metadata["ue_assets"] == [
+        {
+            "relative_path": "Plugins/FXTools/Content/FX/NS_PluginSplash.uasset",
+            "type": "asset",
+            "inferred_type": "niagara_system",
+        },
+        {
+            "relative_path": "Plugins/FXTools/Content/Maps/PluginDemo.umap",
+            "type": "map",
+            "inferred_type": "map",
+        },
+        {
+            "relative_path": "Plugins/FXTools/Content/Materials/M_PluginWater.uasset",
+            "type": "asset",
+            "inferred_type": "material",
+        },
+    ]
+    assert result.metadata["ue_assets_count"] == 3
+    assert result.metadata["asset_summary"] == {"asset": 2, "map": 1}
+    assert result.metadata["ue_asset_type_summary"] == {
+        "map": 1,
+        "material": 1,
+        "niagara_system": 1,
+    }
+
+
+def test_lightweight_uproject_manifest_summarizes_content_asset_origins(tmp_path):
+    project_file = tmp_path / "ContentOriginProject.uproject"
+    project_file.write_text('{"FileVersion": 3}', encoding="utf-8")
+    for relative_path in [
+        "Content/Materials/M_ProjectWater.uasset",
+        "Content/Textures/T_ProjectFoam.uasset",
+        "Plugins/FXTools/Content/FX/NS_PluginSplash.uasset",
+        "Plugins/FXTools/Content/Materials/M_PluginWater.uasset",
+        "Plugins/WaterPack/Content/Maps/PluginDemo.umap",
+    ]:
+        asset_path = tmp_path / relative_path
+        asset_path.parent.mkdir(parents=True, exist_ok=True)
+        asset_path.write_bytes(b"uasset")
+
+    result = inspect_project_file(project_file)
+
+    assert result.metadata["ue_asset_content_source_summary"] == {"plugin": 3, "project": 2}
+    assert result.metadata["ue_asset_plugin_name_summary"] == {"FXTools": 2, "WaterPack": 1}
+    assert result.metadata["ue_asset_type_by_content_source"] == {
+        "plugin": {"map": 1, "material": 1, "niagara_system": 1},
+        "project": {"material": 1, "texture": 1},
+    }
+    assert result.metadata["ue_asset_type_by_plugin_name"] == {
+        "FXTools": {"material": 1, "niagara_system": 1},
+        "WaterPack": {"map": 1},
+    }
+
+
+def test_lightweight_uproject_parser_extracts_local_plugin_mount_asset_references(tmp_path):
+    project_file = tmp_path / "PluginMountProject.uproject"
+    project_file.write_text('{"FileVersion": 3}', encoding="utf-8")
+    plugin_dir = tmp_path / "Plugins" / "FXTools"
+    plugin_dir.mkdir(parents=True)
+    (plugin_dir / "FXTools.uplugin").write_text('{"CanContainContent": true}', encoding="utf-8")
+    (tmp_path / "Config").mkdir()
+    (tmp_path / "Config" / "DefaultGame.ini").write_text(
+        "\n".join(
+            [
+                "[/Script/PluginMountProject.FxDefaults]",
+                "PluginSplash=/FXTools/FX/NS_PluginSplash.NS_PluginSplash",
+                "ExternalSplash=/OtherPack/FX/NS_ExternalSplash.NS_ExternalSplash",
+            ]
+        ),
+        encoding="utf-8",
+    )
+    source_dir = tmp_path / "Source" / "PluginMountProject"
+    source_dir.mkdir(parents=True)
+    (source_dir / "PluginMountRegistry.cpp").write_text(
+        "\n".join(
+            [
+                "void RegisterPluginPaths()",
+                "{",
+                '  const TCHAR* PluginFx = TEXT("/FXTools/FX/NS_SourcePluginSplash.NS_SourcePluginSplash");',
+                '  const TCHAR* ExternalFx = TEXT("/OtherPack/FX/NS_SourceExternal.NS_SourceExternal");',
+                "}",
+            ]
+        ),
+        encoding="utf-8",
+    )
+
+    result = inspect_project_file(project_file)
+
+    assert result.metadata["asset_reference_roots"] == ["Game", "Engine", "FXTools"]
+    assert result.metadata["config_asset_references"] == [
+        {
+            "file": "Config/DefaultGame.ini",
+            "section": "/Script/PluginMountProject.FxDefaults",
+            "key": "PluginSplash",
+            "value": "/FXTools/FX/NS_PluginSplash.NS_PluginSplash",
+            "reference": "/FXTools/FX/NS_PluginSplash.NS_PluginSplash",
+            "inferred_type": "niagara_system",
+        }
+    ]
+    assert result.metadata["source_code_details"] == [
+        {
+            "relative_path": "Source/PluginMountProject/PluginMountRegistry.cpp",
+            "api_mentions": [],
+            "asset_references": ["/FXTools/FX/NS_SourcePluginSplash.NS_SourcePluginSplash"],
+            "asset_reference_details": [
+                {
+                    "reference": "/FXTools/FX/NS_SourcePluginSplash.NS_SourcePluginSplash",
+                    "inferred_type": "niagara_system",
+                },
+            ],
+        }
+    ]
+    assert result.metadata["config_asset_type_summary"] == {"niagara_system": 1}
+    assert result.metadata["source_asset_type_summary"] == {"niagara_system": 1}
+
+
+def test_lightweight_uproject_parser_extracts_enabled_builtin_asset_reference_roots(tmp_path):
+    project_file = tmp_path / "BuiltinRootProject.uproject"
+    project_file.write_text(
+        json.dumps(
+            {
+                "FileVersion": 3,
+                "Plugins": [
+                    {"Name": "Niagara", "Enabled": True},
+                    {"Name": "Invalid-Root", "Enabled": True},
+                    {"Name": "DisabledPack", "Enabled": False},
+                ],
+            }
+        ),
+        encoding="utf-8",
+    )
+    (tmp_path / "Config").mkdir()
+    (tmp_path / "Config" / "DefaultGame.ini").write_text(
+        "\n".join(
+            [
+                "[/Script/BuiltinRootProject.FxDefaults]",
+                "EngineMat=/Engine/EngineMaterials/M_Default.M_Default",
+                "NiagaraSystem=/Niagara/FX/NS_EnabledPlugin.NS_EnabledPlugin",
+                "DisabledSystem=/DisabledPack/FX/NS_Disabled.NS_Disabled",
+                "UnknownSystem=/UnknownPack/FX/NS_Unknown.NS_Unknown",
+            ]
+        ),
+        encoding="utf-8",
+    )
+    source_dir = tmp_path / "Source" / "BuiltinRootProject"
+    source_dir.mkdir(parents=True)
+    (source_dir / "BuiltinRootRegistry.cpp").write_text(
+        "\n".join(
+            [
+                "void RegisterBuiltinPaths()",
+                "{",
+                '  const TCHAR* EngineMat = TEXT("/Engine/EngineMaterials/M_SourceDefault.M_SourceDefault");',
+                '  const TCHAR* NiagaraFx = TEXT("/Niagara/FX/NS_SourceEnabled.NS_SourceEnabled");',
+                '  const TCHAR* DisabledFx = TEXT("/DisabledPack/FX/NS_SourceDisabled.NS_SourceDisabled");',
+                "}",
+            ]
+        ),
+        encoding="utf-8",
+    )
+
+    result = inspect_project_file(project_file)
+
+    assert result.metadata["asset_reference_roots"] == ["Game", "Engine", "Niagara"]
+    assert result.metadata["config_asset_references"] == [
+        {
+            "file": "Config/DefaultGame.ini",
+            "section": "/Script/BuiltinRootProject.FxDefaults",
+            "key": "EngineMat",
+            "value": "/Engine/EngineMaterials/M_Default.M_Default",
+            "reference": "/Engine/EngineMaterials/M_Default.M_Default",
+            "inferred_type": "material",
+        },
+        {
+            "file": "Config/DefaultGame.ini",
+            "section": "/Script/BuiltinRootProject.FxDefaults",
+            "key": "NiagaraSystem",
+            "value": "/Niagara/FX/NS_EnabledPlugin.NS_EnabledPlugin",
+            "reference": "/Niagara/FX/NS_EnabledPlugin.NS_EnabledPlugin",
+            "inferred_type": "niagara_system",
+        },
+    ]
+    assert result.metadata["source_code_details"] == [
+        {
+            "relative_path": "Source/BuiltinRootProject/BuiltinRootRegistry.cpp",
+            "api_mentions": [],
+            "asset_references": [
+                "/Engine/EngineMaterials/M_SourceDefault.M_SourceDefault",
+                "/Niagara/FX/NS_SourceEnabled.NS_SourceEnabled",
+            ],
+            "asset_reference_details": [
+                {
+                    "reference": "/Engine/EngineMaterials/M_SourceDefault.M_SourceDefault",
+                    "inferred_type": "material",
+                },
+                {
+                    "reference": "/Niagara/FX/NS_SourceEnabled.NS_SourceEnabled",
+                    "inferred_type": "niagara_system",
+                },
+            ],
+        }
+    ]
+    assert result.metadata["config_asset_type_summary"] == {"material": 1, "niagara_system": 1}
+    assert result.metadata["source_asset_type_summary"] == {"material": 1, "niagara_system": 1}
+
+
+def test_lightweight_uproject_parser_extracts_script_references_without_asset_leakage(tmp_path):
+    project_file = tmp_path / "ScriptReferenceProject.uproject"
+    project_file.write_text('{"FileVersion": 3}', encoding="utf-8")
+    (tmp_path / "Config").mkdir()
+    (tmp_path / "Config" / "DefaultEngine.ini").write_text(
+        "\n".join(
+            [
+                "[/Script/Niagara.NiagaraSettings]",
+                "PreviewSystemClass=/Script/Niagara.NiagaraSystem",
+                "FallbackMap=/Game/Maps/Preview.Preview",
+            ]
+        ),
+        encoding="utf-8",
+    )
+    source_dir = tmp_path / "Source" / "ScriptReferenceProject"
+    source_dir.mkdir(parents=True)
+    (source_dir / "ScriptReferenceRegistry.cpp").write_text(
+        "\n".join(
+            [
+                "void RegisterScriptReferences()",
+                "{",
+                '  const TCHAR* NiagaraClass = TEXT("/Script/Niagara.NiagaraSystem");',
+                '  const TCHAR* EngineClass = TEXT("/Script/Engine.MaterialInterface");',
+                "}",
+            ]
+        ),
+        encoding="utf-8",
+    )
+
+    result = inspect_project_file(project_file)
+
+    assert result.metadata["config_script_references"] == [
+        {
+            "file": "Config/DefaultEngine.ini",
+            "section": "/Script/Niagara.NiagaraSettings",
+            "reference": "/Script/Niagara.NiagaraSettings",
+            "module": "Niagara",
+            "symbol": "NiagaraSettings",
+            "context": "section",
+        },
+        {
+            "file": "Config/DefaultEngine.ini",
+            "section": "/Script/Niagara.NiagaraSettings",
+            "key": "PreviewSystemClass",
+            "value": "/Script/Niagara.NiagaraSystem",
+            "reference": "/Script/Niagara.NiagaraSystem",
+            "module": "Niagara",
+            "symbol": "NiagaraSystem",
+            "context": "value",
+        },
+    ]
+    assert result.metadata["config_script_module_summary"] == {"Niagara": 2}
+    assert result.metadata["source_code_details"] == [
+        {
+            "relative_path": "Source/ScriptReferenceProject/ScriptReferenceRegistry.cpp",
+            "api_mentions": [],
+            "asset_references": [],
+            "script_references": [
+                "/Script/Niagara.NiagaraSystem",
+                "/Script/Engine.MaterialInterface",
+            ],
+            "script_reference_details": [
+                {
+                    "reference": "/Script/Niagara.NiagaraSystem",
+                    "module": "Niagara",
+                    "symbol": "NiagaraSystem",
+                },
+                {
+                    "reference": "/Script/Engine.MaterialInterface",
+                    "module": "Engine",
+                    "symbol": "MaterialInterface",
+                },
+            ],
+        }
+    ]
+    assert result.metadata["source_script_module_summary"] == {"Engine": 1, "Niagara": 1}
+    assert result.metadata["config_asset_references"] == [
+        {
+            "file": "Config/DefaultEngine.ini",
+            "section": "/Script/Niagara.NiagaraSettings",
+            "key": "FallbackMap",
+            "value": "/Game/Maps/Preview.Preview",
+            "reference": "/Game/Maps/Preview.Preview",
+            "inferred_type": "map",
+        }
+    ]
+
+
 def test_lightweight_usd_parser_reads_header_without_external_tools(tmp_path):
     usd_file = tmp_path / "material.usd"
     usd_file.write_text("#usda 1.0\n\ndef Material \"Water\" {}\n", encoding="utf-8")

@@ -50,7 +50,7 @@ def _inspect_uproject(path: Path) -> ProjectFileInspection:
         for item in payload.get("Plugins", [])
         if isinstance(item, dict) and bool(item.get("Enabled"))
     ]
-    local_manifest = _scan_ue_project_manifest(path.parent)
+    local_manifest = _scan_ue_project_manifest(path.parent, enabled_plugins=[name for name in plugins_enabled if name])
     return ProjectFileInspection(
         path=path,
         project_type="ue_project",
@@ -66,15 +66,36 @@ def _inspect_uproject(path: Path) -> ProjectFileInspection:
     )
 
 
-def _scan_ue_project_manifest(project_dir: Path, *, limit: int = 200) -> dict[str, object]:
+def _scan_ue_project_manifest(
+    project_dir: Path,
+    *,
+    limit: int = 200,
+    enabled_plugins: list[str] | None = None,
+) -> dict[str, object]:
     config_files = _relative_files(project_dir / "Config", project_dir, {".ini"}, limit=limit)
     plugin_descriptors = _relative_files(project_dir / "Plugins", project_dir, {".uplugin"}, limit=limit)
+    asset_reference_roots = _ue_asset_reference_roots(
+        project_dir,
+        plugin_descriptors,
+        enabled_plugins=enabled_plugins or [],
+    )
     source_rule_files = _source_rule_files(project_dir, limit=limit)
     source_code_files = _source_code_files(project_dir, limit=limit)
-    ue_asset_paths = _relative_files(project_dir / "Content", project_dir, {".uasset", ".umap"}, limit=None)
+    ue_asset_paths = _ue_content_asset_files(project_dir, plugin_descriptors)
     config_summary = _summarize_ini_configs(project_dir, config_files)
-    config_asset_references = _config_asset_references(config_summary["entries"])
-    source_code_details = _summarize_source_code_files(project_dir, source_code_files)
+    config_script_references = _config_script_references(
+        config_summary["sections"],
+        config_summary["entries"],
+    )
+    config_asset_references = _config_asset_references(
+        config_summary["entries"],
+        reference_roots=asset_reference_roots,
+    )
+    source_code_details = _summarize_source_code_files(
+        project_dir,
+        source_code_files,
+        reference_roots=asset_reference_roots,
+    )
     ue_asset_sample_paths = _sample_ue_asset_paths(ue_asset_paths, limit=limit)
     ue_assets = [
         {
@@ -92,15 +113,21 @@ def _scan_ue_project_manifest(project_dir: Path, *, limit: int = 200) -> dict[st
         "config_files": config_files,
         "plugin_descriptors": plugin_descriptors,
         "plugin_descriptor_details": _summarize_plugin_descriptors(project_dir, plugin_descriptors),
+        "asset_reference_roots": asset_reference_roots,
         "source_rule_files": source_rule_files,
         "source_rule_details": _summarize_source_rule_files(project_dir, source_rule_files),
         "source_code_files": source_code_files,
         "source_code_details": source_code_details,
         "source_asset_type_summary": _source_asset_type_summary(source_code_details),
+        "source_script_module_summary": _script_module_summary_from_source_details(source_code_details),
+        "source_script_domain_summary": _script_domain_summary_from_source_details(source_code_details),
         "config_summary": config_summary,
-        "map_references": _map_references(config_summary["entries"]),
+        "map_references": _map_references(config_summary["entries"], reference_roots=asset_reference_roots),
         "config_asset_references": config_asset_references,
         "config_asset_type_summary": _config_asset_type_summary(config_asset_references),
+        "config_script_references": config_script_references,
+        "config_script_module_summary": _script_module_summary(config_script_references),
+        "config_script_domain_summary": _script_domain_summary(config_script_references),
         "ue_assets": ue_assets,
         "ue_assets_count": len(ue_asset_paths),
         "ue_assets_limit": limit,
@@ -108,6 +135,7 @@ def _scan_ue_project_manifest(project_dir: Path, *, limit: int = 200) -> dict[st
         "ue_assets_sample_strategy": "sorted_prefix_with_type_representatives",
         "asset_summary": asset_summary,
         "ue_asset_type_summary": _ue_asset_type_summary(ue_asset_paths),
+        **_ue_asset_content_origin_summaries(ue_asset_paths),
     }
 
 
@@ -182,12 +210,18 @@ def _ue_source_roots(project_dir: Path) -> list[Path]:
     return roots
 
 
-def _summarize_source_code_files(project_dir: Path, source_code_files: list[str]) -> list[dict[str, object]]:
+def _summarize_source_code_files(
+    project_dir: Path,
+    source_code_files: list[str],
+    *,
+    reference_roots: list[str],
+) -> list[dict[str, object]]:
     details: list[dict[str, object]] = []
     for relative_file in source_code_files:
         path = project_dir / relative_file
         text = path.read_text(encoding="utf-8-sig", errors="replace")
-        asset_references = _game_asset_references(text)
+        asset_references = _ue_asset_references(text, reference_roots=reference_roots)
+        script_references = _ue_script_references(text)
         detail: dict[str, object] = {
             "relative_path": relative_file,
             "api_mentions": _source_api_mentions(text),
@@ -196,6 +230,10 @@ def _summarize_source_code_files(project_dir: Path, source_code_files: list[str]
         asset_reference_details = _asset_reference_details(asset_references)
         if asset_reference_details:
             detail["asset_reference_details"] = asset_reference_details
+        script_reference_details = _script_reference_details(script_references)
+        if script_reference_details:
+            detail["script_references"] = script_references
+            detail["script_reference_details"] = script_reference_details
         parameter_signals = _source_parameter_signals(text)
         if parameter_signals:
             detail["parameter_signals"] = parameter_signals
@@ -225,7 +263,34 @@ def _source_api_mentions(text: str) -> list[str]:
 
 
 def _game_asset_references(text: str) -> list[str]:
-    return _dedupe_strings(re.findall(r"/Game/[A-Za-z0-9_./-]+", text))
+    return _ue_asset_references(text, reference_roots=["Game"])
+
+
+def _ue_asset_references(text: str, *, reference_roots: list[str]) -> list[str]:
+    roots = [root for root in reference_roots if re.fullmatch(r"[A-Za-z0-9_]+", root)]
+    if not roots:
+        return []
+    root_pattern = "|".join(re.escape(root) for root in roots)
+    return _dedupe_strings(re.findall(rf"/(?:{root_pattern})/[A-Za-z0-9_./-]+", text))
+
+
+def _ue_script_references(text: str) -> list[str]:
+    return _dedupe_strings(re.findall(r"/Script/[A-Za-z0-9_]+(?:\.[A-Za-z0-9_]+)?", text))
+
+
+def _script_reference_details(references: list[str]) -> list[dict[str, str]]:
+    details: list[dict[str, str]] = []
+    for reference in references:
+        module, symbol = _script_reference_parts(reference)
+        details.append({"reference": reference, "module": module, "symbol": symbol})
+    return details
+
+
+def _script_reference_parts(reference: str) -> tuple[str, str]:
+    match = re.fullmatch(r"/Script/([A-Za-z0-9_]+)(?:\.([A-Za-z0-9_]+))?", reference)
+    if not match:
+        return "", ""
+    return match.group(1), match.group(2) or ""
 
 
 def _asset_reference_details(references: list[str]) -> list[dict[str, str]]:
@@ -475,6 +540,48 @@ def _relative_files(root: Path, project_dir: Path, suffixes: set[str], *, limit:
     return files[:limit] if limit is not None else files
 
 
+def _ue_content_asset_files(project_dir: Path, plugin_descriptors: list[str]) -> list[str]:
+    content_roots = [project_dir / "Content"]
+    plugins_dir = project_dir / "Plugins"
+    if plugins_dir.exists():
+        content_roots.extend(path for path in sorted(plugins_dir.rglob("Content")) if path.is_dir())
+    content_roots.extend((project_dir / descriptor).parent / "Content" for descriptor in plugin_descriptors)
+    files: list[str] = []
+    seen_roots: set[Path] = set()
+    for content_root in content_roots:
+        if content_root in seen_roots:
+            continue
+        seen_roots.add(content_root)
+        files.extend(_relative_files(content_root, project_dir, {".uasset", ".umap"}, limit=None))
+    return sorted(_dedupe_strings(files))
+
+
+def _ue_asset_reference_roots(
+    project_dir: Path,
+    plugin_descriptors: list[str],
+    *,
+    enabled_plugins: list[str],
+) -> list[str]:
+    plugin_roots: set[str] = set()
+    plugin_roots.update(enabled_plugins)
+    for descriptor in plugin_descriptors:
+        descriptor_path = Path(descriptor)
+        if descriptor_path.stem:
+            plugin_roots.add(descriptor_path.stem)
+    plugins_dir = project_dir / "Plugins"
+    if plugins_dir.exists():
+        for content_dir in sorted(path for path in plugins_dir.rglob("Content") if path.is_dir()):
+            plugin_dir = content_dir.parent
+            if plugin_dir.name:
+                plugin_roots.add(plugin_dir.name)
+    safe_plugin_roots = sorted(
+        root
+        for root in plugin_roots
+        if root not in {"Game", "Engine"} and re.fullmatch(r"[A-Za-z0-9_]+", root)
+    )
+    return ["Game", "Engine", *safe_plugin_roots]
+
+
 def _summarize_ini_configs(
     project_dir: Path,
     config_files: list[str],
@@ -520,22 +627,27 @@ def _summarize_ini_configs(
     }
 
 
-def _map_references(entries: list[dict[str, str]]) -> list[dict[str, str]]:
+def _map_references(entries: list[dict[str, str]], *, reference_roots: list[str]) -> list[dict[str, str]]:
     references: list[dict[str, str]] = []
     for entry in entries:
         key = entry["key"].lower().lstrip("+-")
         if "map" in key or any(
-            _infer_ue_asset_type(reference) == "map" for reference in _game_asset_references(entry["value"])
+            _infer_ue_asset_type(reference) == "map"
+            for reference in _ue_asset_references(entry["value"], reference_roots=reference_roots)
         ):
             references.append(entry)
     return references
 
 
-def _config_asset_references(entries: list[dict[str, str]]) -> list[dict[str, str]]:
+def _config_asset_references(
+    entries: list[dict[str, str]],
+    *,
+    reference_roots: list[str],
+) -> list[dict[str, str]]:
     references: list[dict[str, str]] = []
     seen: set[tuple[str, str, str, str]] = set()
     for entry in entries:
-        for reference in _game_asset_references(entry["value"]):
+        for reference in _ue_asset_references(entry["value"], reference_roots=reference_roots):
             key = (entry["file"], entry["section"], entry["key"], reference)
             if key in seen:
                 continue
@@ -550,9 +662,120 @@ def _config_asset_references(entries: list[dict[str, str]]) -> list[dict[str, st
     return references
 
 
+def _config_script_references(
+    sections: list[dict[str, str]],
+    entries: list[dict[str, str]],
+) -> list[dict[str, str]]:
+    references: list[dict[str, str]] = []
+    seen: set[tuple[str, str, str, str, str]] = set()
+    for section in sections:
+        for reference in _ue_script_references(section["section"]):
+            module, symbol = _script_reference_parts(reference)
+            key = ("section", section["file"], section["section"], "", reference)
+            if key in seen:
+                continue
+            seen.add(key)
+            references.append(
+                {
+                    "file": section["file"],
+                    "section": section["section"],
+                    "reference": reference,
+                    "module": module,
+                    "symbol": symbol,
+                    "context": "section",
+                }
+            )
+    for entry in entries:
+        for reference in _ue_script_references(entry["value"]):
+            module, symbol = _script_reference_parts(reference)
+            key = ("value", entry["file"], entry["section"], entry["key"], reference)
+            if key in seen:
+                continue
+            seen.add(key)
+            references.append(
+                {
+                    **entry,
+                    "reference": reference,
+                    "module": module,
+                    "symbol": symbol,
+                    "context": "value",
+                }
+            )
+    return references
+
+
 def _config_asset_type_summary(references: list[dict[str, str]]) -> dict[str, int]:
     counts = Counter(_infer_ue_asset_type(reference["reference"]) for reference in references)
     return {asset_type: counts[asset_type] for asset_type in sorted(counts)}
+
+
+def _script_module_summary(references: list[dict[str, str]]) -> dict[str, int]:
+    counts = Counter(reference["module"] for reference in references if reference.get("module"))
+    return {module: counts[module] for module in sorted(counts)}
+
+
+def _script_domain_summary(references: list[dict[str, str]]) -> dict[str, int]:
+    counts: Counter[str] = Counter()
+    for reference in references:
+        domain = _script_reference_domain(reference.get("module", ""), reference.get("symbol", ""))
+        if domain:
+            counts[domain] += 1
+    return {domain: counts[domain] for domain in sorted(counts)}
+
+
+def _script_module_summary_from_source_details(details: list[dict[str, object]]) -> dict[str, int]:
+    counts: Counter[str] = Counter()
+    for detail in details:
+        script_reference_details = detail.get("script_reference_details", [])
+        if not isinstance(script_reference_details, list):
+            continue
+        for reference_detail in script_reference_details:
+            if not isinstance(reference_detail, dict):
+                continue
+            module = reference_detail.get("module")
+            if isinstance(module, str) and module:
+                counts[module] += 1
+    return {module: counts[module] for module in sorted(counts)}
+
+
+def _script_domain_summary_from_source_details(details: list[dict[str, object]]) -> dict[str, int]:
+    counts: Counter[str] = Counter()
+    for detail in details:
+        script_reference_details = detail.get("script_reference_details", [])
+        if not isinstance(script_reference_details, list):
+            continue
+        for reference_detail in script_reference_details:
+            if not isinstance(reference_detail, dict):
+                continue
+            module = reference_detail.get("module")
+            symbol = reference_detail.get("symbol")
+            if not isinstance(module, str) or not isinstance(symbol, str):
+                continue
+            domain = _script_reference_domain(module, symbol)
+            if domain:
+                counts[domain] += 1
+    return {domain: counts[domain] for domain in sorted(counts)}
+
+
+def _script_reference_domain(module: str, symbol: str) -> str:
+    text = f"{module}.{symbol}".lower().replace("_", "")
+    if "niagara" in text:
+        return "niagara"
+    if "material" in text:
+        return "material"
+    if "skeletalmesh" in text:
+        return "skeletal_mesh"
+    if "staticmesh" in text:
+        return "static_mesh"
+    if "blueprint" in text:
+        return "blueprint"
+    if "texture" in text:
+        return "texture"
+    if "pcg" in text:
+        return "pcg"
+    if "audio" in text or "sound" in text:
+        return "audio"
+    return ""
 
 
 def _source_asset_type_summary(details: list[dict[str, object]]) -> dict[str, int]:
@@ -581,6 +804,44 @@ def _source_asset_type_summary(details: list[dict[str, object]]) -> dict[str, in
 def _ue_asset_type_summary(relative_paths: list[str]) -> dict[str, int]:
     counts = Counter(_infer_ue_asset_type(relative_path) for relative_path in relative_paths)
     return {asset_type: counts[asset_type] for asset_type in sorted(counts)}
+
+
+def _ue_asset_content_origin_summaries(relative_paths: list[str]) -> dict[str, object]:
+    content_sources: Counter[str] = Counter()
+    plugin_names: Counter[str] = Counter()
+    types_by_content_source: dict[str, Counter[str]] = {}
+    types_by_plugin_name: dict[str, Counter[str]] = {}
+    for relative_path in relative_paths:
+        content_source, plugin_name = _ue_asset_content_origin(relative_path)
+        inferred_type = _infer_ue_asset_type(relative_path)
+        content_sources[content_source] += 1
+        types_by_content_source.setdefault(content_source, Counter())[inferred_type] += 1
+        if content_source == "plugin" and plugin_name:
+            plugin_names[plugin_name] += 1
+            types_by_plugin_name.setdefault(plugin_name, Counter())[inferred_type] += 1
+    return {
+        "ue_asset_content_source_summary": _sorted_counter(content_sources),
+        "ue_asset_plugin_name_summary": _sorted_counter(plugin_names),
+        "ue_asset_type_by_content_source": _sorted_nested_counters(types_by_content_source),
+        "ue_asset_type_by_plugin_name": _sorted_nested_counters(types_by_plugin_name),
+    }
+
+
+def _ue_asset_content_origin(relative_path: str) -> tuple[str, str]:
+    parts = relative_path.replace("\\", "/").split("/")
+    if len(parts) >= 4 and parts[0] == "Plugins" and parts[2] == "Content":
+        return "plugin", parts[1]
+    if parts and parts[0] == "Content":
+        return "project", ""
+    return "unknown", ""
+
+
+def _sorted_counter(counts: Counter[str]) -> dict[str, int]:
+    return {key: counts[key] for key in sorted(counts)}
+
+
+def _sorted_nested_counters(counts_by_key: dict[str, Counter[str]]) -> dict[str, dict[str, int]]:
+    return {key: _sorted_counter(counts_by_key[key]) for key in sorted(counts_by_key)}
 
 
 def _sample_ue_asset_paths(relative_paths: list[str], *, limit: int) -> list[str]:
@@ -630,10 +891,24 @@ def _infer_ue_asset_type(relative_path: str) -> str:
         return "map"
     if name.startswith("ne_"):
         return "niagara_emitter"
+    # Specific Niagara prefixes must be checked before the generic
+    # ns_/"niagara"-in-path fallback below: in conventional UE projects these
+    # script/collection assets live under a Content/Niagara/ folder, so the
+    # path-based fallback would otherwise shadow them into niagara_system.
+    if name.startswith(("nm_", "nms_")):
+        return "niagara_module_script"
+    if name.startswith("npc_"):
+        return "niagara_parameter_collection"
+    if name.startswith("ndi_"):
+        return "niagara_dynamic_input_script"
+    if name.startswith(("nfs_", "nfn_")):
+        return "niagara_function_script"
     if name.startswith("ns_") or ("niagara" in normalized_path and "emitter" not in normalized_path):
         return "niagara_system"
     if name.startswith("pcg_") or "/pcg/" in normalized_path or "pcg" in name:
         return "pcg_graph"
+    if name.startswith("mpc_"):
+        return "material_parameter_collection"
     if name.startswith("mi_"):
         return "material_instance"
     if name.startswith("mf_"):

@@ -16,6 +16,7 @@ def summarize_store(store_db: str | Path) -> dict[str, object]:
     cards = store.list_cards()
     feedback = _feedback_summary(store, cards)
     asset_details = _asset_details(cards)
+    script_reference_details = _script_reference_details(cards)
     embedding_refs_total = sum(1 for card in cards if card.embedding_ref)
     cards_with_persisted_embeddings = [card for card in cards if store.get_embedding(card.card_id) is not None]
     persisted_embeddings_total = len(cards_with_persisted_embeddings)
@@ -29,7 +30,29 @@ def summarize_store(store_db: str | Path) -> dict[str, object]:
         "asset_details_total": len(asset_details),
         "cards_with_asset_details": sum(1 for card in cards if card.asset_details),
         "by_asset_detail_source": _count(_detail_value(detail, "source") for detail in asset_details),
+        "by_asset_detail_content_source": _count(
+            _detail_value(detail, "content_source")
+            for detail in asset_details
+            if _detail_value(detail, "source") == "content"
+        ),
+        "by_asset_detail_plugin_name": _count(
+            _detail_value(detail, "plugin_name")
+            for detail in asset_details
+            if _detail_value(detail, "source") == "content"
+            and _detail_value(detail, "content_source") == "plugin"
+        ),
         "by_asset_detail_inferred_type": _count(_detail_value(detail, "inferred_type") for detail in asset_details),
+        "script_reference_details_total": len(script_reference_details),
+        "cards_with_script_reference_details": sum(1 for card in cards if card.script_reference_details),
+        "by_script_reference_source": _count(
+            _detail_value(detail, "source") for detail in script_reference_details
+        ),
+        "by_script_reference_module": _count(
+            _detail_value(detail, "module") for detail in script_reference_details
+        ),
+        "by_script_reference_domain": _count(
+            _detail_value(detail, "domain") for detail in script_reference_details
+        ),
         "embedding_refs_total": embedding_refs_total,
         "persisted_embeddings_total": persisted_embeddings_total,
         "by_embedding_ref_provider": _count(
@@ -55,6 +78,15 @@ def _asset_details(cards: list[TechniqueCard]) -> list[dict[str, object]]:
         detail
         for card in cards
         for detail in card.asset_details
+        if isinstance(detail, dict)
+    ]
+
+
+def _script_reference_details(cards: list[TechniqueCard]) -> list[dict[str, object]]:
+    return [
+        detail
+        for card in cards
+        for detail in card.script_reference_details
         if isinstance(detail, dict)
     ]
 

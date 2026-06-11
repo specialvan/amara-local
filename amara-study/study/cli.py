@@ -43,6 +43,7 @@ PAYLOAD_FIELD_CHOICES = [
     "project_graph",
     "assets",
     "asset_details",
+    "script_reference_details",
     "maps_to_templates",
     "review_status",
     "embedding_ref",
@@ -227,6 +228,18 @@ def main(argv: Sequence[str] | None = None) -> int:
         action="append",
         default=[],
         help="Filter returned asset_details by source. Can be repeated.",
+    )
+    kb_query_parser.add_argument(
+        "--asset-detail-content-source",
+        action="append",
+        default=[],
+        help="Filter returned asset_details by content_source. Can be repeated.",
+    )
+    kb_query_parser.add_argument(
+        "--asset-detail-plugin-name",
+        action="append",
+        default=[],
+        help="Filter returned asset_details by plugin_name. Can be repeated.",
     )
     kb_query_parser.add_argument(
         "--asset-detail-type",
@@ -535,6 +548,10 @@ def main(argv: Sequence[str] | None = None) -> int:
         asset_details_limit = int(args.asset_details_limit) if int(args.asset_details_limit) >= 0 else None
         payload_fields = set(args.payload_field) if args.payload_field else None
         asset_detail_sources = set(args.asset_detail_source) if args.asset_detail_source else None
+        asset_detail_content_sources = (
+            set(args.asset_detail_content_source) if args.asset_detail_content_source else None
+        )
+        asset_detail_plugin_names = set(args.asset_detail_plugin_name) if args.asset_detail_plugin_name else None
         asset_detail_types = set(args.asset_detail_type) if args.asset_detail_type else None
         include_payload = bool(args.include_payload or payload_fields)
         payload = {
@@ -544,6 +561,8 @@ def main(argv: Sequence[str] | None = None) -> int:
                     include_payload=include_payload,
                     asset_details_limit=asset_details_limit,
                     asset_detail_sources=asset_detail_sources,
+                    asset_detail_content_sources=asset_detail_content_sources,
+                    asset_detail_plugin_names=asset_detail_plugin_names,
                     asset_detail_types=asset_detail_types,
                     payload_fields=payload_fields,
                 )

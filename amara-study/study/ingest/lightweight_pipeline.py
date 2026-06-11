@@ -6,7 +6,7 @@ import json
 from dataclasses import asdict, dataclass, field
 from pathlib import Path
 
-from study.assets.catalog_feed import catalog_asset_file, upsert_asset_catalog
+from study.assets.catalog_feed import catalog_asset_file, is_catalog_asset_path, upsert_asset_catalog
 from study.assets.catalog_schema import AssetCatalogItem
 from study.cards.embeddings import local_card_embedding
 from study.cards.lightweight import build_document_card, build_project_card
@@ -17,6 +17,8 @@ from study.parse.documents import extract_document_text
 from study.parse.project_files import inspect_project_file
 from study.store.models import IngestItem, TechniqueCard
 from study.store.sqlite_store import StudyStore
+
+_NO_LIGHTWEIGHT_ARCHIVE_REASON = "no lightweight project or document files found in archive"
 
 
 @dataclass(frozen=True)
@@ -63,12 +65,14 @@ def learn_project_archives(
         cards, blockers = _learn_unpacked_files(result, item=item, store=store, blockers_dir=blockers_path)
         assets = _catalog_unpacked_assets(result, item=item)
         asset_items.extend(assets)
+        if result.status == "done" and (cards or assets or blockers):
+            _remove_stale_empty_archive_blocker(item, blockers_path)
         if result.status == "done" and (cards or assets):
             archives_done += 1
         if result.status != "done":
             blockers.append(write_ingest_blocker(item, blockers_path, result.blocker or "archive unpack failed"))
         if result.status == "done" and not cards and not assets and not blockers:
-            blockers.append(write_ingest_blocker(item, blockers_path, "no lightweight project or document files found in archive"))
+            blockers.append(write_ingest_blocker(item, blockers_path, _NO_LIGHTWEIGHT_ARCHIVE_REASON))
         card_ids.extend(card.card_id for card in cards)
         blocker_paths.extend(str(path) for path in blockers)
         _write_archive_report(reports_path, item, result, cards, assets, blockers)
@@ -149,7 +153,7 @@ def _catalog_unpacked_assets(result: UnpackResult, *, item: IngestItem) -> list[
         return []
     assets: list[AssetCatalogItem] = []
     for path in sorted(file for file in result.extract_dir.rglob("*") if file.is_file()):
-        if classify_path(path) != "asset":
+        if not is_catalog_asset_path(path):
             continue
         assets.append(catalog_asset_file(path, source_archive=item.path))
     return assets
@@ -178,3 +182,19 @@ def _write_archive_report(
     }
     report_path = reports_dir / f"{item.item_id}.archive_report.json"
     report_path.write_text(json.dumps(payload, ensure_ascii=False, indent=2), encoding="utf-8")
+
+
+def _remove_stale_empty_archive_blocker(item: IngestItem, blockers_dir: Path) -> None:
+    blocker = blockers_dir / f"{item.item_id}.md"
+    if not blocker.exists():
+        return
+    try:
+        text = blocker.read_text(encoding="utf-8")
+    except UnicodeDecodeError:
+        return
+    if (
+        "- kind: `project_zip`" in text
+        and f"- content_hash: `{item.content_hash}`" in text
+        and _NO_LIGHTWEIGHT_ARCHIVE_REASON in text
+    ):
+        blocker.unlink()

@@ -218,6 +218,8 @@ def test_video_batch_acceptance_pack_renders_processed_queue_and_blockers(
     assert exit_code == 0
     assert payload["bvsg_statuses"]["BVSG4"] == "pass"
     assert payload["bvsg_statuses"]["BVSG6"] == "pass"
+    assert "Batch cost: video_minutes=0.334, supplied_ocr_entries=1, vlm_calls=0." in markdown
+    assert "OCR entries are read from explicit local OCR JSON evidence; no OCR engine is run by this pack." in markdown
     assert "| `BVSG6` | `pass` | blocked jobs with blocker files=1/1 |" in markdown
     assert "job/done" in markdown
     assert "job/blocked" in markdown

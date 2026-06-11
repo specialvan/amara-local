@@ -239,6 +239,87 @@ def test_query_cards_searches_and_returns_asset_details_for_consumers(tmp_path, 
     ]
 
 
+def test_query_cards_searches_and_returns_script_reference_details_for_consumers(tmp_path, capsys):
+    store = StudyStore(tmp_path / "study.sqlite")
+    store.initialize()
+    store.upsert_card(
+        TechniqueCard(
+            card_id="project/script-refs",
+            title="Script Reference Project",
+            source={"path": "study/work/ScriptReferenceProject.uproject", "kind": "project_file"},
+            content_hash="sha256:" + "b" * 64,
+            tools=["UE5"],
+            technique_tags=["project.ue_project", "ue.niagara"],
+            script_reference_details=[
+                {
+                    "reference": "/Script/Engine.StaticMesh",
+                    "source": "config",
+                    "module": "Engine",
+                    "symbol": "StaticMesh",
+                    "domain": "static_mesh",
+                    "file": "Config/DefaultGame.ini",
+                    "key": "PreviewMeshClass",
+                },
+                {
+                    "reference": "/Script/Niagara.NiagaraComponent",
+                    "source": "source_code",
+                    "module": "Niagara",
+                    "symbol": "NiagaraComponent",
+                    "domain": "niagara",
+                    "file": "Source/ScriptReferenceProject/ScriptRefs.cpp",
+                },
+            ],
+            executable_confidence="low",
+        )
+    )
+
+    results = query_cards(tmp_path / "study.sqlite", "NiagaraComponent source_code", limit=3)
+
+    assert [result.card.card_id for result in results] == ["project/script-refs"]
+    assert "script_reference_details" in results[0].matched_fields
+
+    exit_code = cli.main(
+        [
+            "kb",
+            "query",
+            "--store-db",
+            str(tmp_path / "study.sqlite"),
+            "--query",
+            "NiagaraComponent source_code",
+            "--payload-field",
+            "script_reference_details",
+            "--json",
+        ]
+    )
+
+    payload = json.loads(capsys.readouterr().out)
+    result = payload["results"][0]
+
+    assert exit_code == 0
+    assert "project_graph" not in result
+    assert "assets" not in result
+    assert "asset_details" not in result
+    assert result["script_reference_details"] == [
+        {
+            "reference": "/Script/Engine.StaticMesh",
+            "source": "config",
+            "module": "Engine",
+            "symbol": "StaticMesh",
+            "domain": "static_mesh",
+            "file": "Config/DefaultGame.ini",
+            "key": "PreviewMeshClass",
+        },
+        {
+            "reference": "/Script/Niagara.NiagaraComponent",
+            "source": "source_code",
+            "module": "Niagara",
+            "symbol": "NiagaraComponent",
+            "domain": "niagara",
+            "file": "Source/ScriptReferenceProject/ScriptRefs.cpp",
+        },
+    ]
+
+
 def test_kb_query_cli_can_write_compact_asset_details_payload(tmp_path, capsys):
     store = StudyStore(tmp_path / "study.sqlite")
     store.initialize()
@@ -377,6 +458,152 @@ def test_kb_query_cli_can_filter_asset_details_by_source_and_type(tmp_path, caps
     ]
 
 
+def test_kb_query_cli_can_filter_asset_details_by_content_source(tmp_path, capsys):
+    store = StudyStore(tmp_path / "study.sqlite")
+    store.initialize()
+    store.upsert_card(
+        TechniqueCard(
+            card_id="project/content-origin-assets",
+            title="Content Origin Project",
+            source={"path": "study/work/ContentOriginProject.uproject", "kind": "project_file"},
+            content_hash="sha256:" + "d" * 64,
+            technique_tags=["project.ue_project"],
+            project_graph={"metadata": {"ue_assets_count": 3}},
+            asset_details=[
+                {
+                    "reference": "Content/Materials/M_ProjectWater.uasset",
+                    "source": "content",
+                    "content_source": "project",
+                    "inferred_type": "material",
+                },
+                {
+                    "reference": "Plugins/FXTools/Content/FX/NS_PluginSplash.uasset",
+                    "source": "content",
+                    "content_source": "plugin",
+                    "plugin_name": "FXTools",
+                    "inferred_type": "niagara_system",
+                },
+                {
+                    "reference": "/Game/Maps/L_Startup.L_Startup",
+                    "source": "config",
+                    "inferred_type": "map",
+                },
+            ],
+            executable_confidence="low",
+        )
+    )
+
+    exit_code = cli.main(
+        [
+            "kb",
+            "query",
+            "--store-db",
+            str(tmp_path / "study.sqlite"),
+            "--query",
+            "content origin",
+            "--payload-field",
+            "asset_details",
+            "--asset-detail-source",
+            "content",
+            "--asset-detail-content-source",
+            "plugin",
+            "--json",
+        ]
+    )
+
+    payload = json.loads(capsys.readouterr().out)
+    result = payload["results"][0]
+
+    assert exit_code == 0
+    assert result["asset_details_total"] == 3
+    assert result["asset_details_filtered_total"] == 1
+    assert result["asset_details_truncated"] is False
+    assert result["asset_details"] == [
+        {
+            "reference": "Plugins/FXTools/Content/FX/NS_PluginSplash.uasset",
+            "source": "content",
+            "content_source": "plugin",
+            "plugin_name": "FXTools",
+            "inferred_type": "niagara_system",
+        }
+    ]
+
+
+def test_kb_query_cli_can_filter_asset_details_by_plugin_name(tmp_path, capsys):
+    store = StudyStore(tmp_path / "study.sqlite")
+    store.initialize()
+    store.upsert_card(
+        TechniqueCard(
+            card_id="project/plugin-origin-assets",
+            title="Plugin Origin Project",
+            source={"path": "study/work/PluginOriginProject.uproject", "kind": "project_file"},
+            content_hash="sha256:" + "e" * 64,
+            technique_tags=["project.ue_project"],
+            project_graph={"metadata": {"ue_assets_count": 4}},
+            asset_details=[
+                {
+                    "reference": "Plugins/FXTools/Content/FX/NS_PluginSplash.uasset",
+                    "source": "content",
+                    "content_source": "plugin",
+                    "plugin_name": "FXTools",
+                    "inferred_type": "niagara_system",
+                },
+                {
+                    "reference": "Plugins/FluidPack/Content/Materials/M_PluginWater.uasset",
+                    "source": "content",
+                    "content_source": "plugin",
+                    "plugin_name": "FluidPack",
+                    "inferred_type": "material",
+                },
+                {
+                    "reference": "Content/Materials/M_ProjectWater.uasset",
+                    "source": "content",
+                    "content_source": "project",
+                    "inferred_type": "material",
+                },
+            ],
+            executable_confidence="low",
+        )
+    )
+
+    exit_code = cli.main(
+        [
+            "kb",
+            "query",
+            "--store-db",
+            str(tmp_path / "study.sqlite"),
+            "--query",
+            "plugin origin",
+            "--payload-field",
+            "asset_details",
+            "--asset-detail-source",
+            "content",
+            "--asset-detail-content-source",
+            "plugin",
+            "--asset-detail-plugin-name",
+            "FXTools",
+            "--json",
+        ]
+    )
+
+    payload = json.loads(capsys.readouterr().out)
+    result = payload["results"][0]
+
+    assert exit_code == 0
+    assert result["asset_details_total"] == 3
+    assert result["asset_details_filtered_total"] == 1
+    assert result["asset_details_truncated"] is False
+    assert result["asset_details"] == [
+        {
+            "reference": "Plugins/FXTools/Content/FX/NS_PluginSplash.uasset",
+            "source": "content",
+            "content_source": "plugin",
+            "plugin_name": "FXTools",
+            "inferred_type": "niagara_system",
+        }
+    ]
+
+
 def test_query_cards_uses_local_embedding_fallback_when_strict_tokens_do_not_all_match(tmp_path):
     store = StudyStore(tmp_path / "study.sqlite")
     store.initialize()
@@ -396,7 +623,15 @@ def test_query_cards_uses_local_embedding_fallback_when_strict_tokens_do_not_all
             {
                 "reference": "Content/Materials/M_Water.uasset",
                 "source": "content",
+                "content_source": "project",
                 "inferred_type": "material",
+            },
+            {
+                "reference": "Plugins/FXTools/Content/FX/NS_PluginWater.uasset",
+                "source": "content",
+                "content_source": "plugin",
+                "plugin_name": "FXTools",
+                "inferred_type": "niagara_system",
             },
         ],
         maps_to_templates=["niagara.water_attack"],
@@ -464,7 +699,31 @@ def test_summarize_store_reports_card_distribution_embedding_and_feedback(tmp_pa
             {
                 "reference": "Content/Materials/M_Water.uasset",
                 "source": "content",
+                "content_source": "project",
                 "inferred_type": "material",
+            },
+            {
+                "reference": "Plugins/FXTools/Content/FX/NS_PluginWater.uasset",
+                "source": "content",
+                "content_source": "plugin",
+                "plugin_name": "FXTools",
+                "inferred_type": "niagara_system",
+            },
+        ],
+        script_reference_details=[
+            {
+                "reference": "/Script/Engine.StaticMesh",
+                "source": "config",
+                "module": "Engine",
+                "symbol": "StaticMesh",
+                "domain": "static_mesh",
+            },
+            {
+                "reference": "/Script/Niagara.NiagaraComponent",
+                "source": "source_code",
+                "module": "Niagara",
+                "symbol": "NiagaraComponent",
+                "domain": "niagara",
             },
         ],
         maps_to_templates=["niagara.water_attack"],
@@ -528,10 +787,17 @@ def test_summarize_store_reports_card_distribution_embedding_and_feedback(tmp_pa
         "niagara.water_attack": 2,
         "ue.material_lookdev": 1,
     }
-    assert stats["asset_details_total"] == 2
+    assert stats["asset_details_total"] == 3
     assert stats["cards_with_asset_details"] == 1
-    assert stats["by_asset_detail_source"] == {"config": 1, "content": 1}
-    assert stats["by_asset_detail_inferred_type"] == {"material": 1, "niagara_system": 1}
+    assert stats["by_asset_detail_source"] == {"config": 1, "content": 2}
+    assert stats["by_asset_detail_content_source"] == {"plugin": 1, "project": 1}
+    assert stats["by_asset_detail_plugin_name"] == {"FXTools": 1}
+    assert stats["by_asset_detail_inferred_type"] == {"material": 1, "niagara_system": 2}
+    assert stats["script_reference_details_total"] == 2
+    assert stats["cards_with_script_reference_details"] == 1
+    assert stats["by_script_reference_source"] == {"config": 1, "source_code": 1}
+    assert stats["by_script_reference_module"] == {"Engine": 1, "Niagara": 1}
+    assert stats["by_script_reference_domain"] == {"niagara": 1, "static_mesh": 1}
     assert stats["embedding_refs_total"] == 3
     assert stats["persisted_embeddings_total"] == 3
     assert stats["cards_missing_embedding_ref"] == 1
@@ -582,5 +848,6 @@ def test_kb_stats_cli_returns_store_observability_json(tmp_path, capsys):
     assert payload["by_source_kind"] == {"project_file": 1}
     assert payload["asset_details_total"] == 1
     assert payload["by_asset_detail_source"] == {"source_code": 1}
+    assert payload["by_asset_detail_plugin_name"] == {}
     assert output_payload == payload
     assert payload["by_template"] == {"niagara.gravity_field": 1}

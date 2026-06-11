@@ -22,6 +22,7 @@ class TechniqueCard(BaseModel):
     project_graph: dict[str, Any] = Field(default_factory=dict)
     assets: list[str] = Field(default_factory=list)
     asset_details: list[dict[str, Any]] = Field(default_factory=list)
+    script_reference_details: list[dict[str, Any]] = Field(default_factory=list)
     maps_to_templates: list[str] = Field(default_factory=list)
     executable_confidence: Literal["high", "mid", "low"]
     review_status: Literal["auto", "curated"] = "auto"

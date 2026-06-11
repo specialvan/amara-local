@@ -127,6 +127,100 @@ def test_build_project_card_infers_ue_asset_type_tags_from_lightweight_manifest(
     ]
 
 
+def test_build_project_card_infers_templates_from_plugin_content_assets(tmp_path):
+    project_file = tmp_path / "PluginContentProject.uproject"
+    project_file.write_text('{"FileVersion": 3}', encoding="utf-8")
+    for relative_path in [
+        "Plugins/FXTools/Content/FX/NS_PluginSplash.uasset",
+        "Plugins/FXTools/Content/Materials/M_PluginWater.uasset",
+        "Plugins/FXTools/Content/Maps/PluginDemo.umap",
+    ]:
+        asset_path = tmp_path / relative_path
+        asset_path.parent.mkdir(parents=True, exist_ok=True)
+        asset_path.write_bytes(b"uasset")
+    inspection = inspect_project_file(project_file)
+
+    card = build_project_card(inspection, content_hash=sha256_file(project_file))
+
+    assert card.assets == [
+        "Plugins/FXTools/Content/FX/NS_PluginSplash.uasset",
+        "Plugins/FXTools/Content/Maps/PluginDemo.umap",
+        "Plugins/FXTools/Content/Materials/M_PluginWater.uasset",
+    ]
+    assert card.asset_details == [
+        {
+            "reference": "Plugins/FXTools/Content/FX/NS_PluginSplash.uasset",
+            "source": "content",
+            "inferred_type": "niagara_system",
+            "content_source": "plugin",
+            "plugin_name": "FXTools",
+        },
+        {
+            "reference": "Plugins/FXTools/Content/Maps/PluginDemo.umap",
+            "source": "content",
+            "inferred_type": "map",
+            "content_source": "plugin",
+            "plugin_name": "FXTools",
+        },
+        {
+            "reference": "Plugins/FXTools/Content/Materials/M_PluginWater.uasset",
+            "source": "content",
+            "inferred_type": "material",
+            "content_source": "plugin",
+            "plugin_name": "FXTools",
+        },
+    ]
+    assert "ue.niagara" in card.technique_tags
+    assert "ue.materials" in card.technique_tags
+    assert "ue.maps" in card.technique_tags
+    assert card.maps_to_templates == [
+        "niagara.fx_system",
+        "ue.material_lookdev",
+        "ue.level_map_setup",
+    ]
+
+
+def test_build_project_card_infers_templates_from_script_and_collection_asset_types(tmp_path):
+    project_file = tmp_path / "ScriptAssets.uproject"
+    project_file.write_text('{"FileVersion": 3}', encoding="utf-8")
+    content_dir = tmp_path / "Content"
+    for relative_path in [
+        "FX/NM_UpdateFoam.uasset",
+        "FX/NFS_SampleVelocity.uasset",
+        "Materials/MPC_WaterGlobals.uasset",
+    ]:
+        asset_path = content_dir / relative_path
+        asset_path.parent.mkdir(parents=True, exist_ok=True)
+        asset_path.write_bytes(b"uasset")
+    inspection = inspect_project_file(project_file)
+
+    card = build_project_card(inspection, content_hash=sha256_file(project_file))
+
+    assert "ue.niagara" in card.technique_tags
+    assert "ue.materials" in card.technique_tags
+    assert card.maps_to_templates == ["niagara.fx_system", "ue.material_lookdev"]
+
+
+def test_build_project_card_infers_templates_from_additional_niagara_asset_prefixes(tmp_path):
+    project_file = tmp_path / "ScriptPrefixAssets.uproject"
+    project_file.write_text('{"FileVersion": 3}', encoding="utf-8")
+    content_dir = tmp_path / "Content" / "FX"
+    for asset_name in [
+        "NPC_WaterGlobals.uasset",
+        "NMS_SpawnFoam.uasset",
+        "NDI_SplineFlow.uasset",
+    ]:
+        asset_path = content_dir / asset_name
+        asset_path.parent.mkdir(parents=True, exist_ok=True)
+        asset_path.write_bytes(b"uasset")
+    inspection = inspect_project_file(project_file)
+
+    card = build_project_card(inspection, content_hash=sha256_file(project_file))
+
+    assert "ue.niagara" in card.technique_tags
+    assert card.maps_to_templates == ["niagara.fx_system"]
+
+
 def test_build_project_card_uses_local_uplugin_dependencies_for_template_candidates(tmp_path):
     project_file = tmp_path / "PluginProject.uproject"
     project_file.write_text('{"FileVersion": 3}', encoding="utf-8")
@@ -294,6 +388,7 @@ def test_build_project_card_exposes_unreal_asset_details_for_consumers(tmp_path)
             "reference": "Content/FX/NS_ContentSplash.uasset",
             "source": "content",
             "inferred_type": "niagara_system",
+            "content_source": "project",
         },
         {
             "reference": "/Game/FX/NS_ConfigSplash.NS_ConfigSplash",
@@ -331,6 +426,117 @@ def test_build_project_card_infers_unreal_templates_from_config_asset_types(tmp_
 
     assert "ue.niagara" in card.technique_tags
     assert card.maps_to_templates == ["niagara.fx_system"]
+
+
+def test_build_project_card_infers_unreal_tags_from_script_reference_domains(tmp_path):
+    project_file = tmp_path / "ScriptDomainProject.uproject"
+    project_file.write_text('{"FileVersion": 3}', encoding="utf-8")
+    (tmp_path / "Config").mkdir()
+    (tmp_path / "Config" / "DefaultGame.ini").write_text(
+        "\n".join(
+            [
+                "[/Script/ScriptDomainProject.PreviewDefaults]",
+                "PreviewMeshClass=/Script/Engine.StaticMesh",
+                "PreviewBlueprintClass=/Script/Engine.Blueprint",
+            ]
+        ),
+        encoding="utf-8",
+    )
+    source_dir = tmp_path / "Source" / "ScriptDomainProject"
+    source_dir.mkdir(parents=True)
+    (source_dir / "ScriptDomainRegistry.cpp").write_text(
+        "\n".join(
+            [
+                "void RegisterScriptDomains()",
+                "{",
+                '  const TCHAR* StaticMeshClass = TEXT("/Script/Engine.StaticMesh");',
+                '  const TCHAR* BlueprintClass = TEXT("/Script/Engine.Blueprint");',
+                "}",
+            ]
+        ),
+        encoding="utf-8",
+    )
+    inspection = inspect_project_file(project_file)
+
+    card = build_project_card(inspection, content_hash=sha256_file(project_file))
+
+    assert card.project_graph["metadata"]["config_script_domain_summary"] == {
+        "blueprint": 1,
+        "static_mesh": 1,
+    }
+    assert card.project_graph["metadata"]["source_script_domain_summary"] == {
+        "blueprint": 1,
+        "static_mesh": 1,
+    }
+    assert "ue.blueprints" in card.technique_tags
+    assert "ue.static_meshes" in card.technique_tags
+    assert card.maps_to_templates == ["ue.blueprint_setup"]
+    assert card.assets == []
+    assert card.asset_details == []
+
+
+def test_build_project_card_exposes_unreal_script_reference_details_for_consumers(tmp_path):
+    project_file = tmp_path / "ScriptReferenceProject.uproject"
+    project_file.write_text('{"FileVersion": 3}', encoding="utf-8")
+    (tmp_path / "Config").mkdir()
+    (tmp_path / "Config" / "DefaultGame.ini").write_text(
+        "\n".join(
+            [
+                "[/Script/ScriptReferenceProject.FxDefaults]",
+                "PreviewMeshClass=/Script/Engine.StaticMesh",
+            ]
+        ),
+        encoding="utf-8",
+    )
+    source_dir = tmp_path / "Source" / "ScriptReferenceProject"
+    source_dir.mkdir(parents=True)
+    (source_dir / "ScriptRefs.cpp").write_text(
+        "\n".join(
+            [
+                "void RegisterScriptRefs()",
+                "{",
+                '  const TCHAR* NiagaraComponentClass = TEXT("/Script/Niagara.NiagaraComponent");',
+                "}",
+            ]
+        ),
+        encoding="utf-8",
+    )
+    inspection = inspect_project_file(project_file)
+
+    card = build_project_card(inspection, content_hash=sha256_file(project_file))
+
+    assert card.script_reference_details == [
+        {
+            "reference": "/Script/ScriptReferenceProject.FxDefaults",
+            "source": "config",
+            "module": "ScriptReferenceProject",
+            "symbol": "FxDefaults",
+            "file": "Config/DefaultGame.ini",
+            "section": "/Script/ScriptReferenceProject.FxDefaults",
+            "context": "section",
+        },
+        {
+            "reference": "/Script/Engine.StaticMesh",
+            "source": "config",
+            "module": "Engine",
+            "symbol": "StaticMesh",
+            "domain": "static_mesh",
+            "file": "Config/DefaultGame.ini",
+            "section": "/Script/ScriptReferenceProject.FxDefaults",
+            "key": "PreviewMeshClass",
+            "context": "value",
+        },
+        {
+            "reference": "/Script/Niagara.NiagaraComponent",
+            "source": "source_code",
+            "module": "Niagara",
+            "symbol": "NiagaraComponent",
+            "domain": "niagara",
+            "file": "Source/ScriptReferenceProject/ScriptRefs.cpp",
+        },
+    ]
+    assert card.assets == []
+    assert card.asset_details == []
 
 
 def test_build_document_card_from_extracted_text(tmp_path):

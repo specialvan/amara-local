@@ -100,6 +100,7 @@ def _render_markdown(
     statuses: dict[str, str],
     evidence: dict[str, str],
 ) -> str:
+    cost = summary.get("cost") if isinstance(summary.get("cost"), dict) else {}
     lines = [
         "# Video Phase V2 Batch Acceptance Pack",
         "",
@@ -107,6 +108,8 @@ def _render_markdown(
         f"- jobs_total: `{summary.get('jobs_total', 0)}`",
         f"- jobs_selected: `{summary.get('jobs_selected', 0)}`",
         f"- queue_items: `{len(queue)}`",
+        f"- Batch cost: video_minutes={_cost_value(cost, 'video_minutes')}, supplied_ocr_entries={_cost_value(cost, 'ocr_entries')}, vlm_calls={_cost_value(cost, 'vlm_calls')}.",
+        "- OCR entries are read from explicit local OCR JSON evidence; no OCR engine is run by this pack.",
         "",
         "| Gate | Status | Evidence |",
         "| --- | --- | --- |",
@@ -125,6 +128,10 @@ def _render_markdown(
             )
         )
     return "\n".join(lines) + "\n"
+
+
+def _cost_value(cost: dict[str, Any], key: str) -> Any:
+    return cost.get(key, "missing")
 
 
 def _cards_found(done_jobs: list[dict[str, Any]], *, store_db: str | Path | None) -> int:

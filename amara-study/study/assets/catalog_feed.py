@@ -11,7 +11,8 @@ from study.ingest.inventory import sha256_file
 
 STATIC_MESH_EXTS = {".fbx", ".obj"}
 TEXTURE_EXTS = {".tif", ".tiff", ".png", ".jpg", ".jpeg", ".exr", ".hdr"}
-CATALOG_ASSET_EXTS = STATIC_MESH_EXTS | TEXTURE_EXTS | {".json"}
+UE_ASSET_FILENAME_EXTS = {".uasset", ".umap"}
+CATALOG_ASSET_EXTS = STATIC_MESH_EXTS | TEXTURE_EXTS | UE_ASSET_FILENAME_EXTS | {".json"}
 PREVIEW_IMAGE_EXTS = {".jpg", ".jpeg", ".png"}
 PREVIEW_NAME_HINTS = {"preview", "thumbnail", "thumb", "render", "screenshot"}
 
@@ -23,7 +24,7 @@ def catalog_asset_file(path: str | Path, *, source_archive: str, content_hash: s
         asset_path=f"/Game/AI_Assets/{_safe_asset_name(asset_path.stem)}",
         type=_asset_type(asset_path.suffix.lower()),
         bounds_cm={"x": 0.0, "y": 0.0, "z": 0.0},
-        tags=[f"asset.{asset_path.suffix.lower().lstrip('.')}", "source.study"],
+        tags=_asset_tags(asset_path.suffix.lower()),
         approved_use=[],
         quality_flag="candidate",
         visual_refs=[],
@@ -52,7 +53,7 @@ def catalog_asset_directory(
     skipped_large = 0
     for path in sorted(item for item in root.rglob("*") if item.is_file()):
         suffix = path.suffix.lower()
-        if suffix not in CATALOG_ASSET_EXTS:
+        if not is_catalog_asset_path(path):
             continue
         if max_bytes is not None and path.stat().st_size > max_bytes:
             skipped_large += 1
@@ -98,6 +99,10 @@ def _read_catalog(path: Path) -> list[dict[str, object]]:
 
 
 def _asset_type(suffix: str) -> str:
+    if suffix == ".uasset":
+        return "UEAssetFilename"
+    if suffix == ".umap":
+        return "UEMapFilename"
     if suffix in STATIC_MESH_EXTS:
         return "StaticMeshCandidate"
     if suffix in TEXTURE_EXTS:
@@ -105,6 +110,17 @@ def _asset_type(suffix: str) -> str:
     if suffix == ".json":
         return "Metadata"
     return "AssetCandidate"
+
+
+def is_catalog_asset_path(path: str | Path) -> bool:
+    return Path(path).suffix.lower() in CATALOG_ASSET_EXTS
+
+
+def _asset_tags(suffix: str) -> list[str]:
+    tags = [f"asset.{suffix.lstrip('.')}", "source.study"]
+    if suffix in UE_ASSET_FILENAME_EXTS:
+        tags.append("asset.ue_filename")
+    return tags
 
 
 def _safe_asset_name(stem: str) -> str:

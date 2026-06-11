@@ -56,6 +56,82 @@ def test_lightweight_archive_pipeline_learns_cards_catalogs_assets_and_writes_bl
     assert "no lightweight project or document files" in blocker_files[0].read_text(encoding="utf-8")
 
 
+def test_archive_pipeline_catalogs_ue_asset_filename_archives_without_heavy_media(tmp_path):
+    source = tmp_path / "source"
+    source.mkdir()
+    archive_path = source / "moon_fx.zip"
+    with zipfile.ZipFile(archive_path, "w") as archive:
+        archive.writestr("FX/NM_Lightning.uasset", b"uasset")
+        archive.writestr("FX/preview.mp4", b"video bytes stay deferred")
+    queue = build_ingest_queue(scan_inventory([source]))
+
+    summary = learn_project_archives(
+        queue,
+        work_dir=tmp_path / "work",
+        store_db=tmp_path / "study.sqlite",
+        reports_dir=tmp_path / "reports",
+        blockers_dir=tmp_path / "blockers",
+        asset_catalog_path=tmp_path / "asset_catalog.json",
+    )
+
+    asset_catalog = json.loads((tmp_path / "asset_catalog.json").read_text(encoding="utf-8"))
+    archive_report = json.loads(next((tmp_path / "reports").glob("*.archive_report.json")).read_text(encoding="utf-8"))
+
+    assert summary.archives_done == 1
+    assert summary.archives_blocked == 0
+    assert summary.assets_cataloged == 1
+    assert summary.blocker_paths == []
+    assert not list((tmp_path / "blockers").glob("*.md"))
+    assert asset_catalog[0]["type"] == "UEAssetFilename"
+    assert "asset.uasset" in asset_catalog[0]["tags"]
+    assert "asset.ue_filename" in asset_catalog[0]["tags"]
+    assert asset_catalog[0]["source"]["path"].endswith("NM_Lightning.uasset")
+    assert "preview.mp4" not in json.dumps(asset_catalog, ensure_ascii=False)
+    assert len(archive_report["assets"]) == 1
+
+
+def test_archive_pipeline_removes_stale_empty_archive_blocker_when_archive_becomes_useful(tmp_path):
+    source = tmp_path / "source"
+    source.mkdir()
+    archive_path = source / "moon_fx.zip"
+    with zipfile.ZipFile(archive_path, "w") as archive:
+        archive.writestr("FX/NM_Lightning.uasset", b"uasset")
+    queue = build_ingest_queue(scan_inventory([source]))
+    item = queue[0]
+    blockers_dir = tmp_path / "blockers"
+    blockers_dir.mkdir()
+    stale_blocker = blockers_dir / f"{item.item_id}.md"
+    stale_blocker.write_text(
+        "\n".join(
+            [
+                f"# Blocker: {item.item_id}",
+                "",
+                f"- source: `{item.path}`",
+                "- kind: `project_zip`",
+                f"- content_hash: `{item.content_hash}`",
+                "",
+                "## Reason",
+                "",
+                "no lightweight project or document files found in archive",
+            ]
+        ),
+        encoding="utf-8",
+    )
+
+    summary = learn_project_archives(
+        queue,
+        work_dir=tmp_path / "work",
+        store_db=tmp_path / "study.sqlite",
+        reports_dir=tmp_path / "reports",
+        blockers_dir=blockers_dir,
+        asset_catalog_path=tmp_path / "asset_catalog.json",
+    )
+
+    assert summary.archives_done == 1
+    assert summary.blocker_paths == []
+    assert not stale_blocker.exists()
+
+
 def test_learn_archives_cli_processes_queue_json(tmp_path, capsys):
     source = tmp_path / "source"
     source.mkdir()

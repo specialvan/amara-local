@@ -59,6 +59,7 @@ def build_project_card(inspection: ProjectFileInspection, *, content_hash: str) 
         },
         assets=_project_assets(inspection),
         asset_details=_project_asset_details(inspection),
+        script_reference_details=_project_script_reference_details(inspection),
         maps_to_templates=_project_template_candidates(inspection, technique_tags),
         executable_confidence="high" if inspection.status == "done" else "low",
         review_status="auto",
@@ -98,25 +99,46 @@ def _project_technique_tags(inspection: ProjectFileInspection) -> list[str]:
         tags.extend(_liquigen_technique_tags(text))
     if inspection.project_type == "ue_project":
         asset_types = _ue_asset_type_counts(inspection)
-        if "niagara" in text or _has_any_asset_type(asset_types, {"niagara_system", "niagara_emitter"}):
+        script_domains = _ue_script_domain_counts(inspection)
+        if "niagara" in text or _has_any_asset_type(
+            asset_types,
+            {
+                "niagara_system",
+                "niagara_emitter",
+                "niagara_module_script",
+                "niagara_function_script",
+                "niagara_parameter_collection",
+                "niagara_dynamic_input_script",
+            },
+        ) or _script_domain_count(script_domains, "niagara") > 0:
             tags.append("ue.niagara")
-        if "material" in text or _has_any_asset_type(asset_types, {"material", "material_instance", "material_function"}):
+        if "material" in text or _has_any_asset_type(
+            asset_types,
+            {"material", "material_instance", "material_function", "material_parameter_collection"},
+        ) or _script_domain_count(script_domains, "material") > 0:
             tags.append("ue.materials")
         if _asset_type_count(asset_types, "map") > 0 or _map_reference_count(inspection) > 0:
             tags.append("ue.maps")
         if "raytracing" in text or "ray tracing" in text:
             tags.append("ue.ray_tracing")
-        if "pcg" in text or _asset_type_count(asset_types, "pcg_graph") > 0:
+        if (
+            "pcg" in text
+            or _asset_type_count(asset_types, "pcg_graph") > 0
+            or _script_domain_count(script_domains, "pcg") > 0
+        ):
             tags.append("ue.pcg")
-        if _asset_type_count(asset_types, "blueprint") > 0:
+        if _asset_type_count(asset_types, "blueprint") > 0 or _script_domain_count(script_domains, "blueprint") > 0:
             tags.append("ue.blueprints")
-        if _asset_type_count(asset_types, "texture") > 0:
+        if _asset_type_count(asset_types, "texture") > 0 or _script_domain_count(script_domains, "texture") > 0:
             tags.append("ue.textures")
-        if _asset_type_count(asset_types, "audio") > 0:
+        if _asset_type_count(asset_types, "audio") > 0 or _script_domain_count(script_domains, "audio") > 0:
             tags.append("ue.audio")
-        if _asset_type_count(asset_types, "static_mesh") > 0:
+        if _asset_type_count(asset_types, "static_mesh") > 0 or _script_domain_count(script_domains, "static_mesh") > 0:
             tags.append("ue.static_meshes")
-        if _asset_type_count(asset_types, "skeletal_mesh") > 0:
+        if (
+            _asset_type_count(asset_types, "skeletal_mesh") > 0
+            or _script_domain_count(script_domains, "skeletal_mesh") > 0
+        ):
             tags.append("ue.skeletal_meshes")
     if inspection.project_type == "usd":
         tags.append("scene.usd")
@@ -183,6 +205,7 @@ def _project_asset_details(inspection: ProjectFileInspection) -> list[dict[str, 
             }
             if isinstance(asset.get("inferred_type"), str):
                 detail["inferred_type"] = asset["inferred_type"]
+            detail.update(_content_asset_origin(asset["relative_path"]))
             _append_asset_detail(details, seen, detail)
 
     config_references = inspection.metadata.get("config_asset_references", [])
@@ -234,6 +257,125 @@ def _project_asset_details(inspection: ProjectFileInspection) -> list[dict[str, 
                     detail["file"] = source_file
                 _append_asset_detail(details, seen, detail)
     return details
+
+
+def _project_script_reference_details(inspection: ProjectFileInspection) -> list[dict[str, str]]:
+    details: list[dict[str, str]] = []
+    seen: set[tuple[str, str, str, str, str]] = set()
+
+    config_references = inspection.metadata.get("config_script_references", [])
+    if isinstance(config_references, list):
+        for reference in config_references:
+            if not isinstance(reference, dict) or not isinstance(reference.get("reference"), str):
+                continue
+            detail = {
+                "reference": reference["reference"],
+                "source": "config",
+            }
+            for key in ("module", "symbol", "file", "section", "key", "context"):
+                if isinstance(reference.get(key), str):
+                    detail[key] = reference[key]
+            _append_script_reference_detail(details, seen, detail)
+
+    source_details = inspection.metadata.get("source_code_details", [])
+    if isinstance(source_details, list):
+        for source_detail in source_details:
+            if not isinstance(source_detail, dict):
+                continue
+            source_file = source_detail.get("relative_path")
+            script_reference_details = source_detail.get("script_reference_details", [])
+            if isinstance(script_reference_details, list) and script_reference_details:
+                for reference_detail in script_reference_details:
+                    if not isinstance(reference_detail, dict) or not isinstance(reference_detail.get("reference"), str):
+                        continue
+                    detail = {
+                        "reference": reference_detail["reference"],
+                        "source": "source_code",
+                    }
+                    for key in ("module", "symbol"):
+                        if isinstance(reference_detail.get(key), str):
+                            detail[key] = reference_detail[key]
+                    if isinstance(source_file, str):
+                        detail["file"] = source_file
+                    _append_script_reference_detail(details, seen, detail)
+                continue
+            script_references = source_detail.get("script_references", [])
+            if not isinstance(script_references, list):
+                continue
+            for reference in script_references:
+                if not isinstance(reference, str):
+                    continue
+                module, symbol = _script_reference_parts(reference)
+                detail = {
+                    "reference": reference,
+                    "source": "source_code",
+                    "module": module,
+                    "symbol": symbol,
+                }
+                if isinstance(source_file, str):
+                    detail["file"] = source_file
+                _append_script_reference_detail(details, seen, detail)
+    return details
+
+
+def _append_script_reference_detail(
+    details: list[dict[str, str]],
+    seen: set[tuple[str, str, str, str, str]],
+    detail: dict[str, str],
+) -> None:
+    module = detail.get("module", "")
+    symbol = detail.get("symbol", "")
+    domain = _script_reference_domain(module, symbol)
+    if domain:
+        detail["domain"] = domain
+    key = (
+        detail.get("reference", ""),
+        detail.get("source", ""),
+        detail.get("file", ""),
+        detail.get("section", ""),
+        detail.get("key", ""),
+    )
+    if key in seen:
+        return
+    seen.add(key)
+    details.append(detail)
+
+
+def _script_reference_parts(reference: str) -> tuple[str, str]:
+    match = re.fullmatch(r"/Script/([A-Za-z0-9_]+)(?:\.([A-Za-z0-9_]+))?", reference)
+    if not match:
+        return "", ""
+    return match.group(1), match.group(2) or ""
+
+
+def _script_reference_domain(module: str, symbol: str) -> str:
+    text = f"{module}.{symbol}".lower().replace("_", "")
+    if "niagara" in text:
+        return "niagara"
+    if "material" in text:
+        return "material"
+    if "skeletalmesh" in text:
+        return "skeletal_mesh"
+    if "staticmesh" in text:
+        return "static_mesh"
+    if "blueprint" in text:
+        return "blueprint"
+    if "texture" in text:
+        return "texture"
+    if "pcg" in text:
+        return "pcg"
+    if "audio" in text or "sound" in text:
+        return "audio"
+    return ""
+
+
+def _content_asset_origin(relative_path: str) -> dict[str, str]:
+    parts = relative_path.replace("\\", "/").split("/")
+    if len(parts) >= 4 and parts[0] == "Plugins" and parts[2] == "Content":
+        return {"content_source": "plugin", "plugin_name": parts[1]}
+    if parts and parts[0] == "Content":
+        return {"content_source": "project"}
+    return {}
 
 
 def _append_asset_detail(
@@ -374,8 +516,24 @@ def _ue_asset_type_counts(inspection: ProjectFileInspection) -> dict[str, int]:
     return counts
 
 
+def _ue_script_domain_counts(inspection: ProjectFileInspection) -> dict[str, int]:
+    counts: dict[str, int] = {}
+    for summary_key in ("config_script_domain_summary", "source_script_domain_summary"):
+        summary = inspection.metadata.get(summary_key, {})
+        if not isinstance(summary, dict):
+            continue
+        for key, value in summary.items():
+            if isinstance(key, str) and isinstance(value, int):
+                counts[key] = counts.get(key, 0) + value
+    return counts
+
+
 def _asset_type_count(asset_types: dict[str, int], asset_type: str) -> int:
     return asset_types.get(asset_type, 0)
+
+
+def _script_domain_count(script_domains: dict[str, int], domain: str) -> int:
+    return script_domains.get(domain, 0)
 
 
 def _has_any_asset_type(asset_types: dict[str, int], asset_type_names: set[str]) -> bool:
