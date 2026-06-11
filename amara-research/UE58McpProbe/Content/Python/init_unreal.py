@@ -6,6 +6,12 @@ import AmaraToonS28FlipbookAtlasCardMRQExecutor
 import AmaraToonS30FrameIndexStateMRQExecutor
 import AmaraToonS31RuntimePlaybackMRQExecutor
 import AmaraToonS32SequencerParameterMRQExecutor
+import AmaraToonS34LayerAOVMRQExecutor
+import AmaraToonS45MovieGraphCallback
+import AmaraToonS46MovieGraphQueueExecutor
+import AmaraToonS47MovieGraphBeautyDebugExecutor
+import AmaraToonS49SingleGraphMultilayerExecutor
+import AmaraToonS60UEInternalCompositeExecutor
 
 
 def cmd_param(name, default=None):
@@ -21,6 +27,79 @@ def cmd_param(name, default=None):
 
 executor_name = str(cmd_param("AmaraToonExecutor", "S17")).lower()
 if executor_name in {
+    "s60",
+    "s60mrg",
+    "s60_mrg",
+    "s60composite",
+    "s60_composite",
+    "s60ueinternalcomposite",
+    "s60_ue_internal_composite",
+    "s60ueinternal",
+    "s60_ue_internal",
+}:
+    unreal.get_default_object(
+        unreal.MoviePipelinePythonHostExecutor
+    ).executor_class = AmaraToonS60UEInternalCompositeExecutor.AmaraToonS60UEInternalCompositeExecutor
+    unreal.log("Amara S60 UE-internal composite Movie Graph command-line executor registered.")
+elif executor_name in {
+    "s49",
+    "s49mrg",
+    "s49_mrg",
+    "s49singlegraph",
+    "s49_single_graph",
+    "s49singlegraphmultilayer",
+    "s49_single_graph_multilayer",
+    "s49mrgsinglegraph",
+    "s49_mrg_single_graph",
+}:
+    unreal.get_default_object(
+        unreal.MoviePipelinePythonHostExecutor
+    ).executor_class = AmaraToonS49SingleGraphMultilayerExecutor.AmaraToonS49SingleGraphMultilayerExecutor
+    unreal.log("Amara S49 single-graph multi-layer Movie Graph command-line executor registered.")
+elif executor_name in {
+    "s47",
+    "s47mrg",
+    "s47_mrg",
+    "s47beautydebug",
+    "s47_beauty_debug",
+    "s47moviegraphbeautydebug",
+    "s47_movie_graph_beauty_debug",
+    "s47mrgbeautydebug",
+    "s47_mrg_beauty_debug",
+}:
+    unreal.get_default_object(
+        unreal.MoviePipelinePythonHostExecutor
+    ).executor_class = AmaraToonS47MovieGraphBeautyDebugExecutor.AmaraToonS47MovieGraphBeautyDebugExecutor
+    unreal.log("Amara S47 Movie Graph beauty/debug command-line executor registered.")
+elif executor_name in {
+    "s46",
+    "s46mrg",
+    "s46_mrg",
+    "s46moviegraph",
+    "s46_movie_graph",
+    "s46moviegraphqueue",
+    "s46_movie_graph_queue",
+    "s46mrgqueue",
+    "s46_mrg_queue",
+}:
+    unreal.get_default_object(
+        unreal.MoviePipelinePythonHostExecutor
+    ).executor_class = AmaraToonS46MovieGraphQueueExecutor.AmaraToonS46MovieGraphQueueExecutor
+    unreal.log("Amara S46 Movie Graph queue command-line executor registered.")
+elif executor_name in {
+    "s34",
+    "s34layer",
+    "s34_layer",
+    "s34layeraov",
+    "s34_layer_aov",
+    "s34layeraovmrq",
+    "s34_layer_aov_mrq",
+}:
+    unreal.get_default_object(
+        unreal.MoviePipelinePythonHostExecutor
+    ).executor_class = AmaraToonS34LayerAOVMRQExecutor.AmaraToonS34LayerAOVMRQExecutor
+    unreal.log("Amara S34 layer/AOV command-line MRQ executor registered.")
+elif executor_name in {
     "s32",
     "s32sequencer",
     "s32_sequencer",

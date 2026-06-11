@@ -5,6 +5,7 @@
 
 class UNiagaraEmitter;
 class UNiagaraSystem;
+class UNiagaraDataChannelAsset;
 
 UCLASS()
 class AMARATOONNIAGARAAUTHORING_API UAmaraToonNiagaraAuthoringBPLibrary : public UBlueprintFunctionLibrary
@@ -19,5 +20,17 @@ public:
         const FString& EmitterName,
         bool bCreateCopy = true,
         bool bCompile = true
+    );
+
+    UFUNCTION(BlueprintCallable, Category = "Amara|Toon|Niagara", meta = (WorldContext = "WorldContextObject"))
+    static FString ProbeNdcRawChannelWriterRouteJson(
+        const UObject* WorldContextObject,
+        const UNiagaraDataChannelAsset* Channel,
+        int32 Count,
+        bool bAttemptWriter,
+        bool bVisibleToGame,
+        bool bVisibleToCPU,
+        bool bVisibleToGPU,
+        const FString& DebugSource
     );
 };

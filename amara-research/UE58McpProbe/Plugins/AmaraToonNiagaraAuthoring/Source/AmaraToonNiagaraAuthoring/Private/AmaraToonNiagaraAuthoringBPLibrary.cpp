@@ -2,6 +2,9 @@
 
 #include "Dom/JsonObject.h"
 #include "NiagaraEditorUtilities.h"
+#include "NiagaraDataChannelAccessor.h"
+#include "NiagaraDataChannelAsset.h"
+#include "NiagaraDataChannelFunctionLibrary.h"
 #include "NiagaraEmitter.h"
 #include "NiagaraEmitterHandle.h"
 #include "NiagaraSystem.h"
@@ -104,6 +107,82 @@ FString UAmaraToonNiagaraAuthoringBPLibrary::AddEmitterToSystemJson(
     if (!(After > Before && HandleGuid.IsValid()))
     {
         Result->SetStringField(TEXT("error"), TEXT("AddEmitterToSystem did not increase the emitter count or returned an invalid handle."));
+    }
+    return SerializeResult(Result);
+}
+
+FString UAmaraToonNiagaraAuthoringBPLibrary::ProbeNdcRawChannelWriterRouteJson(
+    const UObject* WorldContextObject,
+    const UNiagaraDataChannelAsset* Channel,
+    int32 Count,
+    bool bAttemptWriter,
+    bool bVisibleToGame,
+    bool bVisibleToCPU,
+    bool bVisibleToGPU,
+    const FString& DebugSource
+)
+{
+    TSharedRef<FJsonObject> Result = MakeShared<FJsonObject>();
+    Result->SetBoolField(TEXT("ok"), false);
+    Result->SetStringField(TEXT("helper_function"), TEXT("ProbeNdcRawChannelWriterRouteJson"));
+    Result->SetStringField(TEXT("recommended_route_id"), TEXT("cpp_raw_channel_create_writer"));
+    Result->SetStringField(TEXT("channel_asset_path"), Channel ? Channel->GetPathName() : FString());
+    Result->SetNumberField(TEXT("writer_count_requested"), Count);
+    Result->SetBoolField(TEXT("writer_attempted"), false);
+    Result->SetBoolField(TEXT("writer_created"), false);
+    Result->SetNumberField(TEXT("writer_num"), -1);
+    Result->SetBoolField(TEXT("runtime_payload_write_attempted"), false);
+    Result->SetBoolField(TEXT("runtime_payload_write_succeeded"), false);
+    Result->SetBoolField(TEXT("runtime_data_channel_receipt"), false);
+    Result->SetStringField(TEXT("error"), FString());
+
+    const UNiagaraDataChannel* RawChannel = Channel ? Channel->Get() : nullptr;
+    Result->SetBoolField(TEXT("raw_channel_available"), RawChannel != nullptr);
+
+    if (!WorldContextObject)
+    {
+        Result->SetStringField(TEXT("error"), TEXT("WorldContextObject is null."));
+        return SerializeResult(Result);
+    }
+    if (!Channel)
+    {
+        Result->SetStringField(TEXT("error"), TEXT("Niagara Data Channel asset is null."));
+        return SerializeResult(Result);
+    }
+    if (!RawChannel)
+    {
+        Result->SetStringField(TEXT("error"), TEXT("Niagara Data Channel asset did not return a raw channel."));
+        return SerializeResult(Result);
+    }
+    if (!bAttemptWriter)
+    {
+        Result->SetBoolField(TEXT("ok"), true);
+        return SerializeResult(Result);
+    }
+    if (Count <= 0)
+    {
+        Result->SetStringField(TEXT("error"), TEXT("Count must be greater than zero before attempting writer allocation."));
+        return SerializeResult(Result);
+    }
+
+    FNiagaraDataChannelSearchParameters SearchParams;
+    UNiagaraDataChannelWriter* Writer = UNiagaraDataChannelLibrary::CreateDataChannelWriter(
+        WorldContextObject,
+        RawChannel,
+        SearchParams,
+        Count,
+        bVisibleToGame,
+        bVisibleToCPU,
+        bVisibleToGPU,
+        DebugSource
+    );
+    Result->SetBoolField(TEXT("writer_attempted"), true);
+    Result->SetBoolField(TEXT("writer_created"), Writer != nullptr);
+    Result->SetNumberField(TEXT("writer_num"), Writer ? Writer->Num() : -1);
+    Result->SetBoolField(TEXT("ok"), Writer != nullptr);
+    if (!Writer)
+    {
+        Result->SetStringField(TEXT("error"), TEXT("CreateDataChannelWriter returned null."));
     }
     return SerializeResult(Result);
 }
