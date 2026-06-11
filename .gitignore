@@ -1,6 +1,7 @@
 __pycache__/
 *.pyc
 .pytest_cache/
+.tmp-pytest-audit-debug/
 .coverage
 .worktrees/
 outputs/
@@ -32,5 +33,6 @@ amara-study/study/cache/
 amara-study/study/frames/
 
 # Raw downloaded web research bundles; curated notes live in amara-research/docs/
+docs/UE5.8-claude/
 amara-research/我拆了 UE 5.8 的 AI 插件源码，Epic 在下一盘很大的棋.html
 amara-research/我拆了 UE 5.8 的 AI 插件源码，Epic 在下一盘很大的棋_files/
