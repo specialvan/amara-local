@@ -333,6 +333,8 @@ S76 补充：`ue_ndc_runtime_cpp_helper_build_retry_precondition.latest.json` �
 
 ## 验证命令
 
+以下命令默认从 `D:\workspace\ue5-niagara\amara-research` 执行；从仓库根目录执行时先 `Push-Location amara-research`。
+
 ```bash
 python toon/validate_toon_package.py
 python -m pytest toon/test_validate_toon_package.py -q

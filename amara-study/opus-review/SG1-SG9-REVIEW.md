@@ -24,8 +24,8 @@
 - `.uproject` 轻量资产清单继续补强：本地 plugin content `Plugins/**/Content/**/*.uasset|*.umap` 现在并入 `ue_assets`、`ue_asset_type_summary` 与工程卡 `assets`/`asset_details`/模板候选推断；Content `asset_details` 保留 `source=content`，项目根条目新增 `content_source=project`，插件条目新增 `content_source=plugin` / `plugin_name` 作为消费端 origin hint。这仍是文件名级证据，不读取 `.uasset/.umap` 二进制，也不替代 headless UE asset registry。
 - `.uproject` manifest 现在还输出 full-count Content origin maps：`ue_asset_content_source_summary`、`ue_asset_plugin_name_summary`、`ue_asset_type_by_content_source`、`ue_asset_type_by_plugin_name`；`study audit` 的 `ue_manifest_content_origin_summary` 会校验这些 maps 与 `ue_assets_count`、plugin Content count、nested type totals 一致。当前真实 G 盘 manifest 是 `ue_assets_count=227`、`ue_asset_content_source_summary={project: 227}`、`ue_asset_plugin_name_summary={}`；这不同于 store 中受 sample 限制的 `asset_details_total=202`。
 - UE 文件名前缀轻量推断继续补强：`NM_`/`NMS_`、`NFS_`/`NFN_`、`NPC_`、`NDI_`、`MPC_` 现在分别推断为 Niagara module script、Niagara function script、Niagara Parameter Collection、Niagara dynamic input script 与 Material Parameter Collection，并驱动轻量 `ue.niagara` / `ue.materials` 模板候选。
-- 当前 Study 包级复验：`python -m pytest amara-study\study\tests\study -q` 为 `257 passed`。
-- 当前仓库级复验：`python -m pytest -q` 为 `1102 passed`。
+- 当前 Study 包级复验：`python -m pytest amara-study\study\tests\study -q` 为 `258 passed`。
+- 当前仓库级复验：`python -m pytest -q` 为 `1107 passed`。
 - 边界保持不变：该项只增强 Study 轻量模板候选推断，不代表 UE 执行、Niagara 资产生成、MRQ 输出、真实视频转录、OCR/VLM 或完整 SG5 多模态完成。
 
 ### 2026-06-07 复审补充
@@ -62,7 +62,7 @@
 | SG6 资产馈送 | ✅ 通过 | 小行星 + 全源合并 217 条去重 path/hash 记录；combined asset catalog query consistency 已门禁 duplicate catalog paths / type conflicts；`.uasset/.umap` 仅为 filename-only candidates；amara_local 可读 |
 | SG7 检索 API | ✅ 通过 | 严格匹配 + 本地 embedding 兜底；跨工程联调已验证 |
 | SG8 持续学习 | ✅ 通过 | 内容哈希增量；首次吸收/二次跳过/源卡刷新已验证 |
-| SG9 质量/IP | ✅ Study 范围通过 | Study tests 257 passed；full repo 当前 1102 passed；审计 pass；foundational safety/dependency audit rows required；`optional_dependency_boundaries` pass（70 个 Study Python source files AST-checked；heavy optional static/dynamic imports 不在 module import time 加载）；18 blocker reports 完整；archive blocker refs current；combined asset catalog query consistency pass；queue summary/queue、archive summary/rollup/freshness、incremental pair、combined query/catalog、typed/script query/store stats、store/manifest 与 BVSG pack/summary required audit evidence refs 已纳入验收包 evidence set |
+| SG9 质量/IP | ✅ Study 范围通过 | Study tests 258 passed；full repo 当前 1107 passed；审计 pass；foundational safety/dependency audit rows required；`optional_dependency_boundaries` pass（70 个 Study Python source files AST-checked；heavy optional static/dynamic imports 不在 module import time 加载）；18 blocker reports 完整；archive blocker refs current；combined asset catalog query consistency pass；queue summary/queue、archive summary/rollup/freshness、incremental pair、combined query/catalog、typed/script query/store stats、store/manifest 与 BVSG pack/summary required audit evidence refs 已纳入验收包 evidence set |
 
 **总体结论**：轻量路径（工程文件/文档/资产/检索/增量/质量）执行质量高，代码工程化程度好。重任务（转录/OCR/VLM）按用户指令正确暂缓，未伪造。Houdini 深度解析正确封锁于无 hython。
 
@@ -301,10 +301,10 @@
 
 ```
 python -m pytest amara-study\study\tests\study -q
-257 passed
+258 passed
 
 python -m pytest -q
-1102 passed
+1107 passed
 
 历史 expanded coverage snapshot：281 passed，覆盖率 91%
 ```
@@ -351,7 +351,7 @@ python -m pytest -q
 | 函数大小（<50行） | ✅ 绝大多数符合 |
 | print 替代（logging） | ⚠️ CLI 中用 print 而非 logging——CLI 可接受 |
 
-**判决：✅ Study 范围通过。** 当前复验为 Study tests 257 passed、full repo 1102 passed；历史 expanded coverage snapshot 为 281 passed / 91%。审计全绿，foundational safety/dependency rows 已纳入 SG9 audit health，blocker 报表完整，无敏感泄露，IP 安全。
+**判决：✅ Study 范围通过。** 当前复验为 Study tests 258 passed、full repo 1107 passed；历史 expanded coverage snapshot 为 281 passed / 91%。审计全绿，foundational safety/dependency rows 已纳入 SG9 audit health，blocker 报表完整，无敏感泄露，IP 安全。
 
 ---
 

@@ -117,11 +117,32 @@ python -m pytest toon/test_validate_toon_package.py -q
 popd
 ```
 
-### 3. `amara-research/toon`：S34-S76 研究证据链与验证器
+### 3. `amara-research/UE58McpProbe`：UE 探针二进制资产
 
 **内容边界**
 
-这一组是研究包的文本化证据、schema、latest JSON、生成脚本和静态验证器。它不应与 `amara-local` 可执行治理代码混成同一提交，也不应与 UE 工程源码或 `.uasset/.umap` 混成同一提交，因为它是产品输入和研究证据，不是 live apply 能力。
+这一组只放 UE 探针 `.uasset/.umap` 资产。它应当在 UE helper 源码/config 之后、toon research evidence 之前单独确认，因为 research validator 会检查 S48/S60 graph asset presence，而 Git 不能像审查 Python/C++ 一样审查二进制 UE 资产语义。
+
+**包含内容**
+
+- 新增 UE 资产：2 个 `LV_FlipbookAtlas*LayerMRQProbe.umap`、3 个 `MRG_S*_*.uasset`、2 个 `LS_S34_*LayerMRQProbe.uasset`。
+
+**建议命令**
+
+```bash
+git add amara-research/UE58McpProbe/Content/Amara/Toon/Preview/LV_FlipbookAtlas*LayerMRQProbe.umap
+git add amara-research/UE58McpProbe/Content/Amara/Toon/Render/MRG_S*.uasset
+git add amara-research/UE58McpProbe/Content/Amara/Toon/Sequencer/LS_S34_*LayerMRQProbe.uasset
+git commit -m "assets(research): add UE58 toon probe assets"
+```
+
+提交前要确认团队愿意把这 7 个 UE 二进制资产纳入 Git。它们当前单个文件约 9.6KB 到 23.8KB，不是大型 DerivedDataCache，但仍是二进制评审面。
+
+### 4. `amara-research/toon`：S34-S76 研究证据链与验证器
+
+**内容边界**
+
+这一组是研究包的文本化证据、schema、latest JSON、生成脚本和静态验证器。它不应与 `amara-local` 可执行治理代码混成同一提交，也不应与 UE 工程源码或 `.uasset/.umap` 混成同一提交，因为它是产品输入和研究证据，不是 live apply 能力。本组排在 UE helper 和 UE graph assets 后面，目的是让 `validate_toon_package.py` 的 helper/file-presence/hash gates 在该提交自身可复验。
 
 **包含内容**
 
@@ -134,7 +155,7 @@ popd
 - Movie Graph/MRQ 从 layer output、callback receipt、single-graph multilayer output、reference composite、review packet、human-review request/intake，推进到 UE-internal composite output 和 production-validation blocker。
 - NDC runtime 仍停留在 blocker/toolchain 路线：S58/S76 明确说明 BuildPlugin retry precondition 不满足，不能声明 runtime Data Channel receipt、visible Niagara 或 final toon quality。
 - 文档中多处强调哪些证据不能升级为 production compositing quality、completed human review、visible Niagara 或 final toon quality。
-- `toon/ue_scripts/*.py` 是研究包保存的 UE 执行脚本模板/探针脚本来源；实际 UE 工程中的 `UE58McpProbe/Content/Python/*.py` 已由上一组提交。
+- `toon/ue_scripts/*.py` 是研究包保存的 UE 执行脚本模板/探针脚本来源；实际 UE 工程中的 `UE58McpProbe/Content/Python/*.py` 已由组 2 提交，`.uasset/.umap` 已由组 3 单独提交。
 
 **建议命令**
 
@@ -159,27 +180,6 @@ python toon/validate_toon_package.py
 popd
 git diff --check -- amara-research/toon
 ```
-
-### 4. `amara-research/UE58McpProbe`：UE 探针二进制资产
-
-**内容边界**
-
-这一组只放 UE 探针 `.uasset/.umap` 资产。它应当在 UE helper 源码/config 和 toon research evidence 之后单独确认，因为 Git 不能像审查 Python/C++ 一样审查二进制 UE 资产语义。
-
-**包含内容**
-
-- 新增 UE 资产：2 个 `LV_FlipbookAtlas*LayerMRQProbe.umap`、3 个 `MRG_S*_*.uasset`、2 个 `LS_S34_*LayerMRQProbe.uasset`。
-
-**建议命令**
-
-```bash
-git add amara-research/UE58McpProbe/Content/Amara/Toon/Preview/LV_FlipbookAtlas*LayerMRQProbe.umap
-git add amara-research/UE58McpProbe/Content/Amara/Toon/Render/MRG_S*.uasset
-git add amara-research/UE58McpProbe/Content/Amara/Toon/Sequencer/LS_S34_*LayerMRQProbe.uasset
-git commit -m "assets(research): add UE58 toon probe assets"
-```
-
-提交前要确认团队愿意把这 7 个 UE 二进制资产纳入 Git。它们当前单个文件约 9.6KB 到 23.8KB，不是大型 DerivedDataCache，但仍是二进制评审面。
 
 ### 5. `amara-study`：轻量知识库审计与 UE 文件名证据治理
 

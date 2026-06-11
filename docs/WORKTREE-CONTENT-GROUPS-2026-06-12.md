@@ -121,47 +121,9 @@ python -m pytest toon\test_validate_toon_package.py -q
 Pop-Location
 ```
 
-## 建议提交组 4：toon research 文本证据、validator 与 probe scripts
+## 建议提交组 4：UE58McpProbe 探针二进制资产
 
-目的：把研究包的证据合同、validator、probe scripts、latest/schema JSON 作为研究可复验材料提交，和 UE probe 工程源码、UE 二进制资产分开。
-
-建议纳入：
-
-- `amara-research/toon/*.md`
-- `amara-research/toon/source-registry.md`
-- `amara-research/toon/claim-register.seed.json`
-- `amara-research/toon/validate_toon_package.py`
-- `amara-research/toon/test_validate_toon_package.py`
-- `amara-research/toon/scripts/*.py`
-- `amara-research/toon/ue_scripts/*.py`
-- `amara-research/toon/*.schema.json`
-- `amara-research/toon/*.latest.json`
-
-核心边界：
-
-- 这一组可以声明 S34-S76 研究证据链、MRG/MRQ probe contract、NDC blocker/toolchain 证据和 validator 门禁。
-- 不能把它升级成 final toon quality、visible Niagara、completed human review 或 runtime Data Channel receipt。
-- `toon/ue_scripts/*.py` 是研究包保存的 UE 执行脚本模板/探针脚本来源；实际 UE 工程中的 `UE58McpProbe/Content/Python/*.py` 已由上一组提交。
-
-提交信息建议：
-
-```text
-test(research): extend toon evidence gates through S76
-```
-
-验证：
-
-```powershell
-Push-Location amara-research
-python -m pytest toon\test_validate_toon_package.py -q
-python toon\validate_toon_package.py
-Pop-Location
-git diff --check -- amara-research\toon
-```
-
-## 建议提交组 5：UE58McpProbe 探针二进制资产
-
-目的：把 7 个 `.uasset/.umap` 探针资产作为独立资产提交，避免和 Python/Markdown/JSON 证据或 C++ helper 混在一起。
+目的：把 7 个 `.uasset/.umap` 探针资产作为独立资产提交，避免和 Python/Markdown/JSON 证据或 C++ helper 混在一起。toon research validator 会检查 S48/S60 graph asset presence；若要求 research commit 可独立验证，本组必须先于 toon research evidence 提交。
 
 建议纳入：
 
@@ -183,6 +145,44 @@ git diff --check -- amara-research\UE58McpProbe\Content\Amara\Toon
 ```
 
 UE 二进制资产无法由 `git diff` 语义审查；必须依赖对应 latest JSON、validator、UE 本地 probe 结果和人工命名/路径核对。若团队不希望提交 `.uasset/.umap`，则不要把本组并入源码提交，另行留存或走资产仓库策略。
+
+## 建议提交组 5：toon research 文本证据、validator 与 probe scripts
+
+目的：把研究包的证据合同、validator、probe scripts、latest/schema JSON 作为研究可复验材料提交，和 UE probe 工程源码、UE 二进制资产分开。本组在 UE helper 与 UE graph assets 之后提交，保证 `python toon\validate_toon_package.py` 在该提交自身可通过。
+
+建议纳入：
+
+- `amara-research/toon/*.md`
+- `amara-research/toon/source-registry.md`
+- `amara-research/toon/claim-register.seed.json`
+- `amara-research/toon/validate_toon_package.py`
+- `amara-research/toon/test_validate_toon_package.py`
+- `amara-research/toon/scripts/*.py`
+- `amara-research/toon/ue_scripts/*.py`
+- `amara-research/toon/*.schema.json`
+- `amara-research/toon/*.latest.json`
+
+核心边界：
+
+- 这一组可以声明 S34-S76 研究证据链、MRG/MRQ probe contract、NDC blocker/toolchain 证据和 validator 门禁。
+- 不能把它升级成 final toon quality、visible Niagara、completed human review 或 runtime Data Channel receipt。
+- `toon/ue_scripts/*.py` 是研究包保存的 UE 执行脚本模板/探针脚本来源；实际 UE 工程中的 `UE58McpProbe/Content/Python/*.py` 已由组 3 提交，`.uasset/.umap` 已由组 4 单独提交。
+
+提交信息建议：
+
+```text
+test(research): extend toon evidence gates through S76
+```
+
+验证：
+
+```powershell
+Push-Location amara-research
+python -m pytest toon\test_validate_toon_package.py -q
+python toon\validate_toon_package.py
+Pop-Location
+git diff --check -- amara-research\toon
+```
 
 ## 建议提交组 6：Study 轻量知识边界与验收门禁
 
