@@ -1,0 +1,331 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://amara.local/schemas/ue_flipbook_atlas_layer_aov_mrq.schema.json",
+  "title": "UE Toon Flipbook Atlas Layer/AOV MRQ Probe",
+  "type": "object",
+  "additionalProperties": true,
+  "required": [
+    "generated_at",
+    "inside_unreal",
+    "engine_version",
+    "mode",
+    "plan_trace_id",
+    "styleboard_id",
+    "target_primitive_ids",
+    "source_reports",
+    "render_level",
+    "render_sequences",
+    "layers",
+    "commandline_job",
+    "outputs",
+    "render_budget",
+    "summary",
+    "remaining_gates"
+  ],
+  "properties": {
+    "generated_at": { "type": "string", "minLength": 1 },
+    "inside_unreal": { "const": true },
+    "engine_version": { "type": "string", "minLength": 1 },
+    "mode": { "const": "flipbook_atlas_layer_aov_mrq_probe" },
+    "plan_trace_id": { "type": "string", "minLength": 1 },
+    "styleboard_id": { "type": "string", "minLength": 1 },
+    "target_primitive_ids": {
+      "type": "array",
+      "minItems": 2,
+      "maxItems": 2,
+      "items": {
+        "enum": [
+          "fx_manga_focus_burst_v1",
+          "fx_sword_slash_arc_v1"
+        ]
+      }
+    },
+    "source_reports": {
+      "type": "object",
+      "required": [
+        "s32_flipbook_atlas_sequencer_parameter_mrq",
+        "s24_texture_card_layer_split"
+      ],
+      "properties": {
+        "s32_flipbook_atlas_sequencer_parameter_mrq": { "$ref": "#/$defs/s32_source" },
+        "s24_texture_card_layer_split": { "$ref": "#/$defs/s24_source" }
+      }
+    },
+    "render_level": {
+      "type": "object",
+      "required": ["asset_path", "exists"],
+      "properties": {
+        "asset_path": { "type": "string", "minLength": 1 },
+        "exists": { "const": true }
+      }
+    },
+    "render_sequences": {
+      "type": "array",
+      "minItems": 2,
+      "items": { "$ref": "#/$defs/render_sequence" }
+    },
+    "layers": {
+      "type": "array",
+      "minItems": 2,
+      "items": { "$ref": "#/$defs/layer" }
+    },
+    "commandline_job": {
+      "type": "object",
+      "additionalProperties": true,
+      "required": [
+        "executor_class",
+        "job_count",
+        "render_requested",
+        "executor_finished",
+        "executor_success"
+      ],
+      "properties": {
+        "executor_class": { "const": "AmaraToonS34LayerAOVMRQExecutor" },
+        "job_count": { "const": 2 },
+        "render_requested": { "const": true },
+        "executor_finished": { "const": true },
+        "executor_success": { "const": true }
+      }
+    },
+    "outputs": {
+      "type": "object",
+      "required": ["output_root", "manifest_path", "files"],
+      "properties": {
+        "output_root": { "type": "string", "minLength": 1 },
+        "manifest_path": { "type": "string", "minLength": 1 },
+        "files": {
+          "type": "array",
+          "minItems": 2,
+          "items": { "$ref": "#/$defs/output_file" }
+        }
+      }
+    },
+    "render_budget": {
+      "type": "object",
+      "required": [
+        "gate_id",
+        "status",
+        "measured",
+        "layer_count",
+        "frame_count",
+        "mrq_job_count",
+        "output_file_count",
+        "output_hash_count",
+        "unique_output_hash_count",
+        "output_total_bytes",
+        "elapsed_seconds",
+        "average_seconds_per_frame",
+        "advisory_thresholds"
+      ],
+      "properties": {
+        "gate_id": { "const": "S34_flipbook_atlas_layer_aov_render_budget_manifest" },
+        "status": { "const": "within_advisory_budget" },
+        "measured": { "const": true },
+        "layer_count": { "const": 2 },
+        "frame_count": { "type": "integer", "minimum": 2 },
+        "mrq_job_count": { "const": 2 },
+        "output_file_count": { "type": "integer", "minimum": 2 },
+        "output_hash_count": { "type": "integer", "minimum": 2 },
+        "unique_output_hash_count": { "type": "integer", "minimum": 1 },
+        "output_total_bytes": { "type": "integer", "minimum": 1 },
+        "elapsed_seconds": { "type": "number", "exclusiveMinimum": 0 },
+        "average_seconds_per_frame": { "type": "number", "exclusiveMinimum": 0 },
+        "advisory_thresholds": { "$ref": "#/$defs/advisory_thresholds" }
+      }
+    },
+    "summary": {
+      "type": "object",
+      "required": [
+        "highest_evidence_level",
+        "layer_count",
+        "beauty_layer_count",
+        "debug_layer_count",
+        "frames_rendered",
+        "mrq_frames_rendered",
+        "mrq_job_count",
+        "output_hash_count",
+        "unique_output_hash_count",
+        "output_total_bytes",
+        "new_frames_rendered",
+        "true_mrq_layer_output",
+        "render_layer_aov_output",
+        "mrg_aov_output",
+        "runtime_data_channel_receipt",
+        "visible_niagara",
+        "final_toon_quality_verified",
+        "boundary",
+        "primary_blocker"
+      ],
+      "properties": {
+        "highest_evidence_level": { "const": "flipbook_atlas_true_mrq_layer_outputs" },
+        "layer_count": { "const": 2 },
+        "beauty_layer_count": { "const": 1 },
+        "debug_layer_count": { "const": 1 },
+        "frames_rendered": { "type": "integer", "minimum": 2 },
+        "mrq_frames_rendered": { "type": "integer", "minimum": 2 },
+        "mrq_job_count": { "const": 2 },
+        "output_hash_count": { "type": "integer", "minimum": 2 },
+        "unique_output_hash_count": { "type": "integer", "minimum": 1 },
+        "output_total_bytes": { "type": "integer", "minimum": 1 },
+        "new_frames_rendered": { "type": "integer", "minimum": 2 },
+        "true_mrq_layer_output": { "const": true },
+        "render_layer_aov_output": { "const": true },
+        "mrg_aov_output": { "const": false },
+        "runtime_data_channel_receipt": { "const": false },
+        "visible_niagara": { "const": false },
+        "final_toon_quality_verified": { "const": false },
+        "boundary": { "type": "string", "minLength": 1 },
+        "primary_blocker": { "type": ["string", "null"] }
+      }
+    },
+    "remaining_gates": {
+      "type": "array",
+      "minItems": 1,
+      "items": { "type": "string", "minLength": 1 }
+    }
+  },
+  "$defs": {
+    "advisory_thresholds": {
+      "type": "object",
+      "required": ["max_seconds_per_frame", "max_bytes_per_frame"],
+      "properties": {
+        "max_seconds_per_frame": { "type": "number", "exclusiveMinimum": 0 },
+        "max_bytes_per_frame": { "type": "number", "exclusiveMinimum": 0 }
+      }
+    },
+    "s32_source": {
+      "type": "object",
+      "additionalProperties": true,
+      "required": [
+        "exists",
+        "path",
+        "evidence_level",
+        "frames_rendered",
+        "mrq_frames_rendered",
+        "unique_output_hash_count",
+        "sequencer_animation_verified",
+        "material_parameter_keyframes_verified",
+        "single_mrq_job_verified",
+        "render_layer_aov_output"
+      ],
+      "properties": {
+        "exists": { "const": true },
+        "path": { "type": "string", "minLength": 1 },
+        "evidence_level": { "const": "flipbook_atlas_sequencer_parameter_mrq_frames" },
+        "frames_rendered": { "type": "integer", "minimum": 2 },
+        "mrq_frames_rendered": { "type": "integer", "minimum": 2 },
+        "unique_output_hash_count": { "type": "integer", "minimum": 2 },
+        "sequencer_animation_verified": { "const": true },
+        "material_parameter_keyframes_verified": { "const": true },
+        "single_mrq_job_verified": { "const": true },
+        "render_layer_aov_output": { "const": false }
+      }
+    },
+    "s24_source": {
+      "type": "object",
+      "additionalProperties": true,
+      "required": [
+        "exists",
+        "path",
+        "evidence_level",
+        "new_frames_rendered"
+      ],
+      "properties": {
+        "exists": { "const": true },
+        "path": { "type": "string", "minLength": 1 },
+        "evidence_level": { "const": "beauty_debug_proxy_split_manifest" },
+        "new_frames_rendered": { "const": 0 }
+      }
+    },
+    "render_sequence": {
+      "type": "object",
+      "additionalProperties": true,
+      "required": [
+        "layer_role",
+        "asset_path",
+        "exists",
+        "camera_cut_created",
+        "card_binding_count"
+      ],
+      "properties": {
+        "layer_role": { "enum": ["beauty", "debug"] },
+        "asset_path": { "type": "string", "minLength": 1 },
+        "exists": { "const": true },
+        "camera_cut_created": { "const": true },
+        "card_binding_count": { "const": 2 }
+      }
+    },
+    "layer": {
+      "type": "object",
+      "additionalProperties": true,
+      "required": [
+        "layer_id",
+        "layer_role",
+        "render_authority",
+        "sequence",
+        "frame_count",
+        "output_files",
+        "visible_color_regions"
+      ],
+      "properties": {
+        "layer_id": { "type": "string", "minLength": 1 },
+        "layer_role": { "enum": ["beauty", "debug"] },
+        "render_authority": { "const": "ue_mrq_layer_sequence" },
+        "sequence": { "type": "string", "minLength": 1 },
+        "frame_count": { "type": "integer", "minimum": 1 },
+        "output_files": {
+          "type": "array",
+          "minItems": 1,
+          "items": { "$ref": "#/$defs/output_file" }
+        },
+        "visible_color_regions": {
+          "type": "array",
+          "minItems": 2,
+          "items": { "type": "string", "minLength": 1 }
+        }
+      }
+    },
+    "output_file": {
+      "type": "object",
+      "additionalProperties": true,
+      "required": [
+        "path",
+        "size_bytes",
+        "sha256",
+        "layer_role",
+        "frame_number",
+        "frame_index_estimate",
+        "pixel_analysis"
+      ],
+      "properties": {
+        "path": { "type": "string", "minLength": 1 },
+        "size_bytes": { "type": "integer", "minimum": 1 },
+        "sha256": { "type": "string", "pattern": "^[a-f0-9]{64}$" },
+        "layer_role": { "enum": ["beauty", "debug"] },
+        "frame_number": { "type": "integer", "minimum": 0 },
+        "frame_index_estimate": { "type": "integer", "minimum": 0 },
+        "pixel_analysis": {
+          "type": "object",
+          "required": [
+            "decode_status",
+            "non_black_pixels",
+            "unique_color_count",
+            "visual_evidence_level",
+            "visible_color_regions"
+          ],
+          "properties": {
+            "decode_status": { "type": "string", "minLength": 1 },
+            "non_black_pixels": { "type": "integer", "minimum": 1 },
+            "unique_color_count": { "type": "integer", "minimum": 1 },
+            "visual_evidence_level": { "type": "string", "minLength": 1 },
+            "visible_color_regions": {
+              "type": "array",
+              "minItems": 2,
+              "items": { "type": "string", "minLength": 1 }
+            }
+          }
+        }
+      }
+    }
+  }
+}

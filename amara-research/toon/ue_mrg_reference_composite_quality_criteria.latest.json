@@ -1,0 +1,105 @@
+{
+  "generated_at": "2026-06-08T14:48:02+00:00",
+  "inside_unreal": false,
+  "mode": "mrg_reference_composite_quality_criteria_probe",
+  "plan_trace_id": "toonfx-20260606-three-shot",
+  "styleboard_id": "toon_xuanhuan_v1",
+  "target_primitive_ids": [
+    "fx_manga_focus_burst_v1",
+    "fx_sword_slash_arc_v1"
+  ],
+  "source_reports": {
+    "s52_mrg_reference_composite_review_packet": {
+      "exists": true,
+      "path": "D:/workspace/ue5-niagara/amara-research/toon/ue_mrg_reference_composite_review_packet.latest.json",
+      "evidence_level": "mrg_reference_composite_review_packet_png_hashes",
+      "source_gate_count": 1,
+      "source_composite_count": 2,
+      "review_packet_count": 1,
+      "review_packet_written": true,
+      "review_packet_hash_count": 1,
+      "review_panel_count": 6,
+      "frames_review_ready": 2,
+      "quality_reviewed": false,
+      "production_quality_approved": false,
+      "multi_layer_production_aov_compositing": false,
+      "runtime_data_channel_receipt": false,
+      "visible_niagara": false,
+      "final_toon_quality_verified": false
+    }
+  },
+  "quality_criteria_contract": {
+    "contract_version": "toon-mrg-reference-composite-quality-criteria-v1",
+    "source_gate_id": "S52_mrg_reference_composite_review_packet",
+    "review_status": "criteria_ready_awaiting_human_review",
+    "automated_quality_decision": false,
+    "quality_reviewed": false,
+    "production_quality_approved": false
+  },
+  "review_criteria": [
+    {
+      "criterion_id": "layer_alignment",
+      "label": "Layer alignment",
+      "blocking": true,
+      "pass_condition": "Beauty, debug, and composite panels are spatially aligned per frame."
+    },
+    {
+      "criterion_id": "toon_style_adherence",
+      "label": "Toon style adherence",
+      "blocking": true,
+      "pass_condition": "Composite supports the toon xuanhuan styleboard intent without photoreal drift."
+    },
+    {
+      "criterion_id": "readability",
+      "label": "Action readability",
+      "blocking": true,
+      "pass_condition": "Focus burst and sword slash remain readable in the review packet."
+    },
+    {
+      "criterion_id": "artifact_control",
+      "label": "Artifact control",
+      "blocking": true,
+      "pass_condition": "No unexpected matte edges, flicker, crop, or panel mismatch is visible."
+    },
+    {
+      "criterion_id": "shot_continuity",
+      "label": "Shot continuity",
+      "blocking": true,
+      "pass_condition": "Frame-to-frame changes are intentional and do not break continuity."
+    }
+  ],
+  "validation": {
+    "source_s52_current": true,
+    "review_packet_bound": true,
+    "criteria_declared": true,
+    "automated_quality_decision": false,
+    "quality_reviewed": false,
+    "production_quality_approved": false,
+    "runtime_data_channel_receipt": false,
+    "visible_niagara": false,
+    "final_toon_quality_verified": false
+  },
+  "summary": {
+    "highest_evidence_level": "mrg_reference_composite_quality_criteria_manifest",
+    "source_gate_count": 1,
+    "review_packet_count": 1,
+    "frames_review_ready": 2,
+    "review_criterion_count": 5,
+    "blocking_criterion_count": 5,
+    "criteria_declared": true,
+    "automated_quality_decision": false,
+    "quality_reviewed": false,
+    "production_quality_approved": false,
+    "multi_layer_production_aov_compositing": false,
+    "runtime_data_channel_receipt": false,
+    "visible_niagara": false,
+    "final_toon_quality_verified": false,
+    "primary_blocker": "awaiting_human_art_direction_review",
+    "boundary": "Quality criteria manifest over S52 review packet only; it does not prove production compositing quality, runtime Data Channel receipt, visible Niagara, or final toon quality."
+  },
+  "remaining_gates": [
+    "Perform human art-direction review against these criteria.",
+    "Repeat with runtime Data Channel receipt.",
+    "Repeat with visible project-owned Niagara."
+  ]
+}

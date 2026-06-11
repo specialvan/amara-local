@@ -1,0 +1,425 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://amara.local/schemas/ue_ndc_runtime_source_route_map.schema.json",
+  "title": "UE Toon NDC Runtime Source Route Map",
+  "type": "object",
+  "additionalProperties": true,
+  "required": [
+    "generated_at",
+    "inside_unreal",
+    "engine_version",
+    "mode",
+    "plan_trace_id",
+    "styleboard_id",
+    "source_reports",
+    "target",
+    "source_route_map",
+    "payload_write_records",
+    "summary",
+    "remaining_gates"
+  ],
+  "properties": {
+    "generated_at": {
+      "type": "string",
+      "minLength": 1
+    },
+    "inside_unreal": {
+      "const": false
+    },
+    "engine_version": {
+      "type": "string",
+      "minLength": 1
+    },
+    "mode": {
+      "const": "ndc_runtime_source_route_map"
+    },
+    "plan_trace_id": {
+      "type": "string",
+      "minLength": 1
+    },
+    "styleboard_id": {
+      "type": "string",
+      "minLength": 1
+    },
+    "source_reports": {
+      "type": "object",
+      "required": [
+        "s18_ndc_toon_impact_bridge",
+        "s37_ndc_runtime_write_receipt_probe",
+        "s38_ndc_runtime_context_diagnostics",
+        "s39_ndc_runtime_layout_reference_probe",
+        "s40_ndc_runtime_asset_internals_probe",
+        "s41_ndc_runtime_handler_context_probe"
+      ],
+      "properties": {
+        "s18_ndc_toon_impact_bridge": {
+          "type": "object"
+        },
+        "s37_ndc_runtime_write_receipt_probe": {
+          "type": "object"
+        },
+        "s38_ndc_runtime_context_diagnostics": {
+          "type": "object"
+        },
+        "s39_ndc_runtime_layout_reference_probe": {
+          "type": "object"
+        },
+        "s40_ndc_runtime_asset_internals_probe": {
+          "type": "object"
+        },
+        "s41_ndc_runtime_handler_context_probe": {
+          "type": "object"
+        }
+      }
+    },
+    "target": {
+      "type": "object",
+      "required": [
+        "primitive_id",
+        "operation_id",
+        "shot_id",
+        "target_sequence",
+        "channel_name",
+        "channel_asset_path",
+        "payload_count",
+        "expected_event_count"
+      ],
+      "properties": {
+        "primitive_id": {
+          "const": "ndc_toon_impact_v1"
+        },
+        "operation_id": {
+          "const": "op_ndc_impact"
+        },
+        "shot_id": {
+          "const": "shot_020"
+        },
+        "target_sequence": {
+          "type": "string",
+          "minLength": 1
+        },
+        "channel_name": {
+          "const": "NDC_ToonImpact"
+        },
+        "channel_asset_path": {
+          "const": "/Game/Amara/Toon/FX/Niagara/NDC_ToonImpact"
+        },
+        "payload_count": {
+          "type": "integer",
+          "minimum": 1
+        },
+        "expected_event_count": {
+          "type": "integer",
+          "minimum": 1
+        }
+      }
+    },
+    "source_route_map": {
+      "type": "object",
+      "required": [
+        "contract_version",
+        "implementation_surface",
+        "engine_root",
+        "engine_source_available",
+        "required_source_files",
+        "route_candidates",
+        "recommended_route_id",
+        "raw_channel_create_writer_detected",
+        "raw_channel_context_writer_detected",
+        "asset_get_route_detected",
+        "pcg_sample_detected",
+        "water_sample_detected",
+        "bp_asset_route_delegates_to_raw_writer",
+        "python_lower_level_route_exposed"
+      ],
+      "properties": {
+        "contract_version": {
+          "const": "toon-ndc-runtime-source-route-map-v1"
+        },
+        "implementation_surface": {
+          "const": "ue58_niagara_source_route_scan"
+        },
+        "engine_root": {
+          "type": "string",
+          "minLength": 1
+        },
+        "engine_source_available": {
+          "const": true
+        },
+        "required_source_files": {
+          "type": "array",
+          "minItems": 3,
+          "items": {
+            "$ref": "#/$defs/source_file"
+          }
+        },
+        "route_candidates": {
+          "type": "array",
+          "minItems": 3,
+          "items": {
+            "$ref": "#/$defs/route_candidate"
+          }
+        },
+        "recommended_route_id": {
+          "const": "cpp_raw_channel_create_writer"
+        },
+        "raw_channel_create_writer_detected": {
+          "const": true
+        },
+        "raw_channel_context_writer_detected": {
+          "type": "boolean"
+        },
+        "asset_get_route_detected": {
+          "const": true
+        },
+        "pcg_sample_detected": {
+          "const": true
+        },
+        "water_sample_detected": {
+          "type": "boolean"
+        },
+        "bp_asset_route_delegates_to_raw_writer": {
+          "type": "boolean"
+        },
+        "python_lower_level_route_exposed": {
+          "const": false
+        }
+      }
+    },
+    "payload_write_records": {
+      "type": "array",
+      "maxItems": 0
+    },
+    "summary": {
+      "type": "object",
+      "required": [
+        "highest_evidence_level",
+        "source_gate_count",
+        "payload_count",
+        "expected_event_count",
+        "required_source_file_count",
+        "route_candidate_count",
+        "recommended_route_id",
+        "raw_channel_create_writer_detected",
+        "asset_get_route_detected",
+        "pcg_sample_detected",
+        "runtime_payload_write_attempted",
+        "runtime_writer_created",
+        "runtime_payload_write_succeeded",
+        "runtime_data_channel_receipt",
+        "frames_rendered",
+        "new_frames_rendered",
+        "impact_frame_rendered",
+        "mrg_aov_output",
+        "visible_niagara",
+        "final_toon_quality_verified",
+        "primary_diagnostic",
+        "boundary"
+      ],
+      "properties": {
+        "highest_evidence_level": {
+          "enum": [
+            "ndc_runtime_source_route_map_cpp_helper_candidate",
+            "ndc_runtime_source_route_map_source_unavailable"
+          ]
+        },
+        "source_gate_count": {
+          "const": 6
+        },
+        "payload_count": {
+          "type": "integer",
+          "minimum": 1
+        },
+        "expected_event_count": {
+          "type": "integer",
+          "minimum": 1
+        },
+        "required_source_file_count": {
+          "type": "integer",
+          "minimum": 3
+        },
+        "route_candidate_count": {
+          "type": "integer",
+          "minimum": 3
+        },
+        "recommended_route_id": {
+          "const": "cpp_raw_channel_create_writer"
+        },
+        "raw_channel_create_writer_detected": {
+          "const": true
+        },
+        "asset_get_route_detected": {
+          "const": true
+        },
+        "pcg_sample_detected": {
+          "const": true
+        },
+        "runtime_payload_write_attempted": {
+          "const": false
+        },
+        "runtime_writer_created": {
+          "const": false
+        },
+        "runtime_payload_write_succeeded": {
+          "const": false
+        },
+        "runtime_data_channel_receipt": {
+          "const": false
+        },
+        "frames_rendered": {
+          "const": 0
+        },
+        "new_frames_rendered": {
+          "const": 0
+        },
+        "impact_frame_rendered": {
+          "const": false
+        },
+        "mrg_aov_output": {
+          "const": false
+        },
+        "visible_niagara": {
+          "const": false
+        },
+        "final_toon_quality_verified": {
+          "const": false
+        },
+        "primary_diagnostic": {
+          "type": "string",
+          "minLength": 1
+        },
+        "boundary": {
+          "type": "string",
+          "minLength": 1
+        }
+      }
+    },
+    "remaining_gates": {
+      "type": "array",
+      "minItems": 1,
+      "items": {
+        "type": "string",
+        "minLength": 1
+      }
+    }
+  },
+  "$defs": {
+    "source_file": {
+      "type": "object",
+      "required": [
+        "route_id",
+        "path",
+        "exists",
+        "sha256",
+        "line_numbers",
+        "symbols",
+        "match_count",
+        "evidence_kind"
+      ],
+      "properties": {
+        "route_id": {
+          "type": "string",
+          "minLength": 1
+        },
+        "path": {
+          "type": "string",
+          "minLength": 1
+        },
+        "exists": {
+          "const": true
+        },
+        "sha256": {
+          "type": "string",
+          "pattern": "^[a-f0-9]{64}$"
+        },
+        "line_numbers": {
+          "type": "array",
+          "minItems": 1,
+          "items": {
+            "type": "integer",
+            "minimum": 1
+          }
+        },
+        "symbols": {
+          "type": "array",
+          "minItems": 1,
+          "items": {
+            "type": "string",
+            "minLength": 1
+          }
+        },
+        "match_count": {
+          "type": "integer",
+          "minimum": 1
+        },
+        "evidence_kind": {
+          "type": "string",
+          "minLength": 1
+        }
+      }
+    },
+    "route_candidate": {
+      "type": "object",
+      "required": [
+        "route_id",
+        "route_type",
+        "status",
+        "callable_name",
+        "source_file_key",
+        "uses_asset_channel",
+        "uses_raw_data_channel",
+        "requires_world_context",
+        "requires_compiled_cpp",
+        "recommended_next",
+        "rationale"
+      ],
+      "properties": {
+        "route_id": {
+          "type": "string",
+          "minLength": 1
+        },
+        "route_type": {
+          "type": "string",
+          "minLength": 1
+        },
+        "status": {
+          "type": "string",
+          "minLength": 1
+        },
+        "callable_name": {
+          "type": "string",
+          "minLength": 1
+        },
+        "source_file_key": {
+          "type": "string",
+          "minLength": 1
+        },
+        "sample_source_key": {
+          "type": "string"
+        },
+        "uses_asset_channel": {
+          "type": "boolean"
+        },
+        "uses_raw_data_channel": {
+          "type": "boolean"
+        },
+        "asset_get_required": {
+          "type": "boolean"
+        },
+        "requires_world_context": {
+          "type": "boolean"
+        },
+        "requires_compiled_cpp": {
+          "type": "boolean"
+        },
+        "recommended_next": {
+          "type": "boolean"
+        },
+        "rationale": {
+          "type": "string",
+          "minLength": 1
+        }
+      }
+    }
+  }
+}

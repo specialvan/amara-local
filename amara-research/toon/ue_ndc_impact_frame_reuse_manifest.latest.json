@@ -1,0 +1,863 @@
+{
+  "generated_at": "2026-06-07T20:15:11+00:00",
+  "inside_unreal": false,
+  "mode": "ndc_impact_frame_reuse_manifest_probe",
+  "plan_trace_id": "toonfx-20260606-three-shot",
+  "styleboard_id": "toon_xuanhuan_v1",
+  "target_primitive_ids": [
+    "ndc_toon_impact_v1",
+    "fx_manga_focus_burst_v1",
+    "fx_sword_slash_arc_v1"
+  ],
+  "source_reports": {
+    "s18_ndc_toon_impact_bridge": {
+      "exists": true,
+      "path": "D:/workspace/ue5-niagara/amara-research/toon/ue_ndc_toon_impact_bridge.latest.json",
+      "evidence_level": "ndc_listener_asset_written",
+      "primitive_id": "ndc_toon_impact_v1",
+      "operation_id": "op_ndc_impact",
+      "shot_id": "shot_020",
+      "target_sequence": "/Game/Amara/Toon/Sequencer/LS_Shot_020_Impact",
+      "payload_count": 20,
+      "expected_event_count": 20,
+      "frame_range": {
+        "start": 96,
+        "end": 102
+      },
+      "channel_name": "NDC_ToonImpact",
+      "payloads": [
+        {
+          "payload_id": "ndc_toon_impact_v1_hit_000",
+          "event_index": 0,
+          "frame": 96,
+          "position": {
+            "x": 18.0,
+            "y": 0.0,
+            "z": 120.0
+          },
+          "normal": {
+            "x": 0.0,
+            "y": 0.0,
+            "z": 1.0
+          },
+          "hit_class": "heavy",
+          "palette": "cyan_gold",
+          "intensity": 1.0,
+          "source_operation_id": "op_ndc_impact"
+        },
+        {
+          "payload_id": "ndc_toon_impact_v1_hit_001",
+          "event_index": 1,
+          "frame": 96,
+          "position": {
+            "x": 20.923,
+            "y": 6.798,
+            "z": 122.5
+          },
+          "normal": {
+            "x": 0.0,
+            "y": 0.0,
+            "z": 1.0
+          },
+          "hit_class": "heavy",
+          "palette": "cyan_gold",
+          "intensity": 1.15,
+          "source_operation_id": "op_ndc_impact"
+        },
+        {
+          "payload_id": "ndc_toon_impact_v1_hit_002",
+          "event_index": 2,
+          "frame": 96,
+          "position": {
+            "x": 21.034,
+            "y": 15.282,
+            "z": 125.0
+          },
+          "normal": {
+            "x": 0.0,
+            "y": 0.0,
+            "z": 1.0
+          },
+          "hit_class": "heavy",
+          "palette": "cyan_gold",
+          "intensity": 1.3,
+          "source_operation_id": "op_ndc_impact"
+        },
+        {
+          "payload_id": "ndc_toon_impact_v1_hit_003",
+          "event_index": 3,
+          "frame": 96,
+          "position": {
+            "x": 10.58,
+            "y": 14.562,
+            "z": 127.5
+          },
+          "normal": {
+            "x": 0.0,
+            "y": 0.0,
+            "z": 1.0
+          },
+          "hit_class": "heavy",
+          "palette": "cyan_gold",
+          "intensity": 1.45,
+          "source_operation_id": "op_ndc_impact"
+        },
+        {
+          "payload_id": "ndc_toon_impact_v1_hit_004",
+          "event_index": 4,
+          "frame": 97,
+          "position": {
+            "x": 6.798,
+            "y": 20.923,
+            "z": 130.0
+          },
+          "normal": {
+            "x": 0.0,
+            "y": 0.0,
+            "z": 1.0
+          },
+          "hit_class": "heavy",
+          "palette": "cyan_gold",
+          "intensity": 1.0,
+          "source_operation_id": "op_ndc_impact"
+        },
+        {
+          "payload_id": "ndc_toon_impact_v1_hit_005",
+          "event_index": 5,
+          "frame": 97,
+          "position": {
+            "x": 0.0,
+            "y": 26.0,
+            "z": 120.0
+          },
+          "normal": {
+            "x": 0.0,
+            "y": 0.0,
+            "z": 1.0
+          },
+          "hit_class": "heavy",
+          "palette": "cyan_gold",
+          "intensity": 1.15,
+          "source_operation_id": "op_ndc_impact"
+        },
+        {
+          "payload_id": "ndc_toon_impact_v1_hit_006",
+          "event_index": 6,
+          "frame": 97,
+          "position": {
+            "x": -5.562,
+            "y": 17.119,
+            "z": 122.5
+          },
+          "normal": {
+            "x": 0.0,
+            "y": 0.0,
+            "z": 1.0
+          },
+          "hit_class": "heavy",
+          "palette": "cyan_gold",
+          "intensity": 1.3,
+          "source_operation_id": "op_ndc_impact"
+        },
+        {
+          "payload_id": "ndc_toon_impact_v1_hit_007",
+          "event_index": 7,
+          "frame": 98,
+          "position": {
+            "x": -12.931,
+            "y": 17.798,
+            "z": 125.0
+          },
+          "normal": {
+            "x": 0.0,
+            "y": 0.0,
+            "z": 1.0
+          },
+          "hit_class": "heavy",
+          "palette": "cyan_gold",
+          "intensity": 1.45,
+          "source_operation_id": "op_ndc_impact"
+        },
+        {
+          "payload_id": "ndc_toon_impact_v1_hit_008",
+          "event_index": 8,
+          "frame": 98,
+          "position": {
+            "x": -21.034,
+            "y": 15.282,
+            "z": 127.5
+          },
+          "normal": {
+            "x": 0.0,
+            "y": 0.0,
+            "z": 1.0
+          },
+          "hit_class": "heavy",
+          "palette": "cyan_gold",
+          "intensity": 1.0,
+          "source_operation_id": "op_ndc_impact"
+        },
+        {
+          "payload_id": "ndc_toon_impact_v1_hit_009",
+          "event_index": 9,
+          "frame": 98,
+          "position": {
+            "x": -17.119,
+            "y": 5.562,
+            "z": 130.0
+          },
+          "normal": {
+            "x": 0.0,
+            "y": 0.0,
+            "z": 1.0
+          },
+          "hit_class": "heavy",
+          "palette": "cyan_gold",
+          "intensity": 1.15,
+          "source_operation_id": "op_ndc_impact"
+        },
+        {
+          "payload_id": "ndc_toon_impact_v1_hit_010",
+          "event_index": 10,
+          "frame": 99,
+          "position": {
+            "x": -22.0,
+            "y": 0.0,
+            "z": 120.0
+          },
+          "normal": {
+            "x": 0.0,
+            "y": 0.0,
+            "z": 1.0
+          },
+          "hit_class": "heavy",
+          "palette": "cyan_gold",
+          "intensity": 1.3,
+          "source_operation_id": "op_ndc_impact"
+        },
+        {
+          "payload_id": "ndc_toon_impact_v1_hit_011",
+          "event_index": 11,
+          "frame": 99,
+          "position": {
+            "x": -24.727,
+            "y": -8.034,
+            "z": 122.5
+          },
+          "normal": {
+            "x": 0.0,
+            "y": 0.0,
+            "z": 1.0
+          },
+          "hit_class": "heavy",
+          "palette": "cyan_gold",
+          "intensity": 1.45,
+          "source_operation_id": "op_ndc_impact"
+        },
+        {
+          "payload_id": "ndc_toon_impact_v1_hit_012",
+          "event_index": 12,
+          "frame": 99,
+          "position": {
+            "x": -14.562,
+            "y": -10.58,
+            "z": 125.0
+          },
+          "normal": {
+            "x": 0.0,
+            "y": 0.0,
+            "z": 1.0
+          },
+          "hit_class": "heavy",
+          "palette": "cyan_gold",
+          "intensity": 1.0,
+          "source_operation_id": "op_ndc_impact"
+        },
+        {
+          "payload_id": "ndc_toon_impact_v1_hit_013",
+          "event_index": 13,
+          "frame": 99,
+          "position": {
+            "x": -12.931,
+            "y": -17.798,
+            "z": 127.5
+          },
+          "normal": {
+            "x": 0.0,
+            "y": 0.0,
+            "z": 1.0
+          },
+          "hit_class": "heavy",
+          "palette": "cyan_gold",
+          "intensity": 1.15,
+          "source_operation_id": "op_ndc_impact"
+        },
+        {
+          "payload_id": "ndc_toon_impact_v1_hit_014",
+          "event_index": 14,
+          "frame": 100,
+          "position": {
+            "x": -8.034,
+            "y": -24.727,
+            "z": 130.0
+          },
+          "normal": {
+            "x": 0.0,
+            "y": 0.0,
+            "z": 1.0
+          },
+          "hit_class": "heavy",
+          "palette": "cyan_gold",
+          "intensity": 1.3,
+          "source_operation_id": "op_ndc_impact"
+        },
+        {
+          "payload_id": "ndc_toon_impact_v1_hit_015",
+          "event_index": 15,
+          "frame": 100,
+          "position": {
+            "x": -0.0,
+            "y": -18.0,
+            "z": 120.0
+          },
+          "normal": {
+            "x": 0.0,
+            "y": 0.0,
+            "z": 1.0
+          },
+          "hit_class": "heavy",
+          "palette": "cyan_gold",
+          "intensity": 1.45,
+          "source_operation_id": "op_ndc_impact"
+        },
+        {
+          "payload_id": "ndc_toon_impact_v1_hit_016",
+          "event_index": 16,
+          "frame": 100,
+          "position": {
+            "x": 6.798,
+            "y": -20.923,
+            "z": 122.5
+          },
+          "normal": {
+            "x": 0.0,
+            "y": 0.0,
+            "z": 1.0
+          },
+          "hit_class": "heavy",
+          "palette": "cyan_gold",
+          "intensity": 1.0,
+          "source_operation_id": "op_ndc_impact"
+        },
+        {
+          "payload_id": "ndc_toon_impact_v1_hit_017",
+          "event_index": 17,
+          "frame": 101,
+          "position": {
+            "x": 15.282,
+            "y": -21.034,
+            "z": 125.0
+          },
+          "normal": {
+            "x": 0.0,
+            "y": 0.0,
+            "z": 1.0
+          },
+          "hit_class": "heavy",
+          "palette": "cyan_gold",
+          "intensity": 1.15,
+          "source_operation_id": "op_ndc_impact"
+        },
+        {
+          "payload_id": "ndc_toon_impact_v1_hit_018",
+          "event_index": 18,
+          "frame": 101,
+          "position": {
+            "x": 14.562,
+            "y": -10.58,
+            "z": 127.5
+          },
+          "normal": {
+            "x": 0.0,
+            "y": 0.0,
+            "z": 1.0
+          },
+          "hit_class": "heavy",
+          "palette": "cyan_gold",
+          "intensity": 1.3,
+          "source_operation_id": "op_ndc_impact"
+        },
+        {
+          "payload_id": "ndc_toon_impact_v1_hit_019",
+          "event_index": 19,
+          "frame": 101,
+          "position": {
+            "x": 20.923,
+            "y": -6.798,
+            "z": 130.0
+          },
+          "normal": {
+            "x": 0.0,
+            "y": 0.0,
+            "z": 1.0
+          },
+          "hit_class": "heavy",
+          "palette": "cyan_gold",
+          "intensity": 1.45,
+          "source_operation_id": "op_ndc_impact"
+        }
+      ],
+      "listener_asset_exists": true,
+      "binding_manifest_written": true,
+      "frames_rendered": 0,
+      "runtime_data_channel_receipt": false,
+      "visible_niagara": false,
+      "final_toon_quality_verified": false
+    },
+    "s35_mrg_callback_manifest": {
+      "exists": true,
+      "path": "D:/workspace/ue5-niagara/amara-research/toon/ue_flipbook_atlas_mrg_callback_manifest.latest.json",
+      "evidence_level": "mrq_executor_callback_manifest_over_mrq_layers",
+      "callback_record_count": 2,
+      "frames_rendered": 4,
+      "mrq_frames_rendered": 4,
+      "mrq_job_count": 2,
+      "output_hash_count": 4,
+      "unique_output_hash_count": 3,
+      "output_total_bytes": 418665,
+      "new_frames_rendered": 0,
+      "mrq_executor_callback_manifest": true,
+      "movie_graph_callback_executed": false,
+      "render_layer_aov_output": true,
+      "mrg_aov_output": false,
+      "runtime_data_channel_receipt": false,
+      "visible_niagara": false,
+      "final_toon_quality_verified": false
+    }
+  },
+  "impact_frame_manifest": {
+    "contract_version": "toon-ndc-impact-frame-reuse-manifest-v1",
+    "implementation_surface": "outside_unreal_manifest_over_existing_mrq_layers",
+    "target_sequence": "/Game/Amara/Toon/Sequencer/LS_Shot_020_Impact",
+    "channel_name": "NDC_ToonImpact",
+    "payload_count": 20,
+    "assigned_payload_count": 20,
+    "source_callback_manifest": "s35_mrg_callback_manifest",
+    "runtime_payload_write": false,
+    "runtime_data_channel_receipt": false,
+    "impact_frame_rendered": false,
+    "reused_layer_output": true,
+    "manifest_path": "D:/workspace/ue5-niagara/amara-research/outputs/toon/ndc/s36/s36_ndc_impact_frame_reuse_manifest.json"
+  },
+  "payload_frame_assignments": [
+    {
+      "payload_id": "ndc_toon_impact_v1_hit_000",
+      "event_index": 0,
+      "payload_frame": 96,
+      "source_operation_id": "op_ndc_impact",
+      "assigned_output_frame_number": 0,
+      "assigned_output_hashes": {
+        "beauty": "24d494cefb48c6854d2abfc38afcf93a2cce648fe6f185c97d4fde1706e29aca",
+        "debug": "4baf7d75ad38055d9633021bcccc85b96fbe16a105606a0357cc3124365a7c60"
+      },
+      "assigned_output_paths": {
+        "beauty": "D:/workspace/ue5-niagara/amara-research/outputs/toon/mrq/s34/s34_beauty_LS_S34_BeautyLayerMRQProbe_0000.png",
+        "debug": "D:/workspace/ue5-niagara/amara-research/outputs/toon/mrq/s34/s34_debug_LS_S34_DebugLayerMRQProbe_0000.png"
+      },
+      "assignment_source": "s35_mrg_callback_manifest"
+    },
+    {
+      "payload_id": "ndc_toon_impact_v1_hit_001",
+      "event_index": 1,
+      "payload_frame": 96,
+      "source_operation_id": "op_ndc_impact",
+      "assigned_output_frame_number": 0,
+      "assigned_output_hashes": {
+        "beauty": "24d494cefb48c6854d2abfc38afcf93a2cce648fe6f185c97d4fde1706e29aca",
+        "debug": "4baf7d75ad38055d9633021bcccc85b96fbe16a105606a0357cc3124365a7c60"
+      },
+      "assigned_output_paths": {
+        "beauty": "D:/workspace/ue5-niagara/amara-research/outputs/toon/mrq/s34/s34_beauty_LS_S34_BeautyLayerMRQProbe_0000.png",
+        "debug": "D:/workspace/ue5-niagara/amara-research/outputs/toon/mrq/s34/s34_debug_LS_S34_DebugLayerMRQProbe_0000.png"
+      },
+      "assignment_source": "s35_mrg_callback_manifest"
+    },
+    {
+      "payload_id": "ndc_toon_impact_v1_hit_002",
+      "event_index": 2,
+      "payload_frame": 96,
+      "source_operation_id": "op_ndc_impact",
+      "assigned_output_frame_number": 0,
+      "assigned_output_hashes": {
+        "beauty": "24d494cefb48c6854d2abfc38afcf93a2cce648fe6f185c97d4fde1706e29aca",
+        "debug": "4baf7d75ad38055d9633021bcccc85b96fbe16a105606a0357cc3124365a7c60"
+      },
+      "assigned_output_paths": {
+        "beauty": "D:/workspace/ue5-niagara/amara-research/outputs/toon/mrq/s34/s34_beauty_LS_S34_BeautyLayerMRQProbe_0000.png",
+        "debug": "D:/workspace/ue5-niagara/amara-research/outputs/toon/mrq/s34/s34_debug_LS_S34_DebugLayerMRQProbe_0000.png"
+      },
+      "assignment_source": "s35_mrg_callback_manifest"
+    },
+    {
+      "payload_id": "ndc_toon_impact_v1_hit_003",
+      "event_index": 3,
+      "payload_frame": 96,
+      "source_operation_id": "op_ndc_impact",
+      "assigned_output_frame_number": 0,
+      "assigned_output_hashes": {
+        "beauty": "24d494cefb48c6854d2abfc38afcf93a2cce648fe6f185c97d4fde1706e29aca",
+        "debug": "4baf7d75ad38055d9633021bcccc85b96fbe16a105606a0357cc3124365a7c60"
+      },
+      "assigned_output_paths": {
+        "beauty": "D:/workspace/ue5-niagara/amara-research/outputs/toon/mrq/s34/s34_beauty_LS_S34_BeautyLayerMRQProbe_0000.png",
+        "debug": "D:/workspace/ue5-niagara/amara-research/outputs/toon/mrq/s34/s34_debug_LS_S34_DebugLayerMRQProbe_0000.png"
+      },
+      "assignment_source": "s35_mrg_callback_manifest"
+    },
+    {
+      "payload_id": "ndc_toon_impact_v1_hit_004",
+      "event_index": 4,
+      "payload_frame": 97,
+      "source_operation_id": "op_ndc_impact",
+      "assigned_output_frame_number": 1,
+      "assigned_output_hashes": {
+        "beauty": "0e502e565295f0acf8366bb8f27b21beac15675109cabaf2730603ef828cb2f4",
+        "debug": "4baf7d75ad38055d9633021bcccc85b96fbe16a105606a0357cc3124365a7c60"
+      },
+      "assigned_output_paths": {
+        "beauty": "D:/workspace/ue5-niagara/amara-research/outputs/toon/mrq/s34/s34_beauty_LS_S34_BeautyLayerMRQProbe_0001.png",
+        "debug": "D:/workspace/ue5-niagara/amara-research/outputs/toon/mrq/s34/s34_debug_LS_S34_DebugLayerMRQProbe_0001.png"
+      },
+      "assignment_source": "s35_mrg_callback_manifest"
+    },
+    {
+      "payload_id": "ndc_toon_impact_v1_hit_005",
+      "event_index": 5,
+      "payload_frame": 97,
+      "source_operation_id": "op_ndc_impact",
+      "assigned_output_frame_number": 1,
+      "assigned_output_hashes": {
+        "beauty": "0e502e565295f0acf8366bb8f27b21beac15675109cabaf2730603ef828cb2f4",
+        "debug": "4baf7d75ad38055d9633021bcccc85b96fbe16a105606a0357cc3124365a7c60"
+      },
+      "assigned_output_paths": {
+        "beauty": "D:/workspace/ue5-niagara/amara-research/outputs/toon/mrq/s34/s34_beauty_LS_S34_BeautyLayerMRQProbe_0001.png",
+        "debug": "D:/workspace/ue5-niagara/amara-research/outputs/toon/mrq/s34/s34_debug_LS_S34_DebugLayerMRQProbe_0001.png"
+      },
+      "assignment_source": "s35_mrg_callback_manifest"
+    },
+    {
+      "payload_id": "ndc_toon_impact_v1_hit_006",
+      "event_index": 6,
+      "payload_frame": 97,
+      "source_operation_id": "op_ndc_impact",
+      "assigned_output_frame_number": 1,
+      "assigned_output_hashes": {
+        "beauty": "0e502e565295f0acf8366bb8f27b21beac15675109cabaf2730603ef828cb2f4",
+        "debug": "4baf7d75ad38055d9633021bcccc85b96fbe16a105606a0357cc3124365a7c60"
+      },
+      "assigned_output_paths": {
+        "beauty": "D:/workspace/ue5-niagara/amara-research/outputs/toon/mrq/s34/s34_beauty_LS_S34_BeautyLayerMRQProbe_0001.png",
+        "debug": "D:/workspace/ue5-niagara/amara-research/outputs/toon/mrq/s34/s34_debug_LS_S34_DebugLayerMRQProbe_0001.png"
+      },
+      "assignment_source": "s35_mrg_callback_manifest"
+    },
+    {
+      "payload_id": "ndc_toon_impact_v1_hit_007",
+      "event_index": 7,
+      "payload_frame": 98,
+      "source_operation_id": "op_ndc_impact",
+      "assigned_output_frame_number": 0,
+      "assigned_output_hashes": {
+        "beauty": "24d494cefb48c6854d2abfc38afcf93a2cce648fe6f185c97d4fde1706e29aca",
+        "debug": "4baf7d75ad38055d9633021bcccc85b96fbe16a105606a0357cc3124365a7c60"
+      },
+      "assigned_output_paths": {
+        "beauty": "D:/workspace/ue5-niagara/amara-research/outputs/toon/mrq/s34/s34_beauty_LS_S34_BeautyLayerMRQProbe_0000.png",
+        "debug": "D:/workspace/ue5-niagara/amara-research/outputs/toon/mrq/s34/s34_debug_LS_S34_DebugLayerMRQProbe_0000.png"
+      },
+      "assignment_source": "s35_mrg_callback_manifest"
+    },
+    {
+      "payload_id": "ndc_toon_impact_v1_hit_008",
+      "event_index": 8,
+      "payload_frame": 98,
+      "source_operation_id": "op_ndc_impact",
+      "assigned_output_frame_number": 0,
+      "assigned_output_hashes": {
+        "beauty": "24d494cefb48c6854d2abfc38afcf93a2cce648fe6f185c97d4fde1706e29aca",
+        "debug": "4baf7d75ad38055d9633021bcccc85b96fbe16a105606a0357cc3124365a7c60"
+      },
+      "assigned_output_paths": {
+        "beauty": "D:/workspace/ue5-niagara/amara-research/outputs/toon/mrq/s34/s34_beauty_LS_S34_BeautyLayerMRQProbe_0000.png",
+        "debug": "D:/workspace/ue5-niagara/amara-research/outputs/toon/mrq/s34/s34_debug_LS_S34_DebugLayerMRQProbe_0000.png"
+      },
+      "assignment_source": "s35_mrg_callback_manifest"
+    },
+    {
+      "payload_id": "ndc_toon_impact_v1_hit_009",
+      "event_index": 9,
+      "payload_frame": 98,
+      "source_operation_id": "op_ndc_impact",
+      "assigned_output_frame_number": 0,
+      "assigned_output_hashes": {
+        "beauty": "24d494cefb48c6854d2abfc38afcf93a2cce648fe6f185c97d4fde1706e29aca",
+        "debug": "4baf7d75ad38055d9633021bcccc85b96fbe16a105606a0357cc3124365a7c60"
+      },
+      "assigned_output_paths": {
+        "beauty": "D:/workspace/ue5-niagara/amara-research/outputs/toon/mrq/s34/s34_beauty_LS_S34_BeautyLayerMRQProbe_0000.png",
+        "debug": "D:/workspace/ue5-niagara/amara-research/outputs/toon/mrq/s34/s34_debug_LS_S34_DebugLayerMRQProbe_0000.png"
+      },
+      "assignment_source": "s35_mrg_callback_manifest"
+    },
+    {
+      "payload_id": "ndc_toon_impact_v1_hit_010",
+      "event_index": 10,
+      "payload_frame": 99,
+      "source_operation_id": "op_ndc_impact",
+      "assigned_output_frame_number": 1,
+      "assigned_output_hashes": {
+        "beauty": "0e502e565295f0acf8366bb8f27b21beac15675109cabaf2730603ef828cb2f4",
+        "debug": "4baf7d75ad38055d9633021bcccc85b96fbe16a105606a0357cc3124365a7c60"
+      },
+      "assigned_output_paths": {
+        "beauty": "D:/workspace/ue5-niagara/amara-research/outputs/toon/mrq/s34/s34_beauty_LS_S34_BeautyLayerMRQProbe_0001.png",
+        "debug": "D:/workspace/ue5-niagara/amara-research/outputs/toon/mrq/s34/s34_debug_LS_S34_DebugLayerMRQProbe_0001.png"
+      },
+      "assignment_source": "s35_mrg_callback_manifest"
+    },
+    {
+      "payload_id": "ndc_toon_impact_v1_hit_011",
+      "event_index": 11,
+      "payload_frame": 99,
+      "source_operation_id": "op_ndc_impact",
+      "assigned_output_frame_number": 1,
+      "assigned_output_hashes": {
+        "beauty": "0e502e565295f0acf8366bb8f27b21beac15675109cabaf2730603ef828cb2f4",
+        "debug": "4baf7d75ad38055d9633021bcccc85b96fbe16a105606a0357cc3124365a7c60"
+      },
+      "assigned_output_paths": {
+        "beauty": "D:/workspace/ue5-niagara/amara-research/outputs/toon/mrq/s34/s34_beauty_LS_S34_BeautyLayerMRQProbe_0001.png",
+        "debug": "D:/workspace/ue5-niagara/amara-research/outputs/toon/mrq/s34/s34_debug_LS_S34_DebugLayerMRQProbe_0001.png"
+      },
+      "assignment_source": "s35_mrg_callback_manifest"
+    },
+    {
+      "payload_id": "ndc_toon_impact_v1_hit_012",
+      "event_index": 12,
+      "payload_frame": 99,
+      "source_operation_id": "op_ndc_impact",
+      "assigned_output_frame_number": 1,
+      "assigned_output_hashes": {
+        "beauty": "0e502e565295f0acf8366bb8f27b21beac15675109cabaf2730603ef828cb2f4",
+        "debug": "4baf7d75ad38055d9633021bcccc85b96fbe16a105606a0357cc3124365a7c60"
+      },
+      "assigned_output_paths": {
+        "beauty": "D:/workspace/ue5-niagara/amara-research/outputs/toon/mrq/s34/s34_beauty_LS_S34_BeautyLayerMRQProbe_0001.png",
+        "debug": "D:/workspace/ue5-niagara/amara-research/outputs/toon/mrq/s34/s34_debug_LS_S34_DebugLayerMRQProbe_0001.png"
+      },
+      "assignment_source": "s35_mrg_callback_manifest"
+    },
+    {
+      "payload_id": "ndc_toon_impact_v1_hit_013",
+      "event_index": 13,
+      "payload_frame": 99,
+      "source_operation_id": "op_ndc_impact",
+      "assigned_output_frame_number": 1,
+      "assigned_output_hashes": {
+        "beauty": "0e502e565295f0acf8366bb8f27b21beac15675109cabaf2730603ef828cb2f4",
+        "debug": "4baf7d75ad38055d9633021bcccc85b96fbe16a105606a0357cc3124365a7c60"
+      },
+      "assigned_output_paths": {
+        "beauty": "D:/workspace/ue5-niagara/amara-research/outputs/toon/mrq/s34/s34_beauty_LS_S34_BeautyLayerMRQProbe_0001.png",
+        "debug": "D:/workspace/ue5-niagara/amara-research/outputs/toon/mrq/s34/s34_debug_LS_S34_DebugLayerMRQProbe_0001.png"
+      },
+      "assignment_source": "s35_mrg_callback_manifest"
+    },
+    {
+      "payload_id": "ndc_toon_impact_v1_hit_014",
+      "event_index": 14,
+      "payload_frame": 100,
+      "source_operation_id": "op_ndc_impact",
+      "assigned_output_frame_number": 0,
+      "assigned_output_hashes": {
+        "beauty": "24d494cefb48c6854d2abfc38afcf93a2cce648fe6f185c97d4fde1706e29aca",
+        "debug": "4baf7d75ad38055d9633021bcccc85b96fbe16a105606a0357cc3124365a7c60"
+      },
+      "assigned_output_paths": {
+        "beauty": "D:/workspace/ue5-niagara/amara-research/outputs/toon/mrq/s34/s34_beauty_LS_S34_BeautyLayerMRQProbe_0000.png",
+        "debug": "D:/workspace/ue5-niagara/amara-research/outputs/toon/mrq/s34/s34_debug_LS_S34_DebugLayerMRQProbe_0000.png"
+      },
+      "assignment_source": "s35_mrg_callback_manifest"
+    },
+    {
+      "payload_id": "ndc_toon_impact_v1_hit_015",
+      "event_index": 15,
+      "payload_frame": 100,
+      "source_operation_id": "op_ndc_impact",
+      "assigned_output_frame_number": 0,
+      "assigned_output_hashes": {
+        "beauty": "24d494cefb48c6854d2abfc38afcf93a2cce648fe6f185c97d4fde1706e29aca",
+        "debug": "4baf7d75ad38055d9633021bcccc85b96fbe16a105606a0357cc3124365a7c60"
+      },
+      "assigned_output_paths": {
+        "beauty": "D:/workspace/ue5-niagara/amara-research/outputs/toon/mrq/s34/s34_beauty_LS_S34_BeautyLayerMRQProbe_0000.png",
+        "debug": "D:/workspace/ue5-niagara/amara-research/outputs/toon/mrq/s34/s34_debug_LS_S34_DebugLayerMRQProbe_0000.png"
+      },
+      "assignment_source": "s35_mrg_callback_manifest"
+    },
+    {
+      "payload_id": "ndc_toon_impact_v1_hit_016",
+      "event_index": 16,
+      "payload_frame": 100,
+      "source_operation_id": "op_ndc_impact",
+      "assigned_output_frame_number": 0,
+      "assigned_output_hashes": {
+        "beauty": "24d494cefb48c6854d2abfc38afcf93a2cce648fe6f185c97d4fde1706e29aca",
+        "debug": "4baf7d75ad38055d9633021bcccc85b96fbe16a105606a0357cc3124365a7c60"
+      },
+      "assigned_output_paths": {
+        "beauty": "D:/workspace/ue5-niagara/amara-research/outputs/toon/mrq/s34/s34_beauty_LS_S34_BeautyLayerMRQProbe_0000.png",
+        "debug": "D:/workspace/ue5-niagara/amara-research/outputs/toon/mrq/s34/s34_debug_LS_S34_DebugLayerMRQProbe_0000.png"
+      },
+      "assignment_source": "s35_mrg_callback_manifest"
+    },
+    {
+      "payload_id": "ndc_toon_impact_v1_hit_017",
+      "event_index": 17,
+      "payload_frame": 101,
+      "source_operation_id": "op_ndc_impact",
+      "assigned_output_frame_number": 1,
+      "assigned_output_hashes": {
+        "beauty": "0e502e565295f0acf8366bb8f27b21beac15675109cabaf2730603ef828cb2f4",
+        "debug": "4baf7d75ad38055d9633021bcccc85b96fbe16a105606a0357cc3124365a7c60"
+      },
+      "assigned_output_paths": {
+        "beauty": "D:/workspace/ue5-niagara/amara-research/outputs/toon/mrq/s34/s34_beauty_LS_S34_BeautyLayerMRQProbe_0001.png",
+        "debug": "D:/workspace/ue5-niagara/amara-research/outputs/toon/mrq/s34/s34_debug_LS_S34_DebugLayerMRQProbe_0001.png"
+      },
+      "assignment_source": "s35_mrg_callback_manifest"
+    },
+    {
+      "payload_id": "ndc_toon_impact_v1_hit_018",
+      "event_index": 18,
+      "payload_frame": 101,
+      "source_operation_id": "op_ndc_impact",
+      "assigned_output_frame_number": 1,
+      "assigned_output_hashes": {
+        "beauty": "0e502e565295f0acf8366bb8f27b21beac15675109cabaf2730603ef828cb2f4",
+        "debug": "4baf7d75ad38055d9633021bcccc85b96fbe16a105606a0357cc3124365a7c60"
+      },
+      "assigned_output_paths": {
+        "beauty": "D:/workspace/ue5-niagara/amara-research/outputs/toon/mrq/s34/s34_beauty_LS_S34_BeautyLayerMRQProbe_0001.png",
+        "debug": "D:/workspace/ue5-niagara/amara-research/outputs/toon/mrq/s34/s34_debug_LS_S34_DebugLayerMRQProbe_0001.png"
+      },
+      "assignment_source": "s35_mrg_callback_manifest"
+    },
+    {
+      "payload_id": "ndc_toon_impact_v1_hit_019",
+      "event_index": 19,
+      "payload_frame": 101,
+      "source_operation_id": "op_ndc_impact",
+      "assigned_output_frame_number": 1,
+      "assigned_output_hashes": {
+        "beauty": "0e502e565295f0acf8366bb8f27b21beac15675109cabaf2730603ef828cb2f4",
+        "debug": "4baf7d75ad38055d9633021bcccc85b96fbe16a105606a0357cc3124365a7c60"
+      },
+      "assigned_output_paths": {
+        "beauty": "D:/workspace/ue5-niagara/amara-research/outputs/toon/mrq/s34/s34_beauty_LS_S34_BeautyLayerMRQProbe_0001.png",
+        "debug": "D:/workspace/ue5-niagara/amara-research/outputs/toon/mrq/s34/s34_debug_LS_S34_DebugLayerMRQProbe_0001.png"
+      },
+      "assignment_source": "s35_mrg_callback_manifest"
+    }
+  ],
+  "output_records": [
+    {
+      "source_report_key": "s34_flipbook_atlas_layer_aov_mrq",
+      "layer_role": "beauty",
+      "aov_role": "beauty",
+      "path": "D:/workspace/ue5-niagara/amara-research/outputs/toon/mrq/s34/s34_beauty_LS_S34_BeautyLayerMRQProbe_0000.png",
+      "sha256": "24d494cefb48c6854d2abfc38afcf93a2cce648fe6f185c97d4fde1706e29aca",
+      "size_bytes": 105471,
+      "frame_number": 0,
+      "visible_color_regions": [
+        "cyan_focus",
+        "magenta_slash"
+      ]
+    },
+    {
+      "source_report_key": "s34_flipbook_atlas_layer_aov_mrq",
+      "layer_role": "beauty",
+      "aov_role": "beauty",
+      "path": "D:/workspace/ue5-niagara/amara-research/outputs/toon/mrq/s34/s34_beauty_LS_S34_BeautyLayerMRQProbe_0001.png",
+      "sha256": "0e502e565295f0acf8366bb8f27b21beac15675109cabaf2730603ef828cb2f4",
+      "size_bytes": 105396,
+      "frame_number": 1,
+      "visible_color_regions": [
+        "cyan_focus",
+        "magenta_slash"
+      ]
+    },
+    {
+      "source_report_key": "s34_flipbook_atlas_layer_aov_mrq",
+      "layer_role": "debug",
+      "aov_role": "debug",
+      "path": "D:/workspace/ue5-niagara/amara-research/outputs/toon/mrq/s34/s34_debug_LS_S34_DebugLayerMRQProbe_0000.png",
+      "sha256": "4baf7d75ad38055d9633021bcccc85b96fbe16a105606a0357cc3124365a7c60",
+      "size_bytes": 103899,
+      "frame_number": 0,
+      "visible_color_regions": [
+        "cyan_focus",
+        "magenta_slash"
+      ]
+    },
+    {
+      "source_report_key": "s34_flipbook_atlas_layer_aov_mrq",
+      "layer_role": "debug",
+      "aov_role": "debug",
+      "path": "D:/workspace/ue5-niagara/amara-research/outputs/toon/mrq/s34/s34_debug_LS_S34_DebugLayerMRQProbe_0001.png",
+      "sha256": "4baf7d75ad38055d9633021bcccc85b96fbe16a105606a0357cc3124365a7c60",
+      "size_bytes": 103899,
+      "frame_number": 1,
+      "visible_color_regions": [
+        "cyan_focus",
+        "magenta_slash"
+      ]
+    }
+  ],
+  "summary": {
+    "highest_evidence_level": "ndc_impact_frame_reuse_manifest_over_mrq_layers",
+    "source_gate_count": 2,
+    "payload_count": 20,
+    "expected_event_count": 20,
+    "assigned_payload_count": 20,
+    "callback_record_count": 2,
+    "layer_count": 2,
+    "frames_rendered": 4,
+    "mrq_frames_rendered": 4,
+    "mrq_job_count": 2,
+    "output_hash_count": 4,
+    "unique_output_hash_count": 3,
+    "output_total_bytes": 418665,
+    "new_frames_rendered": 0,
+    "ndc_listener_asset_exists": true,
+    "binding_manifest_written": true,
+    "impact_frame_reuse_manifest": true,
+    "runtime_payload_write": false,
+    "runtime_data_channel_receipt": false,
+    "mrq_executor_callback_manifest": true,
+    "movie_graph_callback_executed": false,
+    "render_layer_aov_output": true,
+    "mrg_aov_output": false,
+    "visible_niagara": false,
+    "final_toon_quality_verified": false,
+    "impact_frame_rendered": false,
+    "boundary": "NDC impact-frame reuse manifest over S18 payloads and S35/S34 MRQ layer outputs only; it does not prove runtime Data Channel writes, runtime Data Channel receipt, visible Niagara, true Movie Render Graph callback execution, MRG AOV output, production compositing quality, or final toon quality.",
+    "primary_blocker": null
+  },
+  "remaining_gates": [
+    "Execute runtime Data Channel writes and listener receipt counters.",
+    "Render a true Data Channel impact frame through MRQ/MRG.",
+    "Repeat the manifest with project-owned visible Niagara after S11/S15 unblock."
+  ]
+}

@@ -1,0 +1,110 @@
+{
+  "generated_at": "2026-06-08T19:16:20+00:00",
+  "inside_unreal": false,
+  "engine_version": "5.8.0-53629095+++UE5+Release-5.8",
+  "mode": "ndc_runtime_cpp_toolchain_inventory",
+  "plan_trace_id": "toonfx-20260606-three-shot",
+  "styleboard_id": "toon_xuanhuan_v1",
+  "source_reports": {
+    "s44_ndc_runtime_cpp_helper_build": {
+      "exists": true,
+      "path": "D:/workspace/ue5-niagara/amara-research/toon/ue_ndc_runtime_cpp_helper_build.latest.json",
+      "evidence_level": "ndc_runtime_cpp_helper_buildplugin_toolchain_blocked",
+      "build_attempted": true,
+      "build_succeeded": false,
+      "build_exit_code": 6,
+      "ubt_invoked": true,
+      "toolchain_blocker_detected": true,
+      "banned_msvc_range_detected": true,
+      "required_toolchain_hint": "14.50.35717",
+      "installed_msvc_versions": [
+        "D:/vs2022/VC/Tools/MSVC/14.43.34808",
+        "C:/Program Files (x86)/Microsoft Visual Studio/2019/BuildTools/VC/Tools/MSVC/14.29.30133"
+      ],
+      "clang_cl_found": false,
+      "helper_compile_reached": false,
+      "compiled_helper_available": false,
+      "python_function_available": false,
+      "runtime_data_channel_receipt": false,
+      "visible_niagara": false,
+      "final_toon_quality_verified": false,
+      "primary_diagnostic": "S44 ran RunUAT BuildPlugin for AmaraToonNiagaraAuthoring after S43 helper source, but UBT rejected the local C++ toolchain before helper compilation."
+    }
+  },
+  "target": {
+    "primitive_id": "ndc_toon_impact_v1",
+    "operation_id": "op_ndc_impact",
+    "shot_id": "shot_020",
+    "target_sequence": "/Game/Amara/Toon/Sequencer/LS_Shot_020_Impact",
+    "channel_name": "NDC_ToonImpact",
+    "channel_asset_path": "/Game/Amara/Toon/FX/Niagara/NDC_ToonImpact",
+    "payload_count": 20,
+    "expected_event_count": 20
+  },
+  "toolchain_inventory": {
+    "contract_version": "toon-ndc-runtime-cpp-toolchain-inventory-v1",
+    "implementation_surface": "local_toolchain_inventory_no_build",
+    "source_build_gate": "ue_ndc_runtime_cpp_helper_build.latest.json",
+    "vswhere_paths": [
+      "C:/Program Files (x86)/Microsoft Visual Studio/2019/BuildTools",
+      "D:/vs2022"
+    ],
+    "installed_msvc_versions": [
+      "D:/vs2022/VC/Tools/MSVC/14.43.34808",
+      "C:/Program Files (x86)/Microsoft Visual Studio/2019/BuildTools/VC/Tools/MSVC/14.29.30133"
+    ],
+    "installed_msvc_version_count": 2,
+    "banned_msvc_versions": [
+      "D:/vs2022/VC/Tools/MSVC/14.43.34808"
+    ],
+    "banned_msvc_version_count": 1,
+    "banned_msvc_range": "14.40.0-14.43.99999",
+    "banned_msvc_range_detected": true,
+    "supported_msvc_versions": [],
+    "supported_msvc_version_found": false,
+    "required_toolchain_hint": "14.50.35717",
+    "clang_cl_found": false,
+    "build_attempted": false,
+    "build_succeeded": false,
+    "helper_compile_reached": false,
+    "compiled_helper_available": false,
+    "python_function_available": false,
+    "primary_blocker": "Local inventory still lacks a UE 5.8-supported C++ toolchain such as MSVC 14.50.35717; do not retry S44 yet."
+  },
+  "payload_write_records": [],
+  "summary": {
+    "highest_evidence_level": "ndc_runtime_cpp_toolchain_inventory_toolchain_blocked",
+    "source_gate_count": 1,
+    "payload_count": 20,
+    "expected_event_count": 20,
+    "installed_msvc_version_count": 2,
+    "banned_msvc_version_count": 1,
+    "supported_msvc_version_found": false,
+    "required_toolchain_hint": "14.50.35717",
+    "clang_cl_found": false,
+    "toolchain_blocker_detected": true,
+    "banned_msvc_range_detected": true,
+    "build_attempted": false,
+    "build_succeeded": false,
+    "helper_compile_reached": false,
+    "compiled_helper_available": false,
+    "python_function_available": false,
+    "runtime_payload_write_attempted": false,
+    "runtime_writer_created": false,
+    "runtime_payload_write_succeeded": false,
+    "runtime_data_channel_receipt": false,
+    "frames_rendered": 0,
+    "new_frames_rendered": 0,
+    "impact_frame_rendered": false,
+    "mrg_aov_output": false,
+    "visible_niagara": false,
+    "final_toon_quality_verified": false,
+    "primary_diagnostic": "S58 inventories the local C++ toolchain after S44 and still requires MSVC 14.50.35717 or another UE 5.8-supported non-banned C++ toolchain before helper compilation can be retried.",
+    "boundary": "NDC runtime C++ toolchain inventory only; no BuildPlugin retry was attempted and this does not prove helper compilation, compiled helper availability, Python exposure, writer allocation, payload write success, runtime Data Channel receipt, impact frame render, visible Niagara, MRG AOV output, production compositing quality, or final toon quality."
+  },
+  "remaining_gates": [
+    "Install or point UE 5.8 at MSVC 14.50.35717 or another non-banned C++ toolchain.",
+    "Re-run the S44 RunUAT BuildPlugin gate only after a supported toolchain is inventoried.",
+    "After helper compilation, expose ProbeNdcRawChannelWriterRouteJson and run positive Count writer/receipt gates."
+  ]
+}

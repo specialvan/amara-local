@@ -1,0 +1,111 @@
+{
+  "generated_at": "2026-06-08T14:24:54+00:00",
+  "inside_unreal": false,
+  "mode": "mrg_reference_composite_review_packet_probe",
+  "plan_trace_id": "toonfx-20260606-three-shot",
+  "styleboard_id": "toon_xuanhuan_v1",
+  "target_primitive_ids": [
+    "fx_manga_focus_burst_v1",
+    "fx_sword_slash_arc_v1"
+  ],
+  "source_reports": {
+    "s51_mrg_reference_composite_output": {
+      "exists": true,
+      "path": "D:/workspace/ue5-niagara/amara-research/toon/ue_mrg_reference_composite_output.latest.json",
+      "evidence_level": "mrg_reference_composite_output_png_hashes",
+      "source_gate_count": 1,
+      "composite_output_count": 2,
+      "composite_output_rendered": true,
+      "composite_image_written": true,
+      "output_hash_count": 2,
+      "unique_output_hash_count": 2,
+      "source_layer_count": 2,
+      "source_frames_consumed": 4,
+      "frames_rendered": 2,
+      "new_frames_rendered": 2,
+      "quality_reviewed": false,
+      "multi_layer_production_aov_compositing": false,
+      "runtime_data_channel_receipt": false,
+      "visible_niagara": false,
+      "final_toon_quality_verified": false
+    }
+  },
+  "review_contract": {
+    "contract_version": "toon-mrg-reference-composite-review-packet-v1",
+    "source_gate_id": "S51_mrg_reference_composite_output",
+    "packet_type": "side_by_side_source_composite_contact_sheet",
+    "review_status": "awaiting_human_art_direction_review",
+    "quality_reviewed": false,
+    "production_quality_approved": false
+  },
+  "review_packet_outputs": [
+    {
+      "path": "D:/workspace/ue5-niagara/amara-research/outputs/toon/mrq/s52/s52_reference_composite_review_sheet.png",
+      "size_bytes": 11049,
+      "sha256": "877c7548d89ead2532ba651047424bb7b495bf719e7e5b4a4ee222079901b657",
+      "image_metadata": {
+        "format": "png",
+        "width": 1040,
+        "height": 482,
+        "pixel_count": 501280,
+        "non_black_pixels": 134736,
+        "unique_color_count": 517
+      },
+      "packet_role": "source_composite_contact_sheet",
+      "frame_numbers": [
+        0,
+        1
+      ],
+      "panel_count": 6,
+      "source_composite_paths": [
+        "D:/workspace/ue5-niagara/amara-research/outputs/toon/mrq/s51/s51_reference_composite_0000.png",
+        "D:/workspace/ue5-niagara/amara-research/outputs/toon/mrq/s51/s51_reference_composite_0001.png"
+      ],
+      "source_composite_sha256_values": [
+        "86da46b7cf42f5c927fa96183eff6d931f14b2d1501bbbd0d9d80d274be7a333",
+        "6fd7230b7716ae285b838d19c944c0e5a83475bbd889bcd90e3167d153fc1eef"
+      ],
+      "source_layers": [
+        "beauty",
+        "debug",
+        "composite"
+      ],
+      "review_status": "awaiting_human_art_direction_review"
+    }
+  ],
+  "validation": {
+    "source_s51_current": true,
+    "source_composite_hashes_verified": true,
+    "review_packet_written": true,
+    "review_packet_hashes_verified": true,
+    "frame_panels_bound": true,
+    "quality_reviewed": false,
+    "production_quality_approved": false,
+    "runtime_data_channel_receipt": false,
+    "visible_niagara": false,
+    "final_toon_quality_verified": false
+  },
+  "summary": {
+    "highest_evidence_level": "mrg_reference_composite_review_packet_png_hashes",
+    "source_gate_count": 1,
+    "source_composite_count": 2,
+    "review_packet_count": 1,
+    "review_packet_written": true,
+    "review_packet_hash_count": 1,
+    "review_panel_count": 6,
+    "frames_review_ready": 2,
+    "quality_reviewed": false,
+    "production_quality_approved": false,
+    "multi_layer_production_aov_compositing": false,
+    "runtime_data_channel_receipt": false,
+    "visible_niagara": false,
+    "final_toon_quality_verified": false,
+    "primary_blocker": "awaiting_human_art_direction_review",
+    "boundary": "Review packet PNG/hash validation over S51 reference composite outputs only; it does not prove production compositing quality, runtime Data Channel receipt, visible Niagara, or final toon quality."
+  },
+  "remaining_gates": [
+    "Perform human art-direction production compositing quality review.",
+    "Repeat with runtime Data Channel receipt.",
+    "Repeat with visible project-owned Niagara."
+  ]
+}

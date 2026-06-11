@@ -1,0 +1,242 @@
+{
+  "generated_at": "2026-06-09T08:10:57+00:00",
+  "inside_unreal": true,
+  "engine_version": "5.8.0-53629095+++UE5+Release-5.8",
+  "project": {
+    "project_dir": "D:/workspace/ue5-niagara/amara-research/UE58McpProbe/",
+    "project_content_dir": "D:/workspace/ue5-niagara/amara-research/UE58McpProbe/Content/",
+    "project_saved_dir": "D:/workspace/ue5-niagara/amara-research/UE58McpProbe/Saved/"
+  },
+  "mode": "mrg_ue_internal_composite_graph_probe",
+  "plan_trace_id": "toonfx-20260606-three-shot",
+  "styleboard_id": "toon_xuanhuan_v1",
+  "target_primitive_ids": [
+    "fx_manga_focus_burst_v1",
+    "fx_sword_slash_arc_v1"
+  ],
+  "source_reports": {
+    "s61_mrg_ue_internal_composite_live_preflight": {
+      "exists": true,
+      "path": "D:/workspace/ue5-niagara/amara-research/toon/ue_mrg_ue_internal_composite_live_preflight.latest.json",
+      "sha256": "abcad4d961dfca93db0aeb707a7849954f83a4024280baabcb14926449d82aa4",
+      "evidence_level": "mrg_ue_internal_composite_live_preflight_ready_unexecuted",
+      "source_gate_count": 1,
+      "absolute_unreal_editor_cmd_available": true,
+      "source_graph_asset_file_exists": true,
+      "target_composite_graph_asset_file_exists": true,
+      "live_execution_preflight_passed": true,
+      "execution_attempted": false,
+      "render_requested": false,
+      "ue_internal_composite_output_available": false,
+      "production_compositing_quality_validated": false,
+      "runtime_data_channel_receipt": false,
+      "visible_niagara": false,
+      "final_toon_quality_verified": false,
+      "frames_rendered": 0,
+      "new_frames_rendered": 0,
+      "primary_blocker": "s61_execution_not_attempted"
+    }
+  },
+  "graph_contract": {
+    "contract_version": "toon-mrg-ue-internal-composite-graph-v1",
+    "source_gate_ids": [
+      "S61_mrg_ue_internal_composite_live_preflight"
+    ],
+    "source_graph_asset_path": "/Game/Amara/Toon/Render/MRG_S48_SingleGraphMultilayerAOVProbe",
+    "target_composite_graph_asset_path": "/Game/Amara/Toon/Render/MRG_S60_UEInternalCompositeProbe",
+    "target_composite_graph_disk_path": "D:/workspace/ue5-niagara/amara-research/UE58McpProbe/Content/Amara/Toon/Render/MRG_S60_UEInternalCompositeProbe.uasset",
+    "callback_module": "AmaraToonS45MovieGraphCallback",
+    "callback_class": "AmaraToonS45MovieGraphCallback",
+    "composite_branch_name": "s62_ue_internal_composite_layer",
+    "composite_render_layer_name": "s62_ue_internal_composite",
+    "map": "/Game/Amara/Toon/Preview/LV_FlipbookAtlasBeautyLayerMRQProbe",
+    "sequence": "/Game/Amara/Toon/Sequencer/LS_S34_BeautyLayerMRQProbe.LS_S34_BeautyLayerMRQProbe"
+  },
+  "graph_topology": {
+    "graph_config_asset_preexisting": true,
+    "graph_config_asset_created": false,
+    "graph_config_asset_loaded": true,
+    "graph_config_asset_exists": true,
+    "output_setting_node_created": true,
+    "execute_script_node_created": true,
+    "python_callback_class_registered": true,
+    "execute_script_node_script_bound": true,
+    "png_output_node_created": true,
+    "deferred_render_node_created": true,
+    "render_layer_node_created": true,
+    "output_branch_count": 1,
+    "input_branch_count": 1,
+    "output_branch_names": [
+      "s62_ue_internal_composite_layer"
+    ],
+    "input_branch_names": [
+      "s62_ue_internal_composite_layer"
+    ],
+    "render_layer_names": [
+      "s62_ue_internal_composite"
+    ],
+    "graph_edges_created": 7,
+    "graph_preset_bound_to_queue_job": true,
+    "topology_error": null,
+    "script_binding_error": null,
+    "queue_binding_error": null,
+    "callback_class_path": "<Struct 'SoftClassPath' (0x0000019360A99B98) {}>"
+  },
+  "queue_job": {
+    "job_count": 1,
+    "jobs_created": 1,
+    "job_name": "Amara S62 UE-Internal Composite Graph Readiness",
+    "map": "/Game/Amara/Toon/Preview/LV_FlipbookAtlasBeautyLayerMRQProbe",
+    "sequence": "/Game/Amara/Toon/Sequencer/LS_S34_BeautyLayerMRQProbe.LS_S34_BeautyLayerMRQProbe",
+    "graph_preset_bound_to_queue_job": true,
+    "render_requested": false
+  },
+  "asset_files": {
+    "source_graph": {
+      "asset_path": "/Game/Amara/Toon/Render/MRG_S48_SingleGraphMultilayerAOVProbe",
+      "disk_path": "D:/workspace/ue5-niagara/amara-research/UE58McpProbe/Content/Amara/Toon/Render/MRG_S48_SingleGraphMultilayerAOVProbe.uasset",
+      "exists": true,
+      "sha256": "732b3ce07d0cc1096039ebce9f1fe47db8131be0ed125719ab88c04fe67afa1b"
+    },
+    "target_composite_graph": {
+      "asset_path": "/Game/Amara/Toon/Render/MRG_S60_UEInternalCompositeProbe",
+      "disk_path": "D:/workspace/ue5-niagara/amara-research/UE58McpProbe/Content/Amara/Toon/Render/MRG_S60_UEInternalCompositeProbe.uasset",
+      "exists": true,
+      "sha256": "6ef02914cac48f529746dc20c538e0a3a477d36f18b269518190a421e73315c6",
+      "size_bytes": 18934
+    }
+  },
+  "attempts": [
+    {
+      "operation_id": "s62_001_source_gate_link",
+      "capability": "s60_target_graph_source_gate_link",
+      "status": "succeeded",
+      "evidence_level": "source_reports_linked",
+      "api_surface_used": [
+        "S61"
+      ],
+      "target_asset_path": null,
+      "target_asset_exists": null,
+      "details": {
+        "source_gate_count": 1,
+        "s61_evidence_level": "mrg_ue_internal_composite_live_preflight_ready_unexecuted",
+        "s61_target_missing": false
+      },
+      "blocker": null
+    },
+    {
+      "operation_id": "s62_002_load_target_composite_graph",
+      "capability": "movie_graph_s60_target_graph_asset",
+      "status": "succeeded",
+      "evidence_level": "mrg_ue_internal_composite_graph_asset_loaded_no_render",
+      "api_surface_used": [
+        "MovieGraphConfig",
+        "EditorAssetLibrary.load_asset"
+      ],
+      "target_asset_path": "/Game/Amara/Toon/Render/MRG_S60_UEInternalCompositeProbe",
+      "target_asset_exists": true,
+      "details": {
+        "graph_config_asset_created": false,
+        "graph_config_asset_loaded": true,
+        "graph_edges_created": 7,
+        "render_layer_names": [
+          "s62_ue_internal_composite"
+        ]
+      },
+      "blocker": null
+    },
+    {
+      "operation_id": "s62_003_queue_job_binding_no_render",
+      "capability": "movie_graph_s60_target_queue_job_binding",
+      "status": "succeeded",
+      "evidence_level": "mrg_ue_internal_composite_graph_queue_bound_no_render",
+      "api_surface_used": [
+        "MoviePipelineQueue",
+        "MoviePipelineExecutorJob.set_graph_preset"
+      ],
+      "target_asset_path": "/Game/Amara/Toon/Render/MRG_S60_UEInternalCompositeProbe",
+      "target_asset_exists": true,
+      "details": {
+        "job_count": 1,
+        "jobs_created": 1,
+        "job_name": "Amara S62 UE-Internal Composite Graph Readiness",
+        "map": "/Game/Amara/Toon/Preview/LV_FlipbookAtlasBeautyLayerMRQProbe",
+        "sequence": "/Game/Amara/Toon/Sequencer/LS_S34_BeautyLayerMRQProbe.LS_S34_BeautyLayerMRQProbe",
+        "graph_preset_bound_to_queue_job": true,
+        "render_requested": false
+      },
+      "blocker": null
+    },
+    {
+      "operation_id": "s62_004_no_render_execution",
+      "capability": "movie_graph_render_execution_boundary",
+      "status": "skipped_not_rendered",
+      "evidence_level": "no_movie_graph_render_execution",
+      "api_surface_used": [],
+      "target_asset_path": "/Game/Amara/Toon/Render/MRG_S60_UEInternalCompositeProbe",
+      "target_asset_exists": true,
+      "details": {
+        "render_requested": false,
+        "frames_rendered": 0,
+        "output_hash_count": 0
+      },
+      "blocker": "S62 stops before MovieGraphPipeline initialization; output hashes remain a later S60 execution gate."
+    }
+  ],
+  "validation": {
+    "source_s61_current": true,
+    "source_graph_asset_file_exists": true,
+    "target_composite_graph_asset_exists": true,
+    "target_composite_graph_asset_created_or_loaded": true,
+    "graph_topology_ready": true,
+    "graph_preset_bound_to_queue_job": true,
+    "execution_attempted": false,
+    "render_requested": false,
+    "ue_internal_composite_output_available": false,
+    "ue_internal_compositing_validation_passed": false,
+    "multi_layer_production_aov_compositing": false,
+    "production_compositing_quality_validated": false,
+    "quality_reviewed": false,
+    "production_quality_approved": false,
+    "runtime_data_channel_receipt": false,
+    "visible_niagara": false,
+    "final_toon_quality_verified": false
+  },
+  "summary": {
+    "highest_evidence_level": "mrg_ue_internal_composite_graph_asset_loaded_queue_bound_no_render",
+    "source_gate_count": 1,
+    "source_graph_asset_file_exists": true,
+    "target_composite_graph_asset_exists": true,
+    "target_composite_graph_asset_created": false,
+    "target_composite_graph_asset_loaded": true,
+    "target_composite_graph_asset_created_or_loaded": true,
+    "graph_topology_ready": true,
+    "graph_preset_bound_to_queue_job": true,
+    "job_count": 1,
+    "jobs_created": 1,
+    "output_branch_count": 1,
+    "render_layer_node_count": 1,
+    "execution_attempted": false,
+    "render_requested": false,
+    "ue_internal_composite_output_available": false,
+    "ue_internal_compositing_validation_passed": false,
+    "multi_layer_production_aov_compositing": false,
+    "production_compositing_quality_validated": false,
+    "quality_reviewed": false,
+    "production_quality_approved": false,
+    "runtime_data_channel_receipt": false,
+    "visible_niagara": false,
+    "final_toon_quality_verified": false,
+    "frames_rendered": 0,
+    "new_frames_rendered": 0,
+    "output_hash_count": 0,
+    "primary_blocker": null,
+    "boundary": "S62 proves only that the S60 UE-internal composite Movie Graph target asset exists and can be bound to a queue job without render execution. It does not initialize MovieGraphPipeline, request render, write UE-internal composite output, record a human review result, validate production compositing quality, prove runtime Data Channel receipt, prove visible Niagara, or verify final toon quality."
+  },
+  "remaining_gates": [
+    "Regenerate S61 live preflight after the target graph exists.",
+    "Run the selected absolute UnrealEditor-Cmd command with -AmaraToonExecutor=s60 and require UE-internal output hashes.",
+    "Bind UE-internal composite output to completed human review results before production approval.",
+    "Repeat with runtime Data Channel receipt and visible Niagara before final toon quality claims."
+  ]
+}

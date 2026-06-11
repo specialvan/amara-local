@@ -1,0 +1,127 @@
+{
+  "generated_at": "2026-06-07T23:39:47+00:00",
+  "inside_unreal": false,
+  "engine_version": "5.8.0-53629095+++UE5+Release-5.8",
+  "mode": "ndc_runtime_cpp_helper_build",
+  "plan_trace_id": "toonfx-20260606-three-shot",
+  "styleboard_id": "toon_xuanhuan_v1",
+  "source_reports": {
+    "s43_ndc_runtime_cpp_helper_source": {
+      "exists": true,
+      "path": "D:/workspace/ue5-niagara/amara-research/toon/ue_ndc_runtime_cpp_helper_source.latest.json",
+      "evidence_level": "ndc_runtime_cpp_helper_source_authored_toolchain_blocked",
+      "plugin_name": "AmaraToonNiagaraAuthoring",
+      "module_name": "AmaraToonNiagaraAuthoring",
+      "helper_function_name": "ProbeNdcRawChannelWriterRouteJson",
+      "recommended_route_id": "cpp_raw_channel_create_writer",
+      "payload_count": 20,
+      "expected_event_count": 20,
+      "required_symbols_detected": true,
+      "raw_asset_get_call_detected": true,
+      "create_writer_call_detected": true,
+      "positive_count_guard_detected": true,
+      "compiled_helper_available": false,
+      "python_function_available": false,
+      "runtime_writer_created": false,
+      "runtime_data_channel_receipt": false,
+      "frames_rendered": 0,
+      "primary_diagnostic": "S43 authored a project plugin C++ helper source contract for the S42 raw-channel route, but the local toolchain blocker still prevents compile/runtime verification."
+    }
+  },
+  "target": {
+    "primitive_id": "ndc_toon_impact_v1",
+    "operation_id": "op_ndc_impact",
+    "shot_id": "shot_020",
+    "target_sequence": "/Game/Amara/Toon/Sequencer/LS_Shot_020_Impact",
+    "channel_name": "NDC_ToonImpact",
+    "channel_asset_path": "/Game/Amara/Toon/FX/Niagara/NDC_ToonImpact",
+    "payload_count": 20,
+    "expected_event_count": 20
+  },
+  "build_gate": {
+    "contract_version": "toon-ndc-runtime-cpp-helper-build-v1",
+    "implementation_surface": "runuat_buildplugin_compile_gate",
+    "plugin_name": "AmaraToonNiagaraAuthoring",
+    "module_name": "AmaraToonNiagaraAuthoring",
+    "helper_function_name": "ProbeNdcRawChannelWriterRouteJson",
+    "recommended_route_id": "cpp_raw_channel_create_writer",
+    "plugin_enabled_in_project": false,
+    "build_tool": "RunUAT BuildPlugin",
+    "runuat_path": "G:/SteamLibrary/UE_5.8/Engine/Build/BatchFiles/RunUAT.bat",
+    "plugin_uplugin_path": "UE58McpProbe/Plugins/AmaraToonNiagaraAuthoring/AmaraToonNiagaraAuthoring.uplugin",
+    "package_output_dir": "outputs/toon/ndc/s44/AmaraToonNiagaraAuthoring_BuildPluginProbe",
+    "target_platforms": [
+      "Win64"
+    ],
+    "build_command": "G:\\SteamLibrary\\UE_5.8\\Engine\\Build\\BatchFiles\\RunUAT.bat BuildPlugin -Plugin=D:/workspace/ue5-niagara/amara-research/UE58McpProbe/Plugins/AmaraToonNiagaraAuthoring/AmaraToonNiagaraAuthoring.uplugin -Package=D:/workspace/ue5-niagara/amara-research/outputs/toon/ndc/s44/AmaraToonNiagaraAuthoring_BuildPluginProbe -TargetPlatforms=Win64 -Rocket",
+    "build_attempted": true,
+    "build_succeeded": false,
+    "exit_code": 6,
+    "ubt_invoked": true,
+    "helper_compile_reached": false,
+    "compiled_helper_available": false,
+    "python_function_available": false,
+    "toolchain_scan": {
+      "vswhere_paths": [
+        "C:/Program Files (x86)/Microsoft Visual Studio/2019/BuildTools",
+        "D:/vs2022"
+      ],
+      "installed_msvc_versions": [
+        "D:/vs2022/VC/Tools/MSVC/14.43.34808",
+        "C:/Program Files (x86)/Microsoft Visual Studio/2019/BuildTools/VC/Tools/MSVC/14.29.30133"
+      ],
+      "clang_cl_found": false
+    },
+    "toolchain_blocker_detected": true,
+    "banned_msvc_range_detected": true,
+    "required_toolchain_hint": "14.50.35717",
+    "log_excerpt": [
+      "Parsing command line: BuildPlugin -Plugin=D:/workspace/ue5-niagara/amara-research/UE58McpProbe/Plugins/AmaraToonNiagaraAuthoring/AmaraToonNiagaraAuthoring.uplugin -Package=D:/workspace/ue5-niagara/amara-research/outputs/toon/ndc/s44/AmaraToonNiagaraAuthoring_BuildPluginProbe -TargetPlatforms=Win64 -Rocket",
+      "Reading plugin from D:\\workspace\\ue5-niagara\\amara-research\\outputs\\toon\\ndc\\s44\\AmaraToonNiagaraAuthoring_BuildPluginProbe\\HostProject\\Plugins\\AmaraToonNiagaraAuthoring\\AmaraToonNiagaraAuthoring.uplugin...",
+      "Building plugin for host platforms: Win64",
+      "Running: G:\\SteamLibrary\\UE_5.8\\Engine\\Binaries\\ThirdParty\\DotNet\\10.0\\win-x64\\dotnet.exe \"G:\\SteamLibrary\\UE_5.8\\Engine\\Binaries\\DotNET\\UnrealBuildTool\\UnrealBuildTool.dll\" UnrealEditor Win64 Development -Project=\"D:\\workspace\\ue5-niagara\\amara-research\\outputs\\toon\\ndc\\s44\\AmaraToonNiagaraAuthoring_BuildPluginProbe\\HostProject\\HostProject.uproject\" -plugin=\"D:\\workspace\\ue5-niagara\\amara-research\\outputs\\toon\\ndc\\s44\\AmaraToonNiagaraAuthoring_BuildPluginProbe\\HostProject\\Plugins\\AmaraToonNiagaraAuthoring\\AmaraToonNiagaraAuthoring.uplugin\" -noubtmakefiles -manifest=\"D:\\workspace\\ue5-niagara\\amara-research\\outputs\\toon\\ndc\\s44\\AmaraToonNiagaraAuthoring_BuildPluginProbe\\HostProject\\Saved\\Manifest-UnrealEditor-Win64-Development.xml\" -nohotreload -log=\"C:\\Users\\Administrator\\AppData\\Roaming\\Unreal Engine\\AutomationTool\\Logs\\G+SteamLibrary+UE_5.8\\UBA-UnrealEditor-Win64-Development.txt\"",
+      "Visual Studio is installed, but is out of date or missing a valid C++ toolchain (minimum version 14.38.33130, preferred version 14.50.35717). Please update Visual Studio to 17.8 or later and verify that the \"MSVC Build Tools v14.50 for x64/x86\" component is selected in the Visual Studio installation options.",
+      "UnrealBuildTool has banned the MSVC 14.40.0-14.43.99999 toolchains due to compiler issues. Please install a different toolchain such as 14.50.35717 by opening the generated solution and installing recommended components or from the Visual Studio installer.",
+      "Result: Failed (OtherCompilationError)",
+      "Took 2.30s to run dotnet.exe, ExitCode=6",
+      "AutomationTool exiting with ExitCode=6 (6)",
+      "BUILD FAILED"
+    ],
+    "primary_blocker": "RunUAT BuildPlugin invoked UnrealBuildTool for AmaraToonNiagaraAuthoring, but UE 5.8 rejected 14.43.34808 before helper compilation."
+  },
+  "payload_write_records": [],
+  "summary": {
+    "highest_evidence_level": "ndc_runtime_cpp_helper_buildplugin_toolchain_blocked",
+    "source_gate_count": 1,
+    "payload_count": 20,
+    "expected_event_count": 20,
+    "helper_function_name": "ProbeNdcRawChannelWriterRouteJson",
+    "recommended_route_id": "cpp_raw_channel_create_writer",
+    "build_attempted": true,
+    "build_succeeded": false,
+    "build_exit_code": 6,
+    "ubt_invoked": true,
+    "toolchain_blocker_detected": true,
+    "banned_msvc_range_detected": true,
+    "helper_compile_reached": false,
+    "compiled_helper_available": false,
+    "python_function_available": false,
+    "runtime_payload_write_attempted": false,
+    "runtime_writer_created": false,
+    "runtime_payload_write_succeeded": false,
+    "runtime_data_channel_receipt": false,
+    "frames_rendered": 0,
+    "new_frames_rendered": 0,
+    "impact_frame_rendered": false,
+    "mrg_aov_output": false,
+    "visible_niagara": false,
+    "final_toon_quality_verified": false,
+    "primary_diagnostic": "S44 ran RunUAT BuildPlugin for AmaraToonNiagaraAuthoring after S43 helper source, but UBT rejected the local C++ toolchain before helper compilation.",
+    "boundary": "NDC runtime C++ helper build gate only; the build failed before helper compilation and does not prove compiled helper availability, Python exposure, writer allocation, payload write success, runtime Data Channel receipt, impact frame render, visible Niagara, MRG AOV output, production compositing quality, or final toon quality."
+  },
+  "remaining_gates": [
+    "Install or point UE 5.8 at MSVC 14.50.35717 or another non-banned C++ toolchain.",
+    "Re-run RunUAT BuildPlugin for AmaraToonNiagaraAuthoring until helper compilation succeeds.",
+    "Expose ProbeNdcRawChannelWriterRouteJson to Unreal Python or Blueprint, then use positive Count writer/receipt gates."
+  ]
+}

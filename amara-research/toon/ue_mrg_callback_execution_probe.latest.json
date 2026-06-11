@@ -1,0 +1,206 @@
+{
+  "generated_at": "2026-06-08T00:11:30+00:00",
+  "inside_unreal": true,
+  "engine_version": "5.8.0-53629095+++UE5+Release-5.8",
+  "project": {
+    "project_dir": "D:/workspace/ue5-niagara/amara-research/UE58McpProbe/",
+    "project_content_dir": "D:/workspace/ue5-niagara/amara-research/UE58McpProbe/Content/",
+    "project_saved_dir": "D:/workspace/ue5-niagara/amara-research/UE58McpProbe/Saved/"
+  },
+  "mode": "mrg_callback_execution_probe",
+  "plan_trace_id": "toonfx-20260606-three-shot",
+  "styleboard_id": "toon_xuanhuan_v1",
+  "target_primitive_ids": [
+    "fx_manga_focus_burst_v1",
+    "fx_sword_slash_arc_v1"
+  ],
+  "source_reports": {
+    "s12_mrg_manifest_probe": {
+      "exists": true,
+      "path": "D:/workspace/ue5-niagara/amara-research/toon/ue_mrg_manifest_probe.latest.json",
+      "evidence_level": "mrg_callback_surface_detected",
+      "mrg_callback_surface_detected": true,
+      "movie_pipeline_queue_detected": true,
+      "render_job_created": false,
+      "frames_rendered": 0
+    },
+    "s35_mrg_callback_manifest": {
+      "exists": true,
+      "path": "D:/workspace/ue5-niagara/amara-research/toon/ue_flipbook_atlas_mrg_callback_manifest.latest.json",
+      "evidence_level": "mrq_executor_callback_manifest_over_mrq_layers",
+      "callback_record_count": 2,
+      "frames_rendered": 4,
+      "mrq_frames_rendered": 4,
+      "mrq_job_count": 2,
+      "output_hash_count": 4,
+      "unique_output_hash_count": 3,
+      "output_total_bytes": 418665,
+      "new_frames_rendered": 0,
+      "mrg_callback_surface_detected": true,
+      "mrq_executor_callback_manifest": true,
+      "movie_graph_callback_executed": false,
+      "render_layer_aov_output": true,
+      "mrg_aov_output": false,
+      "runtime_data_channel_receipt": false,
+      "visible_niagara": false,
+      "final_toon_quality_verified": false
+    }
+  },
+  "callback_contract": {
+    "contract_version": "toon-mrg-callback-execution-probe-v1",
+    "graph_config_asset_path": "/Game/Amara/Toon/Render/MRG_S45_CallbackExecutionProbe",
+    "python_callback_module": "AmaraToonS45MovieGraphCallback",
+    "python_callback_class": "AmaraToonS45MovieGraphCallback",
+    "script_base_class": "MovieGraphScriptBase",
+    "execute_script_node_class": "MovieGraphExecuteScriptNode",
+    "callback_methods": [
+      "on_job_start",
+      "on_job_finished",
+      "on_shot_start",
+      "on_shot_finished",
+      "is_per_shot_callback_needed"
+    ],
+    "callback_receipt_path": "D:/workspace/ue5-niagara/amara-research/outputs/toon/mrq/s45/s45_movie_graph_callback_events.json"
+  },
+  "graph_config_probe": {
+    "graph_config_asset_created": true,
+    "graph_config_asset_exists": true,
+    "execute_script_node_created": true,
+    "python_callback_class_registered": true,
+    "execute_script_node_script_bound": true,
+    "output_setting_node_created": true,
+    "png_output_node_created": true,
+    "deferred_render_node_created": true,
+    "render_layer_node_created": true,
+    "graph_edges_created": 7,
+    "queue_job_created": true,
+    "graph_preset_bound_to_queue_job": true,
+    "render_requested": false,
+    "callback_receipt_written": false,
+    "callback_class_path": "/Game/Python/AmaraToonS45MovieGraphCallback_PY.AmaraToonS45MovieGraphCallback",
+    "graph_asset_error": null,
+    "script_binding_error": null,
+    "queue_binding_error": null
+  },
+  "execution_records": [],
+  "attempts": [
+    {
+      "operation_id": "s45_001_source_gate_link",
+      "capability": "mrg_callback_source_gate_link",
+      "status": "succeeded",
+      "evidence_level": "source_reports_linked",
+      "api_surface_used": [
+        "S12",
+        "S35"
+      ],
+      "target_asset_path": null,
+      "target_asset_exists": null,
+      "details": {
+        "source_gate_count": 2,
+        "s12_evidence_level": "mrg_callback_surface_detected",
+        "s35_evidence_level": "mrq_executor_callback_manifest_over_mrq_layers"
+      },
+      "blocker": null
+    },
+    {
+      "operation_id": "s45_002_graph_config_asset",
+      "capability": "movie_graph_config_asset_setup",
+      "status": "succeeded",
+      "evidence_level": "movie_graph_config_asset_created",
+      "api_surface_used": [
+        "MovieGraphConfig",
+        "AssetTools.create_asset"
+      ],
+      "target_asset_path": "/Game/Amara/Toon/Render/MRG_S45_CallbackExecutionProbe",
+      "target_asset_exists": true,
+      "details": {
+        "graph_config_asset_created": true,
+        "graph_config_asset_exists": true
+      },
+      "blocker": null
+    },
+    {
+      "operation_id": "s45_003_execute_script_node",
+      "capability": "movie_graph_execute_script_node_setup",
+      "status": "succeeded",
+      "evidence_level": "movie_graph_execute_script_node_bound",
+      "api_surface_used": [
+        "MovieGraphExecuteScriptNode",
+        "MovieGraphScriptBase"
+      ],
+      "target_asset_path": "/Game/Amara/Toon/Render/MRG_S45_CallbackExecutionProbe",
+      "target_asset_exists": true,
+      "details": {
+        "execute_script_node_created": true,
+        "python_callback_class_registered": true,
+        "execute_script_node_script_bound": true,
+        "callback_class_path": "/Game/Python/AmaraToonS45MovieGraphCallback_PY.AmaraToonS45MovieGraphCallback",
+        "graph_edges_created": 7
+      },
+      "blocker": null
+    },
+    {
+      "operation_id": "s45_004_queue_job_graph_preset",
+      "capability": "movie_graph_queue_job_binding",
+      "status": "succeeded",
+      "evidence_level": "movie_graph_preset_bound_to_queue_job",
+      "api_surface_used": [
+        "MoviePipelineQueue",
+        "MoviePipelineExecutorJob.set_graph_preset"
+      ],
+      "target_asset_path": "/Game/Amara/Toon/Render/MRG_S45_CallbackExecutionProbe",
+      "target_asset_exists": true,
+      "details": {
+        "queue_job_created": true,
+        "graph_preset_bound_to_queue_job": true,
+        "render_requested": false,
+        "job_name": "Amara S45 Movie Graph Callback Probe",
+        "map": "/Game/Amara/Toon/Preview/LV_FlipbookAtlasBeautyLayerMRQProbe",
+        "sequence": "/Game/Amara/Toon/Sequencer/LS_S34_BeautyLayerMRQProbe.LS_S34_BeautyLayerMRQProbe"
+      },
+      "blocker": null
+    },
+    {
+      "operation_id": "s45_005_no_graph_render_execution",
+      "capability": "movie_graph_render_execution_boundary",
+      "status": "skipped_not_rendered",
+      "evidence_level": "no_movie_graph_render_execution",
+      "api_surface_used": [],
+      "target_asset_path": "/Game/Amara/Toon/Render/MRG_S45_CallbackExecutionProbe",
+      "target_asset_exists": true,
+      "details": {
+        "frames_rendered": 0,
+        "render_requested": false
+      },
+      "blocker": "S45 stops before render execution; callback firing remains a later gate."
+    }
+  ],
+  "summary": {
+    "highest_evidence_level": "mrg_execute_script_node_graph_bound_no_render",
+    "source_gate_count": 2,
+    "graph_config_asset_created": true,
+    "graph_config_asset_exists": true,
+    "execute_script_node_created": true,
+    "python_callback_class_registered": true,
+    "execute_script_node_script_bound": true,
+    "graph_preset_bound_to_queue_job": true,
+    "queue_job_created": true,
+    "render_requested": false,
+    "movie_graph_callback_executed": false,
+    "callback_receipt_written": false,
+    "callback_record_count": 0,
+    "frames_rendered": 0,
+    "new_frames_rendered": 0,
+    "mrg_aov_output": false,
+    "runtime_data_channel_receipt": false,
+    "visible_niagara": false,
+    "final_toon_quality_verified": false,
+    "primary_diagnostic": "S45 created and bound a Movie Graph Execute Script node but did not render, so no callback execution receipt exists.",
+    "boundary": "Movie Graph config, Execute Script node, Python callback class, and queue-job graph preset binding only; it does not prove Movie Render Graph callback execution, MRG AOV output, runtime Data Channel receipt, visible Niagara, production compositing quality, or final toon quality."
+  },
+  "remaining_gates": [
+    "Run the Movie Graph queue job and require callback receipt records from the Python MovieGraphScriptBase subclass.",
+    "Promote callback receipt records into true MRG AOV output hashes.",
+    "Repeat with runtime Data Channel impact-frame evidence."
+  ]
+}

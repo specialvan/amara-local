@@ -1,0 +1,341 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://amara.local/schemas/ue_mrg_queue_execution_probe.schema.json",
+  "title": "UE Toon MRG Queue Execution Probe",
+  "type": "object",
+  "additionalProperties": true,
+  "required": [
+    "generated_at",
+    "inside_unreal",
+    "engine_version",
+    "mode",
+    "plan_trace_id",
+    "styleboard_id",
+    "target_primitive_ids",
+    "source_reports",
+    "callback_contract",
+    "graph_config_probe",
+    "commandline_job",
+    "callback_receipt",
+    "outputs",
+    "render_budget",
+    "attempts",
+    "summary",
+    "remaining_gates"
+  ],
+  "properties": {
+    "generated_at": { "type": "string", "minLength": 1 },
+    "inside_unreal": { "const": true },
+    "engine_version": { "type": "string", "minLength": 1 },
+    "mode": { "const": "mrg_queue_execution_probe" },
+    "plan_trace_id": { "type": "string", "minLength": 1 },
+    "styleboard_id": { "type": "string", "minLength": 1 },
+    "target_primitive_ids": {
+      "type": "array",
+      "minItems": 2,
+      "maxItems": 2,
+      "items": {
+        "enum": [
+          "fx_manga_focus_burst_v1",
+          "fx_sword_slash_arc_v1"
+        ]
+      }
+    },
+    "source_reports": {
+      "type": "object",
+      "required": ["s45_mrg_callback_execution_probe"],
+      "properties": {
+        "s45_mrg_callback_execution_probe": { "$ref": "#/$defs/s45_source" }
+      }
+    },
+    "callback_contract": {
+      "type": "object",
+      "required": [
+        "contract_version",
+        "graph_config_asset_path",
+        "python_callback_module",
+        "python_callback_class",
+        "callback_receipt_path"
+      ],
+      "properties": {
+        "contract_version": { "const": "toon-mrg-queue-execution-probe-v1" },
+        "graph_config_asset_path": { "const": "/Game/Amara/Toon/Render/MRG_S45_CallbackExecutionProbe" },
+        "python_callback_module": { "const": "AmaraToonS45MovieGraphCallback" },
+        "python_callback_class": { "const": "AmaraToonS45MovieGraphCallback" },
+        "callback_receipt_path": { "type": "string", "minLength": 1 }
+      }
+    },
+    "graph_config_probe": {
+      "type": "object",
+      "required": [
+        "graph_config_asset_path",
+        "graph_config_asset_exists",
+        "execute_script_node_created",
+        "python_callback_class_registered",
+        "execute_script_node_script_bound",
+        "graph_preset_bound_to_queue_job",
+        "graph_output_directory_overridden",
+        "graph_output_directory"
+      ],
+      "properties": {
+        "graph_config_asset_path": { "const": "/Game/Amara/Toon/Render/MRG_S45_CallbackExecutionProbe" },
+        "graph_config_asset_exists": { "const": true },
+        "execute_script_node_created": { "const": true },
+        "python_callback_class_registered": { "const": true },
+        "execute_script_node_script_bound": { "const": true },
+        "graph_preset_bound_to_queue_job": { "const": true },
+        "graph_output_directory_overridden": { "const": true },
+        "graph_output_directory": { "type": "string", "minLength": 1 }
+      }
+    },
+    "commandline_job": {
+      "type": "object",
+      "required": [
+        "executor_class",
+        "pipeline_class",
+        "pipeline_init_route",
+        "map",
+        "sequence",
+        "graph_config_asset_path",
+        "output_directory",
+        "file_name_format",
+        "output_resolution",
+        "job_created",
+        "render_requested",
+        "executor_finished",
+        "executor_success",
+        "frame_range",
+        "error"
+      ],
+      "properties": {
+        "executor_class": { "const": "AmaraToonS46MovieGraphQueueExecutor" },
+        "pipeline_class": { "const": "MovieGraphPipeline" },
+        "pipeline_init_route": { "const": "direct_movie_graph_pipeline_initialize" },
+        "map": { "const": "/Game/Amara/Toon/Preview/LV_FlipbookAtlasBeautyLayerMRQProbe" },
+        "sequence": { "const": "/Game/Amara/Toon/Sequencer/LS_S34_BeautyLayerMRQProbe.LS_S34_BeautyLayerMRQProbe" },
+        "graph_config_asset_path": { "const": "/Game/Amara/Toon/Render/MRG_S45_CallbackExecutionProbe" },
+        "output_directory": { "type": "string", "minLength": 1 },
+        "file_name_format": { "type": "string", "minLength": 1 },
+        "output_resolution": {
+          "type": "object",
+          "required": ["x", "y"],
+          "properties": {
+            "x": { "type": "integer", "minimum": 1 },
+            "y": { "type": "integer", "minimum": 1 }
+          }
+        },
+        "job_created": { "type": "boolean" },
+        "render_requested": { "type": "boolean" },
+        "executor_finished": { "type": "boolean" },
+        "executor_success": { "type": ["boolean", "null"] },
+        "frame_range": {
+          "type": "object",
+          "required": ["start", "end"],
+          "properties": {
+            "start": { "type": "integer", "minimum": 0 },
+            "end": { "type": "integer", "minimum": 0 }
+          }
+        },
+        "error": { "type": ["string", "null"] }
+      }
+    },
+    "callback_receipt": {
+      "type": "object",
+      "required": ["path", "exists", "event_count", "events"],
+      "properties": {
+        "path": { "type": "string", "minLength": 1 },
+        "exists": { "type": "boolean" },
+        "event_count": { "type": "integer", "minimum": 0 },
+        "events": {
+          "type": "array",
+          "items": { "type": "object", "additionalProperties": true }
+        }
+      }
+    },
+    "outputs": {
+      "type": "object",
+      "required": ["output_root", "manifest_path", "files"],
+      "properties": {
+        "output_root": { "type": "string", "minLength": 1 },
+        "manifest_path": { "type": "string", "minLength": 1 },
+        "files": {
+          "type": "array",
+          "items": { "$ref": "#/$defs/output_file" }
+        }
+      }
+    },
+    "render_budget": {
+      "type": "object",
+      "required": [
+        "gate_id",
+        "status",
+        "measured",
+        "frame_count",
+        "output_file_count",
+        "output_hash_count",
+        "output_total_bytes"
+      ],
+      "properties": {
+        "gate_id": { "const": "S46_mrg_queue_execution_render_budget_manifest" },
+        "status": { "type": "string", "minLength": 1 },
+        "measured": { "type": "boolean" },
+        "frame_count": { "type": "integer", "minimum": 0 },
+        "output_file_count": { "type": "integer", "minimum": 0 },
+        "output_hash_count": { "type": "integer", "minimum": 0 },
+        "output_total_bytes": { "type": "integer", "minimum": 0 }
+      }
+    },
+    "attempts": {
+      "type": "array",
+      "minItems": 2,
+      "items": { "$ref": "#/$defs/attempt" }
+    },
+    "summary": {
+      "type": "object",
+      "required": [
+        "highest_evidence_level",
+        "source_gate_count",
+        "graph_config_asset_exists",
+        "execute_script_node_script_bound",
+        "graph_preset_bound_to_queue_job",
+        "job_created",
+        "render_requested",
+        "executor_finished",
+        "executor_success",
+        "movie_graph_callback_executed",
+        "callback_receipt_written",
+        "callback_record_count",
+        "frames_rendered",
+        "new_frames_rendered",
+        "output_hash_count",
+        "unique_output_hash_count",
+        "mrg_aov_output",
+        "runtime_data_channel_receipt",
+        "visible_niagara",
+        "final_toon_quality_verified",
+        "primary_blocker",
+        "boundary"
+      ],
+      "properties": {
+        "highest_evidence_level": {
+          "enum": [
+            "mrg_queue_render_requested_no_callback_receipt",
+            "mrg_queue_callback_receipt_no_output_hashes",
+            "mrg_queue_callback_receipt_output_hashes"
+          ]
+        },
+        "source_gate_count": { "const": 1 },
+        "graph_config_asset_exists": { "const": true },
+        "execute_script_node_script_bound": { "const": true },
+        "graph_preset_bound_to_queue_job": { "const": true },
+        "job_created": { "const": true },
+        "render_requested": { "const": true },
+        "executor_finished": { "type": "boolean" },
+        "executor_success": { "type": ["boolean", "null"] },
+        "movie_graph_callback_executed": { "type": "boolean" },
+        "callback_receipt_written": { "type": "boolean" },
+        "callback_record_count": { "type": "integer", "minimum": 0 },
+        "frames_rendered": { "type": "integer", "minimum": 0 },
+        "new_frames_rendered": { "type": "integer", "minimum": 0 },
+        "output_hash_count": { "type": "integer", "minimum": 0 },
+        "unique_output_hash_count": { "type": "integer", "minimum": 0 },
+        "mrg_aov_output": { "type": "boolean" },
+        "runtime_data_channel_receipt": { "const": false },
+        "visible_niagara": { "const": false },
+        "final_toon_quality_verified": { "const": false },
+        "primary_blocker": { "type": ["string", "null"] },
+        "boundary": { "type": "string", "minLength": 1 }
+      }
+    },
+    "remaining_gates": {
+      "type": "array",
+      "minItems": 1,
+      "items": { "type": "string", "minLength": 1 }
+    }
+  },
+  "$defs": {
+    "s45_source": {
+      "type": "object",
+      "required": [
+        "exists",
+        "path",
+        "evidence_level",
+        "graph_config_asset_created",
+        "graph_config_asset_exists",
+        "execute_script_node_created",
+        "python_callback_class_registered",
+        "execute_script_node_script_bound",
+        "graph_preset_bound_to_queue_job",
+        "queue_job_created",
+        "render_requested",
+        "movie_graph_callback_executed",
+        "callback_receipt_written",
+        "callback_record_count",
+        "frames_rendered",
+        "new_frames_rendered",
+        "mrg_aov_output",
+        "runtime_data_channel_receipt",
+        "visible_niagara",
+        "final_toon_quality_verified"
+      ],
+      "properties": {
+        "exists": { "const": true },
+        "path": { "type": "string", "minLength": 1 },
+        "evidence_level": { "const": "mrg_execute_script_node_graph_bound_no_render" },
+        "graph_config_asset_created": { "const": true },
+        "graph_config_asset_exists": { "const": true },
+        "execute_script_node_created": { "const": true },
+        "python_callback_class_registered": { "const": true },
+        "execute_script_node_script_bound": { "const": true },
+        "graph_preset_bound_to_queue_job": { "const": true },
+        "queue_job_created": { "const": true },
+        "render_requested": { "const": false },
+        "movie_graph_callback_executed": { "const": false },
+        "callback_receipt_written": { "const": false },
+        "callback_record_count": { "const": 0 },
+        "frames_rendered": { "const": 0 },
+        "new_frames_rendered": { "const": 0 },
+        "mrg_aov_output": { "const": false },
+        "runtime_data_channel_receipt": { "const": false },
+        "visible_niagara": { "const": false },
+        "final_toon_quality_verified": { "const": false }
+      }
+    },
+    "output_file": {
+      "type": "object",
+      "required": ["path", "size_bytes", "sha256", "frame_number"],
+      "properties": {
+        "path": { "type": "string", "minLength": 1 },
+        "size_bytes": { "type": "integer", "minimum": 1 },
+        "sha256": { "type": "string", "pattern": "^[a-f0-9]{64}$" },
+        "frame_number": { "type": "integer", "minimum": 0 }
+      }
+    },
+    "attempt": {
+      "type": "object",
+      "required": [
+        "operation_id",
+        "capability",
+        "status",
+        "evidence_level",
+        "api_surface_used",
+        "target_asset_path",
+        "details",
+        "blocker"
+      ],
+      "properties": {
+        "operation_id": { "type": "string", "minLength": 1 },
+        "capability": { "type": "string", "minLength": 1 },
+        "status": { "type": "string", "minLength": 1 },
+        "evidence_level": { "type": "string", "minLength": 1 },
+        "api_surface_used": {
+          "type": "array",
+          "items": { "type": "string", "minLength": 1 }
+        },
+        "target_asset_path": { "type": ["string", "null"] },
+        "details": { "type": "object" },
+        "blocker": { "type": ["string", "null"] }
+      }
+    }
+  }
+}

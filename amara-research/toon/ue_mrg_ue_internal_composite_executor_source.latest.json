@@ -1,0 +1,224 @@
+{
+  "generated_at": "2026-06-09T08:10:42+00:00",
+  "inside_unreal": false,
+  "mode": "mrg_ue_internal_composite_executor_source_probe",
+  "plan_trace_id": "toonfx-20260606-three-shot",
+  "styleboard_id": "toon_xuanhuan_v1",
+  "target_primitive_ids": [
+    "fx_manga_focus_burst_v1",
+    "fx_sword_slash_arc_v1"
+  ],
+  "source_reports": {
+    "s59_mrg_ue_internal_compositing_validation_blocker": {
+      "exists": true,
+      "path": "D:/workspace/ue5-niagara/amara-research/toon/ue_mrg_ue_internal_compositing_validation_blocker.latest.json",
+      "evidence_level": "mrg_ue_internal_compositing_validation_blocker",
+      "source_gate_count": 3,
+      "blocker_count": 3,
+      "ue_internal_composite_output_available": false,
+      "ue_internal_compositing_validation_passed": false,
+      "production_compositing_quality_validated": false,
+      "quality_reviewed": false,
+      "production_quality_approved": false,
+      "runtime_data_channel_receipt": false,
+      "visible_niagara": false,
+      "final_toon_quality_verified": false,
+      "frames_rendered": 0,
+      "new_frames_rendered": 0
+    }
+  },
+  "executor_source_contract": {
+    "contract_version": "toon-mrg-ue-internal-composite-executor-source-v1",
+    "source_gate_ids": [
+      "S59_mrg_ue_internal_compositing_validation_blocker"
+    ],
+    "executor_class": "AmaraToonS60UEInternalCompositeExecutor",
+    "executor_module": "AmaraToonS60UEInternalCompositeExecutor",
+    "init_module": "init_unreal",
+    "registered_executor_aliases": [
+      "s60",
+      "s60mrg",
+      "s60_mrg",
+      "s60composite",
+      "s60_composite",
+      "s60ueinternalcomposite",
+      "s60_ue_internal_composite",
+      "s60ueinternal",
+      "s60_ue_internal"
+    ],
+    "source_graph_asset_path": "/Game/Amara/Toon/Render/MRG_S48_SingleGraphMultilayerAOVProbe",
+    "target_composite_graph_asset_path": "/Game/Amara/Toon/Render/MRG_S60_UEInternalCompositeProbe",
+    "pipeline_class": "MovieGraphPipeline",
+    "pipeline_init_route": "direct_movie_graph_pipeline_initialize",
+    "candidate_command": "UnrealEditor-Cmd.exe UE58McpProbe/UE58McpProbe.uproject -game -MoviePipelineLocalExecutorClass=/Script/MovieRenderPipelineCore.MoviePipelinePythonHostExecutor -AmaraToonExecutor=s60"
+  },
+  "source_files": {
+    "ue_project": {
+      "path": "D:/workspace/ue5-niagara/amara-research/UE58McpProbe/UE58McpProbe.uproject",
+      "exists": true,
+      "engine_association": "5.8",
+      "sha256": "e283e19cc2fd3f004aa44b43a1b964e3e17b9b469a66f06925241320cea3bb52"
+    },
+    "executor_source": {
+      "path": "D:/workspace/ue5-niagara/amara-research/UE58McpProbe/Content/Python/AmaraToonS60UEInternalCompositeExecutor.py",
+      "exists": true,
+      "sha256": "44a8d4bcb4c523e11e055dde72827302e0a807ec716e8937d79504ffe9028dec",
+      "required_token_count": 12,
+      "token_checks": [
+        {
+          "token": "class AmaraToonS60UEInternalCompositeExecutor",
+          "present": true
+        },
+        {
+          "token": "COMPOSITE_GRAPH_ASSET_PATH",
+          "present": true
+        },
+        {
+          "token": "/Game/Amara/Toon/Render/MRG_S60_UEInternalCompositeProbe",
+          "present": true
+        },
+        {
+          "token": "MovieGraphPipeline",
+          "present": true
+        },
+        {
+          "token": "MovieGraphInitConfig",
+          "present": true
+        },
+        {
+          "token": "mrg_ue_internal_composite_execution_probe",
+          "present": true
+        },
+        {
+          "token": "mrg_ue_internal_composite_execution_blocked_missing_graph",
+          "present": true
+        },
+        {
+          "token": "ue_internal_composite_output_available",
+          "present": true
+        },
+        {
+          "token": "production_compositing_quality_validated",
+          "present": true
+        },
+        {
+          "token": "runtime_data_channel_receipt",
+          "present": true
+        },
+        {
+          "token": "visible_niagara",
+          "present": true
+        },
+        {
+          "token": "final_toon_quality_verified",
+          "present": true
+        }
+      ]
+    },
+    "init_source": {
+      "path": "D:/workspace/ue5-niagara/amara-research/UE58McpProbe/Content/Python/init_unreal.py",
+      "exists": true,
+      "sha256": "fa5749eb1d447424b5994ad86e0c3ccb43e2f6f495f10f4a5322cdca0c217fcd",
+      "required_token_count": 4,
+      "token_checks": [
+        {
+          "token": "import AmaraToonS60UEInternalCompositeExecutor",
+          "present": true
+        },
+        {
+          "token": "\"s60\"",
+          "present": true
+        },
+        {
+          "token": "\"s60_ue_internal_composite\"",
+          "present": true
+        },
+        {
+          "token": "AmaraToonS60UEInternalCompositeExecutor.AmaraToonS60UEInternalCompositeExecutor",
+          "present": true
+        }
+      ]
+    }
+  },
+  "environment": {
+    "unreal_editor_cmd_on_path": false,
+    "unreal_editor_cmd_path": null,
+    "unreal_editor_on_path": false,
+    "unreal_editor_path": null
+  },
+  "validation": {
+    "source_s59_current": true,
+    "executor_source_exists": true,
+    "init_registration_exists": true,
+    "required_executor_tokens_detected": true,
+    "required_init_tokens_detected": true,
+    "ue_project_exists": true,
+    "engine_association_is_5_8": true,
+    "source_route_ready": true,
+    "execution_attempted": false,
+    "render_requested": false,
+    "ue_internal_composite_output_available": false,
+    "ue_internal_compositing_validation_passed": false,
+    "multi_layer_production_aov_compositing": false,
+    "production_compositing_quality_validated": false,
+    "quality_reviewed": false,
+    "production_quality_approved": false,
+    "runtime_data_channel_receipt": false,
+    "visible_niagara": false,
+    "final_toon_quality_verified": false
+  },
+  "blocker_rows": [
+    {
+      "blocker_id": "unreal_editor_cmd_not_on_path",
+      "status": "blocked_unreal_editor_cmd_not_on_path",
+      "blocked": true,
+      "evidence": "UnrealEditor-Cmd was not discoverable via PATH in this shell."
+    },
+    {
+      "blocker_id": "s60_execution_not_attempted",
+      "status": "blocked_not_executed",
+      "blocked": true,
+      "evidence": "S60 source gate does not execute Unreal or request a render."
+    },
+    {
+      "blocker_id": "upstream_s59_blockers_present",
+      "status": "blocked_upstream_s59_blockers_present",
+      "blocked": true,
+      "evidence": "S59 still records missing UE-internal composite output and blank human review result blockers."
+    }
+  ],
+  "summary": {
+    "highest_evidence_level": "mrg_ue_internal_composite_executor_source_ready_unexecuted",
+    "source_gate_count": 1,
+    "executor_source_available": true,
+    "executor_registered": true,
+    "required_executor_token_count": 12,
+    "required_executor_tokens_detected": true,
+    "ue_project_available": true,
+    "engine_association": "5.8",
+    "unreal_editor_cmd_available": false,
+    "source_route_ready": true,
+    "execution_attempted": false,
+    "render_requested": false,
+    "ue_internal_composite_output_available": false,
+    "ue_internal_compositing_validation_passed": false,
+    "multi_layer_production_aov_compositing": false,
+    "production_compositing_quality_validated": false,
+    "quality_reviewed": false,
+    "production_quality_approved": false,
+    "runtime_data_channel_receipt": false,
+    "visible_niagara": false,
+    "final_toon_quality_verified": false,
+    "frames_rendered": 0,
+    "new_frames_rendered": 0,
+    "primary_blocker": "unreal_editor_cmd_not_on_path",
+    "boundary": "S60 proves only source readiness for a future UE-internal Movie Graph composite executor; it does not execute Unreal, request render, write UE-internal composite output, record a human review result, validate production compositing quality, prove runtime Data Channel receipt, prove visible Niagara, or verify final toon quality."
+  },
+  "remaining_gates": [
+    "Make UnrealEditor-Cmd available or provide its absolute path for a live S60 execution attempt.",
+    "Create or save the MRG_S60_UEInternalCompositeProbe Movie Graph asset if it is still missing.",
+    "Run the registered -AmaraToonExecutor=s60 command-line route and require output hashes.",
+    "Bind UE-internal composite output to completed human review results before production approval.",
+    "Repeat with runtime Data Channel receipt and visible Niagara."
+  ]
+}

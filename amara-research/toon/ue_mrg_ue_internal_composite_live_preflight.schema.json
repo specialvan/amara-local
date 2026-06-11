@@ -1,0 +1,314 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://amara.local/schemas/ue_mrg_ue_internal_composite_live_preflight.schema.json",
+  "title": "UE Toon MRG UE-Internal Composite Live Preflight Probe",
+  "type": "object",
+  "additionalProperties": true,
+  "required": [
+    "generated_at",
+    "inside_unreal",
+    "mode",
+    "plan_trace_id",
+    "styleboard_id",
+    "target_primitive_ids",
+    "source_reports",
+    "live_preflight_contract",
+    "editor_discovery",
+    "project_files",
+    "validation",
+    "blocker_rows",
+    "summary",
+    "remaining_gates"
+  ],
+  "properties": {
+    "generated_at": { "type": "string", "minLength": 1 },
+    "inside_unreal": { "const": false },
+    "mode": { "const": "mrg_ue_internal_composite_live_preflight_probe" },
+    "plan_trace_id": { "type": "string", "minLength": 1 },
+    "styleboard_id": { "type": "string", "minLength": 1 },
+    "target_primitive_ids": {
+      "type": "array",
+      "minItems": 2,
+      "maxItems": 2,
+      "items": {
+        "enum": ["fx_manga_focus_burst_v1", "fx_sword_slash_arc_v1"]
+      }
+    },
+    "source_reports": {
+      "type": "object",
+      "required": ["s60_mrg_ue_internal_composite_executor_source"],
+      "properties": {
+        "s60_mrg_ue_internal_composite_executor_source": { "type": "object" }
+      }
+    },
+    "live_preflight_contract": {
+      "type": "object",
+      "required": [
+        "contract_version",
+        "source_gate_ids",
+        "preflight_surface",
+        "execution_policy",
+        "executor_alias",
+        "executor_class",
+        "map",
+        "sequence",
+        "source_graph_asset_path",
+        "target_composite_graph_asset_path",
+        "required_target_graph_filename",
+        "candidate_command"
+      ],
+      "properties": {
+        "contract_version": { "const": "toon-mrg-ue-internal-composite-live-preflight-v1" },
+        "source_gate_ids": {
+          "type": "array",
+          "minItems": 1,
+          "maxItems": 1,
+          "items": { "const": "S60_mrg_ue_internal_composite_executor_source" }
+        },
+        "preflight_surface": { "const": "outside_unreal_filesystem_editor_binary_and_content_asset_presence" },
+        "execution_policy": { "const": "no_unreal_process_started" },
+        "executor_alias": { "const": "s60" },
+        "executor_class": { "const": "AmaraToonS60UEInternalCompositeExecutor" },
+        "map": { "const": "/Game/Amara/Toon/Preview/LV_FlipbookAtlasBeautyLayerMRQProbe" },
+        "sequence": { "const": "/Game/Amara/Toon/Sequencer/LS_S34_BeautyLayerMRQProbe.LS_S34_BeautyLayerMRQProbe" },
+        "source_graph_asset_path": { "const": "/Game/Amara/Toon/Render/MRG_S48_SingleGraphMultilayerAOVProbe" },
+        "target_composite_graph_asset_path": { "const": "/Game/Amara/Toon/Render/MRG_S60_UEInternalCompositeProbe" },
+        "required_target_graph_filename": { "const": "MRG_S60_UEInternalCompositeProbe.uasset" },
+        "candidate_command": { "type": "string", "minLength": 1 }
+      }
+    },
+    "editor_discovery": {
+      "type": "object",
+      "required": [
+        "unreal_editor_cmd_on_path",
+        "unreal_editor_cmd_path",
+        "unreal_editor_on_path",
+        "unreal_editor_path",
+        "absolute_editor_cmd_candidate",
+        "selected_unreal_editor_cmd",
+        "absolute_editor_cmd_available"
+      ],
+      "properties": {
+        "unreal_editor_cmd_on_path": { "type": "boolean" },
+        "unreal_editor_cmd_path": { "type": ["string", "null"] },
+        "unreal_editor_on_path": { "type": "boolean" },
+        "unreal_editor_path": { "type": ["string", "null"] },
+        "absolute_editor_cmd_candidate": { "$ref": "#/$defs/file_entry" },
+        "selected_unreal_editor_cmd": { "$ref": "#/$defs/file_entry" },
+        "absolute_editor_cmd_available": { "const": true }
+      }
+    },
+    "project_files": {
+      "type": "object",
+      "required": ["ue_project", "render_directory", "render_asset_inventory", "graph_assets"],
+      "properties": {
+        "ue_project": { "$ref": "#/$defs/project_file_entry" },
+        "render_directory": {
+          "type": "object",
+          "required": ["path", "exists"],
+          "properties": {
+            "path": { "type": "string", "minLength": 1 },
+            "exists": { "const": true }
+          }
+        },
+        "render_asset_inventory": {
+          "type": "array",
+          "minItems": 1,
+          "items": {
+            "type": "object",
+            "required": ["name", "path", "size_bytes", "sha256"],
+            "properties": {
+              "name": { "type": "string", "minLength": 1 },
+              "path": { "type": "string", "minLength": 1 },
+              "size_bytes": { "type": "integer", "minimum": 1 },
+              "sha256": { "type": "string", "pattern": "^[a-f0-9]{64}$" }
+            }
+          }
+        },
+        "graph_assets": {
+          "type": "object",
+          "required": ["source_graph", "target_composite_graph"],
+          "properties": {
+            "source_graph": { "$ref": "#/$defs/graph_asset_entry" },
+            "target_composite_graph": { "$ref": "#/$defs/graph_asset_entry" }
+          }
+        }
+      }
+    },
+    "validation": {
+      "type": "object",
+      "required": [
+        "source_s60_current",
+        "absolute_unreal_editor_cmd_available",
+        "unreal_editor_cmd_on_path",
+        "ue_project_exists",
+        "engine_association_is_5_8",
+        "render_directory_exists",
+        "source_graph_asset_file_exists",
+        "target_composite_graph_asset_file_exists",
+        "live_execution_preflight_passed",
+        "execution_attempted",
+        "render_requested",
+        "ue_internal_composite_output_available",
+        "ue_internal_compositing_validation_passed",
+        "multi_layer_production_aov_compositing",
+        "production_compositing_quality_validated",
+        "quality_reviewed",
+        "production_quality_approved",
+        "runtime_data_channel_receipt",
+        "visible_niagara",
+        "final_toon_quality_verified"
+      ],
+      "properties": {
+        "source_s60_current": { "const": true },
+        "absolute_unreal_editor_cmd_available": { "const": true },
+        "unreal_editor_cmd_on_path": { "type": "boolean" },
+        "ue_project_exists": { "const": true },
+        "engine_association_is_5_8": { "const": true },
+        "render_directory_exists": { "const": true },
+        "source_graph_asset_file_exists": { "const": true },
+        "target_composite_graph_asset_file_exists": { "type": "boolean" },
+        "live_execution_preflight_passed": { "type": "boolean" },
+        "execution_attempted": { "const": false },
+        "render_requested": { "const": false },
+        "ue_internal_composite_output_available": { "const": false },
+        "ue_internal_compositing_validation_passed": { "const": false },
+        "multi_layer_production_aov_compositing": { "const": false },
+        "production_compositing_quality_validated": { "const": false },
+        "quality_reviewed": { "const": false },
+        "production_quality_approved": { "const": false },
+        "runtime_data_channel_receipt": { "const": false },
+        "visible_niagara": { "const": false },
+        "final_toon_quality_verified": { "const": false }
+      }
+    },
+    "blocker_rows": {
+      "type": "array",
+      "minItems": 3,
+      "items": { "$ref": "#/$defs/blocker_row" }
+    },
+    "summary": {
+      "type": "object",
+      "required": [
+        "highest_evidence_level",
+        "source_gate_count",
+        "absolute_unreal_editor_cmd_available",
+        "unreal_editor_cmd_on_path",
+        "ue_project_available",
+        "engine_association",
+        "render_directory_available",
+        "existing_render_graph_asset_count",
+        "source_graph_asset_file_exists",
+        "target_composite_graph_asset_file_exists",
+        "live_execution_preflight_passed",
+        "execution_attempted",
+        "render_requested",
+        "ue_internal_composite_output_available",
+        "ue_internal_compositing_validation_passed",
+        "multi_layer_production_aov_compositing",
+        "production_compositing_quality_validated",
+        "quality_reviewed",
+        "production_quality_approved",
+        "runtime_data_channel_receipt",
+        "visible_niagara",
+        "final_toon_quality_verified",
+        "frames_rendered",
+        "new_frames_rendered",
+        "primary_blocker",
+        "boundary"
+      ],
+      "properties": {
+        "highest_evidence_level": {
+          "enum": [
+            "mrg_ue_internal_composite_live_preflight_blocked_missing_graph",
+            "mrg_ue_internal_composite_live_preflight_ready_unexecuted"
+          ]
+        },
+        "source_gate_count": { "const": 1 },
+        "absolute_unreal_editor_cmd_available": { "const": true },
+        "unreal_editor_cmd_on_path": { "type": "boolean" },
+        "ue_project_available": { "const": true },
+        "engine_association": { "const": "5.8" },
+        "render_directory_available": { "const": true },
+        "existing_render_graph_asset_count": { "type": "integer", "minimum": 1 },
+        "source_graph_asset_file_exists": { "const": true },
+        "target_composite_graph_asset_file_exists": { "type": "boolean" },
+        "live_execution_preflight_passed": { "type": "boolean" },
+        "execution_attempted": { "const": false },
+        "render_requested": { "const": false },
+        "ue_internal_composite_output_available": { "const": false },
+        "ue_internal_compositing_validation_passed": { "const": false },
+        "multi_layer_production_aov_compositing": { "const": false },
+        "production_compositing_quality_validated": { "const": false },
+        "quality_reviewed": { "const": false },
+        "production_quality_approved": { "const": false },
+        "runtime_data_channel_receipt": { "const": false },
+        "visible_niagara": { "const": false },
+        "final_toon_quality_verified": { "const": false },
+        "frames_rendered": { "const": 0 },
+        "new_frames_rendered": { "const": 0 },
+        "primary_blocker": {
+          "enum": [
+            "missing_s60_ue_internal_composite_graph_asset",
+            "s61_execution_not_attempted"
+          ]
+        },
+        "boundary": { "type": "string", "minLength": 1 }
+      }
+    },
+    "remaining_gates": {
+      "type": "array",
+      "minItems": 1,
+      "items": { "type": "string", "minLength": 1 }
+    }
+  },
+  "$defs": {
+    "file_entry": {
+      "type": "object",
+      "required": ["path", "exists", "is_file", "size_bytes", "last_modified_utc", "sha256"],
+      "properties": {
+        "path": { "type": "string", "minLength": 1 },
+        "exists": { "const": true },
+        "is_file": { "const": true },
+        "size_bytes": { "type": "integer", "minimum": 1 },
+        "last_modified_utc": { "type": "string", "minLength": 1 },
+        "sha256": { "type": "string", "pattern": "^[a-f0-9]{64}$" }
+      }
+    },
+    "project_file_entry": {
+      "type": "object",
+      "required": ["path", "exists", "engine_association", "sha256"],
+      "properties": {
+        "path": { "type": "string", "minLength": 1 },
+        "exists": { "const": true },
+        "engine_association": { "const": "5.8" },
+        "sha256": { "type": "string", "pattern": "^[a-f0-9]{64}$" }
+      }
+    },
+    "graph_asset_entry": {
+      "type": "object",
+      "required": ["path", "exists", "is_file", "size_bytes", "last_modified_utc", "sha256", "asset_path", "role", "filesystem_surface"],
+      "properties": {
+        "path": { "type": "string", "minLength": 1 },
+        "exists": { "type": "boolean" },
+        "is_file": { "type": "boolean" },
+        "size_bytes": { "type": "integer", "minimum": 0 },
+        "last_modified_utc": { "type": ["string", "null"] },
+        "sha256": { "type": ["string", "null"], "pattern": "^[a-f0-9]{64}$" },
+        "asset_path": { "type": "string", "minLength": 1 },
+        "role": { "type": "string", "minLength": 1 },
+        "filesystem_surface": { "const": "content_uasset_file" }
+      }
+    },
+    "blocker_row": {
+      "type": "object",
+      "required": ["blocker_id", "status", "blocked", "evidence"],
+      "properties": {
+        "blocker_id": { "type": "string", "minLength": 1 },
+        "status": { "type": "string", "minLength": 1 },
+        "blocked": { "type": "boolean" },
+        "evidence": { "type": "string", "minLength": 1 }
+      }
+    }
+  }
+}

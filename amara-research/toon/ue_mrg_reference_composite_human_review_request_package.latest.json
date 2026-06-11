@@ -1,0 +1,178 @@
+{
+  "generated_at": "2026-06-08T17:37:44+00:00",
+  "inside_unreal": false,
+  "mode": "mrg_reference_composite_human_review_request_package_probe",
+  "plan_trace_id": "toonfx-20260606-three-shot",
+  "styleboard_id": "toon_xuanhuan_v1",
+  "target_primitive_ids": [
+    "fx_manga_focus_burst_v1",
+    "fx_sword_slash_arc_v1"
+  ],
+  "source_reports": {
+    "s52_mrg_reference_composite_review_packet": {
+      "exists": true,
+      "path": "D:/workspace/ue5-niagara/amara-research/toon/ue_mrg_reference_composite_review_packet.latest.json",
+      "evidence_level": "mrg_reference_composite_review_packet_png_hashes",
+      "review_packet_count": 1,
+      "review_packet_written": true,
+      "review_packet_hash_count": 1,
+      "review_panel_count": 6,
+      "frames_review_ready": 2,
+      "quality_reviewed": false,
+      "production_quality_approved": false,
+      "multi_layer_production_aov_compositing": false,
+      "runtime_data_channel_receipt": false,
+      "visible_niagara": false,
+      "final_toon_quality_verified": false
+    },
+    "s53_mrg_reference_composite_quality_criteria": {
+      "exists": true,
+      "path": "D:/workspace/ue5-niagara/amara-research/toon/ue_mrg_reference_composite_quality_criteria.latest.json",
+      "evidence_level": "mrg_reference_composite_quality_criteria_manifest",
+      "review_packet_count": 1,
+      "frames_review_ready": 2,
+      "review_criterion_count": 5,
+      "blocking_criterion_count": 5,
+      "criteria_declared": true,
+      "automated_quality_decision": false,
+      "quality_reviewed": false,
+      "production_quality_approved": false,
+      "multi_layer_production_aov_compositing": false,
+      "runtime_data_channel_receipt": false,
+      "visible_niagara": false,
+      "final_toon_quality_verified": false
+    },
+    "s54_mrg_reference_composite_human_review_manifest": {
+      "exists": true,
+      "path": "D:/workspace/ue5-niagara/amara-research/toon/ue_mrg_reference_composite_human_review_manifest.latest.json",
+      "evidence_level": "mrg_reference_composite_human_review_pending_manifest",
+      "review_packet_count": 1,
+      "frames_review_ready": 2,
+      "review_criterion_count": 5,
+      "blocking_criterion_count": 5,
+      "criterion_review_slot_count": 5,
+      "pending_criterion_count": 5,
+      "review_result_recorded": false,
+      "human_review_performed": false,
+      "review_decision": "pending",
+      "automated_quality_decision": false,
+      "quality_reviewed": false,
+      "production_quality_approved": false,
+      "multi_layer_production_aov_compositing": false,
+      "runtime_data_channel_receipt": false,
+      "visible_niagara": false,
+      "final_toon_quality_verified": false
+    }
+  },
+  "human_review_request_contract": {
+    "contract_version": "toon-mrg-reference-composite-human-review-request-v1",
+    "source_gate_id": "S54_mrg_reference_composite_human_review_manifest",
+    "request_status": "ready_for_human_art_direction_review",
+    "review_actor_type": "human_art_direction_reviewer",
+    "review_result_recorded": false,
+    "human_review_performed": false,
+    "review_decision": "pending",
+    "automated_quality_decision": false,
+    "quality_reviewed": false,
+    "production_quality_approved": false
+  },
+  "request_package_outputs": [
+    {
+      "path": "D:/workspace/ue5-niagara/amara-research/outputs/toon/mrq/s55/s55_reference_composite_human_review_request.md",
+      "size_bytes": 1545,
+      "sha256": "c33ffd79f30fb77657b4b3bc1f1b72402d704ed216b2baf858650569bbf3c695",
+      "package_role": "human_review_request_markdown",
+      "source_review_packet_path": "D:/workspace/ue5-niagara/amara-research/outputs/toon/mrq/s52/s52_reference_composite_review_sheet.png",
+      "source_review_packet_sha256": "877c7548d89ead2532ba651047424bb7b495bf719e7e5b4a4ee222079901b657",
+      "criterion_ids": [
+        "layer_alignment",
+        "toon_style_adherence",
+        "readability",
+        "artifact_control",
+        "shot_continuity"
+      ],
+      "review_status": "ready_for_human_art_direction_review"
+    }
+  ],
+  "requested_criterion_slots": [
+    {
+      "criterion_id": "layer_alignment",
+      "blocking": true,
+      "review_status": "pending_human_review",
+      "human_result": null,
+      "reviewer_notes": null
+    },
+    {
+      "criterion_id": "toon_style_adherence",
+      "blocking": true,
+      "review_status": "pending_human_review",
+      "human_result": null,
+      "reviewer_notes": null
+    },
+    {
+      "criterion_id": "readability",
+      "blocking": true,
+      "review_status": "pending_human_review",
+      "human_result": null,
+      "reviewer_notes": null
+    },
+    {
+      "criterion_id": "artifact_control",
+      "blocking": true,
+      "review_status": "pending_human_review",
+      "human_result": null,
+      "reviewer_notes": null
+    },
+    {
+      "criterion_id": "shot_continuity",
+      "blocking": true,
+      "review_status": "pending_human_review",
+      "human_result": null,
+      "reviewer_notes": null
+    }
+  ],
+  "validation": {
+    "source_s52_current": true,
+    "source_s53_current": true,
+    "source_s54_current": true,
+    "request_package_written": true,
+    "request_package_hash_verified": true,
+    "criterion_slots_exported": true,
+    "review_result_recorded": false,
+    "human_review_performed": false,
+    "automated_quality_decision": false,
+    "quality_reviewed": false,
+    "production_quality_approved": false,
+    "runtime_data_channel_receipt": false,
+    "visible_niagara": false,
+    "final_toon_quality_verified": false
+  },
+  "summary": {
+    "highest_evidence_level": "mrg_reference_composite_human_review_request_package",
+    "source_gate_count": 3,
+    "review_packet_count": 1,
+    "frames_review_ready": 2,
+    "review_criterion_count": 5,
+    "blocking_criterion_count": 5,
+    "requested_criterion_slot_count": 5,
+    "review_request_package_count": 1,
+    "review_request_package_written": true,
+    "review_result_recorded": false,
+    "human_review_performed": false,
+    "review_decision": "pending",
+    "automated_quality_decision": false,
+    "quality_reviewed": false,
+    "production_quality_approved": false,
+    "multi_layer_production_aov_compositing": false,
+    "runtime_data_channel_receipt": false,
+    "visible_niagara": false,
+    "final_toon_quality_verified": false,
+    "primary_blocker": "awaiting_human_art_direction_review_result",
+    "boundary": "Human review request package over S52 packet, S53 criteria, and S54 pending slots only; it does not prove human art-direction approval, production compositing quality, runtime Data Channel receipt, visible Niagara, or final toon quality."
+  },
+  "remaining_gates": [
+    "Record a real human art-direction review result for every requested criterion.",
+    "Repeat with UE-internal production compositing validation.",
+    "Repeat with runtime Data Channel receipt and visible project-owned Niagara."
+  ]
+}

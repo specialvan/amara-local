@@ -1,0 +1,295 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://amara.local/schemas/ue_ndc_runtime_write_receipt_probe.schema.json",
+  "title": "UE Toon NDC Runtime Write/Read Receipt Probe",
+  "type": "object",
+  "additionalProperties": true,
+  "required": [
+    "generated_at",
+    "inside_unreal",
+    "engine_version",
+    "project",
+    "mode",
+    "plan_trace_id",
+    "styleboard_id",
+    "source_reports",
+    "target",
+    "api_surface",
+    "runtime_probe",
+    "payload_write_records",
+    "summary",
+    "remaining_gates"
+  ],
+  "properties": {
+    "generated_at": { "type": "string", "minLength": 1 },
+    "inside_unreal": { "const": true },
+    "engine_version": { "type": "string", "minLength": 1 },
+    "project": {
+      "type": "object",
+      "required": ["project_dir", "project_content_dir", "project_saved_dir"],
+      "properties": {
+        "project_dir": { "type": "string", "minLength": 1 },
+        "project_content_dir": { "type": "string", "minLength": 1 },
+        "project_saved_dir": { "type": "string", "minLength": 1 }
+      }
+    },
+    "mode": { "const": "ndc_runtime_write_receipt_probe" },
+    "plan_trace_id": { "type": "string", "minLength": 1 },
+    "styleboard_id": { "type": "string", "minLength": 1 },
+    "source_reports": {
+      "type": "object",
+      "required": ["s18_ndc_toon_impact_bridge", "s36_ndc_impact_frame_reuse_manifest"],
+      "properties": {
+        "s18_ndc_toon_impact_bridge": { "$ref": "#/$defs/s18_source" },
+        "s36_ndc_impact_frame_reuse_manifest": { "$ref": "#/$defs/s36_source" }
+      }
+    },
+    "target": {
+      "type": "object",
+      "required": [
+        "primitive_id",
+        "operation_id",
+        "shot_id",
+        "target_sequence",
+        "channel_name",
+        "channel_asset_path",
+        "payload_count",
+        "expected_event_count"
+      ],
+      "properties": {
+        "primitive_id": { "const": "ndc_toon_impact_v1" },
+        "operation_id": { "const": "op_ndc_impact" },
+        "shot_id": { "const": "shot_020" },
+        "target_sequence": { "type": "string", "minLength": 1 },
+        "channel_name": { "const": "NDC_ToonImpact" },
+        "channel_asset_path": { "const": "/Game/Amara/Toon/FX/Niagara/NDC_ToonImpact" },
+        "payload_count": { "type": "integer", "minimum": 1 },
+        "expected_event_count": { "type": "integer", "minimum": 1 }
+      }
+    },
+    "api_surface": {
+      "type": "object",
+      "required": ["classes", "structs", "libraries", "methods", "callable_method_count"],
+      "properties": {
+        "classes": { "type": "object" },
+        "structs": { "type": "object" },
+        "libraries": { "type": "object" },
+        "methods": { "type": "object" },
+        "callable_method_count": { "type": "integer", "minimum": 0 }
+      }
+    },
+    "runtime_probe": {
+      "type": "object",
+      "required": [
+        "contract_version",
+        "implementation_surface",
+        "channel_name",
+        "channel_asset_path",
+        "channel_asset_exists",
+        "payloads_selected",
+        "search_parameters_created",
+        "runtime_payload_write_attempted",
+        "runtime_writer_created",
+        "runtime_payload_write_succeeded",
+        "runtime_read_attempted",
+        "runtime_data_channel_read_count",
+        "runtime_data_channel_receipt",
+        "impact_frame_rendered",
+        "call_attempts",
+        "blockers"
+      ],
+      "properties": {
+        "contract_version": { "const": "toon-ndc-runtime-write-receipt-probe-v1" },
+        "implementation_surface": { "const": "unreal_python_runtime_ndc_library_call_surface" },
+        "channel_name": { "const": "NDC_ToonImpact" },
+        "channel_asset_path": { "const": "/Game/Amara/Toon/FX/Niagara/NDC_ToonImpact" },
+        "channel_asset_exists": { "const": true },
+        "channel_asset_class": { "type": ["string", "null"] },
+        "payloads_selected": { "type": "integer", "minimum": 1 },
+        "search_parameters_created": { "type": "boolean" },
+        "runtime_payload_write_attempted": { "type": "boolean" },
+        "runtime_writer_created": { "type": "boolean" },
+        "runtime_payload_write_succeeded": { "type": "boolean" },
+        "runtime_read_attempted": { "type": "boolean" },
+        "runtime_data_channel_read_count": { "type": ["integer", "null"], "minimum": 0 },
+        "runtime_data_channel_receipt": { "type": "boolean" },
+        "impact_frame_rendered": { "const": false },
+        "call_attempts": {
+          "type": "array",
+          "minItems": 1,
+          "items": { "$ref": "#/$defs/call_attempt" }
+        },
+        "blockers": {
+          "type": "array",
+          "items": { "type": "string", "minLength": 1 }
+        }
+      }
+    },
+    "payload_write_records": {
+      "type": "array",
+      "items": { "$ref": "#/$defs/payload_write_record" }
+    },
+    "summary": {
+      "type": "object",
+      "required": [
+        "highest_evidence_level",
+        "source_gate_count",
+        "payload_count",
+        "expected_event_count",
+        "channel_asset_exists",
+        "runtime_payload_write_attempted",
+        "runtime_writer_created",
+        "runtime_payload_write_succeeded",
+        "runtime_read_attempted",
+        "runtime_data_channel_read_count",
+        "runtime_data_channel_receipt",
+        "frames_rendered",
+        "new_frames_rendered",
+        "impact_frame_rendered",
+        "render_layer_aov_output",
+        "mrg_aov_output",
+        "visible_niagara",
+        "final_toon_quality_verified",
+        "primary_blocker",
+        "boundary"
+      ],
+      "properties": {
+        "highest_evidence_level": {
+          "enum": [
+            "ndc_runtime_write_read_surface_blocked",
+            "ndc_runtime_writer_created_no_receipt",
+            "ndc_runtime_payload_write_without_receipt",
+            "ndc_runtime_data_channel_receipt"
+          ]
+        },
+        "source_gate_count": { "const": 2 },
+        "payload_count": { "type": "integer", "minimum": 1 },
+        "expected_event_count": { "type": "integer", "minimum": 1 },
+        "channel_asset_exists": { "const": true },
+        "runtime_payload_write_attempted": { "type": "boolean" },
+        "runtime_writer_created": { "type": "boolean" },
+        "runtime_payload_write_succeeded": { "type": "boolean" },
+        "runtime_read_attempted": { "type": "boolean" },
+        "runtime_data_channel_read_count": { "type": ["integer", "null"], "minimum": 0 },
+        "runtime_data_channel_receipt": { "type": "boolean" },
+        "frames_rendered": { "const": 0 },
+        "new_frames_rendered": { "const": 0 },
+        "impact_frame_rendered": { "const": false },
+        "render_layer_aov_output": { "const": true },
+        "mrg_aov_output": { "const": false },
+        "visible_niagara": { "const": false },
+        "final_toon_quality_verified": { "const": false },
+        "primary_blocker": { "type": ["string", "null"] },
+        "boundary": { "type": "string", "minLength": 1 }
+      }
+    },
+    "remaining_gates": {
+      "type": "array",
+      "minItems": 1,
+      "items": { "type": "string", "minLength": 1 }
+    }
+  },
+  "$defs": {
+    "s18_source": {
+      "type": "object",
+      "required": [
+        "exists",
+        "path",
+        "evidence_level",
+        "primitive_id",
+        "operation_id",
+        "shot_id",
+        "target_sequence",
+        "payload_count",
+        "expected_event_count",
+        "frame_range",
+        "channel_name",
+        "payloads",
+        "listener_asset_exists",
+        "binding_manifest_written",
+        "frames_rendered",
+        "runtime_data_channel_receipt",
+        "visible_niagara",
+        "final_toon_quality_verified"
+      ],
+      "properties": {
+        "exists": { "const": true },
+        "path": { "type": "string", "minLength": 1 },
+        "evidence_level": { "const": "ndc_listener_asset_written" },
+        "primitive_id": { "const": "ndc_toon_impact_v1" },
+        "operation_id": { "const": "op_ndc_impact" },
+        "shot_id": { "const": "shot_020" },
+        "target_sequence": { "type": "string", "minLength": 1 },
+        "payload_count": { "type": "integer", "minimum": 1 },
+        "expected_event_count": { "type": "integer", "minimum": 1 },
+        "frame_range": { "type": "object" },
+        "channel_name": { "const": "NDC_ToonImpact" },
+        "payloads": { "type": "array", "minItems": 1 },
+        "listener_asset_exists": { "const": true },
+        "binding_manifest_written": { "const": true },
+        "frames_rendered": { "const": 0 },
+        "runtime_data_channel_receipt": { "const": false },
+        "visible_niagara": { "const": false },
+        "final_toon_quality_verified": { "const": false }
+      }
+    },
+    "s36_source": {
+      "type": "object",
+      "required": [
+        "exists",
+        "path",
+        "evidence_level",
+        "payload_count",
+        "assigned_payload_count",
+        "frames_rendered",
+        "new_frames_rendered",
+        "impact_frame_reuse_manifest",
+        "runtime_payload_write",
+        "runtime_data_channel_receipt",
+        "impact_frame_rendered",
+        "render_layer_aov_output",
+        "mrg_aov_output",
+        "visible_niagara",
+        "final_toon_quality_verified"
+      ],
+      "properties": {
+        "exists": { "const": true },
+        "path": { "type": "string", "minLength": 1 },
+        "evidence_level": { "const": "ndc_impact_frame_reuse_manifest_over_mrq_layers" },
+        "payload_count": { "type": "integer", "minimum": 1 },
+        "assigned_payload_count": { "type": "integer", "minimum": 1 },
+        "frames_rendered": { "type": "integer", "minimum": 1 },
+        "new_frames_rendered": { "const": 0 },
+        "impact_frame_reuse_manifest": { "const": true },
+        "runtime_payload_write": { "const": false },
+        "runtime_data_channel_receipt": { "const": false },
+        "impact_frame_rendered": { "const": false },
+        "render_layer_aov_output": { "const": true },
+        "mrg_aov_output": { "const": false },
+        "visible_niagara": { "const": false },
+        "final_toon_quality_verified": { "const": false }
+      }
+    },
+    "call_attempt": {
+      "type": "object",
+      "required": ["call", "status"],
+      "properties": {
+        "call": { "type": "string", "minLength": 1 },
+        "status": { "enum": ["succeeded", "failed", "blocked", "skipped"] },
+        "result": {},
+        "error": { "type": ["string", "null"] }
+      }
+    },
+    "payload_write_record": {
+      "type": "object",
+      "required": ["payload_id", "event_index", "status"],
+      "properties": {
+        "payload_id": { "type": "string", "minLength": 1 },
+        "event_index": { "type": "integer", "minimum": 0 },
+        "status": { "enum": ["succeeded", "failed", "skipped"] },
+        "write_calls": { "type": "array" },
+        "error": { "type": ["string", "null"] }
+      }
+    }
+  }
+}

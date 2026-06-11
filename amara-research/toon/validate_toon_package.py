@@ -1,4 +1,4 @@
-﻿"""Validate the toon research package.
+"""Validate the toon research package.
 
 This script keeps the research package consumable by later PRD and
 implementation work. It deliberately verifies the static contracts only; it
@@ -117,6 +117,92 @@ REQUIRED_FILES = [
     "ue_flipbook_atlas_sequencer_parameter_mrq.latest.json",
     "ue_flipbook_atlas_render_budget.schema.json",
     "ue_flipbook_atlas_render_budget.latest.json",
+    "ue_flipbook_atlas_layer_aov_mrq.schema.json",
+    "ue_flipbook_atlas_layer_aov_mrq.latest.json",
+    "ue_flipbook_atlas_mrg_callback_manifest.schema.json",
+    "ue_flipbook_atlas_mrg_callback_manifest.latest.json",
+    "ue_mrg_callback_execution_probe.schema.json",
+    "ue_mrg_callback_execution_probe.latest.json",
+    "ue_mrg_queue_execution_probe.schema.json",
+    "ue_mrg_queue_execution_probe.latest.json",
+    "ue_mrg_beauty_debug_output_probe.schema.json",
+    "ue_mrg_beauty_debug_output_probe.latest.json",
+    "ue_mrg_single_graph_multilayer_aov_probe.schema.json",
+    "ue_mrg_single_graph_multilayer_aov_probe.latest.json",
+    "ue_mrg_single_graph_multilayer_execution_probe.schema.json",
+    "ue_mrg_single_graph_multilayer_execution_probe.latest.json",
+    "ue_mrg_production_compositing_semantics.schema.json",
+    "ue_mrg_production_compositing_semantics.latest.json",
+    "ue_mrg_reference_composite_output.schema.json",
+    "ue_mrg_reference_composite_output.latest.json",
+    "ue_mrg_reference_composite_review_packet.schema.json",
+    "ue_mrg_reference_composite_review_packet.latest.json",
+    "ue_mrg_reference_composite_quality_criteria.schema.json",
+    "ue_mrg_reference_composite_quality_criteria.latest.json",
+    "ue_mrg_reference_composite_human_review_manifest.schema.json",
+    "ue_mrg_reference_composite_human_review_manifest.latest.json",
+    "ue_mrg_reference_composite_human_review_request_package.schema.json",
+    "ue_mrg_reference_composite_human_review_request_package.latest.json",
+    "ue_mrg_reference_composite_human_review_result_intake_package.schema.json",
+    "ue_mrg_reference_composite_human_review_result_intake_package.latest.json",
+    "ue_mrg_reference_composite_human_review_result_validation_blocker.schema.json",
+    "ue_mrg_reference_composite_human_review_result_validation_blocker.latest.json",
+    "ue_mrg_ue_internal_compositing_validation_blocker.schema.json",
+    "ue_mrg_ue_internal_compositing_validation_blocker.latest.json",
+    "ue_mrg_ue_internal_composite_executor_source.schema.json",
+    "ue_mrg_ue_internal_composite_executor_source.latest.json",
+    "ue_mrg_ue_internal_composite_live_preflight.schema.json",
+    "ue_mrg_ue_internal_composite_live_preflight.latest.json",
+    "ue_mrg_ue_internal_composite_graph.schema.json",
+    "ue_mrg_ue_internal_composite_graph.latest.json",
+    "ue_mrg_ue_internal_composite_execution.schema.json",
+    "ue_mrg_ue_internal_composite_execution.latest.json",
+    "ue_mrg_ue_internal_composite_production_validation_blocker.schema.json",
+    "ue_mrg_ue_internal_composite_production_validation_blocker.latest.json",
+    "ue_mrg_ue_internal_composite_production_validation_request_package.schema.json",
+    "ue_mrg_ue_internal_composite_production_validation_request_package.latest.json",
+    "ue_mrg_ue_internal_composite_production_validation_result_intake_package.schema.json",
+    "ue_mrg_ue_internal_composite_production_validation_result_intake_package.latest.json",
+    "ue_mrg_ue_internal_composite_production_validation_result_validation_blocker.schema.json",
+    "ue_mrg_ue_internal_composite_production_validation_result_validation_blocker.latest.json",
+    "ue_mrg_ue_internal_composite_quality_release_blocker.schema.json",
+    "ue_mrg_ue_internal_composite_quality_release_blocker.latest.json",
+    "ue_mrg_ue_internal_composite_dual_result_completion_handoff.schema.json",
+    "ue_mrg_ue_internal_composite_dual_result_completion_handoff.latest.json",
+    "ue_mrg_ue_internal_composite_completed_result_artifact_contract.schema.json",
+    "ue_mrg_ue_internal_composite_completed_result_artifact_contract.latest.json",
+    "ue_mrg_ue_internal_composite_completed_result_artifact_validation_blocker.schema.json",
+    "ue_mrg_ue_internal_composite_completed_result_artifact_validation_blocker.latest.json",
+    "ue_mrg_ue_internal_composite_completed_result_artifact_submission_preflight.schema.json",
+    "ue_mrg_ue_internal_composite_completed_result_artifact_submission_preflight.latest.json",
+    "ue_mrg_ue_internal_composite_completed_result_artifact_content_contract.schema.json",
+    "ue_mrg_ue_internal_composite_completed_result_artifact_content_contract.latest.json",
+    "ue_mrg_ue_internal_composite_completed_result_artifact_content_validation_blocker.schema.json",
+    "ue_mrg_ue_internal_composite_completed_result_artifact_content_validation_blocker.latest.json",
+    "ue_mrg_ue_internal_composite_completed_result_artifact_content_validation_retry_precondition.schema.json",
+    "ue_mrg_ue_internal_composite_completed_result_artifact_content_validation_retry_precondition.latest.json",
+    "ue_ndc_impact_frame_reuse_manifest.schema.json",
+    "ue_ndc_impact_frame_reuse_manifest.latest.json",
+    "ue_ndc_runtime_write_receipt_probe.schema.json",
+    "ue_ndc_runtime_write_receipt_probe.latest.json",
+    "ue_ndc_runtime_context_diagnostics.schema.json",
+    "ue_ndc_runtime_context_diagnostics.latest.json",
+    "ue_ndc_runtime_layout_reference_probe.schema.json",
+    "ue_ndc_runtime_layout_reference_probe.latest.json",
+    "ue_ndc_runtime_asset_internals_probe.schema.json",
+    "ue_ndc_runtime_asset_internals_probe.latest.json",
+    "ue_ndc_runtime_handler_context_probe.schema.json",
+    "ue_ndc_runtime_handler_context_probe.latest.json",
+    "ue_ndc_runtime_source_route_map.schema.json",
+    "ue_ndc_runtime_source_route_map.latest.json",
+    "ue_ndc_runtime_cpp_helper_source.schema.json",
+    "ue_ndc_runtime_cpp_helper_source.latest.json",
+    "ue_ndc_runtime_cpp_helper_build.schema.json",
+    "ue_ndc_runtime_cpp_helper_build.latest.json",
+    "ue_ndc_runtime_cpp_toolchain_inventory.schema.json",
+    "ue_ndc_runtime_cpp_toolchain_inventory.latest.json",
+    "ue_ndc_runtime_cpp_helper_build_retry_precondition.schema.json",
+    "ue_ndc_runtime_cpp_helper_build_retry_precondition.latest.json",
     "ue_ndc_toon_impact_bridge.schema.json",
     "ue_ndc_toon_impact_bridge.latest.json",
     "ue_fbx_cache_sequence_ingest.schema.json",
@@ -130,6 +216,53 @@ REQUIRED_FILES = [
     "scripts/toon_probe_flipbook_tile_policy.py",
     "scripts/toon_generate_flipbook_atlas_source.py",
     "scripts/toon_probe_flipbook_atlas_render_budget.py",
+    "scripts/toon_probe_flipbook_atlas_mrg_callback_manifest.py",
+    "ue_scripts/toon_probe_mrg_callback_execution.py",
+    "UE58McpProbe/Content/Python/AmaraToonS45MovieGraphCallback.py",
+    "UE58McpProbe/Content/Python/AmaraToonS46MovieGraphQueueExecutor.py",
+    "UE58McpProbe/Content/Python/AmaraToonS47MovieGraphBeautyDebugExecutor.py",
+    "UE58McpProbe/Content/Python/AmaraToonS49SingleGraphMultilayerExecutor.py",
+    "scripts/toon_probe_mrg_production_compositing_semantics.py",
+    "scripts/toon_probe_mrg_reference_composite_output.py",
+    "scripts/toon_probe_mrg_reference_composite_review_packet.py",
+    "scripts/toon_probe_mrg_reference_composite_quality_criteria.py",
+    "scripts/toon_probe_mrg_reference_composite_human_review_manifest.py",
+    "scripts/toon_probe_mrg_reference_composite_human_review_request_package.py",
+    "scripts/toon_probe_mrg_reference_composite_human_review_result_intake_package.py",
+    "scripts/toon_probe_mrg_reference_composite_human_review_result_validation_blocker.py",
+    "scripts/toon_probe_mrg_ue_internal_compositing_validation_blocker.py",
+    "scripts/toon_probe_mrg_ue_internal_composite_executor_source.py",
+    "scripts/toon_probe_mrg_ue_internal_composite_live_preflight.py",
+    "ue_scripts/toon_probe_mrg_ue_internal_composite_graph.py",
+    "UE58McpProbe/Content/Python/AmaraToonS60UEInternalCompositeExecutor.py",
+    "scripts/toon_probe_mrg_ue_internal_composite_production_validation_blocker.py",
+    "scripts/toon_probe_mrg_ue_internal_composite_production_validation_request_package.py",
+    "scripts/toon_probe_mrg_ue_internal_composite_production_validation_result_intake_package.py",
+    "scripts/toon_probe_mrg_ue_internal_composite_production_validation_result_validation_blocker.py",
+    "scripts/toon_probe_mrg_ue_internal_composite_quality_release_blocker.py",
+    "scripts/toon_probe_mrg_ue_internal_composite_dual_result_completion_handoff.py",
+    "scripts/toon_probe_mrg_ue_internal_composite_completed_result_artifact_contract.py",
+    "scripts/toon_probe_mrg_ue_internal_composite_completed_result_artifact_validation_blocker.py",
+    "scripts/toon_probe_mrg_ue_internal_composite_completed_result_artifact_submission_preflight.py",
+    "scripts/toon_probe_mrg_ue_internal_composite_completed_result_artifact_content_contract.py",
+    "scripts/toon_probe_mrg_ue_internal_composite_completed_result_artifact_content_validation_blocker.py",
+    "scripts/toon_probe_mrg_ue_internal_composite_completed_result_artifact_content_validation_retry_precondition.py",
+    "ue_scripts/toon_probe_mrg_single_graph_multilayer_aov.py",
+    "scripts/toon_probe_ndc_impact_frame_reuse_manifest.py",
+    "ue_scripts/toon_probe_flipbook_atlas_layer_aov_mrq.py",
+    "ue_scripts/toon_probe_ndc_runtime_write_receipt.py",
+    "ue_scripts/toon_probe_ndc_runtime_context_diagnostics.py",
+    "ue_scripts/toon_probe_ndc_runtime_layout_reference.py",
+    "ue_scripts/toon_probe_ndc_runtime_asset_internals.py",
+    "ue_scripts/toon_probe_ndc_runtime_handler_context.py",
+    "scripts/toon_probe_ndc_runtime_source_route_map.py",
+    "scripts/toon_probe_ndc_runtime_cpp_helper_source.py",
+    "scripts/toon_probe_ndc_runtime_cpp_helper_build.py",
+    "scripts/toon_probe_ndc_runtime_cpp_toolchain_inventory.py",
+    "scripts/toon_probe_ndc_runtime_cpp_helper_build_retry_precondition.py",
+    "UE58McpProbe/Plugins/AmaraToonNiagaraAuthoring/Source/AmaraToonNiagaraAuthoring/Public/AmaraToonNiagaraAuthoringBPLibrary.h",
+    "UE58McpProbe/Plugins/AmaraToonNiagaraAuthoring/Source/AmaraToonNiagaraAuthoring/Private/AmaraToonNiagaraAuthoringBPLibrary.cpp",
+    "UE58McpProbe/Plugins/AmaraToonNiagaraAuthoring/Source/AmaraToonNiagaraAuthoring/AmaraToonNiagaraAuthoring.Build.cs",
     "ue_scripts/toon_probe_texture_material_import.py",
     "ue_scripts/toon_probe_texture_card_mrq.py",
     "ue_scripts/toon_probe_flipbook_atlas_material_import.py",
@@ -159,6 +292,7 @@ REQUIRED_FILES = [
     "UE58McpProbe/Content/Python/AmaraToonS30FrameIndexStateMRQExecutor.py",
     "UE58McpProbe/Content/Python/AmaraToonS31RuntimePlaybackMRQExecutor.py",
     "UE58McpProbe/Content/Python/AmaraToonS32SequencerParameterMRQExecutor.py",
+    "UE58McpProbe/Content/Python/AmaraToonS34LayerAOVMRQExecutor.py",
     "fixtures/fx_sword_slash_arc_v1.json",
     "fixtures/fx_manga_focus_burst_v1.json",
     "fixtures/ndc_toon_impact_v1.json",
@@ -208,6 +342,49 @@ SCHEMA_PAIRS = [
     ("ue_flipbook_atlas_runtime_playback_mrq.schema.json", "ue_flipbook_atlas_runtime_playback_mrq.latest.json"),
     ("ue_flipbook_atlas_sequencer_parameter_mrq.schema.json", "ue_flipbook_atlas_sequencer_parameter_mrq.latest.json"),
     ("ue_flipbook_atlas_render_budget.schema.json", "ue_flipbook_atlas_render_budget.latest.json"),
+    ("ue_flipbook_atlas_layer_aov_mrq.schema.json", "ue_flipbook_atlas_layer_aov_mrq.latest.json"),
+    ("ue_flipbook_atlas_mrg_callback_manifest.schema.json", "ue_flipbook_atlas_mrg_callback_manifest.latest.json"),
+    ("ue_mrg_callback_execution_probe.schema.json", "ue_mrg_callback_execution_probe.latest.json"),
+    ("ue_mrg_queue_execution_probe.schema.json", "ue_mrg_queue_execution_probe.latest.json"),
+    ("ue_mrg_beauty_debug_output_probe.schema.json", "ue_mrg_beauty_debug_output_probe.latest.json"),
+    ("ue_mrg_single_graph_multilayer_aov_probe.schema.json", "ue_mrg_single_graph_multilayer_aov_probe.latest.json"),
+    ("ue_mrg_single_graph_multilayer_execution_probe.schema.json", "ue_mrg_single_graph_multilayer_execution_probe.latest.json"),
+    ("ue_mrg_production_compositing_semantics.schema.json", "ue_mrg_production_compositing_semantics.latest.json"),
+    ("ue_mrg_reference_composite_output.schema.json", "ue_mrg_reference_composite_output.latest.json"),
+    ("ue_mrg_reference_composite_review_packet.schema.json", "ue_mrg_reference_composite_review_packet.latest.json"),
+    ("ue_mrg_reference_composite_quality_criteria.schema.json", "ue_mrg_reference_composite_quality_criteria.latest.json"),
+    ("ue_mrg_reference_composite_human_review_manifest.schema.json", "ue_mrg_reference_composite_human_review_manifest.latest.json"),
+    ("ue_mrg_reference_composite_human_review_request_package.schema.json", "ue_mrg_reference_composite_human_review_request_package.latest.json"),
+    ("ue_mrg_reference_composite_human_review_result_intake_package.schema.json", "ue_mrg_reference_composite_human_review_result_intake_package.latest.json"),
+    ("ue_mrg_reference_composite_human_review_result_validation_blocker.schema.json", "ue_mrg_reference_composite_human_review_result_validation_blocker.latest.json"),
+    ("ue_mrg_ue_internal_compositing_validation_blocker.schema.json", "ue_mrg_ue_internal_compositing_validation_blocker.latest.json"),
+    ("ue_mrg_ue_internal_composite_executor_source.schema.json", "ue_mrg_ue_internal_composite_executor_source.latest.json"),
+    ("ue_mrg_ue_internal_composite_live_preflight.schema.json", "ue_mrg_ue_internal_composite_live_preflight.latest.json"),
+    ("ue_mrg_ue_internal_composite_graph.schema.json", "ue_mrg_ue_internal_composite_graph.latest.json"),
+    ("ue_mrg_ue_internal_composite_execution.schema.json", "ue_mrg_ue_internal_composite_execution.latest.json"),
+    ("ue_mrg_ue_internal_composite_production_validation_blocker.schema.json", "ue_mrg_ue_internal_composite_production_validation_blocker.latest.json"),
+    ("ue_mrg_ue_internal_composite_production_validation_request_package.schema.json", "ue_mrg_ue_internal_composite_production_validation_request_package.latest.json"),
+    ("ue_mrg_ue_internal_composite_production_validation_result_intake_package.schema.json", "ue_mrg_ue_internal_composite_production_validation_result_intake_package.latest.json"),
+    ("ue_mrg_ue_internal_composite_production_validation_result_validation_blocker.schema.json", "ue_mrg_ue_internal_composite_production_validation_result_validation_blocker.latest.json"),
+    ("ue_mrg_ue_internal_composite_quality_release_blocker.schema.json", "ue_mrg_ue_internal_composite_quality_release_blocker.latest.json"),
+    ("ue_mrg_ue_internal_composite_dual_result_completion_handoff.schema.json", "ue_mrg_ue_internal_composite_dual_result_completion_handoff.latest.json"),
+    ("ue_mrg_ue_internal_composite_completed_result_artifact_contract.schema.json", "ue_mrg_ue_internal_composite_completed_result_artifact_contract.latest.json"),
+    ("ue_mrg_ue_internal_composite_completed_result_artifact_validation_blocker.schema.json", "ue_mrg_ue_internal_composite_completed_result_artifact_validation_blocker.latest.json"),
+    ("ue_mrg_ue_internal_composite_completed_result_artifact_submission_preflight.schema.json", "ue_mrg_ue_internal_composite_completed_result_artifact_submission_preflight.latest.json"),
+    ("ue_mrg_ue_internal_composite_completed_result_artifact_content_contract.schema.json", "ue_mrg_ue_internal_composite_completed_result_artifact_content_contract.latest.json"),
+    ("ue_mrg_ue_internal_composite_completed_result_artifact_content_validation_blocker.schema.json", "ue_mrg_ue_internal_composite_completed_result_artifact_content_validation_blocker.latest.json"),
+    ("ue_mrg_ue_internal_composite_completed_result_artifact_content_validation_retry_precondition.schema.json", "ue_mrg_ue_internal_composite_completed_result_artifact_content_validation_retry_precondition.latest.json"),
+    ("ue_ndc_impact_frame_reuse_manifest.schema.json", "ue_ndc_impact_frame_reuse_manifest.latest.json"),
+    ("ue_ndc_runtime_write_receipt_probe.schema.json", "ue_ndc_runtime_write_receipt_probe.latest.json"),
+    ("ue_ndc_runtime_context_diagnostics.schema.json", "ue_ndc_runtime_context_diagnostics.latest.json"),
+    ("ue_ndc_runtime_layout_reference_probe.schema.json", "ue_ndc_runtime_layout_reference_probe.latest.json"),
+    ("ue_ndc_runtime_asset_internals_probe.schema.json", "ue_ndc_runtime_asset_internals_probe.latest.json"),
+    ("ue_ndc_runtime_handler_context_probe.schema.json", "ue_ndc_runtime_handler_context_probe.latest.json"),
+    ("ue_ndc_runtime_source_route_map.schema.json", "ue_ndc_runtime_source_route_map.latest.json"),
+    ("ue_ndc_runtime_cpp_helper_source.schema.json", "ue_ndc_runtime_cpp_helper_source.latest.json"),
+    ("ue_ndc_runtime_cpp_helper_build.schema.json", "ue_ndc_runtime_cpp_helper_build.latest.json"),
+    ("ue_ndc_runtime_cpp_toolchain_inventory.schema.json", "ue_ndc_runtime_cpp_toolchain_inventory.latest.json"),
+    ("ue_ndc_runtime_cpp_helper_build_retry_precondition.schema.json", "ue_ndc_runtime_cpp_helper_build_retry_precondition.latest.json"),
     ("ue_ndc_toon_impact_bridge.schema.json", "ue_ndc_toon_impact_bridge.latest.json"),
     ("ue_fbx_cache_sequence_ingest.schema.json", "ue_fbx_cache_sequence_ingest.latest.json"),
     ("vfx_candidate_registry.schema.json", "vfx_candidate_registry.seed.json"),
@@ -260,6 +437,49 @@ COVERAGE_PATTERNS = {
     "flipbook-atlas-runtime-playback-mrq-probe": r"S31|flipbook_atlas_runtime_playback_mrq|flipbook_atlas_runtime_frame_index_playback_mrq_frames|ue_flipbook_atlas_runtime_playback_mrq",
     "flipbook-atlas-sequencer-parameter-mrq-probe": r"S32|flipbook_atlas_sequencer_parameter_mrq|flipbook_atlas_sequencer_parameter_mrq|ue_flipbook_atlas_sequencer_parameter_mrq",
     "flipbook-atlas-render-budget-probe": r"S33|flipbook_atlas_render_budget|flipbook_atlas_render_budget_manifest|ue_flipbook_atlas_render_budget",
+    "flipbook-atlas-layer-aov-mrq-probe": r"S34|flipbook_atlas_layer_aov_mrq|flipbook_atlas_true_mrq_layer_outputs|ue_flipbook_atlas_layer_aov_mrq",
+    "flipbook-atlas-mrg-callback-manifest-probe": r"S35|flipbook_atlas_mrg_callback_manifest|mrq_executor_callback_manifest_over_mrq_layers|ue_flipbook_atlas_mrg_callback_manifest",
+    "mrg-callback-execution-probe": r"S45|mrg_callback_execution_probe|mrg_execute_script_node_graph_bound_no_render|ue_mrg_callback_execution_probe|MovieGraphExecuteScriptNode",
+    "mrg-queue-execution-probe": r"S46|mrg_queue_execution_probe|mrg_queue_render_requested_no_callback_receipt|mrg_queue_callback_receipt_output_hashes|ue_mrg_queue_execution_probe|AmaraToonS46MovieGraphQueueExecutor",
+    "mrg-beauty-debug-output-probe": r"S47|mrg_beauty_debug_output_probe|mrg_beauty_debug_callback_receipt_output_hashes|ue_mrg_beauty_debug_output_probe|AmaraToonS47MovieGraphBeautyDebugExecutor",
+    "mrg-single-graph-multilayer-aov-probe": r"S48|mrg_single_graph_multilayer_aov_probe|mrg_single_graph_multilayer_topology_bound_no_render|ue_mrg_single_graph_multilayer_aov_probe|MRG_S48_SingleGraphMultilayerAOVProbe",
+    "mrg-single-graph-multilayer-execution-probe": r"S49|mrg_single_graph_multilayer_execution_probe|mrg_single_graph_multilayer_callback_receipt_output_hashes|ue_mrg_single_graph_multilayer_execution_probe|AmaraToonS49SingleGraphMultilayerExecutor",
+    "mrg-production-compositing-semantics-probe": r"S50|mrg_production_compositing_semantics_probe|mrg_production_compositing_semantics_manifest|ue_mrg_production_compositing_semantics|toon-mrg-production-compositing-semantics",
+    "mrg-reference-composite-output-probe": r"S51|mrg_reference_composite_output_probe|mrg_reference_composite_output_png_hashes|ue_mrg_reference_composite_output|toon-mrg-reference-composite-output",
+    "mrg-reference-composite-review-packet-probe": r"S52|mrg_reference_composite_review_packet_probe|mrg_reference_composite_review_packet_png_hashes|ue_mrg_reference_composite_review_packet|toon-mrg-reference-composite-review-packet",
+    "mrg-reference-composite-quality-criteria-probe": r"S53|mrg_reference_composite_quality_criteria_probe|mrg_reference_composite_quality_criteria_manifest|ue_mrg_reference_composite_quality_criteria|toon-mrg-reference-composite-quality-criteria",
+    "mrg-reference-composite-human-review-manifest-probe": r"S54|mrg_reference_composite_human_review_manifest_probe|mrg_reference_composite_human_review_pending_manifest|ue_mrg_reference_composite_human_review_manifest|toon-mrg-reference-composite-human-review",
+    "mrg-reference-composite-human-review-request-package-probe": r"S55|mrg_reference_composite_human_review_request_package_probe|mrg_reference_composite_human_review_request_package|ue_mrg_reference_composite_human_review_request_package|toon-mrg-reference-composite-human-review-request",
+    "mrg-reference-composite-human-review-result-intake-package-probe": r"S56|mrg_reference_composite_human_review_result_intake_package_probe|mrg_reference_composite_human_review_result_intake_package|ue_mrg_reference_composite_human_review_result_intake_package|toon-mrg-reference-composite-human-review-result-intake",
+    "mrg-reference-composite-human-review-result-validation-blocker-probe": r"S57|mrg_reference_composite_human_review_result_validation_blocker_probe|mrg_reference_composite_human_review_result_validation_blocker|ue_mrg_reference_composite_human_review_result_validation_blocker|toon-mrg-reference-composite-human-review-result-validation-blocker",
+    "mrg-ue-internal-compositing-validation-blocker-probe": r"S59|mrg_ue_internal_compositing_validation_blocker_probe|mrg_ue_internal_compositing_validation_blocker|ue_mrg_ue_internal_compositing_validation_blocker|UE-internal production compositing validation",
+    "mrg-ue-internal-composite-executor-source-probe": r"S60|mrg_ue_internal_composite_executor_source_probe|mrg_ue_internal_composite_executor_source_ready_unexecuted|AmaraToonS60UEInternalCompositeExecutor|MRG_S60_UEInternalCompositeProbe",
+    "mrg-ue-internal-composite-live-preflight-probe": r"S61|mrg_ue_internal_composite_live_preflight_probe|mrg_ue_internal_composite_live_preflight_|UnrealEditor-Cmd|MRG_S60_UEInternalCompositeProbe",
+    "mrg-ue-internal-composite-graph-probe": r"S62|mrg_ue_internal_composite_graph_probe|mrg_ue_internal_composite_graph_asset_|ue_mrg_ue_internal_composite_graph|MRG_S60_UEInternalCompositeProbe",
+    "mrg-ue-internal-composite-execution-probe": r"S63|mrg_ue_internal_composite_execution_probe|mrg_ue_internal_composite_render_requested_no_output_hashes|ue_mrg_ue_internal_composite_execution|AmaraToonS60UEInternalCompositeExecutor",
+    "mrg-ue-internal-composite-production-validation-blocker-probe": r"S64|mrg_ue_internal_composite_production_validation_blocker_probe|mrg_ue_internal_composite_production_validation_blocker|ue_mrg_ue_internal_composite_production_validation_blocker|Post-S63",
+    "mrg-ue-internal-composite-production-validation-request-package-probe": r"S65|mrg_ue_internal_composite_production_validation_request_package_probe|mrg_ue_internal_composite_production_validation_request_package|ue_mrg_ue_internal_composite_production_validation_request_package|production validation request package",
+    "mrg-ue-internal-composite-production-validation-result-intake-package-probe": r"S66|mrg_ue_internal_composite_production_validation_result_intake_package_probe|mrg_ue_internal_composite_production_validation_result_intake_package|ue_mrg_ue_internal_composite_production_validation_result_intake_package|production validation result intake",
+    "mrg-ue-internal-composite-production-validation-result-validation-blocker-probe": r"S67|mrg_ue_internal_composite_production_validation_result_validation_blocker_probe|mrg_ue_internal_composite_production_validation_result_validation_blocker|ue_mrg_ue_internal_composite_production_validation_result_validation_blocker|production validation result validation blocker",
+    "mrg-ue-internal-composite-quality-release-blocker-probe": r"S68|mrg_ue_internal_composite_quality_release_blocker_probe|mrg_ue_internal_composite_quality_release_blocker|ue_mrg_ue_internal_composite_quality_release_blocker|quality release blocker",
+    "mrg-ue-internal-composite-dual-result-completion-handoff-probe": r"S69|mrg_ue_internal_composite_dual_result_completion_handoff_probe|mrg_ue_internal_composite_dual_result_completion_handoff|ue_mrg_ue_internal_composite_dual_result_completion_handoff|dual result completion handoff",
+    "mrg-ue-internal-composite-completed-result-artifact-contract-probe": r"S70|mrg_ue_internal_composite_completed_result_artifact_contract_probe|mrg_ue_internal_composite_completed_result_artifact_contract|ue_mrg_ue_internal_composite_completed_result_artifact_contract|completed result artifact contract",
+    "mrg-ue-internal-composite-completed-result-artifact-validation-blocker-probe": r"S71|mrg_ue_internal_composite_completed_result_artifact_validation_blocker_probe|mrg_ue_internal_composite_completed_result_artifact_validation_blocker|ue_mrg_ue_internal_composite_completed_result_artifact_validation_blocker|completed result artifact validation blocker",
+    "mrg-ue-internal-composite-completed-result-artifact-submission-preflight-probe": r"S72|mrg_ue_internal_composite_completed_result_artifact_submission_preflight_probe|mrg_ue_internal_composite_completed_result_artifact_submission_preflight|ue_mrg_ue_internal_composite_completed_result_artifact_submission_preflight|completed result artifact submission preflight",
+    "mrg-ue-internal-composite-completed-result-artifact-content-contract-probe": r"S73|mrg_ue_internal_composite_completed_result_artifact_content_contract_probe|mrg_ue_internal_composite_completed_result_artifact_content_contract|ue_mrg_ue_internal_composite_completed_result_artifact_content_contract|completed result artifact content contract",
+    "mrg-ue-internal-composite-completed-result-artifact-content-validation-blocker-probe": r"S74|mrg_ue_internal_composite_completed_result_artifact_content_validation_blocker_probe|mrg_ue_internal_composite_completed_result_artifact_content_validation_blocker|ue_mrg_ue_internal_composite_completed_result_artifact_content_validation_blocker|completed result artifact content validation blocker",
+    "mrg-ue-internal-composite-completed-result-artifact-content-validation-retry-precondition-probe": r"S75|mrg_ue_internal_composite_completed_result_artifact_content_validation_retry_precondition_probe|mrg_ue_internal_composite_completed_result_artifact_content_validation_retry_precondition|ue_mrg_ue_internal_composite_completed_result_artifact_content_validation_retry_precondition|content validation retry precondition",
+    "ndc-impact-frame-reuse-manifest-probe": r"S36|ndc_impact_frame_reuse_manifest|ndc_impact_frame_reuse_manifest_over_mrq_layers|ue_ndc_impact_frame_reuse_manifest",
+    "ndc-runtime-write-receipt-probe": r"S37|ndc_runtime_write_receipt_probe|ndc_runtime_write_read_surface_blocked|ue_ndc_runtime_write_receipt_probe",
+    "ndc-runtime-context-diagnostics-probe": r"S38|ndc_runtime_context_diagnostics|ndc_runtime_context_diagnostics_no_receipt|ue_ndc_runtime_context_diagnostics",
+    "ndc-runtime-layout-reference-probe": r"S39|ndc_runtime_layout_reference_probe|ndc_runtime_layout_reference_configured_no_writer|ue_ndc_runtime_layout_reference_probe",
+    "ndc-runtime-asset-internals-probe": r"S40|ndc_runtime_asset_internals_probe|ndc_runtime_asset_internals_|ue_ndc_runtime_asset_internals_probe",
+    "ndc-runtime-handler-context-probe": r"S41|ndc_runtime_handler_context_probe|ndc_runtime_handler_context_|ue_ndc_runtime_handler_context_probe",
+    "ndc-runtime-source-route-map-probe": r"S42|ndc_runtime_source_route_map|ndc_runtime_source_route_map_|ue_ndc_runtime_source_route_map|CreateDataChannelWriter",
+    "ndc-runtime-cpp-helper-source-probe": r"S43|ndc_runtime_cpp_helper_source|ProbeNdcRawChannelWriterRouteJson|AmaraToonNiagaraAuthoring|ue_ndc_runtime_cpp_helper_source",
+    "ndc-runtime-cpp-helper-build-probe": r"S44|ndc_runtime_cpp_helper_build|RunUAT BuildPlugin|BuildPlugin|ue_ndc_runtime_cpp_helper_build",
+    "ndc-runtime-cpp-toolchain-inventory-probe": r"S58|ndc_runtime_cpp_toolchain_inventory|MSVC 14\.50\.35717|ue_ndc_runtime_cpp_toolchain_inventory|toolchain inventory",
+    "ndc-runtime-cpp-helper-build-retry-precondition-probe": r"S76|ndc_runtime_cpp_helper_build_retry_precondition|BuildPlugin retry|MSVC 14\.50\.35717|clang-cl|ue_ndc_runtime_cpp_helper_build_retry_precondition",
     "ndc-impact-listener-probe": r"S18|ndc_toon_impact_bridge|ndc_payload_contract|ndc_toon_impact_v1|ue_ndc_toon_impact_bridge",
     "mature-casebook": r"Gundam|Secret Level|War Is Over|Spice Frontier|BellyFant|S17|mrq_commandline_preview_hash",
     "market-pipeline-addendum": r"Malanca|OddBot|Odyssey|S18A|fbx_cache_sequence_ingest|groom_toon_surface_probe",
@@ -361,6 +581,10 @@ def normalize_markdown_local_link_target(raw_target: str) -> str | None:
     return unquote(target)
 
 
+def is_ignored_runtime_output_link(target: str) -> bool:
+    return "outputs" in Path(target.replace("\\", "/")).parts
+
+
 def markdown_link_validation_root() -> Path:
     return ROOT.parent
 
@@ -373,6 +597,8 @@ def check_markdown_local_links(root: Path = ROOT) -> None:
         for match in MARKDOWN_LINK_PATTERN.finditer(text):
             target = normalize_markdown_local_link_target(match.group(1))
             if target is None:
+                continue
+            if is_ignored_runtime_output_link(target):
                 continue
             checked += 1
             target_path = Path(target)
@@ -4648,6 +4874,14309 @@ def check_ue_flipbook_atlas_render_budget_report() -> None:
     )
 
 
+def _check_flipbook_atlas_layer_aov_sources(report: dict) -> tuple[dict, dict]:
+    sources = report.get("source_reports", {})
+    s32 = sources.get("s32_flipbook_atlas_sequencer_parameter_mrq", {})
+    if s32.get("exists") is not True:
+        fail("UE flipbook atlas layer/AOV MRQ missing S32 source report")
+    if s32.get("evidence_level") != "flipbook_atlas_sequencer_parameter_mrq_frames":
+        fail("UE flipbook atlas layer/AOV MRQ S32 evidence level is unsupported")
+    for key in ["frames_rendered", "mrq_frames_rendered", "unique_output_hash_count"]:
+        if int(s32.get(key, 0)) < 2:
+            fail(f"UE flipbook atlas layer/AOV MRQ S32 evidence is incomplete: {key}")
+    if s32.get("sequencer_animation_verified") is not True:
+        fail("UE flipbook atlas layer/AOV MRQ S32 Sequencer animation is not verified")
+    if s32.get("material_parameter_keyframes_verified") is not True:
+        fail("UE flipbook atlas layer/AOV MRQ S32 material parameter keyframes are not verified")
+    if s32.get("single_mrq_job_verified") is not True:
+        fail("UE flipbook atlas layer/AOV MRQ S32 single-job evidence is missing")
+    if s32.get("render_layer_aov_output") is not False:
+        fail("UE flipbook atlas layer/AOV MRQ S32 source overclaims render layers/AOV")
+
+    s24 = sources.get("s24_texture_card_layer_split", {})
+    if s24.get("exists") is not True:
+        fail("UE flipbook atlas layer/AOV MRQ missing S24 source report")
+    if s24.get("evidence_level") != "beauty_debug_proxy_split_manifest":
+        fail("UE flipbook atlas layer/AOV MRQ S24 evidence level is unsupported")
+    if s24.get("new_frames_rendered") != 0:
+        fail("UE flipbook atlas layer/AOV MRQ S24 source should remain a no-new-frame proxy split")
+    return s32, s24
+
+
+def _check_s34_output_file(item: dict, expected_layer: str) -> tuple[str, int]:
+    if item.get("layer_role") != expected_layer:
+        fail("UE flipbook atlas layer/AOV MRQ output layer role mismatch")
+    output_hash = item.get("sha256")
+    if not isinstance(output_hash, str) or not SHA256_PATTERN.fullmatch(output_hash):
+        fail("UE flipbook atlas layer/AOV MRQ output hash is invalid")
+    size_bytes = item.get("size_bytes")
+    if not isinstance(size_bytes, int) or size_bytes <= 0:
+        fail("UE flipbook atlas layer/AOV MRQ output size is invalid")
+    frame_number = item.get("frame_number")
+    if not isinstance(frame_number, int) or frame_number < 0:
+        fail("UE flipbook atlas layer/AOV MRQ output frame number is invalid")
+    if not isinstance(item.get("frame_index_estimate"), int) or item["frame_index_estimate"] < 0:
+        fail("UE flipbook atlas layer/AOV MRQ output frame index estimate is invalid")
+    analysis = item.get("pixel_analysis", {})
+    if analysis.get("decode_status") != "decoded":
+        fail("UE flipbook atlas layer/AOV MRQ output PNG did not decode")
+    if int(analysis.get("non_black_pixels", 0)) <= 0:
+        fail("UE flipbook atlas layer/AOV MRQ output is black")
+    if set(analysis.get("visible_color_regions", [])) != {"cyan_focus", "magenta_slash"}:
+        fail("UE flipbook atlas layer/AOV MRQ output did not preserve visible regions")
+    return output_hash, size_bytes
+
+
+def check_ue_flipbook_atlas_layer_aov_mrq_report_data(report: dict) -> None:
+    if report.get("mode") != "flipbook_atlas_layer_aov_mrq_probe":
+        fail(
+            "UE flipbook atlas layer/AOV MRQ mode is unexpected: "
+            f"{report.get('mode')}"
+        )
+    if report.get("inside_unreal") is not True:
+        fail("UE flipbook atlas layer/AOV MRQ report must be generated inside Unreal")
+    expected_ids = {"fx_manga_focus_burst_v1", "fx_sword_slash_arc_v1"}
+    if set(report.get("target_primitive_ids", [])) != expected_ids:
+        fail("UE flipbook atlas layer/AOV MRQ primitive set is unexpected")
+    _check_flipbook_atlas_layer_aov_sources(report)
+
+    render_level = report.get("render_level", {})
+    if render_level.get("exists") is not True:
+        fail("UE flipbook atlas layer/AOV MRQ render level is missing")
+    render_sequences = report.get("render_sequences", [])
+    sequence_roles = {item.get("layer_role") for item in render_sequences}
+    if sequence_roles != {"beauty", "debug"}:
+        fail("UE flipbook atlas layer/AOV MRQ must include beauty and debug render sequences")
+    for sequence in render_sequences:
+        if sequence.get("exists") is not True:
+            fail("UE flipbook atlas layer/AOV MRQ render sequence is missing")
+        if sequence.get("camera_cut_created") is not True:
+            fail("UE flipbook atlas layer/AOV MRQ render sequence has no camera cut")
+        if int(sequence.get("card_binding_count", 0)) != 2:
+            fail("UE flipbook atlas layer/AOV MRQ render sequence card binding count mismatch")
+
+    layers = report.get("layers", [])
+    layer_roles = {item.get("layer_role") for item in layers}
+    if layer_roles != {"beauty", "debug"}:
+        fail("UE flipbook atlas layer/AOV MRQ must contain beauty and debug layers")
+    file_hashes: list[str] = []
+    total_bytes = 0
+    layer_frame_counts: dict[str, int] = {}
+    for layer in layers:
+        role = layer.get("layer_role")
+        if layer.get("render_authority") != "ue_mrq_layer_sequence":
+            fail("UE flipbook atlas layer/AOV MRQ layer render authority is unsupported")
+        outputs = layer.get("output_files", [])
+        if len(outputs) < 1:
+            fail("UE flipbook atlas layer/AOV MRQ layer outputs are missing")
+        layer_frame_counts[role] = len(outputs)
+        if set(layer.get("visible_color_regions", [])) != {"cyan_focus", "magenta_slash"}:
+            fail("UE flipbook atlas layer/AOV MRQ layer visible regions are incomplete")
+        for output in outputs:
+            output_hash, size_bytes = _check_s34_output_file(output, str(role))
+            file_hashes.append(output_hash)
+            total_bytes += size_bytes
+
+    if layer_frame_counts.get("beauty") != layer_frame_counts.get("debug"):
+        fail("UE flipbook atlas layer/AOV MRQ beauty/debug frame counts differ")
+    if layer_frame_counts.get("beauty", 0) < 1:
+        fail("UE flipbook atlas layer/AOV MRQ layer frame count is missing")
+
+    output_files = report.get("outputs", {}).get("files", [])
+    if len(output_files) != len(file_hashes):
+        fail("UE flipbook atlas layer/AOV MRQ output file count mismatch")
+    output_hashes = [item.get("sha256") for item in output_files]
+    if sorted(output_hashes) != sorted(file_hashes):
+        fail("UE flipbook atlas layer/AOV MRQ output files do not match layer outputs")
+
+    commandline = report.get("commandline_job", {})
+    if commandline.get("executor_class") != "AmaraToonS34LayerAOVMRQExecutor":
+        fail("UE flipbook atlas layer/AOV MRQ executor class mismatch")
+    if commandline.get("job_count") != 2:
+        fail("UE flipbook atlas layer/AOV MRQ should run two MRQ layer jobs")
+    if commandline.get("render_requested") is not True:
+        fail("UE flipbook atlas layer/AOV MRQ render was not requested")
+    if commandline.get("executor_finished") is not True:
+        fail("UE flipbook atlas layer/AOV MRQ executor did not finish")
+    if commandline.get("executor_success") is not True:
+        fail("UE flipbook atlas layer/AOV MRQ executor did not succeed")
+
+    budget = report.get("render_budget", {})
+    if budget.get("gate_id") != "S34_flipbook_atlas_layer_aov_render_budget_manifest":
+        fail("UE flipbook atlas layer/AOV MRQ render budget gate_id mismatch")
+    if budget.get("status") != "within_advisory_budget":
+        fail("UE flipbook atlas layer/AOV MRQ render budget status is not within advisory budget")
+    if budget.get("measured") is not True:
+        fail("UE flipbook atlas layer/AOV MRQ render budget is not measured")
+    if budget.get("layer_count") != 2:
+        fail("UE flipbook atlas layer/AOV MRQ render budget layer_count mismatch")
+    if budget.get("frame_count") != len(file_hashes):
+        fail("UE flipbook atlas layer/AOV MRQ render budget frame_count mismatch")
+    if budget.get("mrq_job_count") != 2:
+        fail("UE flipbook atlas layer/AOV MRQ render budget MRQ job count mismatch")
+    if budget.get("output_file_count") != len(file_hashes):
+        fail("UE flipbook atlas layer/AOV MRQ render budget output file count mismatch")
+    if budget.get("output_hash_count") != len(file_hashes):
+        fail("UE flipbook atlas layer/AOV MRQ render budget output hash count mismatch")
+    if budget.get("unique_output_hash_count") != len(set(file_hashes)):
+        fail("UE flipbook atlas layer/AOV MRQ render budget unique hash count mismatch")
+    if budget.get("output_total_bytes") != total_bytes:
+        fail("UE flipbook atlas layer/AOV MRQ render budget output_total_bytes mismatch")
+    if not isinstance(budget.get("elapsed_seconds"), (int, float)) or budget["elapsed_seconds"] <= 0:
+        fail("UE flipbook atlas layer/AOV MRQ render budget elapsed_seconds is invalid")
+    if not isinstance(budget.get("average_seconds_per_frame"), (int, float)) or budget["average_seconds_per_frame"] <= 0:
+        fail("UE flipbook atlas layer/AOV MRQ render budget average_seconds_per_frame is invalid")
+
+    summary = report.get("summary", {})
+    if summary.get("highest_evidence_level") != "flipbook_atlas_true_mrq_layer_outputs":
+        fail("UE flipbook atlas layer/AOV MRQ evidence level is unsupported")
+    if summary.get("layer_count") != 2:
+        fail("UE flipbook atlas layer/AOV MRQ summary layer_count mismatch")
+    if summary.get("beauty_layer_count") != 1 or summary.get("debug_layer_count") != 1:
+        fail("UE flipbook atlas layer/AOV MRQ summary must contain one beauty and one debug layer")
+    if summary.get("frames_rendered") != len(file_hashes):
+        fail("UE flipbook atlas layer/AOV MRQ summary frame count mismatch")
+    if summary.get("mrq_frames_rendered") != len(file_hashes):
+        fail("UE flipbook atlas layer/AOV MRQ summary MRQ frame count mismatch")
+    if summary.get("mrq_job_count") != 2:
+        fail("UE flipbook atlas layer/AOV MRQ summary MRQ job count mismatch")
+    if summary.get("output_hash_count") != len(file_hashes):
+        fail("UE flipbook atlas layer/AOV MRQ summary output hash count mismatch")
+    if summary.get("unique_output_hash_count") != len(set(file_hashes)):
+        fail("UE flipbook atlas layer/AOV MRQ summary unique hash count mismatch")
+    if summary.get("output_total_bytes") != total_bytes:
+        fail("UE flipbook atlas layer/AOV MRQ summary output_total_bytes mismatch")
+    if int(summary.get("new_frames_rendered", 0)) <= 0:
+        fail("UE flipbook atlas layer/AOV MRQ must render new frames")
+    if summary.get("true_mrq_layer_output") is not True:
+        fail("UE flipbook atlas layer/AOV MRQ did not mark true MRQ layer output")
+    if summary.get("render_layer_aov_output") is not True:
+        fail("UE flipbook atlas layer/AOV MRQ did not mark render-layer evidence")
+    if summary.get("mrg_aov_output") is not False:
+        fail("UE flipbook atlas layer/AOV MRQ overclaims MRG AOV output")
+    if summary.get("runtime_data_channel_receipt") is not False:
+        fail("UE flipbook atlas layer/AOV MRQ overclaims Data Channel receipt")
+    if summary.get("visible_niagara") is not False:
+        fail("UE flipbook atlas layer/AOV MRQ overclaims visible Niagara")
+    if summary.get("final_toon_quality_verified") is not False:
+        fail("UE flipbook atlas layer/AOV MRQ overclaims final toon quality")
+    boundary = summary.get("boundary", "")
+    for term in ["UE MRQ", "does not prove", "MRG AOV", "runtime Data Channel receipt", "visible Niagara", "final toon quality"]:
+        if term not in boundary:
+            fail(f"UE flipbook atlas layer/AOV MRQ boundary missing {term}")
+    if not report.get("remaining_gates"):
+        fail("UE flipbook atlas layer/AOV MRQ remaining gates are missing")
+
+
+def check_ue_flipbook_atlas_layer_aov_mrq_report() -> None:
+    plan = load_json("fixtures/operation_plan.three_shot_vfx.sample.json")
+    s32_report = load_json("ue_flipbook_atlas_sequencer_parameter_mrq.latest.json")
+    s24_report = load_json("ue_texture_card_layer_split.latest.json")
+    report = load_json("ue_flipbook_atlas_layer_aov_mrq.latest.json")
+    if report["plan_trace_id"] != plan["trace_id"]:
+        fail("UE flipbook atlas layer/AOV MRQ plan_trace_id does not match operation plan trace_id")
+    if report["styleboard_id"] != plan["styleboard_id"]:
+        fail("UE flipbook atlas layer/AOV MRQ styleboard_id does not match operation plan styleboard_id")
+
+    linked_s32 = report["source_reports"]["s32_flipbook_atlas_sequencer_parameter_mrq"]
+    s32_summary = s32_report["summary"]
+    for link_key, summary_key in [
+        ("evidence_level", "highest_evidence_level"),
+        ("frames_rendered", "frames_rendered"),
+        ("mrq_frames_rendered", "mrq_frames_rendered"),
+        ("unique_output_hash_count", "unique_output_hash_count"),
+        ("sequencer_animation_verified", "sequencer_animation_verified"),
+        ("material_parameter_keyframes_verified", "material_parameter_keyframes_verified"),
+        ("single_mrq_job_verified", "single_mrq_job_verified"),
+        ("render_layer_aov_output", "render_layer_aov_output"),
+    ]:
+        if linked_s32[link_key] != s32_summary[summary_key]:
+            fail(f"UE flipbook atlas layer/AOV MRQ S32 {link_key} is stale")
+
+    linked_s24 = report["source_reports"]["s24_texture_card_layer_split"]
+    s24_summary = s24_report["summary"]
+    for link_key, summary_key in [
+        ("evidence_level", "highest_evidence_level"),
+        ("new_frames_rendered", "new_frames_rendered"),
+    ]:
+        if linked_s24[link_key] != s24_summary[summary_key]:
+            fail(f"UE flipbook atlas layer/AOV MRQ S24 {link_key} is stale")
+
+    if report["summary"].get("highest_evidence_level") == "flipbook_atlas_true_mrq_layer_outputs":
+        check_output_file_hashes(report, "UE flipbook atlas layer/AOV MRQ")
+    check_ue_flipbook_atlas_layer_aov_mrq_report_data(report)
+    summary = report["summary"]
+    print(
+        "UE FLIPBOOK ATLAS LAYER/AOV MRQ PROBE "
+        f"evidence={summary['highest_evidence_level']} "
+        f"layers={summary['layer_count']} "
+        f"frames={summary['frames_rendered']} "
+        f"new_frames={summary['new_frames_rendered']}"
+    )
+
+
+def _check_flipbook_atlas_mrg_callback_sources(report: dict) -> tuple[dict, dict]:
+    sources = report.get("source_reports", {})
+    s12 = sources.get("s12_mrg_manifest_probe", {})
+    if s12.get("exists") is not True:
+        fail("UE flipbook atlas MRG callback manifest missing S12 source report")
+    if s12.get("evidence_level") != "mrg_callback_surface_detected":
+        fail("UE flipbook atlas MRG callback manifest S12 evidence level is unsupported")
+    if s12.get("mrg_callback_surface_detected") is not True:
+        fail("UE flipbook atlas MRG callback manifest S12 did not detect MRG callback surface")
+    if s12.get("movie_pipeline_queue_detected") is not True:
+        fail("UE flipbook atlas MRG callback manifest S12 did not detect MRQ queue surface")
+    if s12.get("render_job_created") is not False:
+        fail("UE flipbook atlas MRG callback manifest S12 overclaims render job creation")
+    if s12.get("frames_rendered") != 0:
+        fail("UE flipbook atlas MRG callback manifest S12 should remain no-render evidence")
+
+    s34 = sources.get("s34_flipbook_atlas_layer_aov_mrq", {})
+    if s34.get("exists") is not True:
+        fail("UE flipbook atlas MRG callback manifest missing S34 source report")
+    if s34.get("evidence_level") != "flipbook_atlas_true_mrq_layer_outputs":
+        fail("UE flipbook atlas MRG callback manifest S34 evidence level is unsupported")
+    if s34.get("layer_count") != 2:
+        fail("UE flipbook atlas MRG callback manifest S34 layer count mismatch")
+    for key in ["frames_rendered", "mrq_frames_rendered", "output_hash_count"]:
+        if int(s34.get(key, 0)) < 2:
+            fail(f"UE flipbook atlas MRG callback manifest S34 evidence is incomplete: {key}")
+    if s34.get("mrq_job_count") != 2:
+        fail("UE flipbook atlas MRG callback manifest S34 MRQ job count mismatch")
+    if s34.get("true_mrq_layer_output") is not True:
+        fail("UE flipbook atlas MRG callback manifest S34 true MRQ layer output is missing")
+    if s34.get("render_layer_aov_output") is not True:
+        fail("UE flipbook atlas MRG callback manifest S34 render-layer evidence is missing")
+    if s34.get("mrg_aov_output") is not False:
+        fail("UE flipbook atlas MRG callback manifest S34 overclaims MRG AOV")
+    if s34.get("runtime_data_channel_receipt") is not False:
+        fail("UE flipbook atlas MRG callback manifest S34 overclaims Data Channel receipt")
+    if s34.get("visible_niagara") is not False:
+        fail("UE flipbook atlas MRG callback manifest S34 overclaims visible Niagara")
+    if s34.get("final_toon_quality_verified") is not False:
+        fail("UE flipbook atlas MRG callback manifest S34 overclaims final toon quality")
+    budget = s34.get("render_budget", {})
+    if budget.get("gate_id") != "S34_flipbook_atlas_layer_aov_render_budget_manifest":
+        fail("UE flipbook atlas MRG callback manifest S34 render budget gate_id mismatch")
+    if budget.get("measured") is not True:
+        fail("UE flipbook atlas MRG callback manifest S34 render budget is not measured")
+    return s12, s34
+
+
+def _check_s35_output_record(item: dict) -> tuple[str, str, int]:
+    if item.get("source_report_key") != "s34_flipbook_atlas_layer_aov_mrq":
+        fail("UE flipbook atlas MRG callback manifest output record source is unsupported")
+    role = item.get("layer_role")
+    if role not in {"beauty", "debug"}:
+        fail("UE flipbook atlas MRG callback manifest output layer role is unsupported")
+    if item.get("aov_role") != role:
+        fail("UE flipbook atlas MRG callback manifest output AOV role mismatch")
+    output_hash = item.get("sha256")
+    if not isinstance(output_hash, str) or not SHA256_PATTERN.fullmatch(output_hash):
+        fail("UE flipbook atlas MRG callback manifest output hash is invalid")
+    size_bytes = item.get("size_bytes")
+    if not isinstance(size_bytes, int) or size_bytes <= 0:
+        fail("UE flipbook atlas MRG callback manifest output size is invalid")
+    frame_number = item.get("frame_number")
+    if not isinstance(frame_number, int) or frame_number < 0:
+        fail("UE flipbook atlas MRG callback manifest output frame number is invalid")
+    if set(item.get("visible_color_regions", [])) != {"cyan_focus", "magenta_slash"}:
+        fail("UE flipbook atlas MRG callback manifest output did not preserve visible regions")
+    return str(role), output_hash, size_bytes
+
+
+def check_ue_flipbook_atlas_mrg_callback_manifest_report_data(report: dict) -> None:
+    if report.get("mode") != "flipbook_atlas_mrg_callback_manifest_probe":
+        fail(
+            "UE flipbook atlas MRG callback manifest mode is unexpected: "
+            f"{report.get('mode')}"
+        )
+    if report.get("inside_unreal") is not False:
+        fail("UE flipbook atlas MRG callback manifest should be generated outside Unreal")
+    expected_ids = {"fx_manga_focus_burst_v1", "fx_sword_slash_arc_v1"}
+    if set(report.get("target_primitive_ids", [])) != expected_ids:
+        fail("UE flipbook atlas MRG callback manifest primitive set is unexpected")
+    _s12, s34 = _check_flipbook_atlas_mrg_callback_sources(report)
+
+    manifest = report.get("callback_manifest", {})
+    if manifest.get("contract_version") != "toon-mrg-aov-callback-manifest-v1":
+        fail("UE flipbook atlas MRG callback manifest contract version mismatch")
+    if manifest.get("requested_surface") != "MovieGraphScriptBase":
+        fail("UE flipbook atlas MRG callback manifest requested surface mismatch")
+    if manifest.get("implementation_surface") != "MoviePipelinePythonHostExecutor_fallback":
+        fail("UE flipbook atlas MRG callback manifest implementation surface mismatch")
+    if manifest.get("mrg_callback_surface_detected") is not True:
+        fail("UE flipbook atlas MRG callback manifest did not preserve MRG surface discovery")
+    if manifest.get("movie_graph_callback_executed") is not False:
+        fail("UE flipbook atlas MRG callback manifest overclaims Movie Render Graph callback execution")
+    if manifest.get("mrq_executor_callback_manifest") is not True:
+        fail("UE flipbook atlas MRG callback manifest did not record MRQ executor callback fallback")
+    if manifest.get("layer_count") != 2 or manifest.get("frame_count") != s34.get("frames_rendered"):
+        fail("UE flipbook atlas MRG callback manifest layer/frame count mismatch")
+    if set(manifest.get("aov_roles", [])) != {"beauty", "debug"}:
+        fail("UE flipbook atlas MRG callback manifest AOV roles are incomplete")
+    if not manifest.get("manifest_path"):
+        fail("UE flipbook atlas MRG callback manifest path is missing")
+
+    output_records = report.get("output_records", [])
+    if not isinstance(output_records, list) or not output_records:
+        fail("UE flipbook atlas MRG callback manifest output records are missing")
+    output_hashes_by_role: dict[str, list[str]] = {"beauty": [], "debug": []}
+    output_paths_by_role: dict[str, list[str]] = {"beauty": [], "debug": []}
+    total_bytes = 0
+    for item in output_records:
+        role, output_hash, size_bytes = _check_s35_output_record(item)
+        output_hashes_by_role[role].append(output_hash)
+        output_paths_by_role[role].append(item.get("path", ""))
+        total_bytes += size_bytes
+
+    callback_records = report.get("callback_records", [])
+    if not isinstance(callback_records, list) or not callback_records:
+        fail("UE flipbook atlas MRG callback manifest callback records are missing")
+    callback_roles = {item.get("layer_role") for item in callback_records}
+    if callback_roles != {"beauty", "debug"}:
+        fail("UE flipbook atlas MRG callback manifest callback roles are incomplete")
+    for item in callback_records:
+        role = item.get("layer_role")
+        if item.get("event_type") != "layer_job_finished":
+            fail("UE flipbook atlas MRG callback manifest event type is unsupported")
+        if item.get("callback_source") != "MoviePipelinePythonHostExecutor.on_movie_pipeline_finished":
+            fail("UE flipbook atlas MRG callback manifest callback source mismatch")
+        if item.get("aov_role") != role:
+            fail("UE flipbook atlas MRG callback manifest callback AOV role mismatch")
+        if item.get("source_report_key") != "s34_flipbook_atlas_layer_aov_mrq":
+            fail("UE flipbook atlas MRG callback manifest callback source report mismatch")
+        if not item.get("sequence"):
+            fail("UE flipbook atlas MRG callback manifest callback sequence is missing")
+        hashes = item.get("output_hashes", [])
+        paths = item.get("output_paths", [])
+        if sorted(hashes) != sorted(output_hashes_by_role[str(role)]):
+            fail("UE flipbook atlas MRG callback manifest output hash mapping mismatch")
+        if sorted(paths) != sorted(output_paths_by_role[str(role)]):
+            fail("UE flipbook atlas MRG callback manifest output path mapping mismatch")
+        if item.get("frame_count") != len(hashes):
+            fail("UE flipbook atlas MRG callback manifest callback frame count mismatch")
+
+    expected_hash_count = int(s34["output_hash_count"])
+    unique_hash_count = len({item["sha256"] for item in output_records})
+    if len(output_records) != expected_hash_count:
+        fail("UE flipbook atlas MRG callback manifest output record count mismatch")
+    if total_bytes != int(s34["output_total_bytes"]):
+        fail("UE flipbook atlas MRG callback manifest output_total_bytes mismatch")
+
+    summary = report.get("summary", {})
+    if summary.get("highest_evidence_level") != "mrq_executor_callback_manifest_over_mrq_layers":
+        fail("UE flipbook atlas MRG callback manifest evidence level is unsupported")
+    if summary.get("source_gate_count") != 2:
+        fail("UE flipbook atlas MRG callback manifest source_gate_count mismatch")
+    if summary.get("callback_record_count") != len(callback_records):
+        fail("UE flipbook atlas MRG callback manifest callback record count mismatch")
+    if summary.get("layer_count") != 2:
+        fail("UE flipbook atlas MRG callback manifest layer_count mismatch")
+    if summary.get("frames_rendered") != s34["frames_rendered"]:
+        fail("UE flipbook atlas MRG callback manifest frame count mismatch")
+    if summary.get("mrq_frames_rendered") != s34["mrq_frames_rendered"]:
+        fail("UE flipbook atlas MRG callback manifest MRQ frame count mismatch")
+    if summary.get("mrq_job_count") != s34["mrq_job_count"]:
+        fail("UE flipbook atlas MRG callback manifest MRQ job count mismatch")
+    if summary.get("output_hash_count") != expected_hash_count:
+        fail("UE flipbook atlas MRG callback manifest output hash count mismatch")
+    if summary.get("unique_output_hash_count") != unique_hash_count:
+        fail("UE flipbook atlas MRG callback manifest unique output hash count mismatch")
+    if summary.get("output_total_bytes") != total_bytes:
+        fail("UE flipbook atlas MRG callback manifest output_total_bytes summary mismatch")
+    if summary.get("new_frames_rendered") != 0:
+        fail("UE flipbook atlas MRG callback manifest should not render new frames")
+    if summary.get("mrg_callback_surface_detected") is not True:
+        fail("UE flipbook atlas MRG callback manifest summary missing MRG surface discovery")
+    if summary.get("mrq_executor_callback_manifest") is not True:
+        fail("UE flipbook atlas MRG callback manifest summary missing MRQ executor callback")
+    if summary.get("movie_graph_callback_executed") is not False:
+        fail("UE flipbook atlas MRG callback manifest overclaims Movie Render Graph callback execution")
+    if summary.get("render_layer_aov_output") is not True:
+        fail("UE flipbook atlas MRG callback manifest did not inherit S34 render-layer evidence")
+    if summary.get("mrg_aov_output") is not False:
+        fail("UE flipbook atlas MRG callback manifest overclaims MRG AOV output")
+    if summary.get("runtime_data_channel_receipt") is not False:
+        fail("UE flipbook atlas MRG callback manifest overclaims Data Channel receipt")
+    if summary.get("visible_niagara") is not False:
+        fail("UE flipbook atlas MRG callback manifest overclaims visible Niagara")
+    if summary.get("final_toon_quality_verified") is not False:
+        fail("UE flipbook atlas MRG callback manifest overclaims final toon quality")
+    boundary = summary.get("boundary", "")
+    for term in [
+        "MRQ executor callback manifest",
+        "does not prove",
+        "Movie Render Graph callback",
+        "MRG AOV",
+        "runtime Data Channel receipt",
+        "visible Niagara",
+        "final toon quality",
+    ]:
+        if term not in boundary:
+            fail(f"UE flipbook atlas MRG callback manifest boundary missing {term}")
+    if not report.get("remaining_gates"):
+        fail("UE flipbook atlas MRG callback manifest remaining gates are missing")
+
+
+def check_ue_flipbook_atlas_mrg_callback_manifest_report() -> None:
+    plan = load_json("fixtures/operation_plan.three_shot_vfx.sample.json")
+    s12_report = load_json("ue_mrg_manifest_probe.latest.json")
+    s34_report = load_json("ue_flipbook_atlas_layer_aov_mrq.latest.json")
+    report = load_json("ue_flipbook_atlas_mrg_callback_manifest.latest.json")
+    if report["plan_trace_id"] != plan["trace_id"]:
+        fail("UE flipbook atlas MRG callback manifest plan_trace_id does not match operation plan trace_id")
+    if report["styleboard_id"] != plan["styleboard_id"]:
+        fail("UE flipbook atlas MRG callback manifest styleboard_id does not match operation plan styleboard_id")
+
+    linked_s12 = report["source_reports"]["s12_mrg_manifest_probe"]
+    s12_summary = s12_report["summary"]
+    for link_key, summary_key in [
+        ("evidence_level", "highest_evidence_level"),
+        ("mrg_callback_surface_detected", "mrg_callback_surface_detected"),
+        ("movie_pipeline_queue_detected", "movie_pipeline_queue_detected"),
+        ("render_job_created", "render_job_created"),
+        ("frames_rendered", "frames_rendered"),
+    ]:
+        if linked_s12[link_key] != s12_summary[summary_key]:
+            fail(f"UE flipbook atlas MRG callback manifest S12 {link_key} is stale")
+
+    linked_s34 = report["source_reports"]["s34_flipbook_atlas_layer_aov_mrq"]
+    s34_summary = s34_report["summary"]
+    for link_key, summary_key in [
+        ("evidence_level", "highest_evidence_level"),
+        ("layer_count", "layer_count"),
+        ("frames_rendered", "frames_rendered"),
+        ("mrq_frames_rendered", "mrq_frames_rendered"),
+        ("mrq_job_count", "mrq_job_count"),
+        ("output_hash_count", "output_hash_count"),
+        ("unique_output_hash_count", "unique_output_hash_count"),
+        ("output_total_bytes", "output_total_bytes"),
+        ("true_mrq_layer_output", "true_mrq_layer_output"),
+        ("render_layer_aov_output", "render_layer_aov_output"),
+        ("mrg_aov_output", "mrg_aov_output"),
+        ("runtime_data_channel_receipt", "runtime_data_channel_receipt"),
+        ("visible_niagara", "visible_niagara"),
+        ("final_toon_quality_verified", "final_toon_quality_verified"),
+    ]:
+        if linked_s34[link_key] != s34_summary[summary_key]:
+            fail(f"UE flipbook atlas MRG callback manifest S34 {link_key} is stale")
+    if linked_s34["render_budget"] != s34_report["render_budget"]:
+        fail("UE flipbook atlas MRG callback manifest S34 render budget is stale")
+
+    source_files_by_role: dict[str, list[dict]] = {"beauty": [], "debug": []}
+    for layer in s34_report.get("layers", []):
+        role = layer.get("layer_role")
+        if role in source_files_by_role:
+            source_files_by_role[role].extend(layer.get("output_files", []))
+    for record in report.get("callback_records", []):
+        role = record.get("layer_role")
+        source_hashes = [item.get("sha256") for item in source_files_by_role.get(role, [])]
+        if sorted(record.get("output_hashes", [])) != sorted(source_hashes):
+            fail(f"UE flipbook atlas MRG callback manifest {role} output hashes are stale")
+    source_hashes = sorted(
+        item.get("sha256")
+        for files in source_files_by_role.values()
+        for item in files
+    )
+    report_hashes = sorted(item.get("sha256") for item in report.get("output_records", []))
+    if report_hashes != source_hashes:
+        fail("UE flipbook atlas MRG callback manifest output records are stale")
+
+    check_ue_flipbook_atlas_mrg_callback_manifest_report_data(report)
+    summary = report["summary"]
+    print(
+        "UE FLIPBOOK ATLAS MRG CALLBACK MANIFEST PROBE "
+        f"evidence={summary['highest_evidence_level']} "
+        f"callbacks={summary['callback_record_count']} "
+        f"frames={summary['frames_rendered']} "
+        f"mrg_aov={summary['mrg_aov_output']}"
+    )
+
+
+def _check_s45_sources(report: dict) -> tuple[dict, dict]:
+    sources = report.get("source_reports", {})
+    s12 = sources.get("s12_mrg_manifest_probe", {})
+    if s12.get("exists") is not True:
+        fail("UE MRG callback execution probe missing S12 source report")
+    if s12.get("evidence_level") != "mrg_callback_surface_detected":
+        fail("UE MRG callback execution probe S12 evidence level is unsupported")
+    if s12.get("mrg_callback_surface_detected") is not True:
+        fail("UE MRG callback execution probe S12 MRG surface is missing")
+    if s12.get("movie_pipeline_queue_detected") is not True:
+        fail("UE MRG callback execution probe S12 MRQ queue surface is missing")
+    if s12.get("render_job_created") is not False:
+        fail("UE MRG callback execution probe S12 render job state is stale")
+    if s12.get("frames_rendered") != 0:
+        fail("UE MRG callback execution probe S12 frames should remain zero")
+
+    s35 = sources.get("s35_mrg_callback_manifest", {})
+    if s35.get("exists") is not True:
+        fail("UE MRG callback execution probe missing S35 source report")
+    if s35.get("evidence_level") != "mrq_executor_callback_manifest_over_mrq_layers":
+        fail("UE MRG callback execution probe S35 evidence level is unsupported")
+    if s35.get("callback_record_count") != 2:
+        fail("UE MRG callback execution probe S35 callback record count mismatch")
+    for key in ["frames_rendered", "mrq_frames_rendered", "output_hash_count"]:
+        if int(s35.get(key, 0)) < 2:
+            fail(f"UE MRG callback execution probe S35 evidence is incomplete: {key}")
+    if s35.get("mrq_job_count") != 2:
+        fail("UE MRG callback execution probe S35 MRQ job count mismatch")
+    if s35.get("new_frames_rendered") != 0:
+        fail("UE MRG callback execution probe S35 should remain no-new-render evidence")
+    if s35.get("mrg_callback_surface_detected") is not True:
+        fail("UE MRG callback execution probe S35 MRG surface is missing")
+    if s35.get("mrq_executor_callback_manifest") is not True:
+        fail("UE MRG callback execution probe S35 MRQ callback fallback is missing")
+    if s35.get("movie_graph_callback_executed") is not False:
+        fail("UE MRG callback execution probe S35 overclaims Movie Render Graph callback execution")
+    if s35.get("render_layer_aov_output") is not True:
+        fail("UE MRG callback execution probe S35 render-layer evidence is missing")
+    if s35.get("mrg_aov_output") is not False:
+        fail("UE MRG callback execution probe S35 overclaims MRG AOV")
+    if s35.get("runtime_data_channel_receipt") is not False:
+        fail("UE MRG callback execution probe S35 overclaims Data Channel receipt")
+    if s35.get("visible_niagara") is not False:
+        fail("UE MRG callback execution probe S35 overclaims visible Niagara")
+    if s35.get("final_toon_quality_verified") is not False:
+        fail("UE MRG callback execution probe S35 overclaims final toon quality")
+    return s12, s35
+
+
+def check_ue_mrg_callback_execution_probe_report_data(report: dict) -> None:
+    if report.get("mode") != "mrg_callback_execution_probe":
+        fail(
+            "UE MRG callback execution probe mode is unexpected: "
+            f"{report.get('mode')}"
+        )
+    if report.get("inside_unreal") is not True:
+        fail("UE MRG callback execution probe should be generated inside Unreal")
+    if set(report.get("target_primitive_ids", [])) != {
+        "fx_manga_focus_burst_v1",
+        "fx_sword_slash_arc_v1",
+    }:
+        fail("UE MRG callback execution probe primitive set is unexpected")
+    _check_s45_sources(report)
+
+    contract = report.get("callback_contract", {})
+    if contract.get("contract_version") != "toon-mrg-callback-execution-probe-v1":
+        fail("UE MRG callback execution probe contract version mismatch")
+    if contract.get("graph_config_asset_path") != "/Game/Amara/Toon/Render/MRG_S45_CallbackExecutionProbe":
+        fail("UE MRG callback execution probe graph config asset path mismatch")
+    if contract.get("python_callback_module") != "AmaraToonS45MovieGraphCallback":
+        fail("UE MRG callback execution probe Python callback module mismatch")
+    if contract.get("python_callback_class") != "AmaraToonS45MovieGraphCallback":
+        fail("UE MRG callback execution probe Python callback class mismatch")
+    if contract.get("script_base_class") != "MovieGraphScriptBase":
+        fail("UE MRG callback execution probe script base class mismatch")
+    if contract.get("execute_script_node_class") != "MovieGraphExecuteScriptNode":
+        fail("UE MRG callback execution probe Execute Script class mismatch")
+    expected_methods = {
+        "on_job_start",
+        "on_job_finished",
+        "on_shot_start",
+        "on_shot_finished",
+        "is_per_shot_callback_needed",
+    }
+    if set(contract.get("callback_methods", [])) != expected_methods:
+        fail("UE MRG callback execution probe callback method contract mismatch")
+    if not contract.get("callback_receipt_path"):
+        fail("UE MRG callback execution probe callback receipt path is missing")
+
+    graph = report.get("graph_config_probe", {})
+    setup_requirements = [
+        ("graph_config_asset_created", "graph config asset was not created"),
+        ("graph_config_asset_exists", "graph config asset is missing"),
+        ("execute_script_node_created", "Execute Script node is missing"),
+        ("python_callback_class_registered", "Python callback class is not registered"),
+        ("execute_script_node_script_bound", "Execute Script node script binding is missing"),
+        ("output_setting_node_created", "output setting node is missing"),
+        ("png_output_node_created", "PNG output node is missing"),
+        ("deferred_render_node_created", "deferred render node is missing"),
+        ("render_layer_node_created", "render layer node is missing"),
+        ("queue_job_created", "queue job was not created"),
+        ("graph_preset_bound_to_queue_job", "graph preset was not bound to queue job"),
+    ]
+    for key, message in setup_requirements:
+        if graph.get(key) is not True:
+            fail(f"UE MRG callback execution probe {message}")
+    if int(graph.get("graph_edges_created", 0)) < 5:
+        fail("UE MRG callback execution probe graph edges are incomplete")
+    if graph.get("render_requested") is not False:
+        fail("UE MRG callback execution probe must not overclaim a render request")
+    if graph.get("callback_receipt_written") is not False:
+        fail("UE MRG callback execution probe must not overclaim callback receipt")
+
+    execution_records = report.get("execution_records", [])
+    if not isinstance(execution_records, list) or execution_records:
+        fail("UE MRG callback execution probe execution records should remain empty")
+
+    attempts = report.get("attempts", [])
+    if not isinstance(attempts, list) or len(attempts) < 5:
+        fail("UE MRG callback execution probe attempts are incomplete")
+    attempt_ids = {item.get("operation_id"): item for item in attempts}
+    required_attempts = [
+        "s45_001_source_gate_link",
+        "s45_002_graph_config_asset",
+        "s45_003_execute_script_node",
+        "s45_004_queue_job_graph_preset",
+        "s45_005_no_graph_render_execution",
+    ]
+    for operation_id in required_attempts:
+        if operation_id not in attempt_ids:
+            fail(f"UE MRG callback execution probe missing attempt {operation_id}")
+    for operation_id in required_attempts[:-1]:
+        if attempt_ids[operation_id].get("status") != "succeeded":
+            fail(f"UE MRG callback execution probe attempt {operation_id} did not succeed")
+    if attempt_ids["s45_005_no_graph_render_execution"].get("status") != "skipped_not_rendered":
+        fail("UE MRG callback execution probe render boundary attempt status mismatch")
+
+    summary = report.get("summary", {})
+    if summary.get("highest_evidence_level") != "mrg_execute_script_node_graph_bound_no_render":
+        fail("UE MRG callback execution probe evidence level is unsupported")
+    if summary.get("source_gate_count") != 2:
+        fail("UE MRG callback execution probe source_gate_count mismatch")
+    for key, message in [
+        ("graph_config_asset_created", "graph config asset"),
+        ("graph_config_asset_exists", "graph config asset"),
+        ("execute_script_node_created", "Execute Script node"),
+        ("python_callback_class_registered", "Python callback class"),
+        ("execute_script_node_script_bound", "script binding"),
+        ("graph_preset_bound_to_queue_job", "queue job graph preset binding"),
+        ("queue_job_created", "queue job"),
+    ]:
+        if summary.get(key) is not True:
+            fail(f"UE MRG callback execution probe missing {message}")
+    if summary.get("render_requested") is not False:
+        fail("UE MRG callback execution probe overclaims render request")
+    if summary.get("movie_graph_callback_executed") is not False:
+        fail("UE MRG callback execution probe overclaims Movie Render Graph callback execution")
+    if summary.get("callback_receipt_written") is not False:
+        fail("UE MRG callback execution probe overclaims callback receipt")
+    if summary.get("callback_record_count") != 0:
+        fail("UE MRG callback execution probe callback record count should be zero")
+    if summary.get("frames_rendered") != 0:
+        fail("UE MRG callback execution probe frames should remain zero")
+    if summary.get("new_frames_rendered") != 0:
+        fail("UE MRG callback execution probe new frames should remain zero")
+    if summary.get("mrg_aov_output") is not False:
+        fail("UE MRG callback execution probe overclaims MRG AOV output")
+    if summary.get("runtime_data_channel_receipt") is not False:
+        fail("UE MRG callback execution probe overclaims Data Channel receipt")
+    if summary.get("visible_niagara") is not False:
+        fail("UE MRG callback execution probe overclaims visible Niagara")
+    if summary.get("final_toon_quality_verified") is not False:
+        fail("UE MRG callback execution probe overclaims final toon quality")
+    boundary = summary.get("boundary", "")
+    for term in [
+        "Movie Graph config",
+        "Execute Script node",
+        "does not prove",
+        "Movie Render Graph callback",
+        "MRG AOV",
+        "runtime Data Channel receipt",
+        "visible Niagara",
+        "final toon quality",
+    ]:
+        if term not in boundary:
+            fail(f"UE MRG callback execution probe boundary missing {term}")
+    if not summary.get("primary_diagnostic"):
+        fail("UE MRG callback execution probe primary diagnostic is missing")
+    if not report.get("remaining_gates"):
+        fail("UE MRG callback execution probe remaining gates are missing")
+
+
+def check_ue_mrg_callback_execution_probe_report() -> None:
+    plan = load_json("fixtures/operation_plan.three_shot_vfx.sample.json")
+    s12_report = load_json("ue_mrg_manifest_probe.latest.json")
+    s35_report = load_json("ue_flipbook_atlas_mrg_callback_manifest.latest.json")
+    report = load_json("ue_mrg_callback_execution_probe.latest.json")
+    if report["plan_trace_id"] != plan["trace_id"]:
+        fail("UE MRG callback execution probe plan_trace_id does not match operation plan trace_id")
+    if report["styleboard_id"] != plan["styleboard_id"]:
+        fail("UE MRG callback execution probe styleboard_id does not match operation plan styleboard_id")
+
+    linked_s12 = report["source_reports"]["s12_mrg_manifest_probe"]
+    s12_summary = s12_report["summary"]
+    for link_key, summary_key in [
+        ("evidence_level", "highest_evidence_level"),
+        ("mrg_callback_surface_detected", "mrg_callback_surface_detected"),
+        ("movie_pipeline_queue_detected", "movie_pipeline_queue_detected"),
+        ("render_job_created", "render_job_created"),
+        ("frames_rendered", "frames_rendered"),
+    ]:
+        if linked_s12[link_key] != s12_summary[summary_key]:
+            fail(f"UE MRG callback execution probe S12 {link_key} is stale")
+
+    linked_s35 = report["source_reports"]["s35_mrg_callback_manifest"]
+    s35_summary = s35_report["summary"]
+    for link_key, summary_key in [
+        ("evidence_level", "highest_evidence_level"),
+        ("callback_record_count", "callback_record_count"),
+        ("frames_rendered", "frames_rendered"),
+        ("mrq_frames_rendered", "mrq_frames_rendered"),
+        ("mrq_job_count", "mrq_job_count"),
+        ("output_hash_count", "output_hash_count"),
+        ("unique_output_hash_count", "unique_output_hash_count"),
+        ("output_total_bytes", "output_total_bytes"),
+        ("new_frames_rendered", "new_frames_rendered"),
+        ("mrg_callback_surface_detected", "mrg_callback_surface_detected"),
+        ("mrq_executor_callback_manifest", "mrq_executor_callback_manifest"),
+        ("movie_graph_callback_executed", "movie_graph_callback_executed"),
+        ("render_layer_aov_output", "render_layer_aov_output"),
+        ("mrg_aov_output", "mrg_aov_output"),
+        ("runtime_data_channel_receipt", "runtime_data_channel_receipt"),
+        ("visible_niagara", "visible_niagara"),
+        ("final_toon_quality_verified", "final_toon_quality_verified"),
+    ]:
+        if linked_s35[link_key] != s35_summary[summary_key]:
+            fail(f"UE MRG callback execution probe S35 {link_key} is stale")
+
+    check_ue_mrg_callback_execution_probe_report_data(report)
+    summary = report["summary"]
+    print(
+        "UE MRG CALLBACK EXECUTION PROBE "
+        f"evidence={summary['highest_evidence_level']} "
+        f"graph_bound={summary['graph_preset_bound_to_queue_job']} "
+        f"callback_executed={summary['movie_graph_callback_executed']} "
+        f"frames={summary['frames_rendered']}"
+    )
+
+
+def _check_s46_s45_source(report: dict) -> dict:
+    sources = report.get("source_reports", {})
+    s45 = sources.get("s45_mrg_callback_execution_probe", {})
+    if s45.get("exists") is not True:
+        fail("UE MRG queue execution probe missing S45 source report")
+    if s45.get("evidence_level") != "mrg_execute_script_node_graph_bound_no_render":
+        fail("UE MRG queue execution probe S45 evidence level is unsupported")
+    for key in [
+        "graph_config_asset_created",
+        "graph_config_asset_exists",
+        "execute_script_node_created",
+        "python_callback_class_registered",
+        "execute_script_node_script_bound",
+        "graph_preset_bound_to_queue_job",
+        "queue_job_created",
+    ]:
+        if s45.get(key) is not True:
+            fail(f"UE MRG queue execution probe S45 source missing {key}")
+    for key in [
+        "render_requested",
+        "movie_graph_callback_executed",
+        "callback_receipt_written",
+        "mrg_aov_output",
+        "runtime_data_channel_receipt",
+        "visible_niagara",
+        "final_toon_quality_verified",
+    ]:
+        if s45.get(key) is not False:
+            fail(f"UE MRG queue execution probe S45 source overclaims {key}")
+    for key in ["callback_record_count", "frames_rendered", "new_frames_rendered"]:
+        if s45.get(key) != 0:
+            fail(f"UE MRG queue execution probe S45 source should keep {key}=0")
+    return s45
+
+
+def _check_s46_output_files(report: dict) -> tuple[list[str], int]:
+    output_files = report.get("outputs", {}).get("files", [])
+    if not isinstance(output_files, list):
+        fail("UE MRG queue execution probe output files must be a list")
+    hashes: list[str] = []
+    total_bytes = 0
+    for item in output_files:
+        output_hash = item.get("sha256")
+        if not isinstance(output_hash, str) or not SHA256_PATTERN.fullmatch(output_hash):
+            fail("UE MRG queue execution probe output hash is invalid")
+        size_bytes = item.get("size_bytes")
+        if not isinstance(size_bytes, int) or size_bytes <= 0:
+            fail("UE MRG queue execution probe output size is invalid")
+        frame_number = item.get("frame_number")
+        if not isinstance(frame_number, int) or frame_number < 0:
+            fail("UE MRG queue execution probe output frame number is invalid")
+        if not item.get("path"):
+            fail("UE MRG queue execution probe output path is missing")
+        hashes.append(output_hash)
+        total_bytes += size_bytes
+    return hashes, total_bytes
+
+
+def check_ue_mrg_queue_execution_probe_report_data(report: dict) -> None:
+    if report.get("mode") != "mrg_queue_execution_probe":
+        fail(
+            "UE MRG queue execution probe mode is unexpected: "
+            f"{report.get('mode')}"
+        )
+    if report.get("inside_unreal") is not True:
+        fail("UE MRG queue execution probe should be generated inside Unreal")
+    if set(report.get("target_primitive_ids", [])) != {
+        "fx_manga_focus_burst_v1",
+        "fx_sword_slash_arc_v1",
+    }:
+        fail("UE MRG queue execution probe primitive set is unexpected")
+    _check_s46_s45_source(report)
+
+    contract = report.get("callback_contract", {})
+    if contract.get("contract_version") != "toon-mrg-queue-execution-probe-v1":
+        fail("UE MRG queue execution probe contract version mismatch")
+    if contract.get("graph_config_asset_path") != "/Game/Amara/Toon/Render/MRG_S45_CallbackExecutionProbe":
+        fail("UE MRG queue execution probe graph config asset path mismatch")
+    if contract.get("python_callback_module") != "AmaraToonS45MovieGraphCallback":
+        fail("UE MRG queue execution probe callback module mismatch")
+    if contract.get("python_callback_class") != "AmaraToonS45MovieGraphCallback":
+        fail("UE MRG queue execution probe callback class mismatch")
+    if not contract.get("callback_receipt_path"):
+        fail("UE MRG queue execution probe callback receipt path is missing")
+
+    graph = report.get("graph_config_probe", {})
+    for key in [
+        "graph_config_asset_exists",
+        "execute_script_node_created",
+        "python_callback_class_registered",
+        "execute_script_node_script_bound",
+        "graph_preset_bound_to_queue_job",
+    ]:
+        if graph.get(key) is not True:
+            fail(f"UE MRG queue execution probe graph config missing {key}")
+    if graph.get("graph_config_asset_path") != "/Game/Amara/Toon/Render/MRG_S45_CallbackExecutionProbe":
+        fail("UE MRG queue execution probe graph config path mismatch")
+    if graph.get("graph_output_directory_overridden") is not True:
+        fail("UE MRG queue execution probe graph output directory was not overridden")
+
+    commandline = report.get("commandline_job", {})
+    if commandline.get("executor_class") != "AmaraToonS46MovieGraphQueueExecutor":
+        fail("UE MRG queue execution probe executor class mismatch")
+    if commandline.get("pipeline_class") != "MovieGraphPipeline":
+        fail("UE MRG queue execution probe must use MovieGraphPipeline")
+    if commandline.get("pipeline_init_route") != "direct_movie_graph_pipeline_initialize":
+        fail("UE MRG queue execution probe MovieGraphPipeline init route mismatch")
+    if commandline.get("map") != "/Game/Amara/Toon/Preview/LV_FlipbookAtlasBeautyLayerMRQProbe":
+        fail("UE MRG queue execution probe map mismatch")
+    if commandline.get("sequence") != "/Game/Amara/Toon/Sequencer/LS_S34_BeautyLayerMRQProbe.LS_S34_BeautyLayerMRQProbe":
+        fail("UE MRG queue execution probe sequence mismatch")
+    if commandline.get("graph_config_asset_path") != "/Game/Amara/Toon/Render/MRG_S45_CallbackExecutionProbe":
+        fail("UE MRG queue execution probe command-line graph path mismatch")
+    if graph.get("graph_output_directory") != commandline.get("output_directory"):
+        fail("UE MRG queue execution probe graph output directory mismatch")
+    if commandline.get("job_created") is not True:
+        fail("UE MRG queue execution probe command-line job was not created")
+    if commandline.get("render_requested") is not True:
+        fail("UE MRG queue execution probe render was not requested")
+
+    receipt = report.get("callback_receipt", {})
+    receipt_exists = receipt.get("exists") is True
+    events = receipt.get("events", [])
+    if not isinstance(events, list):
+        fail("UE MRG queue execution probe callback receipt events must be a list")
+    event_count = receipt.get("event_count")
+    if not isinstance(event_count, int) or event_count < 0:
+        fail("UE MRG queue execution probe callback receipt event count is invalid")
+    if event_count != len(events):
+        fail("UE MRG queue execution probe callback receipt event count mismatch")
+    if receipt_exists and event_count <= 0:
+        fail("UE MRG queue execution probe callback receipt has no records")
+    event_types = {item.get("event_type") for item in events}
+    recognized_events = {
+        "on_job_start",
+        "on_job_finished",
+        "on_shot_start",
+        "on_shot_finished",
+    }
+    if receipt_exists and not (event_types & recognized_events):
+        fail("UE MRG queue execution probe callback receipt has no recognized callback events")
+
+    output_hashes, output_total_bytes = _check_s46_output_files(report)
+    output_hash_count = len(output_hashes)
+    unique_output_hash_count = len(set(output_hashes))
+
+    budget = report.get("render_budget", {})
+    if budget.get("gate_id") != "S46_mrg_queue_execution_render_budget_manifest":
+        fail("UE MRG queue execution probe render budget gate_id mismatch")
+    if budget.get("frame_count") != len(output_hashes):
+        fail("UE MRG queue execution probe render budget frame count mismatch")
+    if budget.get("output_file_count") != len(output_hashes):
+        fail("UE MRG queue execution probe render budget output file count mismatch")
+    if budget.get("output_hash_count") != len(output_hashes):
+        fail("UE MRG queue execution probe render budget output hash count mismatch")
+    if budget.get("output_total_bytes") != output_total_bytes:
+        fail("UE MRG queue execution probe render budget output_total_bytes mismatch")
+
+    attempts = report.get("attempts", [])
+    if not isinstance(attempts, list) or len(attempts) < 2:
+        fail("UE MRG queue execution probe attempts are incomplete")
+    attempt_ids = {item.get("operation_id"): item for item in attempts}
+    for operation_id in [
+        "s46_001_source_gate_link",
+        "s46_002_movie_graph_queue_execution",
+    ]:
+        if operation_id not in attempt_ids:
+            fail(f"UE MRG queue execution probe missing attempt {operation_id}")
+    if attempt_ids["s46_001_source_gate_link"].get("status") != "succeeded":
+        fail("UE MRG queue execution probe source-gate attempt did not succeed")
+
+    summary = report.get("summary", {})
+    evidence = summary.get("highest_evidence_level")
+    if evidence not in {
+        "mrg_queue_render_requested_no_callback_receipt",
+        "mrg_queue_callback_receipt_no_output_hashes",
+        "mrg_queue_callback_receipt_output_hashes",
+    }:
+        fail("UE MRG queue execution probe evidence level is unsupported")
+    if summary.get("source_gate_count") != 1:
+        fail("UE MRG queue execution probe source_gate_count mismatch")
+    for key in [
+        "graph_config_asset_exists",
+        "execute_script_node_script_bound",
+        "graph_preset_bound_to_queue_job",
+        "job_created",
+        "render_requested",
+    ]:
+        if summary.get(key) is not True:
+            fail(f"UE MRG queue execution probe summary missing {key}")
+    if summary.get("callback_record_count") != event_count:
+        fail("UE MRG queue execution probe callback receipt count mismatch")
+    if summary.get("output_hash_count") != output_hash_count:
+        fail("UE MRG queue execution probe summary output hash count mismatch")
+    if summary.get("unique_output_hash_count") != unique_output_hash_count:
+        fail("UE MRG queue execution probe summary unique output hash count mismatch")
+    if summary.get("mrg_aov_output") is True and output_hash_count <= 0:
+        fail("UE MRG queue execution probe MRG AOV output requires output hash records")
+    if summary.get("movie_graph_callback_executed") is True and not (receipt_exists and event_count > 0):
+        fail("UE MRG queue execution probe overclaims callback receipt records")
+    if summary.get("callback_receipt_written") is True and not receipt_exists:
+        fail("UE MRG queue execution probe overclaims callback receipt file")
+    for key in [
+        "runtime_data_channel_receipt",
+        "visible_niagara",
+        "final_toon_quality_verified",
+    ]:
+        if summary.get(key) is not False:
+            fail(f"UE MRG queue execution probe overclaims {key}")
+
+    if evidence == "mrg_queue_render_requested_no_callback_receipt":
+        if summary.get("movie_graph_callback_executed") is not False:
+            fail("UE MRG queue execution probe overclaims callback execution")
+        if summary.get("callback_receipt_written") is not False:
+            fail("UE MRG queue execution probe overclaims callback receipt")
+        if summary.get("callback_record_count") != 0:
+            fail("UE MRG queue execution probe callback record count should be zero")
+        if summary.get("frames_rendered") != 0:
+            fail("UE MRG queue execution probe frames should remain zero without receipt evidence")
+        if summary.get("new_frames_rendered") != 0:
+            fail("UE MRG queue execution probe new frames should remain zero without receipt evidence")
+        if output_hash_count != 0:
+            fail("UE MRG queue execution probe output hashes require positive callback evidence")
+        if summary.get("mrg_aov_output") is not False:
+            fail("UE MRG queue execution probe MRG AOV output requires output hash records")
+        if not summary.get("primary_blocker"):
+            fail("UE MRG queue execution probe primary blocker is missing")
+    elif evidence == "mrg_queue_callback_receipt_no_output_hashes":
+        if not (receipt_exists and event_count > 0):
+            fail("UE MRG queue execution probe callback receipt records are missing")
+        if not {"on_job_start", "on_job_finished"}.issubset(event_types):
+            fail("UE MRG queue execution probe callback receipt lacks job callback events")
+        if summary.get("movie_graph_callback_executed") is not True:
+            fail("UE MRG queue execution probe did not mark callback execution")
+        if summary.get("callback_receipt_written") is not True:
+            fail("UE MRG queue execution probe did not mark callback receipt")
+        if output_hash_count != 0:
+            fail("UE MRG queue execution probe callback-only evidence should not include output hashes")
+        if summary.get("frames_rendered") != 0:
+            fail("UE MRG queue execution probe frames need output hash records")
+        if summary.get("new_frames_rendered") != 0:
+            fail("UE MRG queue execution probe new frames need output hash records")
+        if summary.get("mrg_aov_output") is not False:
+            fail("UE MRG queue execution probe MRG AOV output requires output hash records")
+        if not summary.get("primary_blocker"):
+            fail("UE MRG queue execution probe callback-only evidence must retain output blocker")
+    else:
+        if not (receipt_exists and event_count > 0):
+            fail("UE MRG queue execution probe callback receipt records are missing")
+        if not {"on_job_start", "on_job_finished"}.issubset(event_types):
+            fail("UE MRG queue execution probe callback receipt lacks job callback events")
+        if output_hash_count <= 0:
+            fail("UE MRG queue execution probe positive evidence requires output hash records")
+        if summary.get("movie_graph_callback_executed") is not True:
+            fail("UE MRG queue execution probe did not mark callback execution")
+        if summary.get("callback_receipt_written") is not True:
+            fail("UE MRG queue execution probe did not mark callback receipt")
+        if int(summary.get("frames_rendered", 0)) <= 0:
+            fail("UE MRG queue execution probe positive evidence requires rendered frames")
+        if int(summary.get("new_frames_rendered", 0)) <= 0:
+            fail("UE MRG queue execution probe positive evidence requires new frames")
+        if summary.get("mrg_aov_output") is not True:
+            fail("UE MRG queue execution probe positive evidence must mark MRG AOV output")
+        if summary.get("primary_blocker") is not None:
+            fail("UE MRG queue execution probe positive evidence should not retain a blocker")
+
+    boundary = summary.get("boundary", "")
+    for term in [
+        "Movie Graph queue execution attempt",
+        "does not prove",
+        "callback",
+        "MRG AOV",
+        "runtime Data Channel receipt",
+        "visible Niagara",
+        "final toon quality",
+    ]:
+        if term not in boundary:
+            fail(f"UE MRG queue execution probe boundary missing {term}")
+    if not report.get("remaining_gates"):
+        fail("UE MRG queue execution probe remaining gates are missing")
+
+
+def check_ue_mrg_queue_execution_probe_report() -> None:
+    plan = load_json("fixtures/operation_plan.three_shot_vfx.sample.json")
+    s45_report = load_json("ue_mrg_callback_execution_probe.latest.json")
+    report = load_json("ue_mrg_queue_execution_probe.latest.json")
+    if report["plan_trace_id"] != plan["trace_id"]:
+        fail("UE MRG queue execution probe plan_trace_id does not match operation plan trace_id")
+    if report["styleboard_id"] != plan["styleboard_id"]:
+        fail("UE MRG queue execution probe styleboard_id does not match operation plan styleboard_id")
+
+    linked_s45 = report["source_reports"]["s45_mrg_callback_execution_probe"]
+    s45_summary = s45_report["summary"]
+    for link_key, summary_key in [
+        ("evidence_level", "highest_evidence_level"),
+        ("graph_config_asset_created", "graph_config_asset_created"),
+        ("graph_config_asset_exists", "graph_config_asset_exists"),
+        ("execute_script_node_created", "execute_script_node_created"),
+        ("python_callback_class_registered", "python_callback_class_registered"),
+        ("execute_script_node_script_bound", "execute_script_node_script_bound"),
+        ("graph_preset_bound_to_queue_job", "graph_preset_bound_to_queue_job"),
+        ("queue_job_created", "queue_job_created"),
+        ("render_requested", "render_requested"),
+        ("movie_graph_callback_executed", "movie_graph_callback_executed"),
+        ("callback_receipt_written", "callback_receipt_written"),
+        ("callback_record_count", "callback_record_count"),
+        ("frames_rendered", "frames_rendered"),
+        ("new_frames_rendered", "new_frames_rendered"),
+        ("mrg_aov_output", "mrg_aov_output"),
+        ("runtime_data_channel_receipt", "runtime_data_channel_receipt"),
+        ("visible_niagara", "visible_niagara"),
+        ("final_toon_quality_verified", "final_toon_quality_verified"),
+    ]:
+        if linked_s45[link_key] != s45_summary[summary_key]:
+            fail(f"UE MRG queue execution probe S45 {link_key} is stale")
+
+    check_ue_mrg_queue_execution_probe_report_data(report)
+    summary = report["summary"]
+    print(
+        "UE MRG QUEUE EXECUTION PROBE "
+        f"evidence={summary['highest_evidence_level']} "
+        f"render_requested={summary['render_requested']} "
+        f"callback_executed={summary['movie_graph_callback_executed']} "
+        f"frames={summary['frames_rendered']} "
+        f"mrg_aov={summary['mrg_aov_output']}"
+    )
+
+
+def _check_s47_sources(report: dict) -> tuple[dict, dict, dict]:
+    sources = report.get("source_reports", {})
+    s34 = sources.get("s34_flipbook_atlas_layer_aov_mrq", {})
+    if s34.get("exists") is not True:
+        fail("UE MRG beauty/debug output probe missing S34 source report")
+    if s34.get("evidence_level") != "flipbook_atlas_true_mrq_layer_outputs":
+        fail("UE MRG beauty/debug output probe S34 evidence level is unsupported")
+    if s34.get("layer_count") != 2:
+        fail("UE MRG beauty/debug output probe S34 layer count mismatch")
+    for key in ["frames_rendered", "mrq_frames_rendered", "output_hash_count", "new_frames_rendered"]:
+        if int(s34.get(key, 0)) < 2:
+            fail(f"UE MRG beauty/debug output probe S34 evidence is incomplete: {key}")
+    if s34.get("mrq_job_count") != 2:
+        fail("UE MRG beauty/debug output probe S34 MRQ job count mismatch")
+    if s34.get("true_mrq_layer_output") is not True:
+        fail("UE MRG beauty/debug output probe S34 true MRQ layer output is missing")
+    if s34.get("render_layer_aov_output") is not True:
+        fail("UE MRG beauty/debug output probe S34 render-layer evidence is missing")
+    if s34.get("mrg_aov_output") is not False:
+        fail("UE MRG beauty/debug output probe S34 overclaims MRG AOV")
+    for key in ["runtime_data_channel_receipt", "visible_niagara", "final_toon_quality_verified"]:
+        if s34.get(key) is not False:
+            fail(f"UE MRG beauty/debug output probe S34 overclaims {key}")
+
+    s45 = sources.get("s45_mrg_callback_execution_probe", {})
+    if s45.get("exists") is not True:
+        fail("UE MRG beauty/debug output probe missing S45 source report")
+    if s45.get("evidence_level") != "mrg_execute_script_node_graph_bound_no_render":
+        fail("UE MRG beauty/debug output probe S45 evidence level is unsupported")
+    for key in [
+        "graph_config_asset_created",
+        "graph_config_asset_exists",
+        "execute_script_node_created",
+        "python_callback_class_registered",
+        "execute_script_node_script_bound",
+        "graph_preset_bound_to_queue_job",
+        "queue_job_created",
+    ]:
+        if s45.get(key) is not True:
+            fail(f"UE MRG beauty/debug output probe S45 source missing {key}")
+    for key in [
+        "render_requested",
+        "movie_graph_callback_executed",
+        "callback_receipt_written",
+        "mrg_aov_output",
+        "runtime_data_channel_receipt",
+        "visible_niagara",
+        "final_toon_quality_verified",
+    ]:
+        if s45.get(key) is not False:
+            fail(f"UE MRG beauty/debug output probe S45 source overclaims {key}")
+
+    s46 = sources.get("s46_mrg_queue_execution_probe", {})
+    if s46.get("exists") is not True:
+        fail("UE MRG beauty/debug output probe missing S46 source report")
+    if s46.get("evidence_level") != "mrg_queue_callback_receipt_output_hashes":
+        fail("UE MRG beauty/debug output probe S46 evidence level is unsupported")
+    if s46.get("pipeline_class") != "MovieGraphPipeline":
+        fail("UE MRG beauty/debug output probe S46 pipeline class mismatch")
+    if s46.get("pipeline_init_route") != "direct_movie_graph_pipeline_initialize":
+        fail("UE MRG beauty/debug output probe S46 pipeline init route mismatch")
+    if s46.get("graph_output_directory_overridden") is not True:
+        fail("UE MRG beauty/debug output probe S46 graph output override is missing")
+    for key in ["movie_graph_callback_executed", "callback_receipt_written", "mrg_aov_output"]:
+        if s46.get(key) is not True:
+            fail(f"UE MRG beauty/debug output probe S46 source missing {key}")
+    for key in ["callback_record_count", "frames_rendered", "new_frames_rendered", "output_hash_count"]:
+        if int(s46.get(key, 0)) <= 0:
+            fail(f"UE MRG beauty/debug output probe S46 evidence is incomplete: {key}")
+    for key in ["runtime_data_channel_receipt", "visible_niagara", "final_toon_quality_verified"]:
+        if s46.get(key) is not False:
+            fail(f"UE MRG beauty/debug output probe S46 overclaims {key}")
+    return s34, s45, s46
+
+
+def _check_s47_output_file(item: dict, expected_layer: str) -> tuple[str, int]:
+    if item.get("layer_role") != expected_layer:
+        fail("UE MRG beauty/debug output probe output layer role mismatch")
+    output_hash = item.get("sha256")
+    if not isinstance(output_hash, str) or not SHA256_PATTERN.fullmatch(output_hash):
+        fail("UE MRG beauty/debug output probe output hash is invalid")
+    size_bytes = item.get("size_bytes")
+    if not isinstance(size_bytes, int) or size_bytes <= 0:
+        fail("UE MRG beauty/debug output probe output size is invalid")
+    frame_number = item.get("frame_number")
+    if not isinstance(frame_number, int) or frame_number < 0:
+        fail("UE MRG beauty/debug output probe output frame number is invalid")
+    if not item.get("path"):
+        fail("UE MRG beauty/debug output probe output path is missing")
+    return output_hash, size_bytes
+
+
+def check_ue_mrg_beauty_debug_output_probe_report_data(report: dict) -> None:
+    if report.get("mode") != "mrg_beauty_debug_output_probe":
+        fail(
+            "UE MRG beauty/debug output probe mode is unexpected: "
+            f"{report.get('mode')}"
+        )
+    if report.get("inside_unreal") is not True:
+        fail("UE MRG beauty/debug output probe should be generated inside Unreal")
+    if set(report.get("target_primitive_ids", [])) != {
+        "fx_manga_focus_burst_v1",
+        "fx_sword_slash_arc_v1",
+    }:
+        fail("UE MRG beauty/debug output probe primitive set is unexpected")
+    _check_s47_sources(report)
+
+    contract = report.get("callback_contract", {})
+    if contract.get("contract_version") != "toon-mrg-beauty-debug-output-probe-v1":
+        fail("UE MRG beauty/debug output probe contract version mismatch")
+    if contract.get("graph_config_asset_path") != "/Game/Amara/Toon/Render/MRG_S45_CallbackExecutionProbe":
+        fail("UE MRG beauty/debug output probe graph config asset path mismatch")
+    if contract.get("python_callback_module") != "AmaraToonS45MovieGraphCallback":
+        fail("UE MRG beauty/debug output probe callback module mismatch")
+    if contract.get("python_callback_class") != "AmaraToonS45MovieGraphCallback":
+        fail("UE MRG beauty/debug output probe callback class mismatch")
+    if not contract.get("callback_receipt_path"):
+        fail("UE MRG beauty/debug output probe callback receipt path is missing")
+
+    graph = report.get("graph_config_probe", {})
+    for key in [
+        "graph_config_asset_exists",
+        "execute_script_node_created",
+        "python_callback_class_registered",
+        "execute_script_node_script_bound",
+        "graph_preset_bound_to_queue_job",
+        "graph_output_directory_overridden",
+    ]:
+        if graph.get(key) is not True:
+            fail(f"UE MRG beauty/debug output probe graph config missing {key}")
+    if graph.get("graph_config_asset_path") != "/Game/Amara/Toon/Render/MRG_S45_CallbackExecutionProbe":
+        fail("UE MRG beauty/debug output probe graph config path mismatch")
+
+    commandline = report.get("commandline_job", {})
+    if commandline.get("executor_class") != "AmaraToonS47MovieGraphBeautyDebugExecutor":
+        fail("UE MRG beauty/debug output probe executor class mismatch")
+    if commandline.get("pipeline_class") != "MovieGraphPipeline":
+        fail("UE MRG beauty/debug output probe must use MovieGraphPipeline")
+    if commandline.get("pipeline_init_route") != "direct_movie_graph_pipeline_initialize":
+        fail("UE MRG beauty/debug output probe MovieGraphPipeline init route mismatch")
+    if commandline.get("graph_config_asset_path") != "/Game/Amara/Toon/Render/MRG_S45_CallbackExecutionProbe":
+        fail("UE MRG beauty/debug output probe command-line graph path mismatch")
+    if commandline.get("job_count") != 2:
+        fail("UE MRG beauty/debug output probe should run two governed layer jobs")
+    if commandline.get("render_requested") is not True:
+        fail("UE MRG beauty/debug output probe render was not requested")
+    if commandline.get("executor_finished") is not True:
+        fail("UE MRG beauty/debug output probe executor did not finish")
+
+    layer_jobs = commandline.get("layer_jobs", [])
+    if not isinstance(layer_jobs, list) or {item.get("layer_role") for item in layer_jobs} != {"beauty", "debug"}:
+        fail("UE MRG beauty/debug output probe command-line jobs must contain beauty and debug")
+    layer_job_by_role = {item.get("layer_role"): item for item in layer_jobs}
+    for role, job in layer_job_by_role.items():
+        if job.get("graph_output_directory_overridden") is not True:
+            fail("UE MRG beauty/debug output probe graph output directory was not overridden")
+        if int(job.get("callback_event_count_delta", 0)) <= 0:
+            fail("UE MRG beauty/debug output probe layer callback delta is missing")
+        if int(job.get("output_hash_count", 0)) <= 0:
+            fail("UE MRG beauty/debug output probe layer output hashes are missing")
+        if job.get("success") is not True:
+            fail("UE MRG beauty/debug output probe layer job did not succeed")
+        if role == "beauty" and "Beauty" not in str(job.get("sequence", "")):
+            fail("UE MRG beauty/debug output probe beauty sequence mismatch")
+        if role == "debug" and "Debug" not in str(job.get("sequence", "")):
+            fail("UE MRG beauty/debug output probe debug sequence mismatch")
+
+    receipt = report.get("callback_receipt", {})
+    receipt_exists = receipt.get("exists") is True
+    events = receipt.get("events", [])
+    if not isinstance(events, list):
+        fail("UE MRG beauty/debug output probe callback receipt events must be a list")
+    event_count = receipt.get("event_count")
+    if not isinstance(event_count, int) or event_count < 0:
+        fail("UE MRG beauty/debug output probe callback receipt event count is invalid")
+    if event_count != len(events):
+        fail("UE MRG beauty/debug output probe callback receipt event count mismatch")
+    event_types = {item.get("event_type") for item in events}
+    if receipt_exists and not {"on_job_start", "on_job_finished"}.issubset(event_types):
+        fail("UE MRG beauty/debug output probe callback receipt lacks job callback events")
+
+    layers = report.get("layers", [])
+    if not isinstance(layers, list) or {item.get("layer_role") for item in layers} != {"beauty", "debug"}:
+        fail("UE MRG beauty/debug output probe must contain beauty and debug layers")
+    file_hashes: list[str] = []
+    total_bytes = 0
+    layer_frame_counts: dict[str, int] = {}
+    for layer in layers:
+        role = layer.get("layer_role")
+        if layer.get("aov_role") != role:
+            fail("UE MRG beauty/debug output probe layer AOV role mismatch")
+        if layer.get("render_authority") != "movie_graph_pipeline_s45_graph":
+            fail("UE MRG beauty/debug output probe layer render authority is unsupported")
+        if int(layer.get("callback_event_count", 0)) <= 0:
+            fail("UE MRG beauty/debug output probe layer callback count is missing")
+        outputs = layer.get("output_files", [])
+        if len(outputs) < 1:
+            fail("UE MRG beauty/debug output probe layer outputs are missing")
+        layer_frame_counts[str(role)] = len(outputs)
+        if layer_job_by_role.get(role, {}).get("output_hash_count") != len(outputs):
+            fail("UE MRG beauty/debug output probe layer job output hash count mismatch")
+        for output in outputs:
+            output_hash, size_bytes = _check_s47_output_file(output, str(role))
+            file_hashes.append(output_hash)
+            total_bytes += size_bytes
+
+    if layer_frame_counts.get("beauty") != layer_frame_counts.get("debug"):
+        fail("UE MRG beauty/debug output probe beauty/debug frame counts differ")
+    if layer_frame_counts.get("beauty", 0) < 1:
+        fail("UE MRG beauty/debug output probe layer frame count is missing")
+
+    output_files = report.get("outputs", {}).get("files", [])
+    if len(output_files) != len(file_hashes):
+        fail("UE MRG beauty/debug output probe output file count mismatch")
+    output_hashes = [item.get("sha256") for item in output_files]
+    if sorted(output_hashes) != sorted(file_hashes):
+        fail("UE MRG beauty/debug output probe output files do not match layer outputs")
+
+    budget = report.get("render_budget", {})
+    if budget.get("gate_id") != "S47_mrg_beauty_debug_output_render_budget_manifest":
+        fail("UE MRG beauty/debug output probe render budget gate_id mismatch")
+    if budget.get("frame_count") != len(file_hashes):
+        fail("UE MRG beauty/debug output probe render budget frame count mismatch")
+    if budget.get("mrg_job_count") != 2:
+        fail("UE MRG beauty/debug output probe render budget MRG job count mismatch")
+    if budget.get("output_file_count") != len(file_hashes):
+        fail("UE MRG beauty/debug output probe render budget output file count mismatch")
+    if budget.get("output_hash_count") != len(file_hashes):
+        fail("UE MRG beauty/debug output probe render budget output hash count mismatch")
+    if budget.get("unique_output_hash_count") != len(set(file_hashes)):
+        fail("UE MRG beauty/debug output probe render budget unique hash count mismatch")
+    if budget.get("output_total_bytes") != total_bytes:
+        fail("UE MRG beauty/debug output probe render budget output_total_bytes mismatch")
+
+    attempts = report.get("attempts", [])
+    if not isinstance(attempts, list) or len(attempts) < 2:
+        fail("UE MRG beauty/debug output probe attempts are incomplete")
+    attempt_ids = {item.get("operation_id"): item for item in attempts}
+    for operation_id in [
+        "s47_001_source_gate_link",
+        "s47_002_movie_graph_beauty_debug_output",
+    ]:
+        if operation_id not in attempt_ids:
+            fail(f"UE MRG beauty/debug output probe missing attempt {operation_id}")
+    if attempt_ids["s47_001_source_gate_link"].get("status") != "succeeded":
+        fail("UE MRG beauty/debug output probe source-gate attempt did not succeed")
+
+    summary = report.get("summary", {})
+    evidence = summary.get("highest_evidence_level")
+    if evidence not in {
+        "mrg_beauty_debug_render_requested_no_callback_receipt",
+        "mrg_beauty_debug_callback_receipt_no_output_hashes",
+        "mrg_beauty_debug_callback_receipt_output_hashes",
+    }:
+        fail("UE MRG beauty/debug output probe evidence level is unsupported")
+    if summary.get("source_gate_count") != 3:
+        fail("UE MRG beauty/debug output probe source_gate_count mismatch")
+    if summary.get("layer_count") != 2:
+        fail("UE MRG beauty/debug output probe summary layer_count mismatch")
+    if summary.get("beauty_layer_count") != 1 or summary.get("debug_layer_count") != 1:
+        fail("UE MRG beauty/debug output probe summary must contain one beauty and one debug layer")
+    for key in ["job_created", "render_requested", "executor_finished"]:
+        if summary.get(key) is not True:
+            fail(f"UE MRG beauty/debug output probe summary missing {key}")
+    if summary.get("callback_record_count") != event_count:
+        fail("UE MRG beauty/debug output probe callback receipt count mismatch")
+    if summary.get("output_hash_count") != len(file_hashes):
+        fail("UE MRG beauty/debug output probe summary output hash count mismatch")
+    if summary.get("unique_output_hash_count") != len(set(file_hashes)):
+        fail("UE MRG beauty/debug output probe summary unique output hash count mismatch")
+    if summary.get("output_total_bytes") != total_bytes:
+        fail("UE MRG beauty/debug output probe summary output_total_bytes mismatch")
+    for key, message in [
+        ("multi_layer_production_aov_compositing", "production AOV compositing"),
+        ("runtime_data_channel_receipt", "Data Channel receipt"),
+        ("visible_niagara", "visible Niagara"),
+        ("final_toon_quality_verified", "final toon quality"),
+    ]:
+        if summary.get(key) is not False:
+            fail(f"UE MRG beauty/debug output probe overclaims {message}")
+
+    if evidence == "mrg_beauty_debug_callback_receipt_output_hashes":
+        if receipt_exists is not True or event_count <= 0:
+            fail("UE MRG beauty/debug output probe positive evidence requires callback receipt")
+        if not {"on_job_start", "on_job_finished"}.issubset(event_types):
+            fail("UE MRG beauty/debug output probe callback receipt lacks job callback events")
+        if len(file_hashes) <= 0:
+            fail("UE MRG beauty/debug output probe positive evidence requires output hash records")
+        if summary.get("executor_success") is not True:
+            fail("UE MRG beauty/debug output probe positive evidence requires executor success")
+        if summary.get("movie_graph_callback_executed") is not True:
+            fail("UE MRG beauty/debug output probe did not mark callback execution")
+        if summary.get("callback_receipt_written") is not True:
+            fail("UE MRG beauty/debug output probe did not mark callback receipt")
+        if int(summary.get("frames_rendered", 0)) <= 0:
+            fail("UE MRG beauty/debug output probe positive evidence requires rendered frames")
+        if int(summary.get("new_frames_rendered", 0)) <= 0:
+            fail("UE MRG beauty/debug output probe positive evidence requires new frames")
+        if summary.get("governed_beauty_debug_output") is not True:
+            fail("UE MRG beauty/debug output probe must mark governed beauty/debug output")
+        if summary.get("mrg_aov_output") is not True:
+            fail("UE MRG beauty/debug output probe positive evidence must mark MRG AOV output")
+        if summary.get("primary_blocker") is not None:
+            fail("UE MRG beauty/debug output probe positive evidence should not retain a blocker")
+    else:
+        if summary.get("governed_beauty_debug_output") is True:
+            fail("UE MRG beauty/debug output probe non-positive evidence overclaims governed output")
+        if summary.get("mrg_aov_output") is True and len(file_hashes) <= 0:
+            fail("UE MRG beauty/debug output probe MRG AOV output requires output hash records")
+        if not summary.get("primary_blocker"):
+            fail("UE MRG beauty/debug output probe non-positive evidence must retain a blocker")
+
+    boundary = summary.get("boundary", "")
+    for term in [
+        "Governed beauty/debug",
+        "does not prove",
+        "multi-layer production AOV",
+        "runtime Data Channel receipt",
+        "visible Niagara",
+        "final toon quality",
+    ]:
+        if term not in boundary:
+            fail(f"UE MRG beauty/debug output probe boundary missing {term}")
+    if not report.get("remaining_gates"):
+        fail("UE MRG beauty/debug output probe remaining gates are missing")
+
+
+def check_ue_mrg_beauty_debug_output_probe_report() -> None:
+    plan = load_json("fixtures/operation_plan.three_shot_vfx.sample.json")
+    s34_report = load_json("ue_flipbook_atlas_layer_aov_mrq.latest.json")
+    s45_report = load_json("ue_mrg_callback_execution_probe.latest.json")
+    s46_report = load_json("ue_mrg_queue_execution_probe.latest.json")
+    report = load_json("ue_mrg_beauty_debug_output_probe.latest.json")
+    if report["plan_trace_id"] != plan["trace_id"]:
+        fail("UE MRG beauty/debug output probe plan_trace_id does not match operation plan trace_id")
+    if report["styleboard_id"] != plan["styleboard_id"]:
+        fail("UE MRG beauty/debug output probe styleboard_id does not match operation plan styleboard_id")
+
+    linked_s34 = report["source_reports"]["s34_flipbook_atlas_layer_aov_mrq"]
+    s34_summary = s34_report["summary"]
+    for link_key, summary_key in [
+        ("evidence_level", "highest_evidence_level"),
+        ("layer_count", "layer_count"),
+        ("frames_rendered", "frames_rendered"),
+        ("mrq_frames_rendered", "mrq_frames_rendered"),
+        ("mrq_job_count", "mrq_job_count"),
+        ("output_hash_count", "output_hash_count"),
+        ("unique_output_hash_count", "unique_output_hash_count"),
+        ("output_total_bytes", "output_total_bytes"),
+        ("new_frames_rendered", "new_frames_rendered"),
+        ("true_mrq_layer_output", "true_mrq_layer_output"),
+        ("render_layer_aov_output", "render_layer_aov_output"),
+        ("mrg_aov_output", "mrg_aov_output"),
+        ("runtime_data_channel_receipt", "runtime_data_channel_receipt"),
+        ("visible_niagara", "visible_niagara"),
+        ("final_toon_quality_verified", "final_toon_quality_verified"),
+    ]:
+        if linked_s34[link_key] != s34_summary[summary_key]:
+            fail(f"UE MRG beauty/debug output probe S34 {link_key} is stale")
+
+    linked_s45 = report["source_reports"]["s45_mrg_callback_execution_probe"]
+    s45_summary = s45_report["summary"]
+    for link_key, summary_key in [
+        ("evidence_level", "highest_evidence_level"),
+        ("graph_config_asset_created", "graph_config_asset_created"),
+        ("graph_config_asset_exists", "graph_config_asset_exists"),
+        ("execute_script_node_created", "execute_script_node_created"),
+        ("python_callback_class_registered", "python_callback_class_registered"),
+        ("execute_script_node_script_bound", "execute_script_node_script_bound"),
+        ("graph_preset_bound_to_queue_job", "graph_preset_bound_to_queue_job"),
+        ("queue_job_created", "queue_job_created"),
+        ("render_requested", "render_requested"),
+        ("movie_graph_callback_executed", "movie_graph_callback_executed"),
+        ("callback_receipt_written", "callback_receipt_written"),
+        ("callback_record_count", "callback_record_count"),
+        ("frames_rendered", "frames_rendered"),
+        ("new_frames_rendered", "new_frames_rendered"),
+        ("mrg_aov_output", "mrg_aov_output"),
+        ("runtime_data_channel_receipt", "runtime_data_channel_receipt"),
+        ("visible_niagara", "visible_niagara"),
+        ("final_toon_quality_verified", "final_toon_quality_verified"),
+    ]:
+        if linked_s45[link_key] != s45_summary[summary_key]:
+            fail(f"UE MRG beauty/debug output probe S45 {link_key} is stale")
+
+    linked_s46 = report["source_reports"]["s46_mrg_queue_execution_probe"]
+    s46_summary = s46_report["summary"]
+    for link_key, summary_key in [
+        ("evidence_level", "highest_evidence_level"),
+        ("movie_graph_callback_executed", "movie_graph_callback_executed"),
+        ("callback_receipt_written", "callback_receipt_written"),
+        ("callback_record_count", "callback_record_count"),
+        ("frames_rendered", "frames_rendered"),
+        ("new_frames_rendered", "new_frames_rendered"),
+        ("output_hash_count", "output_hash_count"),
+        ("unique_output_hash_count", "unique_output_hash_count"),
+        ("mrg_aov_output", "mrg_aov_output"),
+        ("runtime_data_channel_receipt", "runtime_data_channel_receipt"),
+        ("visible_niagara", "visible_niagara"),
+        ("final_toon_quality_verified", "final_toon_quality_verified"),
+    ]:
+        if linked_s46[link_key] != s46_summary[summary_key]:
+            fail(f"UE MRG beauty/debug output probe S46 {link_key} is stale")
+    if linked_s46["pipeline_class"] != s46_report["commandline_job"]["pipeline_class"]:
+        fail("UE MRG beauty/debug output probe S46 pipeline class is stale")
+    if linked_s46["pipeline_init_route"] != s46_report["commandline_job"]["pipeline_init_route"]:
+        fail("UE MRG beauty/debug output probe S46 pipeline init route is stale")
+    if linked_s46["graph_output_directory_overridden"] != s46_report["graph_config_probe"]["graph_output_directory_overridden"]:
+        fail("UE MRG beauty/debug output probe S46 graph output override is stale")
+
+    if report["summary"].get("highest_evidence_level") == "mrg_beauty_debug_callback_receipt_output_hashes":
+        check_output_file_hashes(report, "UE MRG beauty/debug output probe")
+    check_ue_mrg_beauty_debug_output_probe_report_data(report)
+    summary = report["summary"]
+    print(
+        "UE MRG BEAUTY/DEBUG OUTPUT PROBE "
+        f"evidence={summary['highest_evidence_level']} "
+        f"layers={summary['layer_count']} "
+        f"callback_records={summary['callback_record_count']} "
+        f"frames={summary['frames_rendered']} "
+        f"mrg_aov={summary['mrg_aov_output']}"
+    )
+
+
+def _check_s48_sources(report: dict) -> None:
+    sources = report.get("source_reports", {})
+    for key in [
+        "s34_flipbook_atlas_layer_aov_mrq",
+        "s45_mrg_callback_execution_probe",
+        "s47_mrg_beauty_debug_output_probe",
+    ]:
+        source = sources.get(key)
+        if not isinstance(source, dict) or source.get("exists") is not True:
+            fail(f"UE MRG single-graph multi-layer AOV probe missing source {key}")
+    s34 = sources["s34_flipbook_atlas_layer_aov_mrq"]
+    if s34.get("evidence_level") != "flipbook_atlas_true_mrq_layer_outputs":
+        fail("UE MRG single-graph multi-layer AOV probe requires S34 layer output evidence")
+    if s34.get("layer_count") != 2 or s34.get("render_layer_aov_output") is not True:
+        fail("UE MRG single-graph multi-layer AOV probe S34 source is not layer output evidence")
+    s45 = sources["s45_mrg_callback_execution_probe"]
+    if s45.get("evidence_level") != "mrg_execute_script_node_graph_bound_no_render":
+        fail("UE MRG single-graph multi-layer AOV probe requires S45 graph-bound evidence")
+    if s45.get("graph_config_asset_exists") is not True:
+        fail("UE MRG single-graph multi-layer AOV probe S45 source lacks graph asset evidence")
+    s47 = sources["s47_mrg_beauty_debug_output_probe"]
+    if s47.get("evidence_level") != "mrg_beauty_debug_callback_receipt_output_hashes":
+        fail("UE MRG single-graph multi-layer AOV probe requires S47 governed beauty/debug evidence")
+    if s47.get("governed_beauty_debug_output") is not True:
+        fail("UE MRG single-graph multi-layer AOV probe S47 source lacks governed output evidence")
+    for key, message in [
+        ("multi_layer_production_aov_compositing", "production AOV compositing"),
+        ("runtime_data_channel_receipt", "Data Channel receipt"),
+        ("visible_niagara", "visible Niagara"),
+        ("final_toon_quality_verified", "final toon quality"),
+    ]:
+        if s47.get(key) is not False:
+            fail(f"UE MRG single-graph multi-layer AOV probe source overclaims {message}")
+
+
+def check_ue_mrg_single_graph_multilayer_aov_probe_report_data(report: dict) -> None:
+    if report.get("mode") != "mrg_single_graph_multilayer_aov_probe":
+        fail(
+            "UE MRG single-graph multi-layer AOV probe mode is unexpected: "
+            f"{report.get('mode')}"
+        )
+    if report.get("inside_unreal") is not True:
+        fail("UE MRG single-graph multi-layer AOV probe should be generated inside Unreal")
+    if set(report.get("target_primitive_ids", [])) != {
+        "fx_manga_focus_burst_v1",
+        "fx_sword_slash_arc_v1",
+    }:
+        fail("UE MRG single-graph multi-layer AOV probe primitive set is unexpected")
+    _check_s48_sources(report)
+
+    graph_path = "/Game/Amara/Toon/Render/MRG_S48_SingleGraphMultilayerAOVProbe"
+    contract = report.get("graph_contract", {})
+    if contract.get("contract_version") != "toon-mrg-single-graph-multilayer-aov-probe-v1":
+        fail("UE MRG single-graph multi-layer AOV probe contract version mismatch")
+    if contract.get("graph_config_asset_path") != graph_path:
+        fail("UE MRG single-graph multi-layer AOV probe graph config asset path mismatch")
+    if contract.get("python_callback_module") != "AmaraToonS45MovieGraphCallback":
+        fail("UE MRG single-graph multi-layer AOV probe callback module mismatch")
+    if contract.get("python_callback_class") != "AmaraToonS45MovieGraphCallback":
+        fail("UE MRG single-graph multi-layer AOV probe callback class mismatch")
+    if not contract.get("callback_receipt_path"):
+        fail("UE MRG single-graph multi-layer AOV probe callback receipt path is missing")
+
+    topology = report.get("graph_topology", {})
+    summary = report.get("summary", {})
+    evidence = summary.get("highest_evidence_level")
+    if evidence not in {
+        "mrg_single_graph_multilayer_topology_bound_no_render",
+        "mrg_single_graph_multilayer_topology_blocked",
+    }:
+        fail("UE MRG single-graph multi-layer AOV probe evidence level is unsupported")
+    positive_topology = evidence == "mrg_single_graph_multilayer_topology_bound_no_render"
+    if topology.get("single_graph_config") is not True:
+        fail("UE MRG single-graph multi-layer AOV probe must use a single graph config")
+    if topology.get("graph_config_asset_exists") is not True:
+        fail("UE MRG single-graph multi-layer AOV probe graph config asset is missing")
+    branch_names = topology.get("output_branch_names", [])
+    layer_names = topology.get("render_layer_names", [])
+    if not isinstance(branch_names, list) or not isinstance(layer_names, list):
+        fail("UE MRG single-graph multi-layer AOV probe branch names must be lists")
+    if set(branch_names) != {"s48_beauty_layer", "s48_debug_layer"}:
+        fail("UE MRG single-graph multi-layer AOV probe must contain beauty and debug output branches")
+    if set(layer_names) != {"s48_beauty", "s48_debug"}:
+        fail("UE MRG single-graph multi-layer AOV probe must contain beauty and debug render layers")
+    if int(topology.get("output_branch_count", 0)) != 2:
+        fail("UE MRG single-graph multi-layer AOV probe output branch count mismatch")
+    if int(topology.get("input_branch_count", 0)) != 2:
+        fail("UE MRG single-graph multi-layer AOV probe input branch count mismatch")
+    if int(topology.get("render_layer_node_count", 0)) != 2:
+        fail("UE MRG single-graph multi-layer AOV probe render layer node count mismatch")
+    if int(topology.get("deferred_render_node_count", 0)) != 2:
+        fail("UE MRG single-graph multi-layer AOV probe deferred render node count mismatch")
+    if positive_topology:
+        for key in [
+            "graph_config_asset_created",
+            "output_setting_node_created",
+            "execute_script_node_created",
+            "python_callback_class_registered",
+            "execute_script_node_script_bound",
+            "png_output_node_created",
+            "graph_preset_bound_to_queue_job",
+        ]:
+            if topology.get(key) is not True:
+                fail(f"UE MRG single-graph multi-layer AOV probe topology missing {key}")
+        if int(topology.get("graph_edges_created", 0)) < 8:
+            fail("UE MRG single-graph multi-layer AOV probe graph edge count is too low")
+        if topology.get("topology_error") not in {None, ""}:
+            fail("UE MRG single-graph multi-layer AOV probe positive topology retained an error")
+    elif not summary.get("primary_blocker"):
+        fail("UE MRG single-graph multi-layer AOV probe blocked evidence must retain a blocker")
+
+    queue_job = report.get("queue_job", {})
+    if queue_job.get("job_count") != 1 or summary.get("job_count") != 1:
+        fail("UE MRG single graph topology must use exactly one queue job")
+    if queue_job.get("jobs_created") != summary.get("jobs_created"):
+        fail("UE MRG single-graph multi-layer AOV probe job count mismatch")
+    if queue_job.get("graph_preset_bound_to_queue_job") is not True:
+        fail("UE MRG single-graph multi-layer AOV probe graph preset was not bound to the queue job")
+    if queue_job.get("render_requested") is not False:
+        fail("UE MRG single-graph multi-layer AOV topology probe must stop before render")
+
+    render_probe = report.get("render_probe", {})
+    if render_probe.get("render_requested") is not False or summary.get("render_requested") is not False:
+        fail("UE MRG single-graph multi-layer AOV topology probe must not request render")
+    for key in ["callback_record_count", "frames_rendered", "new_frames_rendered", "output_hash_count"]:
+        if int(render_probe.get(key, 0)) != 0 or int(summary.get(key, 0)) != 0:
+            fail(f"UE MRG single-graph multi-layer AOV topology probe should keep {key}=0")
+    if render_probe.get("callback_receipt_written") is not False:
+        fail("UE MRG single-graph multi-layer AOV topology probe should not write callback receipt")
+    if render_probe.get("outputs") not in (None, []):
+        fail("UE MRG single-graph multi-layer AOV topology probe should not record output hashes")
+
+    if summary.get("source_gate_count") != 3:
+        fail("UE MRG single-graph multi-layer AOV probe source_gate_count mismatch")
+    for key in [
+        "single_graph_config",
+        "graph_config_asset_exists",
+        "graph_preset_bound_to_queue_job",
+        "single_graph_multilayer_aov_topology",
+    ]:
+        if positive_topology and summary.get(key) is not True:
+            fail(f"UE MRG single-graph multi-layer AOV probe summary missing {key}")
+    if summary.get("output_branch_count") != 2 or summary.get("render_layer_node_count") != 2:
+        fail("UE MRG single-graph multi-layer AOV probe summary layer topology mismatch")
+    if summary.get("beauty_branch_count") != 1 or summary.get("debug_branch_count") != 1:
+        fail("UE MRG single-graph multi-layer AOV probe summary must contain beauty and debug")
+    if summary.get("single_graph_multilayer_aov_output") is not False:
+        fail("UE MRG single-graph multi-layer AOV probe output hashes are not present")
+    for key, message in [
+        ("multi_layer_production_aov_compositing", "production AOV compositing"),
+        ("runtime_data_channel_receipt", "Data Channel receipt"),
+        ("visible_niagara", "visible Niagara"),
+        ("final_toon_quality_verified", "final toon quality"),
+    ]:
+        if summary.get(key) is not False:
+            fail(f"UE MRG single-graph multi-layer AOV probe overclaims {message}")
+
+    attempts = report.get("attempts", [])
+    if not isinstance(attempts, list) or len(attempts) < 2:
+        fail("UE MRG single-graph multi-layer AOV probe attempts are incomplete")
+    attempt_ids = {item.get("operation_id"): item for item in attempts}
+    for operation_id in [
+        "s48_001_source_gate_link",
+        "s48_002_single_graph_multilayer_topology",
+    ]:
+        if operation_id not in attempt_ids:
+            fail(f"UE MRG single-graph multi-layer AOV probe missing attempt {operation_id}")
+    if attempt_ids["s48_001_source_gate_link"].get("status") != "succeeded":
+        fail("UE MRG single-graph multi-layer AOV probe source-gate attempt did not succeed")
+    if positive_topology and attempt_ids["s48_002_single_graph_multilayer_topology"].get("status") != "succeeded":
+        fail("UE MRG single-graph multi-layer AOV probe topology attempt did not succeed")
+
+    boundary = summary.get("boundary", "")
+    for term in [
+        "Single-graph multi-layer",
+        "does not prove",
+        "render execution",
+        "output hashes",
+        "production AOV",
+        "runtime Data Channel receipt",
+        "visible Niagara",
+        "final toon quality",
+    ]:
+        if term not in boundary:
+            fail(f"UE MRG single-graph multi-layer AOV probe boundary missing {term}")
+    remaining_gates = " ".join(report.get("remaining_gates", []))
+    for term in ["Execute", "output hashes", "production layer semantics", "Data Channel"]:
+        if term not in remaining_gates:
+            fail(f"UE MRG single-graph multi-layer AOV probe remaining gate missing {term}")
+
+
+def check_ue_mrg_single_graph_multilayer_aov_probe_report() -> None:
+    plan = load_json("fixtures/operation_plan.three_shot_vfx.sample.json")
+    report = load_json("ue_mrg_single_graph_multilayer_aov_probe.latest.json")
+    if report["plan_trace_id"] != plan["trace_id"]:
+        fail("UE MRG single-graph multi-layer AOV probe plan_trace_id does not match operation plan trace_id")
+    if report["styleboard_id"] != plan["styleboard_id"]:
+        fail("UE MRG single-graph multi-layer AOV probe styleboard_id does not match operation plan styleboard_id")
+    check_ue_mrg_single_graph_multilayer_aov_probe_report_data(report)
+    summary = report["summary"]
+    print(
+        "UE MRG SINGLE-GRAPH MULTILAYER AOV PROBE "
+        f"evidence={summary['highest_evidence_level']} "
+        f"branches={summary['output_branch_count']} "
+        f"layers={summary['render_layer_node_count']} "
+        f"render_requested={summary['render_requested']}"
+    )
+
+
+def _check_s49_sources(report: dict) -> None:
+    sources = report.get("source_reports", {})
+    source = sources.get("s48_mrg_single_graph_multilayer_aov_probe")
+    if not isinstance(source, dict) or source.get("exists") is not True:
+        fail("UE MRG single-graph multi-layer execution probe missing S48 source report")
+    if source.get("evidence_level") != "mrg_single_graph_multilayer_topology_bound_no_render":
+        fail("UE MRG single-graph multi-layer execution probe requires S48 topology evidence")
+    if source.get("single_graph_config") is not True:
+        fail("UE MRG single-graph multi-layer execution probe S48 source is not single graph")
+    if source.get("graph_config_asset_exists") is not True:
+        fail("UE MRG single-graph multi-layer execution probe S48 source lacks graph asset evidence")
+    if source.get("graph_preset_bound_to_queue_job") is not True:
+        fail("UE MRG single-graph multi-layer execution probe S48 source lacks graph preset binding")
+    if source.get("job_count") != 1:
+        fail("UE MRG single-graph multi-layer execution probe S48 source is not a single graph job")
+    if source.get("output_branch_count") != 2 or source.get("render_layer_node_count") != 2:
+        fail("UE MRG single-graph multi-layer execution probe S48 source topology is incomplete")
+    if source.get("beauty_branch_count") != 1 or source.get("debug_branch_count") != 1:
+        fail("UE MRG single-graph multi-layer execution probe S48 source lacks beauty and debug branches")
+    if source.get("single_graph_multilayer_aov_topology") is not True:
+        fail("UE MRG single-graph multi-layer execution probe S48 source lacks topology gate")
+    if source.get("render_requested") is not False:
+        fail("UE MRG single-graph multi-layer execution probe S48 source should be no-render")
+    if source.get("movie_graph_callback_executed") is not False:
+        fail("UE MRG single-graph multi-layer execution probe S48 source overclaims callback execution")
+    if source.get("callback_receipt_written") is not False:
+        fail("UE MRG single-graph multi-layer execution probe S48 source overclaims callback receipt")
+    if int(source.get("callback_record_count", 0)) != 0 or int(source.get("frames_rendered", 0)) != 0:
+        fail("UE MRG single-graph multi-layer execution probe S48 source should have no render evidence")
+    if int(source.get("output_hash_count", 0)) != 0:
+        fail("UE MRG single-graph multi-layer execution probe S48 source should have no output hashes")
+    if source.get("single_graph_multilayer_aov_output") is not False:
+        fail("UE MRG single-graph multi-layer execution probe S48 source overclaims output")
+    for key, message in [
+        ("multi_layer_production_aov_compositing", "production AOV compositing"),
+        ("runtime_data_channel_receipt", "Data Channel receipt"),
+        ("visible_niagara", "visible Niagara"),
+        ("final_toon_quality_verified", "final toon quality"),
+    ]:
+        if source.get(key) is not False:
+            fail(f"UE MRG single-graph multi-layer execution probe source overclaims {message}")
+
+
+def _s49_event_types(receipt: dict) -> set:
+    events = receipt.get("events", [])
+    if not isinstance(events, list):
+        fail("UE MRG single-graph multi-layer execution probe callback receipt events must be a list")
+    return {item.get("event_type") for item in events if isinstance(item, dict)}
+
+
+def _s49_output_files(report: dict) -> list:
+    outputs = report.get("outputs", {})
+    files = outputs.get("files", [])
+    if not isinstance(files, list):
+        fail("UE MRG single-graph multi-layer execution probe output files must be a list")
+    for output in files:
+        if not isinstance(output, dict):
+            fail("UE MRG single-graph multi-layer execution probe output file is not an object")
+        output_hash = output.get("sha256")
+        if not isinstance(output_hash, str) or not SHA256_PATTERN.fullmatch(output_hash):
+            fail("UE MRG single-graph multi-layer execution probe output SHA-256 is invalid")
+        if output.get("layer_role") not in {"beauty", "debug", "unknown"}:
+            fail("UE MRG single-graph multi-layer execution probe output layer role is invalid")
+        if int(output.get("size_bytes", 0)) <= 0:
+            fail("UE MRG single-graph multi-layer execution probe output file size is invalid")
+    return files
+
+
+def _s49_layer_file_count(files: list, role: str) -> int:
+    return len([item for item in files if item.get("layer_role") == role])
+
+
+def check_ue_mrg_single_graph_multilayer_execution_probe_report_data(report: dict) -> None:
+    if report.get("mode") != "mrg_single_graph_multilayer_execution_probe":
+        fail(
+            "UE MRG single-graph multi-layer execution probe mode is unexpected: "
+            f"{report.get('mode')}"
+        )
+    if report.get("inside_unreal") is not True:
+        fail("UE MRG single-graph multi-layer execution probe should be generated inside Unreal")
+    if set(report.get("target_primitive_ids", [])) != {
+        "fx_manga_focus_burst_v1",
+        "fx_sword_slash_arc_v1",
+    }:
+        fail("UE MRG single-graph multi-layer execution probe primitive set is unexpected")
+    _check_s49_sources(report)
+
+    graph_path = "/Game/Amara/Toon/Render/MRG_S48_SingleGraphMultilayerAOVProbe"
+    contract = report.get("callback_contract", {})
+    if contract.get("contract_version") != "toon-mrg-single-graph-multilayer-execution-probe-v1":
+        fail("UE MRG single-graph multi-layer execution probe contract version mismatch")
+    if contract.get("graph_config_asset_path") != graph_path:
+        fail("UE MRG single-graph multi-layer execution probe graph config asset path mismatch")
+    if contract.get("python_callback_module") != "AmaraToonS45MovieGraphCallback":
+        fail("UE MRG single-graph multi-layer execution probe callback module mismatch")
+    if contract.get("python_callback_class") != "AmaraToonS45MovieGraphCallback":
+        fail("UE MRG single-graph multi-layer execution probe callback class mismatch")
+    if not contract.get("callback_receipt_path"):
+        fail("UE MRG single-graph multi-layer execution probe callback receipt path is missing")
+
+    graph = report.get("graph_config_probe", {})
+    if graph.get("graph_config_asset_path") != graph_path:
+        fail("UE MRG single-graph multi-layer execution probe graph path mismatch")
+    if graph.get("graph_config_asset_exists") is not True:
+        fail("UE MRG single-graph multi-layer execution probe graph config asset is missing")
+    if graph.get("single_graph_config") is not True:
+        fail("UE MRG single graph execution must use a single graph config")
+    if graph.get("graph_preset_bound_to_queue_job") is not True:
+        fail("UE MRG single-graph multi-layer execution probe graph preset was not bound")
+    if int(graph.get("output_branch_count", 0)) != 2:
+        fail("UE MRG single-graph multi-layer execution probe output branch count mismatch")
+    if int(graph.get("render_layer_node_count", 0)) != 2:
+        fail("UE MRG single-graph multi-layer execution probe render layer node count mismatch")
+    if set(graph.get("output_branch_names", [])) != {"s48_beauty_layer", "s48_debug_layer"}:
+        fail("UE MRG single-graph multi-layer execution probe must contain beauty and debug output branches")
+    if set(graph.get("render_layer_names", [])) != {"s48_beauty", "s48_debug"}:
+        fail("UE MRG single-graph multi-layer execution probe must contain beauty and debug render layers")
+
+    commandline = report.get("commandline_job", {})
+    if commandline.get("executor_class") != "AmaraToonS49SingleGraphMultilayerExecutor":
+        fail("UE MRG single-graph multi-layer execution probe executor class mismatch")
+    if commandline.get("pipeline_class") != "MovieGraphPipeline":
+        fail("UE MRG single-graph multi-layer execution probe must use MovieGraphPipeline")
+    if commandline.get("pipeline_init_route") != "direct_movie_graph_pipeline_initialize":
+        fail("UE MRG single-graph multi-layer execution probe MovieGraphPipeline init route mismatch")
+    if commandline.get("graph_config_asset_path") != graph_path:
+        fail("UE MRG single-graph multi-layer execution probe commandline graph path mismatch")
+    if commandline.get("job_count") != 1 or commandline.get("jobs_created") != 1:
+        fail("UE MRG single graph execution must use exactly one queue job")
+
+    summary = report.get("summary", {})
+    evidence = summary.get("highest_evidence_level")
+    supported = {
+        "mrg_single_graph_multilayer_render_requested_no_callback_receipt",
+        "mrg_single_graph_multilayer_callback_receipt_no_output_hashes",
+        "mrg_single_graph_multilayer_callback_receipt_output_hashes",
+    }
+    if evidence not in supported:
+        fail("UE MRG single-graph multi-layer execution probe evidence level is unsupported")
+
+    receipt = report.get("callback_receipt", {})
+    events = receipt.get("events", [])
+    if not isinstance(events, list):
+        fail("UE MRG single-graph multi-layer execution probe callback receipt events must be a list")
+    event_count = int(receipt.get("event_count", 0))
+    if event_count != len(events):
+        fail("UE MRG single-graph multi-layer execution probe callback receipt count mismatch")
+    callback_positive = (
+        receipt.get("exists") is True
+        and event_count > 0
+        and {"on_job_start", "on_job_finished"}.issubset(_s49_event_types(receipt))
+    )
+
+    files = _s49_output_files(report)
+    output_hash_count = len(files)
+    beauty_hash_count = _s49_layer_file_count(files, "beauty")
+    debug_hash_count = _s49_layer_file_count(files, "debug")
+    both_layers = beauty_hash_count > 0 and debug_hash_count > 0
+    positive = callback_positive and output_hash_count > 0 and both_layers
+
+    if summary.get("source_gate_count") != 1:
+        fail("UE MRG single-graph multi-layer execution probe source_gate_count mismatch")
+    if summary.get("single_graph_config") is not True:
+        fail("UE MRG single-graph multi-layer execution probe summary is not single graph")
+    if summary.get("job_count") != 1 or summary.get("jobs_created") != commandline.get("jobs_created"):
+        fail("UE MRG single graph execution summary must use exactly one queue job")
+    if summary.get("render_requested") != commandline.get("render_requested"):
+        fail("UE MRG single-graph multi-layer execution probe render_requested mismatch")
+    if summary.get("executor_finished") != commandline.get("executor_finished"):
+        fail("UE MRG single-graph multi-layer execution probe executor_finished mismatch")
+    if summary.get("executor_success") != commandline.get("executor_success"):
+        fail("UE MRG single-graph multi-layer execution probe executor_success mismatch")
+    if summary.get("callback_record_count") != event_count:
+        fail("UE MRG single-graph multi-layer execution probe callback receipt count mismatch")
+    if summary.get("output_hash_count") != output_hash_count:
+        fail("UE MRG single-graph multi-layer execution probe output hash count mismatch")
+    if summary.get("beauty_layer_output_hash_count") != beauty_hash_count:
+        fail("UE MRG single-graph multi-layer execution probe beauty output hash count mismatch")
+    if summary.get("debug_layer_output_hash_count") != debug_hash_count:
+        fail("UE MRG single-graph multi-layer execution probe debug output hash count mismatch")
+    if summary.get("unique_output_hash_count") != len({item.get("sha256") for item in files}):
+        fail("UE MRG single-graph multi-layer execution probe unique hash count mismatch")
+
+    layers = report.get("layers", [])
+    if not isinstance(layers, list):
+        fail("UE MRG single-graph multi-layer execution probe layers must be a list")
+    layer_roles = {item.get("layer_role") for item in layers if isinstance(item, dict)}
+    if positive and layer_roles != {"beauty", "debug"}:
+        fail("UE MRG single-graph multi-layer execution probe positive evidence must include beauty and debug layers")
+
+    budget = report.get("render_budget", {})
+    if budget.get("gate_id") != "S49_mrg_single_graph_multilayer_execution_render_budget_manifest":
+        fail("UE MRG single-graph multi-layer execution probe render budget gate mismatch")
+    if int(budget.get("mrg_job_count", 0)) != 1:
+        fail("UE MRG single-graph multi-layer execution probe budget must record one MRG job")
+    for key in ["frame_count", "output_file_count", "output_hash_count"]:
+        if int(budget.get(key, 0)) != output_hash_count:
+            fail(f"UE MRG single-graph multi-layer execution probe budget {key} mismatch")
+
+    if evidence == "mrg_single_graph_multilayer_callback_receipt_output_hashes":
+        if not positive:
+            fail("UE MRG single-graph multi-layer execution probe positive evidence requires callback receipt and beauty and debug output hashes")
+        if summary.get("render_requested") is not True:
+            fail("UE MRG single-graph multi-layer execution probe did not mark render requested")
+        if summary.get("executor_finished") is not True or summary.get("executor_success") is not True:
+            fail("UE MRG single-graph multi-layer execution probe did not finish successfully")
+        if summary.get("movie_graph_callback_executed") is not True:
+            fail("UE MRG single-graph multi-layer execution probe did not mark callback execution")
+        if summary.get("callback_receipt_written") is not True:
+            fail("UE MRG single-graph multi-layer execution probe did not mark callback receipt")
+        if summary.get("single_graph_multilayer_aov_output") is not True:
+            fail("UE MRG single-graph multi-layer execution probe did not mark single-graph output")
+        if summary.get("mrg_aov_output") is not True:
+            fail("UE MRG single-graph multi-layer execution probe did not mark MRG AOV output")
+    elif evidence == "mrg_single_graph_multilayer_callback_receipt_no_output_hashes":
+        if not callback_positive:
+            fail("UE MRG single-graph multi-layer execution probe callback-only evidence lacks receipt")
+        if output_hash_count != 0:
+            fail("UE MRG single-graph multi-layer execution probe callback-only evidence should not include output hashes")
+        if summary.get("single_graph_multilayer_aov_output") is not False:
+            fail("UE MRG single-graph multi-layer execution probe callback-only evidence overclaims output")
+    else:
+        if callback_positive:
+            fail("UE MRG single-graph multi-layer execution probe no-receipt evidence has callback records")
+        if summary.get("movie_graph_callback_executed") is not False:
+            fail("UE MRG single-graph multi-layer execution probe overclaims callback execution")
+        if summary.get("callback_receipt_written") is not False:
+            fail("UE MRG single-graph multi-layer execution probe overclaims callback receipt")
+        if summary.get("single_graph_multilayer_aov_output") is not False:
+            fail("UE MRG single-graph multi-layer execution probe overclaims output")
+
+    for key, message in [
+        ("multi_layer_production_aov_compositing", "production AOV compositing"),
+        ("runtime_data_channel_receipt", "Data Channel receipt"),
+        ("visible_niagara", "visible Niagara"),
+        ("final_toon_quality_verified", "final toon quality"),
+    ]:
+        if summary.get(key) is not False:
+            fail(f"UE MRG single-graph multi-layer execution probe overclaims {message}")
+
+    attempts = report.get("attempts", [])
+    if not isinstance(attempts, list) or len(attempts) < 2:
+        fail("UE MRG single-graph multi-layer execution probe attempts are incomplete")
+    attempt_ids = {item.get("operation_id"): item for item in attempts if isinstance(item, dict)}
+    for operation_id in [
+        "s49_001_source_gate_link",
+        "s49_002_single_graph_multilayer_execution",
+    ]:
+        if operation_id not in attempt_ids:
+            fail(f"UE MRG single-graph multi-layer execution probe missing attempt {operation_id}")
+    if attempt_ids["s49_001_source_gate_link"].get("status") != "succeeded":
+        fail("UE MRG single-graph multi-layer execution probe source-gate attempt did not succeed")
+    if positive and attempt_ids["s49_002_single_graph_multilayer_execution"].get("status") != "succeeded":
+        fail("UE MRG single-graph multi-layer execution probe execution attempt did not succeed")
+
+    boundary = summary.get("boundary", "")
+    for term in [
+        "Single-graph multi-layer",
+        "beauty/debug output-hash",
+        "does not prove",
+        "production AOV",
+        "runtime Data Channel receipt",
+        "visible Niagara",
+        "final toon quality",
+    ]:
+        if term not in boundary:
+            fail(f"UE MRG single-graph multi-layer execution probe boundary missing {term}")
+    remaining_gates = " ".join(report.get("remaining_gates", []))
+    for term in ["production AOV", "Data Channel"]:
+        if term not in remaining_gates:
+            fail(f"UE MRG single-graph multi-layer execution probe remaining gate missing {term}")
+
+
+def check_ue_mrg_single_graph_multilayer_execution_probe_report() -> None:
+    plan = load_json("fixtures/operation_plan.three_shot_vfx.sample.json")
+    s48_report = load_json("ue_mrg_single_graph_multilayer_aov_probe.latest.json")
+    report = load_json("ue_mrg_single_graph_multilayer_execution_probe.latest.json")
+    if report["plan_trace_id"] != plan["trace_id"]:
+        fail("UE MRG single-graph multi-layer execution probe plan_trace_id does not match operation plan trace_id")
+    if report["styleboard_id"] != plan["styleboard_id"]:
+        fail("UE MRG single-graph multi-layer execution probe styleboard_id does not match operation plan styleboard_id")
+    linked_s48 = report["source_reports"]["s48_mrg_single_graph_multilayer_aov_probe"]
+    s48_summary = s48_report["summary"]
+    for key in [
+        "highest_evidence_level",
+        "single_graph_config",
+        "graph_config_asset_exists",
+        "graph_preset_bound_to_queue_job",
+        "job_count",
+        "output_branch_count",
+        "render_layer_node_count",
+        "beauty_branch_count",
+        "debug_branch_count",
+        "single_graph_multilayer_aov_topology",
+        "render_requested",
+        "movie_graph_callback_executed",
+        "callback_receipt_written",
+        "callback_record_count",
+        "frames_rendered",
+        "output_hash_count",
+        "single_graph_multilayer_aov_output",
+        "multi_layer_production_aov_compositing",
+        "runtime_data_channel_receipt",
+        "visible_niagara",
+        "final_toon_quality_verified",
+    ]:
+        source_key = "evidence_level" if key == "highest_evidence_level" else key
+        if linked_s48.get(source_key) != s48_summary.get(key):
+            fail(f"UE MRG single-graph multi-layer execution probe S48 source {source_key} is stale")
+    check_ue_mrg_single_graph_multilayer_execution_probe_report_data(report)
+    summary = report["summary"]
+    print(
+        "UE MRG SINGLE-GRAPH MULTILAYER EXECUTION PROBE "
+        f"evidence={summary['highest_evidence_level']} "
+        f"callback_records={summary['callback_record_count']} "
+        f"frames={summary['frames_rendered']} "
+        f"output_hashes={summary['output_hash_count']}"
+    )
+
+
+def _check_s50_source(report: dict) -> dict:
+    sources = report.get("source_reports", {})
+    source = sources.get("s49_mrg_single_graph_multilayer_execution_probe", {})
+    if source.get("exists") is not True:
+        fail("UE MRG production compositing semantics missing S49 source report")
+    if source.get("evidence_level") != "mrg_single_graph_multilayer_callback_receipt_output_hashes":
+        fail("UE MRG production compositing semantics S49 evidence level is unsupported")
+    if source.get("single_graph_config") is not True:
+        fail("UE MRG production compositing semantics source is not a single graph")
+    if source.get("job_count") != 1:
+        fail("UE MRG production compositing semantics source must have one job")
+    if int(source.get("callback_record_count", 0)) <= 0:
+        fail("UE MRG production compositing semantics source lacks callback receipt")
+    if int(source.get("frames_rendered", 0)) <= 0:
+        fail("UE MRG production compositing semantics source lacks rendered frames")
+    if int(source.get("output_hash_count", 0)) <= 0:
+        fail("UE MRG production compositing semantics source lacks output hashes")
+    if int(source.get("beauty_layer_output_hash_count", 0)) <= 0:
+        fail("UE MRG production compositing semantics source lacks beauty output hashes")
+    if int(source.get("debug_layer_output_hash_count", 0)) <= 0:
+        fail("UE MRG production compositing semantics source lacks debug output hashes")
+    if source.get("single_graph_multilayer_aov_output") is not True:
+        fail("UE MRG production compositing semantics source lacks single-graph output")
+    if source.get("mrg_aov_output") is not True:
+        fail("UE MRG production compositing semantics source lacks MRG AOV output")
+    for key, message in [
+        ("multi_layer_production_aov_compositing", "production compositing"),
+        ("runtime_data_channel_receipt", "Data Channel receipt"),
+        ("visible_niagara", "visible Niagara"),
+        ("final_toon_quality_verified", "final toon quality"),
+    ]:
+        if source.get(key) is not False:
+            fail(f"UE MRG production compositing semantics source overclaims {message}")
+    return source
+
+
+def _s50_layer_semantics(report: dict) -> list:
+    layers = report.get("layer_semantics", [])
+    if not isinstance(layers, list):
+        fail("UE MRG production compositing semantics layer_semantics must be a list")
+    required_criteria = {
+        "render_layer_name_matches_branch",
+        "output_path_contains_layer_token",
+        "single_graph_callback_receipt_present",
+    }
+    seen_roles: set[str] = set()
+    for layer in layers:
+        if not isinstance(layer, dict):
+            fail("UE MRG production compositing semantics layer entry is not an object")
+        role = layer.get("layer_role")
+        if role not in {"beauty", "debug"}:
+            fail("UE MRG production compositing semantics layer role is invalid")
+        if role in seen_roles:
+            fail(f"UE MRG production compositing semantics duplicate layer role: {role}")
+        seen_roles.add(role)
+        if layer.get("aov_role") != role:
+            fail("UE MRG production compositing semantics layer/aov role mismatch")
+        if layer.get("render_layer_name") != f"s48_{role}":
+            fail("UE MRG production compositing semantics render layer name mismatch")
+        if layer.get("output_branch_name") != f"s48_{role}_layer":
+            fail("UE MRG production compositing semantics output branch name mismatch")
+        if not layer.get("compositing_role"):
+            fail("UE MRG production compositing semantics compositing role is missing")
+        if not layer.get("intended_blend_mode"):
+            fail("UE MRG production compositing semantics blend mode is missing")
+        count = int(layer.get("source_output_count", 0))
+        hashes = layer.get("source_hashes", [])
+        paths = layer.get("source_paths", [])
+        frame_numbers = layer.get("source_frame_numbers", [])
+        if count <= 0 or count != len(hashes) or count != len(paths) or count != len(frame_numbers):
+            fail("UE MRG production compositing semantics source output count mismatch")
+        for output_hash in hashes:
+            if not isinstance(output_hash, str) or not SHA256_PATTERN.fullmatch(output_hash):
+                fail("UE MRG production compositing semantics output SHA-256 is invalid")
+        criteria = layer.get("isolation_criteria", [])
+        if not isinstance(criteria, list):
+            fail("UE MRG production compositing semantics isolation criteria must be a list")
+        passed = {
+            item.get("criterion")
+            for item in criteria
+            if isinstance(item, dict) and item.get("status") == "passed"
+        }
+        missing = required_criteria - passed
+        if missing:
+            fail(
+                "UE MRG production compositing semantics missing isolation criteria: "
+                + ", ".join(sorted(missing))
+            )
+    if seen_roles != {"beauty", "debug"}:
+        fail("UE MRG production compositing semantics must include beauty and debug layer roles")
+    return layers
+
+
+def check_ue_mrg_production_compositing_semantics_report_data(report: dict) -> None:
+    if report.get("mode") != "mrg_production_compositing_semantics_probe":
+        fail(
+            "UE MRG production compositing semantics mode is unexpected: "
+            f"{report.get('mode')}"
+        )
+    if report.get("inside_unreal") is not False:
+        fail("UE MRG production compositing semantics should be generated outside Unreal")
+    if set(report.get("target_primitive_ids", [])) != {
+        "fx_manga_focus_burst_v1",
+        "fx_sword_slash_arc_v1",
+    }:
+        fail("UE MRG production compositing semantics primitive set is unexpected")
+
+    source = _check_s50_source(report)
+    contract = report.get("compositing_contract", {})
+    if contract.get("contract_version") != "toon-mrg-production-compositing-semantics-v1":
+        fail("UE MRG production compositing semantics contract version mismatch")
+    if contract.get("source_gate_id") != "S49_mrg_single_graph_multilayer_execution_probe":
+        fail("UE MRG production compositing semantics source gate mismatch")
+    if contract.get("source_graph_config_asset_path") != "/Game/Amara/Toon/Render/MRG_S48_SingleGraphMultilayerAOVProbe":
+        fail("UE MRG production compositing semantics graph path mismatch")
+    if contract.get("strategy_id") != "s50_beauty_debug_reference_composite_v1":
+        fail("UE MRG production compositing semantics strategy mismatch")
+    if contract.get("layer_order") != ["beauty", "debug"]:
+        fail("UE MRG production compositing semantics layer order mismatch")
+    if contract.get("composite_output_rendered") is not False:
+        fail("UE MRG production compositing semantics overclaims composite output")
+    if contract.get("composite_image_written") is not False:
+        fail("UE MRG production compositing semantics overclaims composite image")
+    if contract.get("quality_reviewed") is not False:
+        fail("UE MRG production compositing semantics overclaims quality review")
+
+    layers = _s50_layer_semantics(report)
+    layer_counts = {layer["layer_role"]: int(layer["source_output_count"]) for layer in layers}
+    if layer_counts.get("beauty") != int(source.get("beauty_layer_output_hash_count", 0)):
+        fail("UE MRG production compositing semantics beauty count mismatch")
+    if layer_counts.get("debug") != int(source.get("debug_layer_output_hash_count", 0)):
+        fail("UE MRG production compositing semantics debug count mismatch")
+
+    checks = report.get("acceptance_checks", {})
+    for key in [
+        "source_s49_current",
+        "single_graph_callback_receipt_present",
+        "both_layer_roles_present",
+        "layer_role_contract_declared",
+        "frame_coverage_declared",
+        "no_new_render",
+        "no_data_channel_overclaim",
+        "no_visible_niagara_overclaim",
+        "no_final_quality_overclaim",
+    ]:
+        if checks.get(key) is not True:
+            fail(f"UE MRG production compositing semantics acceptance check failed: {key}")
+
+    summary = report.get("summary", {})
+    if summary.get("highest_evidence_level") != "mrg_production_compositing_semantics_manifest":
+        fail("UE MRG production compositing semantics evidence level mismatch")
+    if summary.get("source_gate_count") != 1:
+        fail("UE MRG production compositing semantics source gate count mismatch")
+    if summary.get("layer_semantics_count") != len(layers):
+        fail("UE MRG production compositing semantics layer count mismatch")
+    if summary.get("layer_isolation_contract") is not True:
+        fail("UE MRG production compositing semantics lacks layer isolation contract")
+    if summary.get("composite_strategy_declared") is not True:
+        fail("UE MRG production compositing semantics lacks composite strategy")
+    if summary.get("production_aov_compositing_semantics") is not True:
+        fail("UE MRG production compositing semantics did not mark semantics evidence")
+    if summary.get("frames_rendered") != source.get("frames_rendered"):
+        fail("UE MRG production compositing semantics frame count mismatch")
+    if summary.get("output_hash_count") != source.get("output_hash_count"):
+        fail("UE MRG production compositing semantics output hash count mismatch")
+    if summary.get("beauty_layer_output_hash_count") != source.get("beauty_layer_output_hash_count"):
+        fail("UE MRG production compositing semantics beauty hash count mismatch")
+    if summary.get("debug_layer_output_hash_count") != source.get("debug_layer_output_hash_count"):
+        fail("UE MRG production compositing semantics debug hash count mismatch")
+    if summary.get("new_frames_rendered") != 0:
+        fail("UE MRG production compositing semantics should not claim new frames")
+
+    for key, message in [
+        ("multi_layer_production_aov_compositing", "production compositing"),
+        ("composite_output_rendered", "composite output"),
+        ("composite_image_written", "composite image"),
+        ("quality_reviewed", "quality review"),
+        ("runtime_data_channel_receipt", "Data Channel receipt"),
+        ("visible_niagara", "visible Niagara"),
+        ("final_toon_quality_verified", "final toon quality"),
+    ]:
+        if summary.get(key) is not False:
+            fail(f"UE MRG production compositing semantics overclaims {message}")
+
+    boundary = summary.get("boundary", "")
+    for term in [
+        "Production compositing semantics",
+        "S49",
+        "does not prove",
+        "rendered composite output",
+        "production compositing quality",
+        "runtime Data Channel receipt",
+        "visible Niagara",
+        "final toon quality",
+    ]:
+        if term not in boundary:
+            fail(f"UE MRG production compositing semantics boundary missing {term}")
+    remaining_gates = " ".join(report.get("remaining_gates", []))
+    for term in ["composite output", "Data Channel", "visible project-owned Niagara"]:
+        if term not in remaining_gates:
+            fail(f"UE MRG production compositing semantics remaining gate missing {term}")
+
+
+def check_ue_mrg_production_compositing_semantics_report() -> None:
+    plan = load_json("fixtures/operation_plan.three_shot_vfx.sample.json")
+    s49_report = load_json("ue_mrg_single_graph_multilayer_execution_probe.latest.json")
+    report = load_json("ue_mrg_production_compositing_semantics.latest.json")
+    if report["plan_trace_id"] != plan["trace_id"]:
+        fail("UE MRG production compositing semantics plan_trace_id does not match operation plan trace_id")
+    if report["styleboard_id"] != plan["styleboard_id"]:
+        fail("UE MRG production compositing semantics styleboard_id does not match operation plan styleboard_id")
+    linked_s49 = report["source_reports"]["s49_mrg_single_graph_multilayer_execution_probe"]
+    s49_summary = s49_report["summary"]
+    for key in [
+        "highest_evidence_level",
+        "single_graph_config",
+        "job_count",
+        "callback_record_count",
+        "frames_rendered",
+        "new_frames_rendered",
+        "output_hash_count",
+        "unique_output_hash_count",
+        "beauty_layer_output_hash_count",
+        "debug_layer_output_hash_count",
+        "single_graph_multilayer_aov_output",
+        "mrg_aov_output",
+        "multi_layer_production_aov_compositing",
+        "runtime_data_channel_receipt",
+        "visible_niagara",
+        "final_toon_quality_verified",
+    ]:
+        source_key = "evidence_level" if key == "highest_evidence_level" else key
+        if linked_s49.get(source_key) != s49_summary.get(key):
+            fail(f"UE MRG production compositing semantics S49 source {source_key} is stale")
+    check_ue_mrg_production_compositing_semantics_report_data(report)
+    summary = report["summary"]
+    print(
+        "UE MRG PRODUCTION COMPOSITING SEMANTICS "
+        f"evidence={summary['highest_evidence_level']} "
+        f"layers={summary['layer_semantics_count']} "
+        f"frames={summary['frames_rendered']} "
+        f"output_hashes={summary['output_hash_count']}"
+    )
+
+
+def _check_s51_source(report: dict) -> dict:
+    sources = report.get("source_reports", {})
+    s50 = sources.get("s50_mrg_production_compositing_semantics")
+    if not isinstance(s50, dict):
+        fail("UE MRG reference composite output missing S50 source report")
+    if s50.get("exists") is not True:
+        fail("UE MRG reference composite output S50 source report is missing")
+    if s50.get("evidence_level") != "mrg_production_compositing_semantics_manifest":
+        fail("UE MRG reference composite output S50 evidence level is unsupported")
+    if s50.get("source_gate_count") != 1:
+        fail("UE MRG reference composite output S50 source gate count mismatch")
+    if s50.get("layer_semantics_count") != 2:
+        fail("UE MRG reference composite output S50 layer count mismatch")
+    if s50.get("production_aov_compositing_semantics") is not True:
+        fail("UE MRG reference composite output requires S50 semantics evidence")
+    for key in [
+        "composite_output_rendered",
+        "composite_image_written",
+        "quality_reviewed",
+        "runtime_data_channel_receipt",
+        "visible_niagara",
+        "final_toon_quality_verified",
+    ]:
+        if s50.get(key) is not False:
+            fail(f"UE MRG reference composite output S50 source overclaims {key}")
+    if int(s50.get("frames_rendered", 0)) <= 0:
+        fail("UE MRG reference composite output S50 frame count is invalid")
+    if int(s50.get("output_hash_count", 0)) <= 0:
+        fail("UE MRG reference composite output S50 output hash count is invalid")
+    return s50
+
+
+def _check_s51_output_file(output: dict) -> None:
+    frame_number = output.get("frame_number")
+    if not isinstance(frame_number, int) or frame_number < 0:
+        fail("UE MRG reference composite output frame number is invalid")
+    if output.get("composite_method") != "normal_beauty_debug_reference_overlay":
+        fail("UE MRG reference composite output method mismatch")
+    if output.get("source_layers") != ["beauty", "debug"]:
+        fail("UE MRG reference composite output source layers mismatch")
+    for key in ["source_beauty_sha256", "source_debug_sha256", "sha256"]:
+        value = output.get(key)
+        if not isinstance(value, str) or not SHA256_PATTERN.fullmatch(value):
+            fail(f"UE MRG reference composite output invalid {key}")
+    for key in ["source_beauty_path", "source_debug_path", "path"]:
+        if not output.get(key):
+            fail(f"UE MRG reference composite output missing {key}")
+
+    path_text = output.get("path", "")
+    output_path = resolve_output_file(path_text)
+    if output_path is None:
+        fail(f"UE MRG reference composite output file is missing: {path_text}")
+    actual_size = output_path.stat().st_size
+    if output.get("size_bytes") != actual_size:
+        fail("UE MRG reference composite output size mismatch")
+    actual_hash = hashlib.sha256(output_path.read_bytes()).hexdigest()
+    if output.get("sha256") != actual_hash:
+        fail("UE MRG reference composite output hash mismatch")
+
+    width, height = read_png_dimensions(output_path)
+    metadata = output.get("image_metadata", {})
+    if metadata.get("format") != "png":
+        fail("UE MRG reference composite output metadata format is not png")
+    if metadata.get("width") != width or metadata.get("height") != height:
+        fail("UE MRG reference composite output dimensions mismatch")
+    if metadata.get("pixel_count") != width * height:
+        fail("UE MRG reference composite output pixel count mismatch")
+    if int(metadata.get("non_black_pixels", 0)) <= 0:
+        fail("UE MRG reference composite output has no nonblack pixels")
+    if int(metadata.get("unique_color_count", 0)) <= 0:
+        fail("UE MRG reference composite output has no color metadata")
+
+
+def _check_s51_outputs(report: dict) -> list[dict]:
+    outputs = report.get("composite_outputs", [])
+    if not isinstance(outputs, list) or not outputs:
+        fail("UE MRG reference composite output requires composite outputs")
+    seen_frames: set[int] = set()
+    for output in outputs:
+        if not isinstance(output, dict):
+            fail("UE MRG reference composite output entry must be an object")
+        _check_s51_output_file(output)
+        frame_number = int(output["frame_number"])
+        if frame_number in seen_frames:
+            fail("UE MRG reference composite output duplicate frame")
+        seen_frames.add(frame_number)
+    return outputs
+
+
+def check_ue_mrg_reference_composite_output_report_data(report: dict) -> None:
+    if report.get("mode") != "mrg_reference_composite_output_probe":
+        fail(
+            "UE MRG reference composite output mode is unexpected: "
+            f"{report.get('mode')}"
+        )
+    if report.get("inside_unreal") is not False:
+        fail("UE MRG reference composite output should be generated outside Unreal")
+    if set(report.get("target_primitive_ids", [])) != {
+        "fx_manga_focus_burst_v1",
+        "fx_sword_slash_arc_v1",
+    }:
+        fail("UE MRG reference composite output primitive set is unexpected")
+
+    _check_s51_source(report)
+    contract = report.get("composite_contract", {})
+    if contract.get("contract_version") != "toon-mrg-reference-composite-output-v1":
+        fail("UE MRG reference composite output contract version mismatch")
+    if contract.get("source_gate_id") != "S50_mrg_production_compositing_semantics":
+        fail("UE MRG reference composite output source gate mismatch")
+    if contract.get("composite_method") != "normal_beauty_debug_reference_overlay":
+        fail("UE MRG reference composite output composite method mismatch")
+    if contract.get("layer_order") != ["beauty", "debug"]:
+        fail("UE MRG reference composite output layer order mismatch")
+    if contract.get("quality_reviewed") is not False:
+        fail("UE MRG reference composite output overclaims quality review")
+    if not contract.get("output_root"):
+        fail("UE MRG reference composite output root is missing")
+
+    outputs = _check_s51_outputs(report)
+    validation = report.get("validation", {})
+    for key in [
+        "source_s50_current",
+        "composite_image_written",
+        "composite_output_rendered",
+        "output_hashes_verified",
+        "source_layers_bound",
+    ]:
+        if validation.get(key) is not True:
+            fail(f"UE MRG reference composite output validation failed: {key}")
+    for key, message in [
+        ("quality_reviewed", "quality review"),
+        ("runtime_data_channel_receipt", "Data Channel receipt"),
+        ("visible_niagara", "visible Niagara"),
+        ("final_toon_quality_verified", "final toon quality"),
+    ]:
+        if validation.get(key) is not False:
+            fail(f"UE MRG reference composite output overclaims {message}")
+
+    output_hashes = [output["sha256"] for output in outputs]
+    summary = report.get("summary", {})
+    if summary.get("highest_evidence_level") != "mrg_reference_composite_output_png_hashes":
+        fail("UE MRG reference composite output evidence level mismatch")
+    if summary.get("source_gate_count") != 1:
+        fail("UE MRG reference composite output source gate count mismatch")
+    if summary.get("composite_output_count") != len(outputs):
+        fail("UE MRG reference composite output count mismatch")
+    if summary.get("composite_output_rendered") is not True:
+        fail("UE MRG reference composite output was not rendered")
+    if summary.get("composite_image_written") is not True:
+        fail("UE MRG reference composite image was not written")
+    if summary.get("output_hash_count") != len(outputs):
+        fail("UE MRG reference composite output hash count mismatch")
+    if summary.get("unique_output_hash_count") != len(set(output_hashes)):
+        fail("UE MRG reference composite unique hash count mismatch")
+    if summary.get("source_layer_count") != 2:
+        fail("UE MRG reference composite source layer count mismatch")
+    if summary.get("source_frames_consumed") != len(outputs) * 2:
+        fail("UE MRG reference composite source frame count mismatch")
+    if summary.get("frames_rendered") != len(outputs):
+        fail("UE MRG reference composite frame count mismatch")
+    if summary.get("new_frames_rendered") != len(outputs):
+        fail("UE MRG reference composite new frame count mismatch")
+    for key, message in [
+        ("quality_reviewed", "quality review"),
+        ("multi_layer_production_aov_compositing", "production compositing"),
+        ("runtime_data_channel_receipt", "Data Channel receipt"),
+        ("visible_niagara", "visible Niagara"),
+        ("final_toon_quality_verified", "final toon quality"),
+    ]:
+        if summary.get(key) is not False:
+            fail(f"UE MRG reference composite output overclaims {message}")
+    boundary = summary.get("boundary", "")
+    for term in [
+        "Reference composite output",
+        "S50",
+        "does not prove",
+        "production compositing quality",
+        "runtime Data Channel receipt",
+        "visible Niagara",
+        "final toon quality",
+    ]:
+        if term not in boundary:
+            fail(f"UE MRG reference composite output boundary missing {term}")
+    remaining_gates = " ".join(report.get("remaining_gates", []))
+    for term in ["quality", "Data Channel", "visible project-owned Niagara"]:
+        if term not in remaining_gates:
+            fail(f"UE MRG reference composite output remaining gate missing {term}")
+
+
+def check_ue_mrg_reference_composite_output_report() -> None:
+    plan = load_json("fixtures/operation_plan.three_shot_vfx.sample.json")
+    s50_report = load_json("ue_mrg_production_compositing_semantics.latest.json")
+    report = load_json("ue_mrg_reference_composite_output.latest.json")
+    if report["plan_trace_id"] != plan["trace_id"]:
+        fail("UE MRG reference composite output plan_trace_id does not match operation plan trace_id")
+    if report["styleboard_id"] != plan["styleboard_id"]:
+        fail("UE MRG reference composite output styleboard_id does not match operation plan styleboard_id")
+    linked_s50 = report["source_reports"]["s50_mrg_production_compositing_semantics"]
+    s50_summary = s50_report["summary"]
+    for key in [
+        "highest_evidence_level",
+        "source_gate_count",
+        "layer_semantics_count",
+        "production_aov_compositing_semantics",
+        "composite_output_rendered",
+        "composite_image_written",
+        "quality_reviewed",
+        "frames_rendered",
+        "output_hash_count",
+        "runtime_data_channel_receipt",
+        "visible_niagara",
+        "final_toon_quality_verified",
+    ]:
+        source_key = "evidence_level" if key == "highest_evidence_level" else key
+        if linked_s50.get(source_key) != s50_summary.get(key):
+            fail(f"UE MRG reference composite output S50 source {source_key} is stale")
+    check_ue_mrg_reference_composite_output_report_data(report)
+    summary = report["summary"]
+    print(
+        "UE MRG REFERENCE COMPOSITE OUTPUT "
+        f"evidence={summary['highest_evidence_level']} "
+        f"outputs={summary['composite_output_count']} "
+        f"hashes={summary['output_hash_count']} "
+        f"quality={summary['quality_reviewed']}"
+    )
+
+
+def _check_s52_source(report: dict) -> dict:
+    sources = report.get("source_reports", {})
+    s51 = sources.get("s51_mrg_reference_composite_output")
+    if not isinstance(s51, dict):
+        fail("UE MRG reference composite review packet missing S51 source report")
+    if s51.get("exists") is not True:
+        fail("UE MRG reference composite review packet S51 source report is missing")
+    if s51.get("evidence_level") != "mrg_reference_composite_output_png_hashes":
+        fail("UE MRG reference composite review packet S51 evidence level is unsupported")
+    if s51.get("source_gate_count") != 1:
+        fail("UE MRG reference composite review packet S51 source gate count mismatch")
+    if int(s51.get("composite_output_count", 0)) <= 0:
+        fail("UE MRG reference composite review packet requires S51 composite outputs")
+    if s51.get("composite_output_rendered") is not True:
+        fail("UE MRG reference composite review packet requires rendered reference composites")
+    if s51.get("composite_image_written") is not True:
+        fail("UE MRG reference composite review packet requires written reference composites")
+    if int(s51.get("output_hash_count", 0)) <= 0:
+        fail("UE MRG reference composite review packet S51 output hash count is invalid")
+    if int(s51.get("unique_output_hash_count", 0)) <= 0:
+        fail("UE MRG reference composite review packet S51 unique hash count is invalid")
+    if int(s51.get("source_layer_count", 0)) != 2:
+        fail("UE MRG reference composite review packet S51 source layer count mismatch")
+    if int(s51.get("frames_rendered", 0)) <= 0:
+        fail("UE MRG reference composite review packet S51 frame count is invalid")
+    for key in [
+        "quality_reviewed",
+        "multi_layer_production_aov_compositing",
+        "runtime_data_channel_receipt",
+        "visible_niagara",
+        "final_toon_quality_verified",
+    ]:
+        if s51.get(key) is not False:
+            fail(f"UE MRG reference composite review packet S51 source overclaims {key}")
+    return s51
+
+
+def _check_s52_packet_file(packet: dict) -> None:
+    if packet.get("packet_role") != "source_composite_contact_sheet":
+        fail("UE MRG reference composite review packet role mismatch")
+    if packet.get("source_layers") != ["beauty", "debug", "composite"]:
+        fail("UE MRG reference composite review packet source layers mismatch")
+    if packet.get("review_status") != "awaiting_human_art_direction_review":
+        fail("UE MRG reference composite review packet status mismatch")
+
+    frame_numbers = packet.get("frame_numbers", [])
+    if not isinstance(frame_numbers, list) or not frame_numbers:
+        fail("UE MRG reference composite review packet frame numbers are missing")
+    if any(not isinstance(item, int) or item < 0 for item in frame_numbers):
+        fail("UE MRG reference composite review packet frame numbers are invalid")
+    if packet.get("panel_count") != len(frame_numbers) * 3:
+        fail("UE MRG reference composite review packet panel count mismatch")
+
+    source_hashes = packet.get("source_composite_sha256_values", [])
+    if not isinstance(source_hashes, list) or not source_hashes:
+        fail("UE MRG reference composite review packet source composite hashes are missing")
+    for value in source_hashes:
+        if not isinstance(value, str) or not SHA256_PATTERN.fullmatch(value):
+            fail("UE MRG reference composite review packet source composite hash is invalid")
+    source_paths = packet.get("source_composite_paths", [])
+    if not isinstance(source_paths, list) or len(source_paths) != len(source_hashes):
+        fail("UE MRG reference composite review packet source composite paths mismatch")
+    if any(not path for path in source_paths):
+        fail("UE MRG reference composite review packet source composite path is missing")
+
+    path_text = packet.get("path", "")
+    packet_path = resolve_output_file(path_text)
+    if packet_path is None:
+        fail(f"UE MRG reference composite review packet file is missing: {path_text}")
+    actual_size = packet_path.stat().st_size
+    if packet.get("size_bytes") != actual_size:
+        fail("UE MRG reference composite review packet size mismatch")
+    expected_hash = packet.get("sha256")
+    if not isinstance(expected_hash, str) or not SHA256_PATTERN.fullmatch(expected_hash):
+        fail("UE MRG reference composite review packet hash is invalid")
+    actual_hash = hashlib.sha256(packet_path.read_bytes()).hexdigest()
+    if expected_hash != actual_hash:
+        fail("UE MRG reference composite review packet hash mismatch")
+
+    width, height = read_png_dimensions(packet_path)
+    metadata = packet.get("image_metadata", {})
+    if metadata.get("format") != "png":
+        fail("UE MRG reference composite review packet metadata format is not png")
+    if metadata.get("width") != width or metadata.get("height") != height:
+        fail("UE MRG reference composite review packet dimensions mismatch")
+    if metadata.get("pixel_count") != width * height:
+        fail("UE MRG reference composite review packet pixel count mismatch")
+    if int(metadata.get("non_black_pixels", 0)) <= 0:
+        fail("UE MRG reference composite review packet has no nonblack pixels")
+    if int(metadata.get("unique_color_count", 0)) <= 0:
+        fail("UE MRG reference composite review packet has no color metadata")
+
+
+def _check_s52_packets(report: dict) -> list[dict]:
+    packets = report.get("review_packet_outputs", [])
+    if not isinstance(packets, list) or not packets:
+        fail("UE MRG reference composite review packet requires packet outputs")
+    seen_paths: set[str] = set()
+    for packet in packets:
+        if not isinstance(packet, dict):
+            fail("UE MRG reference composite review packet entry must be an object")
+        _check_s52_packet_file(packet)
+        path_text = packet.get("path", "")
+        if path_text in seen_paths:
+            fail("UE MRG reference composite review packet duplicate output")
+        seen_paths.add(path_text)
+    return packets
+
+
+def check_ue_mrg_reference_composite_review_packet_report_data(report: dict) -> None:
+    if report.get("mode") != "mrg_reference_composite_review_packet_probe":
+        fail(
+            "UE MRG reference composite review packet mode is unexpected: "
+            f"{report.get('mode')}"
+        )
+    if report.get("inside_unreal") is not False:
+        fail("UE MRG reference composite review packet should be generated outside Unreal")
+    if set(report.get("target_primitive_ids", [])) != {
+        "fx_manga_focus_burst_v1",
+        "fx_sword_slash_arc_v1",
+    }:
+        fail("UE MRG reference composite review packet primitive set is unexpected")
+
+    s51 = _check_s52_source(report)
+    contract = report.get("review_contract", {})
+    if contract.get("contract_version") != "toon-mrg-reference-composite-review-packet-v1":
+        fail("UE MRG reference composite review packet contract version mismatch")
+    if contract.get("source_gate_id") != "S51_mrg_reference_composite_output":
+        fail("UE MRG reference composite review packet source gate mismatch")
+    if contract.get("packet_type") != "side_by_side_source_composite_contact_sheet":
+        fail("UE MRG reference composite review packet type mismatch")
+    if contract.get("review_status") != "awaiting_human_art_direction_review":
+        fail("UE MRG reference composite review packet status mismatch")
+    if contract.get("quality_reviewed") is not False:
+        fail("UE MRG reference composite review packet overclaims quality review")
+    if contract.get("production_quality_approved") is not False:
+        fail("UE MRG reference composite review packet overclaims production quality")
+
+    packets = _check_s52_packets(report)
+    validation = report.get("validation", {})
+    for key in [
+        "source_s51_current",
+        "source_composite_hashes_verified",
+        "review_packet_written",
+        "review_packet_hashes_verified",
+        "frame_panels_bound",
+    ]:
+        if validation.get(key) is not True:
+            fail(f"UE MRG reference composite review packet validation failed: {key}")
+    for key, message in [
+        ("quality_reviewed", "quality review"),
+        ("production_quality_approved", "production quality"),
+        ("runtime_data_channel_receipt", "Data Channel receipt"),
+        ("visible_niagara", "visible Niagara"),
+        ("final_toon_quality_verified", "final toon quality"),
+    ]:
+        if validation.get(key) is not False:
+            fail(f"UE MRG reference composite review packet overclaims {message}")
+
+    packet_hashes = [packet["sha256"] for packet in packets]
+    panel_count = sum(int(packet.get("panel_count", 0)) for packet in packets)
+    frame_numbers = {
+        int(frame_number)
+        for packet in packets
+        for frame_number in packet.get("frame_numbers", [])
+    }
+    summary = report.get("summary", {})
+    if summary.get("highest_evidence_level") != "mrg_reference_composite_review_packet_png_hashes":
+        fail("UE MRG reference composite review packet evidence level mismatch")
+    if summary.get("source_gate_count") != 1:
+        fail("UE MRG reference composite review packet source gate count mismatch")
+    if summary.get("source_composite_count") != int(s51.get("composite_output_count", 0)):
+        fail("UE MRG reference composite review packet source composite count mismatch")
+    if summary.get("review_packet_count") != len(packets):
+        fail("UE MRG reference composite review packet count mismatch")
+    if summary.get("review_packet_written") is not True:
+        fail("UE MRG reference composite review packet was not written")
+    if summary.get("review_packet_hash_count") != len(packet_hashes):
+        fail("UE MRG reference composite review packet hash count mismatch")
+    if summary.get("review_panel_count") != panel_count:
+        fail("UE MRG reference composite review packet panel count mismatch")
+    if summary.get("frames_review_ready") != len(frame_numbers):
+        fail("UE MRG reference composite review packet frame count mismatch")
+    for key, message in [
+        ("quality_reviewed", "quality review"),
+        ("production_quality_approved", "production quality"),
+        ("multi_layer_production_aov_compositing", "production compositing"),
+        ("runtime_data_channel_receipt", "Data Channel receipt"),
+        ("visible_niagara", "visible Niagara"),
+        ("final_toon_quality_verified", "final toon quality"),
+    ]:
+        if summary.get(key) is not False:
+            fail(f"UE MRG reference composite review packet overclaims {message}")
+    if summary.get("primary_blocker") != "awaiting_human_art_direction_review":
+        fail("UE MRG reference composite review packet blocker mismatch")
+    boundary = summary.get("boundary", "")
+    for term in [
+        "Review packet",
+        "S51",
+        "does not prove",
+        "production compositing quality",
+        "runtime Data Channel receipt",
+        "visible Niagara",
+        "final toon quality",
+    ]:
+        if term not in boundary:
+            fail(f"UE MRG reference composite review packet boundary missing {term}")
+    remaining_gates = " ".join(report.get("remaining_gates", []))
+    for term in ["human art-direction", "Data Channel", "visible project-owned Niagara"]:
+        if term not in remaining_gates:
+            fail(f"UE MRG reference composite review packet remaining gate missing {term}")
+
+
+def check_ue_mrg_reference_composite_review_packet_report() -> None:
+    plan = load_json("fixtures/operation_plan.three_shot_vfx.sample.json")
+    s51_report = load_json("ue_mrg_reference_composite_output.latest.json")
+    report = load_json("ue_mrg_reference_composite_review_packet.latest.json")
+    if report["plan_trace_id"] != plan["trace_id"]:
+        fail("UE MRG reference composite review packet plan_trace_id does not match operation plan trace_id")
+    if report["styleboard_id"] != plan["styleboard_id"]:
+        fail("UE MRG reference composite review packet styleboard_id does not match operation plan styleboard_id")
+    linked_s51 = report["source_reports"]["s51_mrg_reference_composite_output"]
+    s51_summary = s51_report["summary"]
+    for key in [
+        "highest_evidence_level",
+        "source_gate_count",
+        "composite_output_count",
+        "composite_output_rendered",
+        "composite_image_written",
+        "output_hash_count",
+        "unique_output_hash_count",
+        "source_layer_count",
+        "source_frames_consumed",
+        "frames_rendered",
+        "new_frames_rendered",
+        "quality_reviewed",
+        "multi_layer_production_aov_compositing",
+        "runtime_data_channel_receipt",
+        "visible_niagara",
+        "final_toon_quality_verified",
+    ]:
+        source_key = "evidence_level" if key == "highest_evidence_level" else key
+        if linked_s51.get(source_key) != s51_summary.get(key):
+            fail(f"UE MRG reference composite review packet S51 source {source_key} is stale")
+    check_ue_mrg_reference_composite_review_packet_report_data(report)
+    summary = report["summary"]
+    print(
+        "UE MRG REFERENCE COMPOSITE REVIEW PACKET "
+        f"evidence={summary['highest_evidence_level']} "
+        f"packets={summary['review_packet_count']} "
+        f"panels={summary['review_panel_count']} "
+        f"quality={summary['quality_reviewed']}"
+    )
+
+
+def _check_s53_source(report: dict) -> dict:
+    sources = report.get("source_reports", {})
+    s52 = sources.get("s52_mrg_reference_composite_review_packet")
+    if not isinstance(s52, dict):
+        fail("UE MRG reference composite quality criteria missing S52 source report")
+    if s52.get("exists") is not True:
+        fail("UE MRG reference composite quality criteria S52 source report missing")
+    if s52.get("evidence_level") != "mrg_reference_composite_review_packet_png_hashes":
+        fail("UE MRG reference composite quality criteria S52 evidence level is unsupported")
+    if s52.get("source_gate_count") != 1:
+        fail("UE MRG reference composite quality criteria S52 source gate count mismatch")
+    if int(s52.get("review_packet_count", 0)) <= 0:
+        fail("UE MRG reference composite quality criteria requires S52 review packets")
+    if s52.get("review_packet_written") is not True:
+        fail("UE MRG reference composite quality criteria requires written review packet")
+    if int(s52.get("review_packet_hash_count", 0)) <= 0:
+        fail("UE MRG reference composite quality criteria S52 packet hash count is invalid")
+    if int(s52.get("review_panel_count", 0)) <= 0:
+        fail("UE MRG reference composite quality criteria S52 panel count is invalid")
+    if int(s52.get("frames_review_ready", 0)) <= 0:
+        fail("UE MRG reference composite quality criteria S52 frame count is invalid")
+    for key in [
+        "quality_reviewed",
+        "production_quality_approved",
+        "multi_layer_production_aov_compositing",
+        "runtime_data_channel_receipt",
+        "visible_niagara",
+        "final_toon_quality_verified",
+    ]:
+        if s52.get(key) is not False:
+            fail(f"UE MRG reference composite quality criteria S52 source overclaims {key}")
+    return s52
+
+
+def _check_s53_review_criteria(report: dict) -> list[dict]:
+    criteria = report.get("review_criteria", [])
+    if not isinstance(criteria, list) or len(criteria) < 5:
+        fail("UE MRG reference composite quality criteria criterion count is too low")
+    required_ids = {
+        "layer_alignment",
+        "toon_style_adherence",
+        "readability",
+        "artifact_control",
+        "shot_continuity",
+    }
+    seen_ids: set[str] = set()
+    blocking_count = 0
+    for criterion in criteria:
+        if not isinstance(criterion, dict):
+            fail("UE MRG reference composite quality criteria entry must be an object")
+        criterion_id = criterion.get("criterion_id")
+        if not isinstance(criterion_id, str) or not criterion_id:
+            fail("UE MRG reference composite quality criteria id is missing")
+        if criterion_id in seen_ids:
+            fail("UE MRG reference composite quality criteria duplicate id")
+        seen_ids.add(criterion_id)
+        if not criterion.get("label"):
+            fail("UE MRG reference composite quality criteria label is missing")
+        if criterion.get("blocking") is True:
+            blocking_count += 1
+        if not criterion.get("pass_condition"):
+            fail("UE MRG reference composite quality criteria pass condition is missing")
+    if not required_ids.issubset(seen_ids):
+        fail("UE MRG reference composite quality criteria required criterion id missing")
+    if blocking_count < 5:
+        fail("UE MRG reference composite quality criteria blocking criterion count is too low")
+    return criteria
+
+
+def check_ue_mrg_reference_composite_quality_criteria_report_data(report: dict) -> None:
+    if report.get("mode") != "mrg_reference_composite_quality_criteria_probe":
+        fail(
+            "UE MRG reference composite quality criteria mode is unexpected: "
+            f"{report.get('mode')}"
+        )
+    if report.get("inside_unreal") is not False:
+        fail("UE MRG reference composite quality criteria should be generated outside Unreal")
+    if set(report.get("target_primitive_ids", [])) != {
+        "fx_manga_focus_burst_v1",
+        "fx_sword_slash_arc_v1",
+    }:
+        fail("UE MRG reference composite quality criteria primitive set is unexpected")
+
+    s52 = _check_s53_source(report)
+    contract = report.get("quality_criteria_contract", {})
+    if contract.get("contract_version") != "toon-mrg-reference-composite-quality-criteria-v1":
+        fail("UE MRG reference composite quality criteria contract version mismatch")
+    if contract.get("source_gate_id") != "S52_mrg_reference_composite_review_packet":
+        fail("UE MRG reference composite quality criteria source gate mismatch")
+    if contract.get("review_status") != "criteria_ready_awaiting_human_review":
+        fail("UE MRG reference composite quality criteria status mismatch")
+    for key, message in [
+        ("automated_quality_decision", "automated quality decision"),
+        ("quality_reviewed", "quality review"),
+        ("production_quality_approved", "production quality"),
+    ]:
+        if contract.get(key) is not False:
+            fail(f"UE MRG reference composite quality criteria overclaims {message}")
+
+    criteria = _check_s53_review_criteria(report)
+    validation = report.get("validation", {})
+    for key in [
+        "source_s52_current",
+        "review_packet_bound",
+        "criteria_declared",
+    ]:
+        if validation.get(key) is not True:
+            fail(f"UE MRG reference composite quality criteria validation failed: {key}")
+    for key, message in [
+        ("automated_quality_decision", "automated quality decision"),
+        ("quality_reviewed", "quality review"),
+        ("production_quality_approved", "production quality"),
+        ("runtime_data_channel_receipt", "Data Channel receipt"),
+        ("visible_niagara", "visible Niagara"),
+        ("final_toon_quality_verified", "final toon quality"),
+    ]:
+        if validation.get(key) is not False:
+            fail(f"UE MRG reference composite quality criteria overclaims {message}")
+
+    blocking_count = sum(1 for criterion in criteria if criterion.get("blocking") is True)
+    summary = report.get("summary", {})
+    if summary.get("highest_evidence_level") != "mrg_reference_composite_quality_criteria_manifest":
+        fail("UE MRG reference composite quality criteria evidence level mismatch")
+    if summary.get("source_gate_count") != 1:
+        fail("UE MRG reference composite quality criteria source gate count mismatch")
+    if summary.get("review_packet_count") != int(s52.get("review_packet_count", 0)):
+        fail("UE MRG reference composite quality criteria packet count mismatch")
+    if summary.get("frames_review_ready") != int(s52.get("frames_review_ready", 0)):
+        fail("UE MRG reference composite quality criteria frame count mismatch")
+    if summary.get("review_criterion_count") != len(criteria):
+        fail("UE MRG reference composite quality criteria criterion count mismatch")
+    if summary.get("blocking_criterion_count") != blocking_count:
+        fail("UE MRG reference composite quality criteria blocking criterion count mismatch")
+    if summary.get("criteria_declared") is not True:
+        fail("UE MRG reference composite quality criteria were not declared")
+    for key, message in [
+        ("automated_quality_decision", "automated quality decision"),
+        ("quality_reviewed", "quality review"),
+        ("production_quality_approved", "production quality"),
+        ("multi_layer_production_aov_compositing", "production compositing"),
+        ("runtime_data_channel_receipt", "Data Channel receipt"),
+        ("visible_niagara", "visible Niagara"),
+        ("final_toon_quality_verified", "final toon quality"),
+    ]:
+        if summary.get(key) is not False:
+            fail(f"UE MRG reference composite quality criteria overclaims {message}")
+    if summary.get("primary_blocker") != "awaiting_human_art_direction_review":
+        fail("UE MRG reference composite quality criteria blocker mismatch")
+    boundary = summary.get("boundary", "")
+    for term in [
+        "Quality criteria manifest",
+        "S52",
+        "does not prove",
+        "production compositing quality",
+        "runtime Data Channel receipt",
+        "visible Niagara",
+        "final toon quality",
+    ]:
+        if term not in boundary:
+            fail(f"UE MRG reference composite quality criteria boundary missing {term}")
+    remaining_gates = " ".join(report.get("remaining_gates", []))
+    for term in ["human art-direction", "Data Channel", "visible project-owned Niagara"]:
+        if term not in remaining_gates:
+            fail(f"UE MRG reference composite quality criteria remaining gate missing {term}")
+
+
+def check_ue_mrg_reference_composite_quality_criteria_report() -> None:
+    plan = load_json("fixtures/operation_plan.three_shot_vfx.sample.json")
+    s52_report = load_json("ue_mrg_reference_composite_review_packet.latest.json")
+    report = load_json("ue_mrg_reference_composite_quality_criteria.latest.json")
+    if report["plan_trace_id"] != plan["trace_id"]:
+        fail("UE MRG reference composite quality criteria plan_trace_id does not match operation plan trace_id")
+    if report["styleboard_id"] != plan["styleboard_id"]:
+        fail("UE MRG reference composite quality criteria styleboard_id does not match operation plan styleboard_id")
+    linked_s52 = report["source_reports"]["s52_mrg_reference_composite_review_packet"]
+    s52_summary = s52_report["summary"]
+    for key in [
+        "highest_evidence_level",
+        "source_gate_count",
+        "source_composite_count",
+        "review_packet_count",
+        "review_packet_written",
+        "review_packet_hash_count",
+        "review_panel_count",
+        "frames_review_ready",
+        "quality_reviewed",
+        "production_quality_approved",
+        "multi_layer_production_aov_compositing",
+        "runtime_data_channel_receipt",
+        "visible_niagara",
+        "final_toon_quality_verified",
+    ]:
+        source_key = "evidence_level" if key == "highest_evidence_level" else key
+        if linked_s52.get(source_key) != s52_summary.get(key):
+            fail(f"UE MRG reference composite quality criteria S52 source {source_key} is stale")
+    check_ue_mrg_reference_composite_quality_criteria_report_data(report)
+    summary = report["summary"]
+    print(
+        "UE MRG REFERENCE COMPOSITE QUALITY CRITERIA "
+        f"evidence={summary['highest_evidence_level']} "
+        f"criteria={summary['review_criterion_count']} "
+        f"quality={summary['quality_reviewed']}"
+    )
+
+
+def _check_s54_sources(report: dict) -> tuple[dict, dict]:
+    sources = report.get("source_reports", {})
+    s52 = sources.get("s52_mrg_reference_composite_review_packet")
+    if not isinstance(s52, dict):
+        fail("UE MRG reference composite human review manifest missing S52 source report")
+    if s52.get("exists") is not True:
+        fail("UE MRG reference composite human review manifest S52 source report missing")
+    if s52.get("evidence_level") != "mrg_reference_composite_review_packet_png_hashes":
+        fail("UE MRG reference composite human review manifest S52 evidence level is unsupported")
+    if int(s52.get("review_packet_count", 0)) <= 0:
+        fail("UE MRG reference composite human review manifest requires S52 review packets")
+    if s52.get("review_packet_written") is not True:
+        fail("UE MRG reference composite human review manifest requires written review packet")
+    if int(s52.get("review_packet_hash_count", 0)) <= 0:
+        fail("UE MRG reference composite human review manifest S52 packet hash count is invalid")
+    if int(s52.get("review_panel_count", 0)) <= 0:
+        fail("UE MRG reference composite human review manifest S52 panel count is invalid")
+    if int(s52.get("frames_review_ready", 0)) <= 0:
+        fail("UE MRG reference composite human review manifest S52 frame count is invalid")
+    for key in [
+        "quality_reviewed",
+        "production_quality_approved",
+        "multi_layer_production_aov_compositing",
+        "runtime_data_channel_receipt",
+        "visible_niagara",
+        "final_toon_quality_verified",
+    ]:
+        if s52.get(key) is not False:
+            fail(f"UE MRG reference composite human review manifest S52 source overclaims {key}")
+
+    s53 = sources.get("s53_mrg_reference_composite_quality_criteria")
+    if not isinstance(s53, dict):
+        fail("UE MRG reference composite human review manifest missing S53 source report")
+    if s53.get("exists") is not True:
+        fail("UE MRG reference composite human review manifest S53 source report missing")
+    if s53.get("evidence_level") != "mrg_reference_composite_quality_criteria_manifest":
+        fail("UE MRG reference composite human review manifest S53 evidence level is unsupported")
+    if int(s53.get("review_packet_count", 0)) != int(s52.get("review_packet_count", 0)):
+        fail("UE MRG reference composite human review manifest S53 packet count mismatch")
+    if int(s53.get("frames_review_ready", 0)) != int(s52.get("frames_review_ready", 0)):
+        fail("UE MRG reference composite human review manifest S53 frame count mismatch")
+    if int(s53.get("review_criterion_count", 0)) < 5:
+        fail("UE MRG reference composite human review manifest requires S53 criteria")
+    if int(s53.get("blocking_criterion_count", 0)) < 5:
+        fail("UE MRG reference composite human review manifest requires S53 blocking criteria")
+    if s53.get("criteria_declared") is not True:
+        fail("UE MRG reference composite human review manifest requires declared S53 criteria")
+    for key in [
+        "automated_quality_decision",
+        "quality_reviewed",
+        "production_quality_approved",
+        "multi_layer_production_aov_compositing",
+        "runtime_data_channel_receipt",
+        "visible_niagara",
+        "final_toon_quality_verified",
+    ]:
+        if s53.get(key) is not False:
+            fail(f"UE MRG reference composite human review manifest S53 source overclaims {key}")
+    return s52, s53
+
+
+def _check_s54_packet_references(report: dict, expected_count: int) -> list[dict]:
+    packets = report.get("review_packet_references", [])
+    if not isinstance(packets, list) or len(packets) != expected_count:
+        fail("UE MRG reference composite human review manifest packet reference count mismatch")
+    seen_paths: set[str] = set()
+    for packet in packets:
+        if not isinstance(packet, dict):
+            fail("UE MRG reference composite human review manifest packet reference must be an object")
+        _check_s52_packet_file(packet)
+        path_text = packet.get("path", "")
+        if path_text in seen_paths:
+            fail("UE MRG reference composite human review manifest duplicate packet reference")
+        seen_paths.add(path_text)
+    return packets
+
+
+def _check_s54_criterion_slots(report: dict, expected_criteria: int, expected_blocking: int) -> list[dict]:
+    slots = report.get("criterion_review_slots", [])
+    if not isinstance(slots, list) or len(slots) != expected_criteria:
+        fail("UE MRG reference composite human review manifest criterion slot count mismatch")
+    required_ids = {
+        "layer_alignment",
+        "toon_style_adherence",
+        "readability",
+        "artifact_control",
+        "shot_continuity",
+    }
+    seen_ids: set[str] = set()
+    blocking_count = 0
+    pending_count = 0
+    for slot in slots:
+        if not isinstance(slot, dict):
+            fail("UE MRG reference composite human review manifest criterion slot must be an object")
+        criterion_id = slot.get("criterion_id")
+        if not isinstance(criterion_id, str) or not criterion_id:
+            fail("UE MRG reference composite human review manifest criterion slot id is missing")
+        if criterion_id in seen_ids:
+            fail("UE MRG reference composite human review manifest duplicate criterion slot")
+        seen_ids.add(criterion_id)
+        if slot.get("blocking") is True:
+            blocking_count += 1
+        if slot.get("review_status") != "pending_human_review":
+            fail("UE MRG reference composite human review manifest criterion slot status mismatch")
+        if slot.get("human_result") is not None:
+            fail("UE MRG reference composite human review manifest criterion slot overclaims review result")
+        if slot.get("reviewer_notes") is not None:
+            fail("UE MRG reference composite human review manifest criterion slot should not contain reviewer notes")
+        pending_count += 1
+    if not required_ids.issubset(seen_ids):
+        fail("UE MRG reference composite human review manifest required criterion slot missing")
+    if blocking_count != expected_blocking:
+        fail("UE MRG reference composite human review manifest blocking criterion slot count mismatch")
+    summary = report.get("summary", {})
+    if summary.get("pending_criterion_count") != pending_count:
+        fail("UE MRG reference composite human review manifest pending criterion count mismatch")
+    return slots
+
+
+def check_ue_mrg_reference_composite_human_review_manifest_report_data(report: dict) -> None:
+    if report.get("mode") != "mrg_reference_composite_human_review_manifest_probe":
+        fail(
+            "UE MRG reference composite human review manifest mode is unexpected: "
+            f"{report.get('mode')}"
+        )
+    if report.get("inside_unreal") is not False:
+        fail("UE MRG reference composite human review manifest should be generated outside Unreal")
+    if set(report.get("target_primitive_ids", [])) != {
+        "fx_manga_focus_burst_v1",
+        "fx_sword_slash_arc_v1",
+    }:
+        fail("UE MRG reference composite human review manifest primitive set is unexpected")
+
+    s52, s53 = _check_s54_sources(report)
+    contract = report.get("human_review_contract", {})
+    if contract.get("contract_version") != "toon-mrg-reference-composite-human-review-v1":
+        fail("UE MRG reference composite human review manifest contract version mismatch")
+    if contract.get("source_gate_id") != "S53_mrg_reference_composite_quality_criteria":
+        fail("UE MRG reference composite human review manifest source gate mismatch")
+    if contract.get("review_actor_type") != "human_art_direction_reviewer":
+        fail("UE MRG reference composite human review manifest actor type mismatch")
+    if contract.get("review_status") != "awaiting_human_art_direction_review_result":
+        fail("UE MRG reference composite human review manifest status mismatch")
+    if contract.get("review_decision") != "pending":
+        fail("UE MRG reference composite human review manifest decision must be pending")
+    for key, message in [
+        ("review_result_recorded", "review result"),
+        ("human_review_performed", "human review"),
+        ("automated_quality_decision", "automated quality decision"),
+        ("quality_reviewed", "quality review"),
+        ("production_quality_approved", "production quality"),
+    ]:
+        if contract.get(key) is not False:
+            fail(f"UE MRG reference composite human review manifest overclaims {message}")
+
+    packets = _check_s54_packet_references(report, int(s52.get("review_packet_count", 0)))
+    slots = _check_s54_criterion_slots(
+        report,
+        int(s53.get("review_criterion_count", 0)),
+        int(s53.get("blocking_criterion_count", 0)),
+    )
+
+    validation = report.get("validation", {})
+    for key in [
+        "source_s52_current",
+        "source_s53_current",
+        "review_packet_bound",
+        "criteria_bound",
+        "criterion_slots_created",
+    ]:
+        if validation.get(key) is not True:
+            fail(f"UE MRG reference composite human review manifest validation failed: {key}")
+    for key, message in [
+        ("review_result_recorded", "review result"),
+        ("human_review_performed", "human review"),
+        ("automated_quality_decision", "automated quality decision"),
+        ("quality_reviewed", "quality review"),
+        ("production_quality_approved", "production quality"),
+        ("runtime_data_channel_receipt", "Data Channel receipt"),
+        ("visible_niagara", "visible Niagara"),
+        ("final_toon_quality_verified", "final toon quality"),
+    ]:
+        if validation.get(key) is not False:
+            fail(f"UE MRG reference composite human review manifest overclaims {message}")
+
+    summary = report.get("summary", {})
+    if summary.get("highest_evidence_level") != "mrg_reference_composite_human_review_pending_manifest":
+        fail("UE MRG reference composite human review manifest evidence level mismatch")
+    if summary.get("source_gate_count") != 2:
+        fail("UE MRG reference composite human review manifest source gate count mismatch")
+    if summary.get("review_packet_count") != len(packets):
+        fail("UE MRG reference composite human review manifest packet count mismatch")
+    if summary.get("frames_review_ready") != int(s52.get("frames_review_ready", 0)):
+        fail("UE MRG reference composite human review manifest frame count mismatch")
+    if summary.get("review_criterion_count") != int(s53.get("review_criterion_count", 0)):
+        fail("UE MRG reference composite human review manifest criterion count mismatch")
+    if summary.get("blocking_criterion_count") != int(s53.get("blocking_criterion_count", 0)):
+        fail("UE MRG reference composite human review manifest blocking criterion count mismatch")
+    if summary.get("criterion_review_slot_count") != len(slots):
+        fail("UE MRG reference composite human review manifest criterion slot count mismatch")
+    if summary.get("review_decision") != "pending":
+        fail("UE MRG reference composite human review manifest decision must be pending")
+    for key, message in [
+        ("review_result_recorded", "review result"),
+        ("human_review_performed", "human review"),
+        ("automated_quality_decision", "automated quality decision"),
+        ("quality_reviewed", "quality review"),
+        ("production_quality_approved", "production quality"),
+        ("multi_layer_production_aov_compositing", "production compositing"),
+        ("runtime_data_channel_receipt", "Data Channel receipt"),
+        ("visible_niagara", "visible Niagara"),
+        ("final_toon_quality_verified", "final toon quality"),
+    ]:
+        if summary.get(key) is not False:
+            fail(f"UE MRG reference composite human review manifest overclaims {message}")
+    if summary.get("primary_blocker") != "awaiting_human_art_direction_review_result":
+        fail("UE MRG reference composite human review manifest blocker mismatch")
+    boundary = summary.get("boundary", "")
+    for term in [
+        "Human review pending manifest",
+        "S52",
+        "S53",
+        "does not prove",
+        "human art-direction approval",
+        "production compositing quality",
+        "runtime Data Channel receipt",
+        "visible Niagara",
+        "final toon quality",
+    ]:
+        if term not in boundary:
+            fail(f"UE MRG reference composite human review manifest boundary missing {term}")
+    remaining_gates = " ".join(report.get("remaining_gates", []))
+    for term in ["human art-direction review result", "UE-internal", "Data Channel", "visible project-owned Niagara"]:
+        if term not in remaining_gates:
+            fail(f"UE MRG reference composite human review manifest remaining gate missing {term}")
+
+
+def check_ue_mrg_reference_composite_human_review_manifest_report() -> None:
+    plan = load_json("fixtures/operation_plan.three_shot_vfx.sample.json")
+    s52_report = load_json("ue_mrg_reference_composite_review_packet.latest.json")
+    s53_report = load_json("ue_mrg_reference_composite_quality_criteria.latest.json")
+    report = load_json("ue_mrg_reference_composite_human_review_manifest.latest.json")
+    if report["plan_trace_id"] != plan["trace_id"]:
+        fail("UE MRG reference composite human review manifest plan_trace_id does not match operation plan trace_id")
+    if report["styleboard_id"] != plan["styleboard_id"]:
+        fail("UE MRG reference composite human review manifest styleboard_id does not match operation plan styleboard_id")
+
+    linked_s52 = report["source_reports"]["s52_mrg_reference_composite_review_packet"]
+    s52_summary = s52_report["summary"]
+    for key in [
+        "highest_evidence_level",
+        "review_packet_count",
+        "review_packet_written",
+        "review_packet_hash_count",
+        "review_panel_count",
+        "frames_review_ready",
+        "quality_reviewed",
+        "production_quality_approved",
+        "multi_layer_production_aov_compositing",
+        "runtime_data_channel_receipt",
+        "visible_niagara",
+        "final_toon_quality_verified",
+    ]:
+        source_key = "evidence_level" if key == "highest_evidence_level" else key
+        if linked_s52.get(source_key) != s52_summary.get(key):
+            fail(f"UE MRG reference composite human review manifest S52 source {source_key} is stale")
+
+    linked_s53 = report["source_reports"]["s53_mrg_reference_composite_quality_criteria"]
+    s53_summary = s53_report["summary"]
+    for key in [
+        "highest_evidence_level",
+        "review_packet_count",
+        "frames_review_ready",
+        "review_criterion_count",
+        "blocking_criterion_count",
+        "criteria_declared",
+        "automated_quality_decision",
+        "quality_reviewed",
+        "production_quality_approved",
+        "multi_layer_production_aov_compositing",
+        "runtime_data_channel_receipt",
+        "visible_niagara",
+        "final_toon_quality_verified",
+    ]:
+        source_key = "evidence_level" if key == "highest_evidence_level" else key
+        if linked_s53.get(source_key) != s53_summary.get(key):
+            fail(f"UE MRG reference composite human review manifest S53 source {source_key} is stale")
+
+    check_ue_mrg_reference_composite_human_review_manifest_report_data(report)
+    summary = report["summary"]
+    print(
+        "UE MRG REFERENCE COMPOSITE HUMAN REVIEW MANIFEST "
+        f"evidence={summary['highest_evidence_level']} "
+        f"slots={summary['criterion_review_slot_count']} "
+        f"decision={summary['review_decision']}"
+    )
+
+
+def _check_s55_sources(report: dict) -> tuple[dict, dict, dict]:
+    sources = report.get("source_reports", {})
+    s52 = sources.get("s52_mrg_reference_composite_review_packet")
+    if not isinstance(s52, dict):
+        fail("UE MRG reference composite human review request package missing S52 source report")
+    if s52.get("exists") is not True:
+        fail("UE MRG reference composite human review request package S52 source report missing")
+    if s52.get("evidence_level") != "mrg_reference_composite_review_packet_png_hashes":
+        fail("UE MRG reference composite human review request package S52 evidence level is unsupported")
+    if int(s52.get("review_packet_count", 0)) <= 0:
+        fail("UE MRG reference composite human review request package requires S52 review packets")
+    if s52.get("review_packet_written") is not True:
+        fail("UE MRG reference composite human review request package requires written S52 packet")
+    if int(s52.get("review_packet_hash_count", 0)) <= 0:
+        fail("UE MRG reference composite human review request package S52 packet hash count is invalid")
+    if int(s52.get("review_panel_count", 0)) <= 0:
+        fail("UE MRG reference composite human review request package S52 panel count is invalid")
+    if int(s52.get("frames_review_ready", 0)) <= 0:
+        fail("UE MRG reference composite human review request package S52 frame count is invalid")
+    for key in [
+        "quality_reviewed",
+        "production_quality_approved",
+        "multi_layer_production_aov_compositing",
+        "runtime_data_channel_receipt",
+        "visible_niagara",
+        "final_toon_quality_verified",
+    ]:
+        if s52.get(key) is not False:
+            fail(f"UE MRG reference composite human review request package S52 source overclaims {key}")
+
+    s53 = sources.get("s53_mrg_reference_composite_quality_criteria")
+    if not isinstance(s53, dict):
+        fail("UE MRG reference composite human review request package missing S53 source report")
+    if s53.get("exists") is not True:
+        fail("UE MRG reference composite human review request package S53 source report missing")
+    if s53.get("evidence_level") != "mrg_reference_composite_quality_criteria_manifest":
+        fail("UE MRG reference composite human review request package S53 evidence level is unsupported")
+    if int(s53.get("review_packet_count", 0)) != int(s52.get("review_packet_count", 0)):
+        fail("UE MRG reference composite human review request package S53 packet count mismatch")
+    if int(s53.get("frames_review_ready", 0)) != int(s52.get("frames_review_ready", 0)):
+        fail("UE MRG reference composite human review request package S53 frame count mismatch")
+    if int(s53.get("review_criterion_count", 0)) < 5:
+        fail("UE MRG reference composite human review request package requires S53 criteria")
+    if int(s53.get("blocking_criterion_count", 0)) < 5:
+        fail("UE MRG reference composite human review request package requires S53 blocking criteria")
+    if s53.get("criteria_declared") is not True:
+        fail("UE MRG reference composite human review request package requires declared S53 criteria")
+    for key in [
+        "automated_quality_decision",
+        "quality_reviewed",
+        "production_quality_approved",
+        "multi_layer_production_aov_compositing",
+        "runtime_data_channel_receipt",
+        "visible_niagara",
+        "final_toon_quality_verified",
+    ]:
+        if s53.get(key) is not False:
+            fail(f"UE MRG reference composite human review request package S53 source overclaims {key}")
+
+    s54 = sources.get("s54_mrg_reference_composite_human_review_manifest")
+    if not isinstance(s54, dict):
+        fail("UE MRG reference composite human review request package missing S54 source report")
+    if s54.get("exists") is not True:
+        fail("UE MRG reference composite human review request package S54 source report missing")
+    if s54.get("evidence_level") != "mrg_reference_composite_human_review_pending_manifest":
+        fail("UE MRG reference composite human review request package S54 evidence level is unsupported")
+    if int(s54.get("review_packet_count", 0)) != int(s52.get("review_packet_count", 0)):
+        fail("UE MRG reference composite human review request package S54 packet count mismatch")
+    if int(s54.get("frames_review_ready", 0)) != int(s52.get("frames_review_ready", 0)):
+        fail("UE MRG reference composite human review request package S54 frame count mismatch")
+    if int(s54.get("review_criterion_count", 0)) != int(s53.get("review_criterion_count", 0)):
+        fail("UE MRG reference composite human review request package S54 criterion count mismatch")
+    if int(s54.get("blocking_criterion_count", 0)) != int(s53.get("blocking_criterion_count", 0)):
+        fail("UE MRG reference composite human review request package S54 blocking count mismatch")
+    if int(s54.get("criterion_review_slot_count", 0)) != int(s53.get("review_criterion_count", 0)):
+        fail("UE MRG reference composite human review request package S54 slot count mismatch")
+    if int(s54.get("pending_criterion_count", 0)) != int(s53.get("review_criterion_count", 0)):
+        fail("UE MRG reference composite human review request package S54 pending count mismatch")
+    if s54.get("review_decision") != "pending":
+        fail("UE MRG reference composite human review request package S54 decision must be pending")
+    for key in [
+        "review_result_recorded",
+        "human_review_performed",
+        "automated_quality_decision",
+        "quality_reviewed",
+        "production_quality_approved",
+        "multi_layer_production_aov_compositing",
+        "runtime_data_channel_receipt",
+        "visible_niagara",
+        "final_toon_quality_verified",
+    ]:
+        if s54.get(key) is not False:
+            fail(f"UE MRG reference composite human review request package S54 source overclaims {key}")
+    return s52, s53, s54
+
+
+def _check_s55_request_package_outputs(report: dict, expected_count: int, expected_slots: int) -> list[dict]:
+    outputs = report.get("request_package_outputs", [])
+    if not isinstance(outputs, list) or len(outputs) != expected_count:
+        fail("UE MRG reference composite human review request package output count mismatch")
+    seen_paths: set[str] = set()
+    for output in outputs:
+        if not isinstance(output, dict):
+            fail("UE MRG reference composite human review request package output must be an object")
+        if output.get("package_role") != "human_review_request_markdown":
+            fail("UE MRG reference composite human review request package role mismatch")
+        if output.get("review_status") != "ready_for_human_art_direction_review":
+            fail("UE MRG reference composite human review request package status mismatch")
+        path_text = output.get("path", "")
+        if path_text in seen_paths:
+            fail("UE MRG reference composite human review request package duplicate output")
+        seen_paths.add(path_text)
+        output_path = resolve_output_file(path_text)
+        if output_path is None:
+            fail(f"UE MRG reference composite human review request package file is missing: {path_text}")
+        if output_path.suffix.lower() != ".md":
+            fail("UE MRG reference composite human review request package should be markdown")
+        actual_size = output_path.stat().st_size
+        if output.get("size_bytes") != actual_size:
+            fail("UE MRG reference composite human review request package size mismatch")
+        expected_hash = output.get("sha256")
+        if not isinstance(expected_hash, str) or not SHA256_PATTERN.fullmatch(expected_hash):
+            fail("UE MRG reference composite human review request package hash is invalid")
+        actual_hash = hashlib.sha256(output_path.read_bytes()).hexdigest()
+        if expected_hash != actual_hash:
+            fail("UE MRG reference composite human review request package hash mismatch")
+        text = output_path.read_text(encoding="utf-8")
+        for term in ["S52", "S53", "S54", "pending", "No human review result"]:
+            if term not in text:
+                fail(f"UE MRG reference composite human review request package markdown missing {term}")
+        source_hash = output.get("source_review_packet_sha256")
+        if not isinstance(source_hash, str) or not SHA256_PATTERN.fullmatch(source_hash):
+            fail("UE MRG reference composite human review request package source packet hash is invalid")
+        criterion_ids = output.get("criterion_ids", [])
+        if not isinstance(criterion_ids, list) or len(criterion_ids) != expected_slots:
+            fail("UE MRG reference composite human review request package criterion id count mismatch")
+    return outputs
+
+
+def _check_s55_requested_slots(report: dict, expected_criteria: int, expected_blocking: int) -> list[dict]:
+    slots = report.get("requested_criterion_slots", [])
+    if not isinstance(slots, list) or len(slots) != expected_criteria:
+        fail("UE MRG reference composite human review request package requested criterion slot count mismatch")
+    required_ids = {
+        "layer_alignment",
+        "toon_style_adherence",
+        "readability",
+        "artifact_control",
+        "shot_continuity",
+    }
+    seen_ids: set[str] = set()
+    blocking_count = 0
+    for slot in slots:
+        if not isinstance(slot, dict):
+            fail("UE MRG reference composite human review request package requested criterion slot must be an object")
+        criterion_id = slot.get("criterion_id")
+        if not isinstance(criterion_id, str) or not criterion_id:
+            fail("UE MRG reference composite human review request package requested criterion slot id is missing")
+        if criterion_id in seen_ids:
+            fail("UE MRG reference composite human review request package duplicate requested criterion slot")
+        seen_ids.add(criterion_id)
+        if slot.get("blocking") is True:
+            blocking_count += 1
+        if slot.get("review_status") != "pending_human_review":
+            fail("UE MRG reference composite human review request package requested criterion slot status mismatch")
+        if slot.get("human_result") is not None:
+            fail("UE MRG reference composite human review request package requested criterion slot overclaims result")
+        if slot.get("reviewer_notes") is not None:
+            fail("UE MRG reference composite human review request package requested criterion slot should not contain notes")
+    if not required_ids.issubset(seen_ids):
+        fail("UE MRG reference composite human review request package required requested criterion slot missing")
+    if blocking_count != expected_blocking:
+        fail("UE MRG reference composite human review request package blocking requested criterion slot count mismatch")
+    return slots
+
+
+def check_ue_mrg_reference_composite_human_review_request_package_report_data(report: dict) -> None:
+    if report.get("mode") != "mrg_reference_composite_human_review_request_package_probe":
+        fail(
+            "UE MRG reference composite human review request package mode is unexpected: "
+            f"{report.get('mode')}"
+        )
+    if report.get("inside_unreal") is not False:
+        fail("UE MRG reference composite human review request package should be generated outside Unreal")
+    if set(report.get("target_primitive_ids", [])) != {
+        "fx_manga_focus_burst_v1",
+        "fx_sword_slash_arc_v1",
+    }:
+        fail("UE MRG reference composite human review request package primitive set is unexpected")
+
+    s52, s53, s54 = _check_s55_sources(report)
+    contract = report.get("human_review_request_contract", {})
+    if contract.get("contract_version") != "toon-mrg-reference-composite-human-review-request-v1":
+        fail("UE MRG reference composite human review request package contract version mismatch")
+    if contract.get("source_gate_id") != "S54_mrg_reference_composite_human_review_manifest":
+        fail("UE MRG reference composite human review request package source gate mismatch")
+    if contract.get("request_status") != "ready_for_human_art_direction_review":
+        fail("UE MRG reference composite human review request package status mismatch")
+    if contract.get("review_actor_type") != "human_art_direction_reviewer":
+        fail("UE MRG reference composite human review request package actor type mismatch")
+    if contract.get("review_decision") != "pending":
+        fail("UE MRG reference composite human review request package decision must be pending")
+    for key, message in [
+        ("review_result_recorded", "review result"),
+        ("human_review_performed", "human review"),
+        ("automated_quality_decision", "automated quality decision"),
+        ("quality_reviewed", "quality review"),
+        ("production_quality_approved", "production quality"),
+    ]:
+        if contract.get(key) is not False:
+            fail(f"UE MRG reference composite human review request package overclaims {message}")
+
+    slots = _check_s55_requested_slots(
+        report,
+        int(s53.get("review_criterion_count", 0)),
+        int(s53.get("blocking_criterion_count", 0)),
+    )
+    outputs = _check_s55_request_package_outputs(report, int(s52.get("review_packet_count", 0)), len(slots))
+
+    validation = report.get("validation", {})
+    for key in [
+        "source_s52_current",
+        "source_s53_current",
+        "source_s54_current",
+        "request_package_written",
+        "request_package_hash_verified",
+        "criterion_slots_exported",
+    ]:
+        if validation.get(key) is not True:
+            fail(f"UE MRG reference composite human review request package validation failed: {key}")
+    for key, message in [
+        ("review_result_recorded", "review result"),
+        ("human_review_performed", "human review"),
+        ("automated_quality_decision", "automated quality decision"),
+        ("quality_reviewed", "quality review"),
+        ("production_quality_approved", "production quality"),
+        ("runtime_data_channel_receipt", "Data Channel receipt"),
+        ("visible_niagara", "visible Niagara"),
+        ("final_toon_quality_verified", "final toon quality"),
+    ]:
+        if validation.get(key) is not False:
+            fail(f"UE MRG reference composite human review request package overclaims {message}")
+
+    summary = report.get("summary", {})
+    if summary.get("highest_evidence_level") != "mrg_reference_composite_human_review_request_package":
+        fail("UE MRG reference composite human review request package evidence level mismatch")
+    if summary.get("source_gate_count") != 3:
+        fail("UE MRG reference composite human review request package source gate count mismatch")
+    if summary.get("review_packet_count") != int(s52.get("review_packet_count", 0)):
+        fail("UE MRG reference composite human review request package packet count mismatch")
+    if summary.get("frames_review_ready") != int(s52.get("frames_review_ready", 0)):
+        fail("UE MRG reference composite human review request package frame count mismatch")
+    if summary.get("review_criterion_count") != int(s53.get("review_criterion_count", 0)):
+        fail("UE MRG reference composite human review request package criterion count mismatch")
+    if summary.get("blocking_criterion_count") != int(s53.get("blocking_criterion_count", 0)):
+        fail("UE MRG reference composite human review request package blocking count mismatch")
+    if summary.get("requested_criterion_slot_count") != len(slots):
+        fail("UE MRG reference composite human review request package requested criterion slot count mismatch")
+    if summary.get("review_request_package_count") != len(outputs):
+        fail("UE MRG reference composite human review request package output count mismatch")
+    if summary.get("review_request_package_written") is not True:
+        fail("UE MRG reference composite human review request package should be written")
+    if summary.get("review_decision") != "pending":
+        fail("UE MRG reference composite human review request package decision must be pending")
+    for key, message in [
+        ("review_result_recorded", "review result"),
+        ("human_review_performed", "human review"),
+        ("automated_quality_decision", "automated quality decision"),
+        ("quality_reviewed", "quality review"),
+        ("production_quality_approved", "production quality"),
+        ("multi_layer_production_aov_compositing", "production compositing"),
+        ("runtime_data_channel_receipt", "Data Channel receipt"),
+        ("visible_niagara", "visible Niagara"),
+        ("final_toon_quality_verified", "final toon quality"),
+    ]:
+        if summary.get(key) is not False:
+            fail(f"UE MRG reference composite human review request package overclaims {message}")
+    if summary.get("primary_blocker") != "awaiting_human_art_direction_review_result":
+        fail("UE MRG reference composite human review request package blocker mismatch")
+    boundary = summary.get("boundary", "")
+    for term in [
+        "Human review request package",
+        "S52",
+        "S53",
+        "S54",
+        "does not prove",
+        "human art-direction approval",
+        "production compositing quality",
+        "runtime Data Channel receipt",
+        "visible Niagara",
+        "final toon quality",
+    ]:
+        if term not in boundary:
+            fail(f"UE MRG reference composite human review request package boundary missing {term}")
+    remaining_gates = " ".join(report.get("remaining_gates", []))
+    for term in ["human art-direction review result", "UE-internal", "Data Channel", "visible project-owned Niagara"]:
+        if term not in remaining_gates:
+            fail(f"UE MRG reference composite human review request package remaining gate missing {term}")
+
+
+def check_ue_mrg_reference_composite_human_review_request_package_report() -> None:
+    plan = load_json("fixtures/operation_plan.three_shot_vfx.sample.json")
+    s52_report = load_json("ue_mrg_reference_composite_review_packet.latest.json")
+    s53_report = load_json("ue_mrg_reference_composite_quality_criteria.latest.json")
+    s54_report = load_json("ue_mrg_reference_composite_human_review_manifest.latest.json")
+    report = load_json("ue_mrg_reference_composite_human_review_request_package.latest.json")
+    if report["plan_trace_id"] != plan["trace_id"]:
+        fail("UE MRG reference composite human review request package plan_trace_id does not match operation plan trace_id")
+    if report["styleboard_id"] != plan["styleboard_id"]:
+        fail("UE MRG reference composite human review request package styleboard_id does not match operation plan styleboard_id")
+
+    linked_s52 = report["source_reports"]["s52_mrg_reference_composite_review_packet"]
+    s52_summary = s52_report["summary"]
+    for key in [
+        "highest_evidence_level",
+        "review_packet_count",
+        "review_packet_written",
+        "review_packet_hash_count",
+        "review_panel_count",
+        "frames_review_ready",
+        "quality_reviewed",
+        "production_quality_approved",
+        "multi_layer_production_aov_compositing",
+        "runtime_data_channel_receipt",
+        "visible_niagara",
+        "final_toon_quality_verified",
+    ]:
+        source_key = "evidence_level" if key == "highest_evidence_level" else key
+        if linked_s52.get(source_key) != s52_summary.get(key):
+            fail(f"UE MRG reference composite human review request package S52 source {source_key} is stale")
+
+    linked_s53 = report["source_reports"]["s53_mrg_reference_composite_quality_criteria"]
+    s53_summary = s53_report["summary"]
+    for key in [
+        "highest_evidence_level",
+        "review_packet_count",
+        "frames_review_ready",
+        "review_criterion_count",
+        "blocking_criterion_count",
+        "criteria_declared",
+        "automated_quality_decision",
+        "quality_reviewed",
+        "production_quality_approved",
+        "multi_layer_production_aov_compositing",
+        "runtime_data_channel_receipt",
+        "visible_niagara",
+        "final_toon_quality_verified",
+    ]:
+        source_key = "evidence_level" if key == "highest_evidence_level" else key
+        if linked_s53.get(source_key) != s53_summary.get(key):
+            fail(f"UE MRG reference composite human review request package S53 source {source_key} is stale")
+
+    linked_s54 = report["source_reports"]["s54_mrg_reference_composite_human_review_manifest"]
+    s54_summary = s54_report["summary"]
+    for key in [
+        "highest_evidence_level",
+        "review_packet_count",
+        "frames_review_ready",
+        "review_criterion_count",
+        "blocking_criterion_count",
+        "criterion_review_slot_count",
+        "pending_criterion_count",
+        "review_result_recorded",
+        "human_review_performed",
+        "review_decision",
+        "automated_quality_decision",
+        "quality_reviewed",
+        "production_quality_approved",
+        "multi_layer_production_aov_compositing",
+        "runtime_data_channel_receipt",
+        "visible_niagara",
+        "final_toon_quality_verified",
+    ]:
+        source_key = "evidence_level" if key == "highest_evidence_level" else key
+        if linked_s54.get(source_key) != s54_summary.get(key):
+            fail(f"UE MRG reference composite human review request package S54 source {source_key} is stale")
+
+    check_ue_mrg_reference_composite_human_review_request_package_report_data(report)
+    summary = report["summary"]
+    print(
+        "UE MRG REFERENCE COMPOSITE HUMAN REVIEW REQUEST PACKAGE "
+        f"evidence={summary['highest_evidence_level']} "
+        f"packages={summary['review_request_package_count']} "
+        f"decision={summary['review_decision']}"
+    )
+
+
+def _check_s56_sources(report: dict) -> dict:
+    sources = report.get("source_reports", {})
+    s55 = sources.get("s55_mrg_reference_composite_human_review_request_package")
+    if not isinstance(s55, dict):
+        fail("UE MRG reference composite human review result intake package missing S55 source report")
+    if s55.get("exists") is not True:
+        fail("UE MRG reference composite human review result intake package S55 source report missing")
+    if s55.get("evidence_level") != "mrg_reference_composite_human_review_request_package":
+        fail("UE MRG reference composite human review result intake package S55 evidence level is unsupported")
+    if int(s55.get("source_gate_count", 0)) != 3:
+        fail("UE MRG reference composite human review result intake package S55 source gate count mismatch")
+    if int(s55.get("review_packet_count", 0)) < 1:
+        fail("UE MRG reference composite human review result intake package requires S55 review packet")
+    if int(s55.get("frames_review_ready", 0)) < 1:
+        fail("UE MRG reference composite human review result intake package requires S55 review-ready frames")
+    if int(s55.get("review_criterion_count", 0)) < 5:
+        fail("UE MRG reference composite human review result intake package requires S55 criteria")
+    if int(s55.get("blocking_criterion_count", 0)) < 5:
+        fail("UE MRG reference composite human review result intake package requires S55 blocking criteria")
+    if int(s55.get("requested_criterion_slot_count", 0)) != int(s55.get("review_criterion_count", 0)):
+        fail("UE MRG reference composite human review result intake package S55 slot count mismatch")
+    if int(s55.get("review_request_package_count", 0)) < 1:
+        fail("UE MRG reference composite human review result intake package requires S55 request package")
+    if s55.get("review_request_package_written") is not True:
+        fail("UE MRG reference composite human review result intake package S55 request package is not written")
+    if s55.get("review_decision") != "pending":
+        fail("UE MRG reference composite human review result intake package S55 decision must be pending")
+    for key in [
+        "review_result_recorded",
+        "human_review_performed",
+        "automated_quality_decision",
+        "quality_reviewed",
+        "production_quality_approved",
+        "multi_layer_production_aov_compositing",
+        "runtime_data_channel_receipt",
+        "visible_niagara",
+        "final_toon_quality_verified",
+    ]:
+        if s55.get(key) is not False:
+            fail(f"UE MRG reference composite human review result intake package S55 source overclaims {key}")
+    return s55
+
+
+def _check_s56_result_intake_outputs(report: dict, expected_count: int, expected_rows: int) -> list[dict]:
+    outputs = report.get("result_intake_outputs", [])
+    if not isinstance(outputs, list) or len(outputs) != expected_count:
+        fail("UE MRG reference composite human review result intake package output count mismatch")
+    seen_paths: set[str] = set()
+    for output in outputs:
+        if not isinstance(output, dict):
+            fail("UE MRG reference composite human review result intake package output must be an object")
+        if output.get("package_role") != "human_review_result_intake_markdown":
+            fail("UE MRG reference composite human review result intake package role mismatch")
+        if output.get("intake_status") != "ready_to_record_human_review_result":
+            fail("UE MRG reference composite human review result intake package status mismatch")
+        if output.get("completed_result_artifact") is not False:
+            fail("UE MRG reference composite human review result intake package overclaims completed result artifact")
+        path_text = output.get("path", "")
+        if path_text in seen_paths:
+            fail("UE MRG reference composite human review result intake package duplicate output")
+        seen_paths.add(path_text)
+        output_path = resolve_output_file(path_text)
+        if output_path is None:
+            fail(f"UE MRG reference composite human review result intake package file is missing: {path_text}")
+        if output_path.suffix.lower() != ".md":
+            fail("UE MRG reference composite human review result intake package should be markdown")
+        actual_size = output_path.stat().st_size
+        if output.get("size_bytes") != actual_size:
+            fail("UE MRG reference composite human review result intake package size mismatch")
+        expected_hash = output.get("sha256")
+        if not isinstance(expected_hash, str) or not SHA256_PATTERN.fullmatch(expected_hash):
+            fail("UE MRG reference composite human review result intake package hash is invalid")
+        actual_hash = hashlib.sha256(output_path.read_bytes()).hexdigest()
+        if expected_hash != actual_hash:
+            fail("UE MRG reference composite human review result intake package hash mismatch")
+        text = output_path.read_text(encoding="utf-8")
+        for term in ["S55", "pending", "No human review result"]:
+            if term not in text:
+                fail(f"UE MRG reference composite human review result intake package markdown missing {term}")
+        source_hash = output.get("source_request_package_sha256")
+        if not isinstance(source_hash, str) or not SHA256_PATTERN.fullmatch(source_hash):
+            fail("UE MRG reference composite human review result intake package source request hash is invalid")
+        criterion_ids = output.get("criterion_ids", [])
+        if not isinstance(criterion_ids, list) or len(criterion_ids) != expected_rows:
+            fail("UE MRG reference composite human review result intake package criterion id count mismatch")
+        for criterion_id in criterion_ids:
+            if not isinstance(criterion_id, str) or criterion_id not in text:
+                fail("UE MRG reference composite human review result intake package markdown missing criterion id")
+    return outputs
+
+
+def _check_s56_result_intake_rows(report: dict, expected_criteria: int, expected_blocking: int) -> list[dict]:
+    rows = report.get("result_intake_criterion_rows", [])
+    if not isinstance(rows, list) or len(rows) != expected_criteria:
+        fail("UE MRG reference composite human review result intake package intake row count mismatch")
+    required_ids = {
+        "layer_alignment",
+        "toon_style_adherence",
+        "readability",
+        "artifact_control",
+        "shot_continuity",
+    }
+    seen_ids: set[str] = set()
+    blocking_count = 0
+    for row in rows:
+        if not isinstance(row, dict):
+            fail("UE MRG reference composite human review result intake package intake row must be an object")
+        criterion_id = row.get("criterion_id")
+        if not isinstance(criterion_id, str) or not criterion_id:
+            fail("UE MRG reference composite human review result intake package intake row id is missing")
+        if criterion_id in seen_ids:
+            fail("UE MRG reference composite human review result intake package duplicate intake row")
+        seen_ids.add(criterion_id)
+        if row.get("blocking") is True:
+            blocking_count += 1
+        if row.get("review_status") != "pending_human_review":
+            fail("UE MRG reference composite human review result intake package intake row status mismatch")
+        if row.get("allowed_results") != ["pass", "revise", "fail"]:
+            fail("UE MRG reference composite human review result intake package intake row allowed results mismatch")
+        if row.get("selected_result") is not None:
+            fail("UE MRG reference composite human review result intake package intake row overclaims result")
+        if row.get("reviewer_notes") is not None:
+            fail("UE MRG reference composite human review result intake package intake row should not contain notes")
+        if row.get("reviewer_initials") is not None:
+            fail("UE MRG reference composite human review result intake package intake row should not contain reviewer initials")
+    if not required_ids.issubset(seen_ids):
+        fail("UE MRG reference composite human review result intake package required intake row missing")
+    if blocking_count != expected_blocking:
+        fail("UE MRG reference composite human review result intake package blocking intake row count mismatch")
+    return rows
+
+
+def check_ue_mrg_reference_composite_human_review_result_intake_package_report_data(report: dict) -> None:
+    if report.get("mode") != "mrg_reference_composite_human_review_result_intake_package_probe":
+        fail(
+            "UE MRG reference composite human review result intake package mode is unexpected: "
+            f"{report.get('mode')}"
+        )
+    if report.get("inside_unreal") is not False:
+        fail("UE MRG reference composite human review result intake package should be generated outside Unreal")
+    if set(report.get("target_primitive_ids", [])) != {
+        "fx_manga_focus_burst_v1",
+        "fx_sword_slash_arc_v1",
+    }:
+        fail("UE MRG reference composite human review result intake package primitive set is unexpected")
+
+    s55 = _check_s56_sources(report)
+    contract = report.get("human_review_result_intake_contract", {})
+    if contract.get("contract_version") != "toon-mrg-reference-composite-human-review-result-intake-v1":
+        fail("UE MRG reference composite human review result intake package contract version mismatch")
+    if contract.get("source_gate_id") != "S55_mrg_reference_composite_human_review_request_package":
+        fail("UE MRG reference composite human review result intake package source gate mismatch")
+    if contract.get("intake_status") != "ready_to_record_human_review_result":
+        fail("UE MRG reference composite human review result intake package status mismatch")
+    if contract.get("review_actor_type") != "human_art_direction_reviewer":
+        fail("UE MRG reference composite human review result intake package actor type mismatch")
+    if contract.get("result_artifact_status") != "blank_template_only":
+        fail("UE MRG reference composite human review result intake package result artifact status mismatch")
+    if contract.get("review_decision") != "pending":
+        fail("UE MRG reference composite human review result intake package decision must be pending")
+    for key, message in [
+        ("review_result_recorded", "review result"),
+        ("human_review_performed", "human review"),
+        ("automated_quality_decision", "automated quality decision"),
+        ("quality_reviewed", "quality review"),
+        ("production_quality_approved", "production quality"),
+    ]:
+        if contract.get(key) is not False:
+            fail(f"UE MRG reference composite human review result intake package overclaims {message}")
+
+    rows = _check_s56_result_intake_rows(
+        report,
+        int(s55.get("review_criterion_count", 0)),
+        int(s55.get("blocking_criterion_count", 0)),
+    )
+    outputs = _check_s56_result_intake_outputs(report, int(s55.get("review_request_package_count", 0)), len(rows))
+
+    validation = report.get("validation", {})
+    for key in [
+        "source_s55_current",
+        "source_request_package_hash_verified",
+        "result_intake_template_written",
+        "result_intake_template_hash_verified",
+        "criterion_rows_exported",
+    ]:
+        if validation.get(key) is not True:
+            fail(f"UE MRG reference composite human review result intake package validation failed: {key}")
+    for key, message in [
+        ("review_result_recorded", "review result"),
+        ("human_review_performed", "human review"),
+        ("automated_quality_decision", "automated quality decision"),
+        ("quality_reviewed", "quality review"),
+        ("production_quality_approved", "production quality"),
+        ("runtime_data_channel_receipt", "Data Channel receipt"),
+        ("visible_niagara", "visible Niagara"),
+        ("final_toon_quality_verified", "final toon quality"),
+    ]:
+        if validation.get(key) is not False:
+            fail(f"UE MRG reference composite human review result intake package overclaims {message}")
+
+    summary = report.get("summary", {})
+    if summary.get("highest_evidence_level") != "mrg_reference_composite_human_review_result_intake_package":
+        fail("UE MRG reference composite human review result intake package evidence level mismatch")
+    if summary.get("source_gate_count") != 1:
+        fail("UE MRG reference composite human review result intake package source gate count mismatch")
+    if summary.get("upstream_source_gate_count") != int(s55.get("source_gate_count", 0)):
+        fail("UE MRG reference composite human review result intake package upstream gate count mismatch")
+    if summary.get("review_packet_count") != int(s55.get("review_packet_count", 0)):
+        fail("UE MRG reference composite human review result intake package packet count mismatch")
+    if summary.get("frames_review_ready") != int(s55.get("frames_review_ready", 0)):
+        fail("UE MRG reference composite human review result intake package frame count mismatch")
+    if summary.get("review_criterion_count") != int(s55.get("review_criterion_count", 0)):
+        fail("UE MRG reference composite human review result intake package criterion count mismatch")
+    if summary.get("blocking_criterion_count") != int(s55.get("blocking_criterion_count", 0)):
+        fail("UE MRG reference composite human review result intake package blocking count mismatch")
+    if summary.get("requested_criterion_slot_count") != int(s55.get("requested_criterion_slot_count", 0)):
+        fail("UE MRG reference composite human review result intake package requested criterion slot count mismatch")
+    if summary.get("review_request_package_count") != int(s55.get("review_request_package_count", 0)):
+        fail("UE MRG reference composite human review result intake package request package count mismatch")
+    if summary.get("review_request_package_written") is not True:
+        fail("UE MRG reference composite human review result intake package source request package should be written")
+    if summary.get("result_intake_row_count") != len(rows):
+        fail("UE MRG reference composite human review result intake package intake row count mismatch")
+    if summary.get("result_intake_package_count") != len(outputs):
+        fail("UE MRG reference composite human review result intake package output count mismatch")
+    if summary.get("result_intake_package_written") is not True:
+        fail("UE MRG reference composite human review result intake package should be written")
+    if summary.get("review_decision") != "pending":
+        fail("UE MRG reference composite human review result intake package decision must be pending")
+    for key, message in [
+        ("review_result_recorded", "review result"),
+        ("human_review_performed", "human review"),
+        ("automated_quality_decision", "automated quality decision"),
+        ("quality_reviewed", "quality review"),
+        ("production_quality_approved", "production quality"),
+        ("multi_layer_production_aov_compositing", "production compositing"),
+        ("runtime_data_channel_receipt", "Data Channel receipt"),
+        ("visible_niagara", "visible Niagara"),
+        ("final_toon_quality_verified", "final toon quality"),
+    ]:
+        if summary.get(key) is not False:
+            fail(f"UE MRG reference composite human review result intake package overclaims {message}")
+    if summary.get("primary_blocker") != "awaiting_human_art_direction_review_result":
+        fail("UE MRG reference composite human review result intake package blocker mismatch")
+    boundary = summary.get("boundary", "")
+    for term in [
+        "Human review result intake package",
+        "S55",
+        "blank template",
+        "does not prove",
+        "human review result",
+        "human art-direction approval",
+        "production compositing quality",
+        "runtime Data Channel receipt",
+        "visible Niagara",
+        "final toon quality",
+    ]:
+        if term not in boundary:
+            fail(f"UE MRG reference composite human review result intake package boundary missing {term}")
+    remaining_gates = " ".join(report.get("remaining_gates", []))
+    for term in ["human art-direction reviewer", "completed human review result", "UE-internal", "Data Channel", "visible Niagara"]:
+        if term not in remaining_gates:
+            fail(f"UE MRG reference composite human review result intake package remaining gate missing {term}")
+
+
+def check_ue_mrg_reference_composite_human_review_result_intake_package_report() -> None:
+    plan = load_json("fixtures/operation_plan.three_shot_vfx.sample.json")
+    s55_report = load_json("ue_mrg_reference_composite_human_review_request_package.latest.json")
+    report = load_json("ue_mrg_reference_composite_human_review_result_intake_package.latest.json")
+    if report["plan_trace_id"] != plan["trace_id"]:
+        fail("UE MRG reference composite human review result intake package plan_trace_id does not match operation plan trace_id")
+    if report["styleboard_id"] != plan["styleboard_id"]:
+        fail("UE MRG reference composite human review result intake package styleboard_id does not match operation plan styleboard_id")
+
+    linked_s55 = report["source_reports"]["s55_mrg_reference_composite_human_review_request_package"]
+    s55_summary = s55_report["summary"]
+    for key in [
+        "highest_evidence_level",
+        "source_gate_count",
+        "review_packet_count",
+        "frames_review_ready",
+        "review_criterion_count",
+        "blocking_criterion_count",
+        "requested_criterion_slot_count",
+        "review_request_package_count",
+        "review_request_package_written",
+        "review_result_recorded",
+        "human_review_performed",
+        "review_decision",
+        "automated_quality_decision",
+        "quality_reviewed",
+        "production_quality_approved",
+        "multi_layer_production_aov_compositing",
+        "runtime_data_channel_receipt",
+        "visible_niagara",
+        "final_toon_quality_verified",
+    ]:
+        source_key = "evidence_level" if key == "highest_evidence_level" else key
+        if linked_s55.get(source_key) != s55_summary.get(key):
+            fail(f"UE MRG reference composite human review result intake package S55 source {source_key} is stale")
+
+    source_output = s55_report["request_package_outputs"][0]
+    for output in report.get("result_intake_outputs", []):
+        if output.get("source_request_package_path") != source_output.get("path"):
+            fail("UE MRG reference composite human review result intake package source request package path is stale")
+        if output.get("source_request_package_sha256") != source_output.get("sha256"):
+            fail("UE MRG reference composite human review result intake package source request package hash is stale")
+
+    check_ue_mrg_reference_composite_human_review_result_intake_package_report_data(report)
+    summary = report["summary"]
+    print(
+        "UE MRG REFERENCE COMPOSITE HUMAN REVIEW RESULT INTAKE PACKAGE "
+        f"evidence={summary['highest_evidence_level']} "
+        f"packages={summary['result_intake_package_count']} "
+        f"decision={summary['review_decision']}"
+    )
+
+
+def _check_s57_source(report: dict) -> dict:
+    sources = report.get("source_reports", {})
+    s56 = sources.get("s56_mrg_reference_composite_human_review_result_intake_package")
+    if not isinstance(s56, dict):
+        fail("UE MRG reference composite human review result validation blocker missing S56 source report")
+    if s56.get("exists") is not True:
+        fail("UE MRG reference composite human review result validation blocker S56 source report missing")
+    if s56.get("evidence_level") != "mrg_reference_composite_human_review_result_intake_package":
+        fail("UE MRG reference composite human review result validation blocker S56 evidence level is unsupported")
+    if int(s56.get("source_gate_count", 0)) != 1:
+        fail("UE MRG reference composite human review result validation blocker S56 source gate count mismatch")
+    if int(s56.get("upstream_source_gate_count", 0)) != 3:
+        fail("UE MRG reference composite human review result validation blocker S56 upstream gate count mismatch")
+    if int(s56.get("review_packet_count", 0)) < 1:
+        fail("UE MRG reference composite human review result validation blocker requires S56 review packet")
+    if int(s56.get("frames_review_ready", 0)) < 1:
+        fail("UE MRG reference composite human review result validation blocker requires S56 review-ready frames")
+    if int(s56.get("review_criterion_count", 0)) < 5:
+        fail("UE MRG reference composite human review result validation blocker requires S56 criteria")
+    if int(s56.get("blocking_criterion_count", 0)) < 5:
+        fail("UE MRG reference composite human review result validation blocker requires S56 blocking criteria")
+    if int(s56.get("requested_criterion_slot_count", 0)) != int(s56.get("review_criterion_count", 0)):
+        fail("UE MRG reference composite human review result validation blocker S56 requested slot count mismatch")
+    if int(s56.get("result_intake_row_count", 0)) != int(s56.get("review_criterion_count", 0)):
+        fail("UE MRG reference composite human review result validation blocker S56 intake row count mismatch")
+    if int(s56.get("result_intake_package_count", 0)) < 1:
+        fail("UE MRG reference composite human review result validation blocker requires S56 intake package")
+    if s56.get("result_intake_package_written") is not True:
+        fail("UE MRG reference composite human review result validation blocker S56 intake package is not written")
+    if s56.get("review_decision") != "pending":
+        fail("UE MRG reference composite human review result validation blocker S56 decision must be pending")
+    for key in [
+        "review_result_recorded",
+        "human_review_performed",
+        "automated_quality_decision",
+        "quality_reviewed",
+        "production_quality_approved",
+        "multi_layer_production_aov_compositing",
+        "runtime_data_channel_receipt",
+        "visible_niagara",
+        "final_toon_quality_verified",
+    ]:
+        if s56.get(key) is not False:
+            fail(f"UE MRG reference composite human review result validation blocker S56 source overclaims {key}")
+    return s56
+
+
+def _check_s57_rows(report: dict, expected_rows: int, expected_blocking: int) -> list[dict]:
+    rows = report.get("result_validation_rows", [])
+    if not isinstance(rows, list) or len(rows) != expected_rows:
+        fail("UE MRG reference composite human review result validation blocker row count mismatch")
+    required_ids = {
+        "layer_alignment",
+        "toon_style_adherence",
+        "readability",
+        "artifact_control",
+        "shot_continuity",
+    }
+    seen_ids: set[str] = set()
+    blocking_count = 0
+    incomplete_count = 0
+    for row in rows:
+        if not isinstance(row, dict):
+            fail("UE MRG reference composite human review result validation blocker row must be an object")
+        criterion_id = row.get("criterion_id")
+        if not isinstance(criterion_id, str) or not criterion_id:
+            fail("UE MRG reference composite human review result validation blocker row id is missing")
+        if criterion_id in seen_ids:
+            fail("UE MRG reference composite human review result validation blocker duplicate row")
+        seen_ids.add(criterion_id)
+        if row.get("blocking") is True:
+            blocking_count += 1
+        if row.get("source_review_status") != "pending_human_review":
+            fail("UE MRG reference composite human review result validation blocker source row status mismatch")
+        if row.get("selected_result_present") is not False:
+            fail("UE MRG reference composite human review result validation blocker overclaims completed human review result")
+        if row.get("reviewer_notes_present") is not False:
+            fail("UE MRG reference composite human review result validation blocker overclaims completed human review result notes")
+        if row.get("reviewer_initials_present") is not False:
+            fail("UE MRG reference composite human review result validation blocker overclaims completed human review result signature")
+        if row.get("row_validation_status") != "blocked_blank_result":
+            fail("UE MRG reference composite human review result validation blocker row must remain blocked_blank_result")
+        incomplete_count += 1
+    if not required_ids.issubset(seen_ids):
+        fail("UE MRG reference composite human review result validation blocker required row missing")
+    if blocking_count != expected_blocking:
+        fail("UE MRG reference composite human review result validation blocker blocking row count mismatch")
+    if incomplete_count != expected_rows:
+        fail("UE MRG reference composite human review result validation blocker incomplete row count mismatch")
+    return rows
+
+
+def check_ue_mrg_reference_composite_human_review_result_validation_blocker_report_data(report: dict) -> None:
+    if report.get("mode") != "mrg_reference_composite_human_review_result_validation_blocker_probe":
+        fail(
+            "UE MRG reference composite human review result validation blocker mode is unexpected: "
+            f"{report.get('mode')}"
+        )
+    if report.get("inside_unreal") is not False:
+        fail("UE MRG reference composite human review result validation blocker should be generated outside Unreal")
+    if set(report.get("target_primitive_ids", [])) != {
+        "fx_manga_focus_burst_v1",
+        "fx_sword_slash_arc_v1",
+    }:
+        fail("UE MRG reference composite human review result validation blocker primitive set is unexpected")
+
+    s56 = _check_s57_source(report)
+    contract = report.get("human_review_result_validation_contract", {})
+    if contract.get("contract_version") != "toon-mrg-reference-composite-human-review-result-validation-blocker-v1":
+        fail("UE MRG reference composite human review result validation blocker contract version mismatch")
+    if contract.get("source_gate_id") != "S56_mrg_reference_composite_human_review_result_intake_package":
+        fail("UE MRG reference composite human review result validation blocker source gate mismatch")
+    if contract.get("validation_status") != "blocked_blank_or_incomplete_human_review_result":
+        fail("UE MRG reference composite human review result validation blocker status mismatch")
+    if contract.get("review_actor_type") != "human_art_direction_reviewer":
+        fail("UE MRG reference composite human review result validation blocker actor type mismatch")
+    if contract.get("requires_completed_result_artifact") is not True:
+        fail("UE MRG reference composite human review result validation blocker must require a completed result artifact")
+    if contract.get("blank_template_detected") is not True:
+        fail("UE MRG reference composite human review result validation blocker did not detect blank template")
+    if contract.get("review_decision") != "pending":
+        fail("UE MRG reference composite human review result validation blocker decision must be pending")
+    for key, message in [
+        ("review_result_recorded", "review result"),
+        ("human_review_performed", "human review"),
+        ("automated_quality_decision", "automated quality decision"),
+        ("quality_reviewed", "quality review"),
+        ("production_quality_approved", "production quality"),
+    ]:
+        if contract.get(key) is not False:
+            fail(f"UE MRG reference composite human review result validation blocker overclaims {message}")
+
+    rows = _check_s57_rows(
+        report,
+        int(s56.get("result_intake_row_count", 0)),
+        int(s56.get("blocking_criterion_count", 0)),
+    )
+    validation = report.get("validation", {})
+    for key in [
+        "source_s56_current",
+        "source_result_intake_template_hash_verified",
+        "all_required_rows_present",
+    ]:
+        if validation.get(key) is not True:
+            fail(f"UE MRG reference composite human review result validation blocker validation failed: {key}")
+    if validation.get("completed_result_row_count") != 0:
+        fail("UE MRG reference composite human review result validation blocker overclaims completed human review result")
+    if validation.get("blocking_incomplete_row_count") != len(rows):
+        fail("UE MRG reference composite human review result validation blocker incomplete row count mismatch")
+    for key, message in [
+        ("review_result_recorded", "review result"),
+        ("human_review_performed", "human review"),
+        ("automated_quality_decision", "automated quality decision"),
+        ("quality_reviewed", "quality review"),
+        ("production_quality_approved", "production quality"),
+        ("runtime_data_channel_receipt", "Data Channel receipt"),
+        ("visible_niagara", "visible Niagara"),
+        ("final_toon_quality_verified", "final toon quality"),
+    ]:
+        if validation.get(key) is not False:
+            fail(f"UE MRG reference composite human review result validation blocker overclaims {message}")
+
+    summary = report.get("summary", {})
+    if summary.get("highest_evidence_level") != "mrg_reference_composite_human_review_result_validation_blocker":
+        fail("UE MRG reference composite human review result validation blocker evidence level mismatch")
+    if summary.get("source_gate_count") != 1:
+        fail("UE MRG reference composite human review result validation blocker source gate count mismatch")
+    if summary.get("upstream_source_gate_count") != int(s56.get("source_gate_count", 0)):
+        fail("UE MRG reference composite human review result validation blocker upstream gate count mismatch")
+    if summary.get("inherited_source_gate_count") != int(s56.get("upstream_source_gate_count", 0)):
+        fail("UE MRG reference composite human review result validation blocker inherited gate count mismatch")
+    if summary.get("review_packet_count") != int(s56.get("review_packet_count", 0)):
+        fail("UE MRG reference composite human review result validation blocker packet count mismatch")
+    if summary.get("frames_review_ready") != int(s56.get("frames_review_ready", 0)):
+        fail("UE MRG reference composite human review result validation blocker frame count mismatch")
+    if summary.get("review_criterion_count") != int(s56.get("review_criterion_count", 0)):
+        fail("UE MRG reference composite human review result validation blocker criterion count mismatch")
+    if summary.get("blocking_criterion_count") != int(s56.get("blocking_criterion_count", 0)):
+        fail("UE MRG reference composite human review result validation blocker blocking count mismatch")
+    if summary.get("result_intake_row_count") != len(rows):
+        fail("UE MRG reference composite human review result validation blocker intake row count mismatch")
+    if summary.get("completed_result_row_count") != 0:
+        fail("UE MRG reference composite human review result validation blocker overclaims completed human review result")
+    if summary.get("blocking_incomplete_row_count") != len(rows):
+        fail("UE MRG reference composite human review result validation blocker incomplete row count mismatch")
+    if summary.get("result_validation_blocker_recorded") is not True:
+        fail("UE MRG reference composite human review result validation blocker marker missing")
+    if summary.get("review_decision") != "pending":
+        fail("UE MRG reference composite human review result validation blocker decision must be pending")
+    for key, message in [
+        ("review_result_recorded", "review result"),
+        ("human_review_performed", "human review"),
+        ("automated_quality_decision", "automated quality decision"),
+        ("quality_reviewed", "quality review"),
+        ("production_quality_approved", "production quality"),
+        ("multi_layer_production_aov_compositing", "production compositing"),
+        ("runtime_data_channel_receipt", "Data Channel receipt"),
+        ("visible_niagara", "visible Niagara"),
+        ("final_toon_quality_verified", "final toon quality"),
+    ]:
+        if summary.get(key) is not False:
+            fail(f"UE MRG reference composite human review result validation blocker overclaims {message}")
+    if summary.get("primary_blocker") != "blank_human_review_result_intake":
+        fail("UE MRG reference composite human review result validation blocker primary blocker mismatch")
+    boundary = summary.get("boundary", "")
+    for term in [
+        "Human review result validation blocker",
+        "S56",
+        "blank intake",
+        "does not prove",
+        "human review result",
+        "human art-direction approval",
+        "production compositing quality",
+        "runtime Data Channel receipt",
+        "visible Niagara",
+        "final toon quality",
+    ]:
+        if term not in boundary:
+            fail(f"UE MRG reference composite human review result validation blocker boundary missing {term}")
+    remaining_gates = " ".join(report.get("remaining_gates", []))
+    for term in ["human art-direction reviewer", "completed human review result", "UE-internal", "Data Channel", "visible Niagara"]:
+        if term not in remaining_gates:
+            fail(f"UE MRG reference composite human review result validation blocker remaining gate missing {term}")
+
+
+def check_ue_mrg_reference_composite_human_review_result_validation_blocker_report() -> None:
+    plan = load_json("fixtures/operation_plan.three_shot_vfx.sample.json")
+    s56_report = load_json("ue_mrg_reference_composite_human_review_result_intake_package.latest.json")
+    report = load_json("ue_mrg_reference_composite_human_review_result_validation_blocker.latest.json")
+    if report["plan_trace_id"] != plan["trace_id"]:
+        fail("UE MRG reference composite human review result validation blocker plan_trace_id does not match operation plan trace_id")
+    if report["styleboard_id"] != plan["styleboard_id"]:
+        fail("UE MRG reference composite human review result validation blocker styleboard_id does not match operation plan styleboard_id")
+
+    linked_s56 = report["source_reports"]["s56_mrg_reference_composite_human_review_result_intake_package"]
+    s56_summary = s56_report["summary"]
+    for key in [
+        "highest_evidence_level",
+        "source_gate_count",
+        "upstream_source_gate_count",
+        "review_packet_count",
+        "frames_review_ready",
+        "review_criterion_count",
+        "blocking_criterion_count",
+        "requested_criterion_slot_count",
+        "result_intake_row_count",
+        "result_intake_package_count",
+        "result_intake_package_written",
+        "review_result_recorded",
+        "human_review_performed",
+        "review_decision",
+        "automated_quality_decision",
+        "quality_reviewed",
+        "production_quality_approved",
+        "multi_layer_production_aov_compositing",
+        "runtime_data_channel_receipt",
+        "visible_niagara",
+        "final_toon_quality_verified",
+    ]:
+        source_key = "evidence_level" if key == "highest_evidence_level" else key
+        if linked_s56.get(source_key) != s56_summary.get(key):
+            fail(f"UE MRG reference composite human review result validation blocker S56 source {source_key} is stale")
+
+    source_output = s56_report["result_intake_outputs"][0]
+    output_path = resolve_output_file(source_output["path"])
+    if output_path is None:
+        fail("UE MRG reference composite human review result validation blocker S56 intake artifact is missing")
+    if hashlib.sha256(output_path.read_bytes()).hexdigest() != source_output["sha256"]:
+        fail("UE MRG reference composite human review result validation blocker S56 intake artifact hash is stale")
+
+    check_ue_mrg_reference_composite_human_review_result_validation_blocker_report_data(report)
+    summary = report["summary"]
+    print(
+        "UE MRG REFERENCE COMPOSITE HUMAN REVIEW RESULT VALIDATION BLOCKER "
+        f"evidence={summary['highest_evidence_level']} "
+        f"blocked_rows={summary['blocking_incomplete_row_count']} "
+        f"decision={summary['review_decision']}"
+    )
+
+
+def _check_s59_sources(report: dict) -> tuple[dict, dict, dict]:
+    sources = report.get("source_reports", {})
+    s50 = sources.get("s50_mrg_production_compositing_semantics")
+    s51 = sources.get("s51_mrg_reference_composite_output")
+    s57 = sources.get("s57_mrg_reference_composite_human_review_result_validation_blocker")
+    if not isinstance(s50, dict):
+        fail("UE MRG UE-internal compositing validation blocker missing S50 source report")
+    if not isinstance(s51, dict):
+        fail("UE MRG UE-internal compositing validation blocker missing S51 source report")
+    if not isinstance(s57, dict):
+        fail("UE MRG UE-internal compositing validation blocker missing S57 source report")
+    if s50.get("exists") is not True:
+        fail("UE MRG UE-internal compositing validation blocker S50 source report is missing")
+    if s51.get("exists") is not True:
+        fail("UE MRG UE-internal compositing validation blocker S51 source report is missing")
+    if s57.get("exists") is not True:
+        fail("UE MRG UE-internal compositing validation blocker S57 source report is missing")
+    if s50.get("evidence_level") != "mrg_production_compositing_semantics_manifest":
+        fail("UE MRG UE-internal compositing validation blocker S50 evidence level is unsupported")
+    if s51.get("evidence_level") != "mrg_reference_composite_output_png_hashes":
+        fail("UE MRG UE-internal compositing validation blocker S51 evidence level is unsupported")
+    if s57.get("evidence_level") != "mrg_reference_composite_human_review_result_validation_blocker":
+        fail("UE MRG UE-internal compositing validation blocker S57 evidence level is unsupported")
+    if s50.get("production_aov_compositing_semantics") is not True:
+        fail("UE MRG UE-internal compositing validation blocker requires S50 compositing semantics")
+    if s50.get("multi_layer_production_aov_compositing") is not False:
+        fail("UE MRG UE-internal compositing validation blocker S50 overclaims production compositing")
+    if s50.get("composite_output_rendered") is not False:
+        fail("UE MRG UE-internal compositing validation blocker S50 overclaims composite output")
+    if s50.get("composite_image_written") is not False:
+        fail("UE MRG UE-internal compositing validation blocker S50 overclaims composite image")
+    if s51.get("composite_output_rendered") is not True:
+        fail("UE MRG UE-internal compositing validation blocker requires S51 reference composite output")
+    if s51.get("composite_image_written") is not True:
+        fail("UE MRG UE-internal compositing validation blocker requires S51 written composite image")
+    if int(s51.get("composite_output_count", 0)) <= 0:
+        fail("UE MRG UE-internal compositing validation blocker requires S51 composite outputs")
+    if int(s51.get("output_hash_count", 0)) <= 0:
+        fail("UE MRG UE-internal compositing validation blocker requires S51 output hashes")
+    if s51.get("multi_layer_production_aov_compositing") is not False:
+        fail("UE MRG UE-internal compositing validation blocker S51 overclaims production compositing")
+    if s57.get("result_validation_blocker_recorded") is not True:
+        fail("UE MRG UE-internal compositing validation blocker requires S57 blocker evidence")
+    if int(s57.get("blocking_incomplete_row_count", 0)) <= 0:
+        fail("UE MRG UE-internal compositing validation blocker requires S57 incomplete rows")
+    if s57.get("completed_result_row_count") != 0:
+        fail("UE MRG UE-internal compositing validation blocker S57 overclaims completed human review result")
+    for source_name, source in [("S50", s50), ("S51", s51), ("S57", s57)]:
+        for key in [
+            "quality_reviewed",
+            "runtime_data_channel_receipt",
+            "visible_niagara",
+            "final_toon_quality_verified",
+        ]:
+            if source.get(key) is not False:
+                fail(f"UE MRG UE-internal compositing validation blocker {source_name} source overclaims {key}")
+    if s57.get("review_result_recorded") is not False:
+        fail("UE MRG UE-internal compositing validation blocker S57 overclaims review result")
+    if s57.get("human_review_performed") is not False:
+        fail("UE MRG UE-internal compositing validation blocker S57 overclaims human review")
+    if s57.get("production_quality_approved") is not False:
+        fail("UE MRG UE-internal compositing validation blocker S57 overclaims production quality")
+    return s50, s51, s57
+
+
+def _check_s59_blocker_rows(report: dict) -> list[dict]:
+    rows = report.get("blocker_rows", [])
+    if not isinstance(rows, list) or len(rows) < 3:
+        fail("UE MRG UE-internal compositing validation blocker row count mismatch")
+    required_ids = {
+        "missing_ue_internal_composite_output",
+        "outside_unreal_reference_only",
+        "blank_human_review_result",
+    }
+    seen: set[str] = set()
+    for row in rows:
+        if not isinstance(row, dict):
+            fail("UE MRG UE-internal compositing validation blocker row must be an object")
+        blocker_id = row.get("blocker_id")
+        if not isinstance(blocker_id, str) or not blocker_id:
+            fail("UE MRG UE-internal compositing validation blocker row id is missing")
+        if blocker_id in seen:
+            fail("UE MRG UE-internal compositing validation blocker duplicate row")
+        seen.add(blocker_id)
+        if row.get("blocked") is not True:
+            fail("UE MRG UE-internal compositing validation blocker row must be blocked")
+        if not row.get("source_gate_id"):
+            fail("UE MRG UE-internal compositing validation blocker row source gate is missing")
+        if not str(row.get("status", "")).startswith("blocked_"):
+            fail("UE MRG UE-internal compositing validation blocker row status mismatch")
+        if not row.get("evidence"):
+            fail("UE MRG UE-internal compositing validation blocker row evidence is missing")
+    if not required_ids.issubset(seen):
+        fail("UE MRG UE-internal compositing validation blocker required row missing")
+    return rows
+
+
+def check_ue_mrg_ue_internal_compositing_validation_blocker_report_data(report: dict) -> None:
+    if report.get("mode") != "mrg_ue_internal_compositing_validation_blocker_probe":
+        fail(
+            "UE MRG UE-internal compositing validation blocker mode is unexpected: "
+            f"{report.get('mode')}"
+        )
+    if report.get("inside_unreal") is not False:
+        fail("UE MRG UE-internal compositing validation blocker should be generated outside Unreal")
+    if set(report.get("target_primitive_ids", [])) != {
+        "fx_manga_focus_burst_v1",
+        "fx_sword_slash_arc_v1",
+    }:
+        fail("UE MRG UE-internal compositing validation blocker primitive set is unexpected")
+
+    _s50, s51, s57 = _check_s59_sources(report)
+    contract = report.get("ue_internal_compositing_validation_contract", {})
+    if contract.get("contract_version") != "toon-mrg-ue-internal-compositing-validation-blocker-v1":
+        fail("UE MRG UE-internal compositing validation blocker contract version mismatch")
+    if contract.get("source_gate_ids") != [
+        "S50_mrg_production_compositing_semantics",
+        "S51_mrg_reference_composite_output",
+        "S57_mrg_reference_composite_human_review_result_validation_blocker",
+    ]:
+        fail("UE MRG UE-internal compositing validation blocker source gate mismatch")
+    if contract.get("required_validation_surface") != "ue_internal_movie_render_graph_composite_output":
+        fail("UE MRG UE-internal compositing validation blocker required surface mismatch")
+    if contract.get("observed_composite_surface") != "outside_unreal_reference_composite":
+        fail("UE MRG UE-internal compositing validation blocker observed surface must remain outside-Unreal")
+    if contract.get("validation_status") != "blocked_missing_ue_internal_composite_and_human_review_result":
+        fail("UE MRG UE-internal compositing validation blocker status mismatch")
+    if contract.get("requires_ue_internal_render") is not True:
+        fail("UE MRG UE-internal compositing validation blocker must require UE-internal render")
+    if contract.get("requires_completed_human_review_result") is not True:
+        fail("UE MRG UE-internal compositing validation blocker must require completed human review result")
+    if contract.get("ue_internal_composite_output_available") is not False:
+        fail("UE MRG UE-internal compositing validation blocker overclaims UE-internal composite output")
+    if contract.get("outside_unreal_reference_only") is not True:
+        fail("UE MRG UE-internal compositing validation blocker must mark outside-Unreal reference only")
+    if contract.get("production_compositing_quality_validated") is not False:
+        fail("UE MRG UE-internal compositing validation blocker overclaims production compositing quality")
+
+    rows = _check_s59_blocker_rows(report)
+    validation = report.get("validation", {})
+    for key in [
+        "source_s50_current",
+        "source_s51_current",
+        "source_s57_current",
+        "s51_composite_hashes_verified",
+        "s51_outside_unreal_reference_only",
+        "s57_blank_human_review_result_blocker_present",
+    ]:
+        if validation.get(key) is not True:
+            fail(f"UE MRG UE-internal compositing validation blocker validation failed: {key}")
+    for key, message in [
+        ("ue_internal_composite_output_available", "UE-internal composite output"),
+        ("ue_internal_compositing_validation_passed", "UE-internal compositing validation"),
+        ("multi_layer_production_aov_compositing", "production compositing"),
+        ("production_compositing_quality_validated", "production compositing quality"),
+        ("quality_reviewed", "quality review"),
+        ("production_quality_approved", "production quality"),
+        ("runtime_data_channel_receipt", "Data Channel receipt"),
+        ("visible_niagara", "visible Niagara"),
+        ("final_toon_quality_verified", "final toon quality"),
+    ]:
+        if validation.get(key) is not False:
+            fail(f"UE MRG UE-internal compositing validation blocker overclaims {message}")
+
+    summary = report.get("summary", {})
+    if summary.get("highest_evidence_level") != "mrg_ue_internal_compositing_validation_blocker":
+        fail("UE MRG UE-internal compositing validation blocker evidence level mismatch")
+    if summary.get("source_gate_count") != 3:
+        fail("UE MRG UE-internal compositing validation blocker source gate count mismatch")
+    if summary.get("source_composite_count") != int(s51.get("composite_output_count", 0)):
+        fail("UE MRG UE-internal compositing validation blocker source composite count mismatch")
+    if summary.get("review_blocker_count") != int(s57.get("blocking_incomplete_row_count", 0)):
+        fail("UE MRG UE-internal compositing validation blocker review blocker count mismatch")
+    if summary.get("blocker_count") != len(rows):
+        fail("UE MRG UE-internal compositing validation blocker row count mismatch")
+    if summary.get("outside_unreal_reference_composite_only") is not True:
+        fail("UE MRG UE-internal compositing validation blocker must remain outside-Unreal reference only")
+    if summary.get("frames_rendered") != 0:
+        fail("UE MRG UE-internal compositing validation blocker should not render frames")
+    if summary.get("new_frames_rendered") != 0:
+        fail("UE MRG UE-internal compositing validation blocker should not render new frames")
+    for key, message in [
+        ("ue_internal_composite_output_available", "UE-internal composite output"),
+        ("ue_internal_compositing_validation_passed", "UE-internal compositing validation"),
+        ("multi_layer_production_aov_compositing", "production compositing"),
+        ("production_compositing_quality_validated", "production compositing quality"),
+        ("quality_reviewed", "quality review"),
+        ("production_quality_approved", "production quality"),
+        ("runtime_data_channel_receipt", "Data Channel receipt"),
+        ("visible_niagara", "visible Niagara"),
+        ("final_toon_quality_verified", "final toon quality"),
+    ]:
+        if summary.get(key) is not False:
+            fail(f"UE MRG UE-internal compositing validation blocker overclaims {message}")
+    if summary.get("primary_blocker") != "missing_ue_internal_composite_output":
+        fail("UE MRG UE-internal compositing validation blocker primary blocker mismatch")
+    boundary = summary.get("boundary", "")
+    for term in [
+        "UE-internal production compositing validation blocker",
+        "S50",
+        "S51",
+        "S57",
+        "outside-Unreal reference composite",
+        "blank human review result",
+        "does not prove",
+        "production compositing quality",
+        "runtime Data Channel receipt",
+        "visible Niagara",
+        "final toon quality",
+    ]:
+        if term not in boundary:
+            fail(f"UE MRG UE-internal compositing validation blocker boundary missing {term}")
+    remaining_gates = " ".join(report.get("remaining_gates", []))
+    for term in ["UE-internal", "S50", "S51", "human art-direction review", "Data Channel", "visible Niagara"]:
+        if term not in remaining_gates:
+            fail(f"UE MRG UE-internal compositing validation blocker remaining gate missing {term}")
+
+
+def check_ue_mrg_ue_internal_compositing_validation_blocker_report() -> None:
+    plan = load_json("fixtures/operation_plan.three_shot_vfx.sample.json")
+    s50_report = load_json("ue_mrg_production_compositing_semantics.latest.json")
+    s51_report = load_json("ue_mrg_reference_composite_output.latest.json")
+    s57_report = load_json("ue_mrg_reference_composite_human_review_result_validation_blocker.latest.json")
+    report = load_json("ue_mrg_ue_internal_compositing_validation_blocker.latest.json")
+    if report["plan_trace_id"] != plan["trace_id"]:
+        fail("UE MRG UE-internal compositing validation blocker plan_trace_id does not match operation plan trace_id")
+    if report["styleboard_id"] != plan["styleboard_id"]:
+        fail("UE MRG UE-internal compositing validation blocker styleboard_id does not match operation plan styleboard_id")
+
+    linked_s50 = report["source_reports"]["s50_mrg_production_compositing_semantics"]
+    linked_s51 = report["source_reports"]["s51_mrg_reference_composite_output"]
+    linked_s57 = report["source_reports"]["s57_mrg_reference_composite_human_review_result_validation_blocker"]
+    for label, linked, source_summary, keys in [
+        (
+            "S50",
+            linked_s50,
+            s50_report["summary"],
+            [
+                "highest_evidence_level",
+                "source_gate_count",
+                "layer_semantics_count",
+                "production_aov_compositing_semantics",
+                "multi_layer_production_aov_compositing",
+                "composite_output_rendered",
+                "composite_image_written",
+                "quality_reviewed",
+                "frames_rendered",
+                "output_hash_count",
+                "runtime_data_channel_receipt",
+                "visible_niagara",
+                "final_toon_quality_verified",
+            ],
+        ),
+        (
+            "S51",
+            linked_s51,
+            s51_report["summary"],
+            [
+                "highest_evidence_level",
+                "source_gate_count",
+                "composite_output_count",
+                "composite_output_rendered",
+                "composite_image_written",
+                "output_hash_count",
+                "unique_output_hash_count",
+                "source_layer_count",
+                "source_frames_consumed",
+                "frames_rendered",
+                "new_frames_rendered",
+                "quality_reviewed",
+                "multi_layer_production_aov_compositing",
+                "runtime_data_channel_receipt",
+                "visible_niagara",
+                "final_toon_quality_verified",
+            ],
+        ),
+        (
+            "S57",
+            linked_s57,
+            s57_report["summary"],
+            [
+                "highest_evidence_level",
+                "source_gate_count",
+                "review_packet_count",
+                "frames_review_ready",
+                "review_criterion_count",
+                "blocking_criterion_count",
+                "result_intake_row_count",
+                "completed_result_row_count",
+                "blocking_incomplete_row_count",
+                "result_validation_blocker_recorded",
+                "review_result_recorded",
+                "human_review_performed",
+                "quality_reviewed",
+                "production_quality_approved",
+                "multi_layer_production_aov_compositing",
+                "runtime_data_channel_receipt",
+                "visible_niagara",
+                "final_toon_quality_verified",
+            ],
+        ),
+    ]:
+        for key in keys:
+            source_key = "evidence_level" if key == "highest_evidence_level" else key
+            if linked.get(source_key) != source_summary.get(key):
+                fail(f"UE MRG UE-internal compositing validation blocker {label} source {source_key} is stale")
+
+    for output in s51_report.get("composite_outputs", []):
+        output_path = resolve_output_file(output.get("path", ""))
+        if output_path is None:
+            fail("UE MRG UE-internal compositing validation blocker S51 output artifact is missing")
+        if hashlib.sha256(output_path.read_bytes()).hexdigest() != output.get("sha256"):
+            fail("UE MRG UE-internal compositing validation blocker S51 output artifact hash is stale")
+
+    check_ue_mrg_ue_internal_compositing_validation_blocker_report_data(report)
+    summary = report["summary"]
+    print(
+        "UE MRG UE-INTERNAL COMPOSITING VALIDATION BLOCKER "
+        f"evidence={summary['highest_evidence_level']} "
+        f"blockers={summary['blocker_count']} "
+        f"ue_internal={summary['ue_internal_compositing_validation_passed']}"
+    )
+
+
+def _check_s60_s59_source(report: dict) -> dict:
+    sources = report.get("source_reports", {})
+    s59 = sources.get("s59_mrg_ue_internal_compositing_validation_blocker")
+    if not isinstance(s59, dict):
+        fail("UE MRG UE-internal composite executor source missing S59 source report")
+    if s59.get("exists") is not True:
+        fail("UE MRG UE-internal composite executor source S59 report is missing")
+    if s59.get("evidence_level") != "mrg_ue_internal_compositing_validation_blocker":
+        fail("UE MRG UE-internal composite executor source S59 evidence level is unsupported")
+    if int(s59.get("source_gate_count", 0)) != 3:
+        fail("UE MRG UE-internal composite executor source S59 source gate count mismatch")
+    if int(s59.get("blocker_count", 0)) < 3:
+        fail("UE MRG UE-internal composite executor source requires S59 blockers")
+    for key, message in [
+        ("ue_internal_composite_output_available", "UE-internal composite output"),
+        ("ue_internal_compositing_validation_passed", "UE-internal compositing validation"),
+        ("production_compositing_quality_validated", "production compositing quality"),
+        ("quality_reviewed", "quality review"),
+        ("production_quality_approved", "production quality"),
+        ("runtime_data_channel_receipt", "Data Channel receipt"),
+        ("visible_niagara", "visible Niagara"),
+        ("final_toon_quality_verified", "final toon quality"),
+    ]:
+        if s59.get(key) is not False:
+            fail(f"UE MRG UE-internal composite executor source S59 overclaims {message}")
+    if int(s59.get("frames_rendered", -1)) != 0:
+        fail("UE MRG UE-internal composite executor source S59 should not render frames")
+    if int(s59.get("new_frames_rendered", -1)) != 0:
+        fail("UE MRG UE-internal composite executor source S59 should not render new frames")
+    return s59
+
+
+def _check_s60_token_file(report: dict, key: str) -> dict:
+    source_file = report.get("source_files", {}).get(key)
+    if not isinstance(source_file, dict):
+        fail(f"UE MRG UE-internal composite executor source missing source file {key}")
+    if source_file.get("exists") is not True:
+        fail(f"UE MRG UE-internal composite executor source file {key} is missing")
+    path_text = source_file.get("path")
+    if not path_text:
+        fail(f"UE MRG UE-internal composite executor source file {key} path is missing")
+    digest = source_file.get("sha256")
+    if not isinstance(digest, str) or not re.fullmatch(r"[a-f0-9]{64}", digest):
+        fail(f"UE MRG UE-internal composite executor source file {key} hash is invalid")
+    checks = source_file.get("token_checks", [])
+    if key in {"executor_source", "init_source"}:
+        if not isinstance(checks, list) or not checks:
+            fail(f"UE MRG UE-internal composite executor source file {key} token checks are missing")
+        if int(source_file.get("required_token_count", 0)) != len(checks):
+            fail(f"UE MRG UE-internal composite executor source file {key} token count mismatch")
+        for row in checks:
+            if not isinstance(row, dict) or not row.get("token"):
+                fail(f"UE MRG UE-internal composite executor source file {key} token row is invalid")
+            if row.get("present") is not True:
+                fail(f"UE MRG UE-internal composite executor source file {key} token is missing: {row.get('token')}")
+    return source_file
+
+
+def check_ue_mrg_ue_internal_composite_executor_source_report_data(report: dict) -> None:
+    if report.get("mode") != "mrg_ue_internal_composite_executor_source_probe":
+        fail(
+            "UE MRG UE-internal composite executor source mode is unexpected: "
+            f"{report.get('mode')}"
+        )
+    if report.get("inside_unreal") is not False:
+        fail("UE MRG UE-internal composite executor source should be generated outside Unreal")
+    if set(report.get("target_primitive_ids", [])) != {
+        "fx_manga_focus_burst_v1",
+        "fx_sword_slash_arc_v1",
+    }:
+        fail("UE MRG UE-internal composite executor source primitive set is unexpected")
+
+    _check_s60_s59_source(report)
+    contract = report.get("executor_source_contract", {})
+    if contract.get("contract_version") != "toon-mrg-ue-internal-composite-executor-source-v1":
+        fail("UE MRG UE-internal composite executor source contract version mismatch")
+    if contract.get("source_gate_ids") != ["S59_mrg_ue_internal_compositing_validation_blocker"]:
+        fail("UE MRG UE-internal composite executor source source gate mismatch")
+    if contract.get("executor_class") != "AmaraToonS60UEInternalCompositeExecutor":
+        fail("UE MRG UE-internal composite executor source class mismatch")
+    if "s60" not in contract.get("registered_executor_aliases", []):
+        fail("UE MRG UE-internal composite executor source s60 alias missing")
+    if contract.get("source_graph_asset_path") != "/Game/Amara/Toon/Render/MRG_S48_SingleGraphMultilayerAOVProbe":
+        fail("UE MRG UE-internal composite executor source source graph mismatch")
+    if contract.get("target_composite_graph_asset_path") != "/Game/Amara/Toon/Render/MRG_S60_UEInternalCompositeProbe":
+        fail("UE MRG UE-internal composite executor source target graph mismatch")
+    if contract.get("pipeline_class") != "MovieGraphPipeline":
+        fail("UE MRG UE-internal composite executor source pipeline class mismatch")
+    if contract.get("pipeline_init_route") != "direct_movie_graph_pipeline_initialize":
+        fail("UE MRG UE-internal composite executor source pipeline route mismatch")
+    candidate = contract.get("candidate_command", "")
+    for term in ["UnrealEditor-Cmd", "-AmaraToonExecutor=s60", "MoviePipelinePythonHostExecutor"]:
+        if term not in candidate:
+            fail(f"UE MRG UE-internal composite executor source candidate command missing {term}")
+
+    project = _check_s60_token_file(report, "ue_project")
+    executor = _check_s60_token_file(report, "executor_source")
+    init = _check_s60_token_file(report, "init_source")
+    if project.get("engine_association") != "5.8":
+        fail("UE MRG UE-internal composite executor source project EngineAssociation mismatch")
+
+    validation = report.get("validation", {})
+    for key in [
+        "source_s59_current",
+        "executor_source_exists",
+        "init_registration_exists",
+        "required_executor_tokens_detected",
+        "required_init_tokens_detected",
+        "ue_project_exists",
+        "engine_association_is_5_8",
+        "source_route_ready",
+    ]:
+        if validation.get(key) is not True:
+            fail(f"UE MRG UE-internal composite executor source validation failed: {key}")
+    for key, message in [
+        ("execution_attempted", "execution attempted"),
+        ("render_requested", "render requested"),
+        ("ue_internal_composite_output_available", "UE-internal composite output"),
+        ("ue_internal_compositing_validation_passed", "UE-internal compositing validation"),
+        ("multi_layer_production_aov_compositing", "production compositing"),
+        ("production_compositing_quality_validated", "production compositing quality"),
+        ("quality_reviewed", "quality review"),
+        ("production_quality_approved", "production quality"),
+        ("runtime_data_channel_receipt", "Data Channel receipt"),
+        ("visible_niagara", "visible Niagara"),
+        ("final_toon_quality_verified", "final toon quality"),
+    ]:
+        if validation.get(key) is not False:
+            fail(f"UE MRG UE-internal composite executor source overclaims {message}")
+
+    rows = report.get("blocker_rows", [])
+    if not isinstance(rows, list) or len(rows) < 3:
+        fail("UE MRG UE-internal composite executor source blocker rows missing")
+    blocker_ids = {row.get("blocker_id") for row in rows if isinstance(row, dict)}
+    for required in [
+        "unreal_editor_cmd_not_on_path",
+        "s60_execution_not_attempted",
+        "upstream_s59_blockers_present",
+    ]:
+        if required not in blocker_ids:
+            fail(f"UE MRG UE-internal composite executor source blocker missing {required}")
+
+    summary = report.get("summary", {})
+    if summary.get("highest_evidence_level") != "mrg_ue_internal_composite_executor_source_ready_unexecuted":
+        fail("UE MRG UE-internal composite executor source evidence level mismatch")
+    if summary.get("source_gate_count") != 1:
+        fail("UE MRG UE-internal composite executor source source gate count mismatch")
+    if summary.get("executor_source_available") is not True:
+        fail("UE MRG UE-internal composite executor source source availability mismatch")
+    if summary.get("executor_registered") is not True:
+        fail("UE MRG UE-internal composite executor source registration mismatch")
+    if summary.get("required_executor_token_count") != int(executor.get("required_token_count", 0)):
+        fail("UE MRG UE-internal composite executor source token count summary mismatch")
+    if summary.get("required_executor_tokens_detected") is not True:
+        fail("UE MRG UE-internal composite executor source required tokens missing")
+    if summary.get("ue_project_available") is not True:
+        fail("UE MRG UE-internal composite executor source project availability mismatch")
+    if summary.get("engine_association") != "5.8":
+        fail("UE MRG UE-internal composite executor source EngineAssociation summary mismatch")
+    if summary.get("source_route_ready") is not True:
+        fail("UE MRG UE-internal composite executor source route readiness mismatch")
+    if summary.get("frames_rendered") != 0:
+        fail("UE MRG UE-internal composite executor source should not render frames")
+    if summary.get("new_frames_rendered") != 0:
+        fail("UE MRG UE-internal composite executor source should not render new frames")
+    for key, message in [
+        ("execution_attempted", "execution attempted"),
+        ("render_requested", "render requested"),
+        ("ue_internal_composite_output_available", "UE-internal composite output"),
+        ("ue_internal_compositing_validation_passed", "UE-internal compositing validation"),
+        ("multi_layer_production_aov_compositing", "production compositing"),
+        ("production_compositing_quality_validated", "production compositing quality"),
+        ("quality_reviewed", "quality review"),
+        ("production_quality_approved", "production quality"),
+        ("runtime_data_channel_receipt", "Data Channel receipt"),
+        ("visible_niagara", "visible Niagara"),
+        ("final_toon_quality_verified", "final toon quality"),
+    ]:
+        if summary.get(key) is not False:
+            fail(f"UE MRG UE-internal composite executor source overclaims {message}")
+    if summary.get("primary_blocker") not in {"unreal_editor_cmd_not_on_path", "s60_execution_not_attempted"}:
+        fail("UE MRG UE-internal composite executor source primary blocker mismatch")
+    boundary = summary.get("boundary", "")
+    for term in [
+        "source readiness",
+        "does not execute Unreal",
+        "request render",
+        "UE-internal composite output",
+        "human review result",
+        "production compositing quality",
+        "runtime Data Channel receipt",
+        "visible Niagara",
+        "final toon quality",
+    ]:
+        if term not in boundary:
+            fail(f"UE MRG UE-internal composite executor source boundary missing {term}")
+    remaining_gates = " ".join(report.get("remaining_gates", []))
+    for term in ["UnrealEditor-Cmd", "MRG_S60_UEInternalCompositeProbe", "-AmaraToonExecutor=s60", "human review", "Data Channel", "visible Niagara"]:
+        if term not in remaining_gates:
+            fail(f"UE MRG UE-internal composite executor source remaining gate missing {term}")
+
+
+def check_ue_mrg_ue_internal_composite_executor_source_report() -> None:
+    plan = load_json("fixtures/operation_plan.three_shot_vfx.sample.json")
+    s59_report = load_json("ue_mrg_ue_internal_compositing_validation_blocker.latest.json")
+    report = load_json("ue_mrg_ue_internal_composite_executor_source.latest.json")
+    if report["plan_trace_id"] != plan["trace_id"]:
+        fail("UE MRG UE-internal composite executor source plan_trace_id does not match operation plan trace_id")
+    if report["styleboard_id"] != plan["styleboard_id"]:
+        fail("UE MRG UE-internal composite executor source styleboard_id does not match operation plan styleboard_id")
+
+    linked_s59 = report["source_reports"]["s59_mrg_ue_internal_compositing_validation_blocker"]
+    for key in [
+        "highest_evidence_level",
+        "source_gate_count",
+        "blocker_count",
+        "ue_internal_composite_output_available",
+        "ue_internal_compositing_validation_passed",
+        "production_compositing_quality_validated",
+        "quality_reviewed",
+        "production_quality_approved",
+        "runtime_data_channel_receipt",
+        "visible_niagara",
+        "final_toon_quality_verified",
+        "frames_rendered",
+        "new_frames_rendered",
+    ]:
+        source_key = "evidence_level" if key == "highest_evidence_level" else key
+        if linked_s59.get(source_key) != s59_report["summary"].get(key):
+            fail(f"UE MRG UE-internal composite executor source S59 {source_key} is stale")
+
+    for key in ["ue_project", "executor_source", "init_source"]:
+        source_file = report["source_files"][key]
+        candidates = [Path(source_file["path"])]
+        if not candidates[0].is_absolute():
+            candidates.extend([ROOT / source_file["path"], ROOT.parent / source_file["path"]])
+        path = next((candidate for candidate in candidates if candidate.is_file()), None)
+        if path is None:
+            fail(f"UE MRG UE-internal composite executor source file missing on disk: {key}")
+        if hashlib.sha256(path.read_bytes()).hexdigest() != source_file.get("sha256"):
+            fail(f"UE MRG UE-internal composite executor source file hash is stale: {key}")
+        if key in {"executor_source", "init_source"}:
+            text = path.read_text(encoding="utf-8")
+            for row in source_file.get("token_checks", []):
+                if row.get("token") not in text:
+                    fail(f"UE MRG UE-internal composite executor source token stale: {row.get('token')}")
+
+    check_ue_mrg_ue_internal_composite_executor_source_report_data(report)
+    summary = report["summary"]
+    print(
+        "UE MRG UE-INTERNAL COMPOSITE EXECUTOR SOURCE "
+        f"evidence={summary['highest_evidence_level']} "
+        f"source_ready={summary['source_route_ready']} "
+        f"executed={summary['execution_attempted']} "
+        f"ue_cmd={summary['unreal_editor_cmd_available']}"
+    )
+
+
+def _check_s61_s60_source(report: dict) -> dict:
+    sources = report.get("source_reports", {})
+    s60 = sources.get("s60_mrg_ue_internal_composite_executor_source")
+    if not isinstance(s60, dict):
+        fail("UE MRG UE-internal composite live preflight S60 source report is missing")
+    if s60.get("evidence_level") != "mrg_ue_internal_composite_executor_source_ready_unexecuted":
+        fail("UE MRG UE-internal composite live preflight S60 evidence level mismatch")
+    for key in ["source_route_ready", "executor_source_available", "executor_registered"]:
+        if s60.get(key) is not True:
+            fail(f"UE MRG UE-internal composite live preflight S60 source is not ready: {key}")
+    for key, message in [
+        ("execution_attempted", "execution attempted"),
+        ("render_requested", "render requested"),
+        ("ue_internal_composite_output_available", "UE-internal composite output"),
+        ("ue_internal_compositing_validation_passed", "UE-internal compositing validation"),
+        ("production_compositing_quality_validated", "production compositing quality"),
+        ("runtime_data_channel_receipt", "Data Channel receipt"),
+        ("visible_niagara", "visible Niagara"),
+        ("final_toon_quality_verified", "final toon quality"),
+    ]:
+        if s60.get(key) is not False:
+            fail(f"UE MRG UE-internal composite live preflight S60 source overclaims {message}")
+    if s60.get("frames_rendered") != 0 or s60.get("new_frames_rendered") != 0:
+        fail("UE MRG UE-internal composite live preflight S60 source should not render frames")
+    return s60
+
+
+def _resolve_reported_file_path(path_text: str) -> Path | None:
+    path = Path(path_text)
+    candidates = [path]
+    if not path.is_absolute():
+        candidates.extend([ROOT / path_text, ROOT.parent / path_text])
+    return next((candidate for candidate in candidates if candidate.is_file()), None)
+
+
+def _check_s61_existing_file(entry: dict, label: str) -> Path:
+    if not isinstance(entry, dict):
+        fail(f"UE MRG UE-internal composite live preflight {label} entry is missing")
+    if entry.get("exists") is not True or entry.get("is_file") is not True:
+        fail(f"UE MRG UE-internal composite live preflight {label} should exist")
+    sha256 = entry.get("sha256")
+    if not isinstance(sha256, str) or not SHA256_PATTERN.fullmatch(sha256):
+        fail(f"UE MRG UE-internal composite live preflight {label} hash is invalid")
+    path = _resolve_reported_file_path(str(entry.get("path", "")))
+    if path is None:
+        fail(f"UE MRG UE-internal composite live preflight {label} file is missing on disk")
+    if hashlib.sha256(path.read_bytes()).hexdigest() != sha256:
+        fail(f"UE MRG UE-internal composite live preflight {label} hash is stale")
+    if int(entry.get("size_bytes", 0)) != path.stat().st_size:
+        fail(f"UE MRG UE-internal composite live preflight {label} size is stale")
+    return path
+
+
+def _check_s61_missing_file(entry: dict, label: str) -> Path:
+    if not isinstance(entry, dict):
+        fail(f"UE MRG UE-internal composite live preflight {label} entry is missing")
+    if entry.get("exists") is not False or entry.get("is_file") is not False:
+        fail(f"UE MRG UE-internal composite live preflight {label} should be recorded missing")
+    if entry.get("sha256") is not None:
+        fail(f"UE MRG UE-internal composite live preflight {label} missing file should not have hash")
+    path = Path(str(entry.get("path", "")))
+    if not path.is_absolute():
+        path = ROOT.parent / path
+    if path.is_file():
+        fail(f"UE MRG UE-internal composite live preflight {label} blocker is stale; file now exists")
+    return path
+
+
+def check_ue_mrg_ue_internal_composite_live_preflight_report_data(report: dict) -> None:
+    if report.get("mode") != "mrg_ue_internal_composite_live_preflight_probe":
+        fail(
+            "UE MRG UE-internal composite live preflight mode is unexpected: "
+            f"{report.get('mode')}"
+        )
+    if report.get("inside_unreal") is not False:
+        fail("UE MRG UE-internal composite live preflight should be generated outside Unreal")
+    if set(report.get("target_primitive_ids", [])) != {
+        "fx_manga_focus_burst_v1",
+        "fx_sword_slash_arc_v1",
+    }:
+        fail("UE MRG UE-internal composite live preflight primitive set is unexpected")
+    summary = report.get("summary", {})
+    validation = report.get("validation", {})
+    evidence = summary.get("highest_evidence_level")
+    if evidence not in {
+        "mrg_ue_internal_composite_live_preflight_blocked_missing_graph",
+        "mrg_ue_internal_composite_live_preflight_ready_unexecuted",
+    }:
+        fail("UE MRG UE-internal composite live preflight evidence level mismatch")
+    target_graph_expected = evidence == "mrg_ue_internal_composite_live_preflight_ready_unexecuted"
+    expected_primary_blocker = (
+        "s61_execution_not_attempted"
+        if target_graph_expected
+        else "missing_s60_ue_internal_composite_graph_asset"
+    )
+
+    _check_s61_s60_source(report)
+    contract = report.get("live_preflight_contract", {})
+    if contract.get("contract_version") != "toon-mrg-ue-internal-composite-live-preflight-v1":
+        fail("UE MRG UE-internal composite live preflight contract version mismatch")
+    if contract.get("source_gate_ids") != ["S60_mrg_ue_internal_composite_executor_source"]:
+        fail("UE MRG UE-internal composite live preflight source gate mismatch")
+    if contract.get("execution_policy") != "no_unreal_process_started":
+        fail("UE MRG UE-internal composite live preflight execution policy mismatch")
+    if contract.get("executor_alias") != "s60":
+        fail("UE MRG UE-internal composite live preflight executor alias mismatch")
+    if contract.get("executor_class") != "AmaraToonS60UEInternalCompositeExecutor":
+        fail("UE MRG UE-internal composite live preflight executor class mismatch")
+    if contract.get("source_graph_asset_path") != "/Game/Amara/Toon/Render/MRG_S48_SingleGraphMultilayerAOVProbe":
+        fail("UE MRG UE-internal composite live preflight source graph mismatch")
+    if contract.get("target_composite_graph_asset_path") != "/Game/Amara/Toon/Render/MRG_S60_UEInternalCompositeProbe":
+        fail("UE MRG UE-internal composite live preflight target graph mismatch")
+    if contract.get("required_target_graph_filename") != "MRG_S60_UEInternalCompositeProbe.uasset":
+        fail("UE MRG UE-internal composite live preflight target graph filename mismatch")
+    candidate = contract.get("candidate_command", "")
+    for term in ["UnrealEditor-Cmd", "-AmaraToonExecutor=s60", "MoviePipelinePythonHostExecutor", "LV_FlipbookAtlasBeautyLayerMRQProbe"]:
+        if term not in candidate:
+            fail(f"UE MRG UE-internal composite live preflight candidate command missing {term}")
+
+    editor = report.get("editor_discovery", {})
+    if editor.get("absolute_editor_cmd_available") is not True:
+        fail("UE MRG UE-internal composite live preflight absolute editor cmd is unavailable")
+    _check_s61_existing_file(editor.get("absolute_editor_cmd_candidate", {}), "absolute editor command")
+    _check_s61_existing_file(editor.get("selected_unreal_editor_cmd", {}), "selected editor command")
+
+    project_files = report.get("project_files", {})
+    ue_project = project_files.get("ue_project", {})
+    if ue_project.get("exists") is not True or ue_project.get("engine_association") != "5.8":
+        fail("UE MRG UE-internal composite live preflight project metadata mismatch")
+    _check_s61_existing_file(
+        {
+            "path": ue_project.get("path"),
+            "exists": ue_project.get("exists"),
+            "is_file": True,
+            "size_bytes": _resolve_reported_file_path(str(ue_project.get("path", ""))).stat().st_size
+            if _resolve_reported_file_path(str(ue_project.get("path", "")))
+            else 0,
+            "sha256": ue_project.get("sha256"),
+        },
+        "UE project",
+    )
+    render_dir = project_files.get("render_directory", {})
+    if render_dir.get("exists") is not True:
+        fail("UE MRG UE-internal composite live preflight render directory is missing")
+    inventory = project_files.get("render_asset_inventory", [])
+    if not isinstance(inventory, list) or not inventory:
+        fail("UE MRG UE-internal composite live preflight render asset inventory is missing")
+    inventory_names = {row.get("name") for row in inventory if isinstance(row, dict)}
+    if "MRG_S48_SingleGraphMultilayerAOVProbe.uasset" not in inventory_names:
+        fail("UE MRG UE-internal composite live preflight source graph inventory missing")
+    if target_graph_expected and "MRG_S60_UEInternalCompositeProbe.uasset" not in inventory_names:
+        fail("UE MRG UE-internal composite live preflight target graph inventory missing")
+    if not target_graph_expected and "MRG_S60_UEInternalCompositeProbe.uasset" in inventory_names:
+        fail("UE MRG UE-internal composite live preflight target graph should not be in blocker inventory")
+
+    graph_assets = project_files.get("graph_assets", {})
+    source_graph = graph_assets.get("source_graph", {})
+    target_graph = graph_assets.get("target_composite_graph", {})
+    if source_graph.get("asset_path") != "/Game/Amara/Toon/Render/MRG_S48_SingleGraphMultilayerAOVProbe":
+        fail("UE MRG UE-internal composite live preflight source graph asset path mismatch")
+    if target_graph.get("asset_path") != "/Game/Amara/Toon/Render/MRG_S60_UEInternalCompositeProbe":
+        fail("UE MRG UE-internal composite live preflight target graph asset path mismatch")
+    _check_s61_existing_file(source_graph, "source graph asset")
+    if target_graph_expected:
+        _check_s61_existing_file(target_graph, "target composite graph asset")
+    else:
+        _check_s61_missing_file(target_graph, "target composite graph asset")
+
+    for key in [
+        "source_s60_current",
+        "absolute_unreal_editor_cmd_available",
+        "ue_project_exists",
+        "engine_association_is_5_8",
+        "render_directory_exists",
+        "source_graph_asset_file_exists",
+    ]:
+        if validation.get(key) is not True:
+            fail(f"UE MRG UE-internal composite live preflight validation failed: {key}")
+    if validation.get("target_composite_graph_asset_file_exists") is not target_graph_expected:
+        fail("UE MRG UE-internal composite live preflight target graph state mismatch")
+    if validation.get("live_execution_preflight_passed") is not target_graph_expected:
+        fail("UE MRG UE-internal composite live preflight pass state mismatch")
+    for key, message in [
+        ("execution_attempted", "execution attempted"),
+        ("render_requested", "render requested"),
+        ("ue_internal_composite_output_available", "UE-internal composite output"),
+        ("ue_internal_compositing_validation_passed", "UE-internal compositing validation"),
+        ("multi_layer_production_aov_compositing", "production compositing"),
+        ("production_compositing_quality_validated", "production compositing quality"),
+        ("quality_reviewed", "quality review"),
+        ("production_quality_approved", "production quality"),
+        ("runtime_data_channel_receipt", "Data Channel receipt"),
+        ("visible_niagara", "visible Niagara"),
+        ("final_toon_quality_verified", "final toon quality"),
+    ]:
+        if validation.get(key) is not False:
+            fail(f"UE MRG UE-internal composite live preflight overclaims {message}")
+
+    rows = report.get("blocker_rows", [])
+    if not isinstance(rows, list) or len(rows) < 3:
+        fail("UE MRG UE-internal composite live preflight blocker rows missing")
+    blocker_ids = {row.get("blocker_id") for row in rows if isinstance(row, dict)}
+    for required in [
+        "missing_s60_ue_internal_composite_graph_asset",
+        "s61_execution_not_attempted",
+        "upstream_s60_unexecuted",
+    ]:
+        if required not in blocker_ids:
+            fail(f"UE MRG UE-internal composite live preflight blocker missing {required}")
+
+    if summary.get("source_gate_count") != 1:
+        fail("UE MRG UE-internal composite live preflight source gate count mismatch")
+    for key in [
+        "absolute_unreal_editor_cmd_available",
+        "ue_project_available",
+        "render_directory_available",
+        "source_graph_asset_file_exists",
+    ]:
+        if summary.get(key) is not True:
+            fail(f"UE MRG UE-internal composite live preflight summary failed: {key}")
+    if summary.get("engine_association") != "5.8":
+        fail("UE MRG UE-internal composite live preflight EngineAssociation mismatch")
+    if summary.get("target_composite_graph_asset_file_exists") is not target_graph_expected:
+        fail("UE MRG UE-internal composite live preflight target graph summary mismatch")
+    if summary.get("live_execution_preflight_passed") is not target_graph_expected:
+        fail("UE MRG UE-internal composite live preflight pass summary mismatch")
+    if summary.get("frames_rendered") != 0 or summary.get("new_frames_rendered") != 0:
+        fail("UE MRG UE-internal composite live preflight should not render frames")
+    for key, message in [
+        ("execution_attempted", "execution attempted"),
+        ("render_requested", "render requested"),
+        ("ue_internal_composite_output_available", "UE-internal composite output"),
+        ("ue_internal_compositing_validation_passed", "UE-internal compositing validation"),
+        ("multi_layer_production_aov_compositing", "production compositing"),
+        ("production_compositing_quality_validated", "production compositing quality"),
+        ("quality_reviewed", "quality review"),
+        ("production_quality_approved", "production quality"),
+        ("runtime_data_channel_receipt", "Data Channel receipt"),
+        ("visible_niagara", "visible Niagara"),
+        ("final_toon_quality_verified", "final toon quality"),
+    ]:
+        if summary.get(key) is not False:
+            fail(f"UE MRG UE-internal composite live preflight overclaims {message}")
+    if summary.get("primary_blocker") != expected_primary_blocker:
+        fail("UE MRG UE-internal composite live preflight primary blocker mismatch")
+    boundary = summary.get("boundary", "")
+    for term in [
+        "outside-Unreal live-execution preflight",
+        "absolute UnrealEditor-Cmd",
+        "MRG_S60_UEInternalCompositeProbe",
+        "does not start Unreal",
+        "request render",
+        "UE-internal composite output",
+        "human review result",
+        "production compositing quality",
+        "runtime Data Channel receipt",
+        "visible Niagara",
+        "final toon quality",
+    ]:
+        if term not in boundary:
+            fail(f"UE MRG UE-internal composite live preflight boundary missing {term}")
+    remaining_gates = " ".join(report.get("remaining_gates", []))
+    for term in ["MRG_S60_UEInternalCompositeProbe.uasset", "UnrealEditor-Cmd", "-AmaraToonExecutor=s60", "output hashes", "human review", "Data Channel", "visible Niagara"]:
+        if term not in remaining_gates:
+            fail(f"UE MRG UE-internal composite live preflight remaining gate missing {term}")
+
+
+def check_ue_mrg_ue_internal_composite_live_preflight_report() -> None:
+    plan = load_json("fixtures/operation_plan.three_shot_vfx.sample.json")
+    s60_report = load_json("ue_mrg_ue_internal_composite_executor_source.latest.json")
+    report = load_json("ue_mrg_ue_internal_composite_live_preflight.latest.json")
+    if report["plan_trace_id"] != plan["trace_id"]:
+        fail("UE MRG UE-internal composite live preflight plan_trace_id does not match operation plan trace_id")
+    if report["styleboard_id"] != plan["styleboard_id"]:
+        fail("UE MRG UE-internal composite live preflight styleboard_id does not match operation plan styleboard_id")
+
+    linked_s60 = report["source_reports"]["s60_mrg_ue_internal_composite_executor_source"]
+    if linked_s60.get("sha256") != hashlib.sha256((ROOT / "ue_mrg_ue_internal_composite_executor_source.latest.json").read_bytes()).hexdigest():
+        fail("UE MRG UE-internal composite live preflight S60 source report hash is stale")
+    for key in [
+        "highest_evidence_level",
+        "source_gate_count",
+        "source_route_ready",
+        "executor_source_available",
+        "executor_registered",
+        "unreal_editor_cmd_available",
+        "execution_attempted",
+        "render_requested",
+        "ue_internal_composite_output_available",
+        "ue_internal_compositing_validation_passed",
+        "production_compositing_quality_validated",
+        "runtime_data_channel_receipt",
+        "visible_niagara",
+        "final_toon_quality_verified",
+        "frames_rendered",
+        "new_frames_rendered",
+    ]:
+        source_key = "evidence_level" if key == "highest_evidence_level" else key
+        if linked_s60.get(source_key) != s60_report["summary"].get(key):
+            fail(f"UE MRG UE-internal composite live preflight S60 {source_key} is stale")
+
+    check_ue_mrg_ue_internal_composite_live_preflight_report_data(report)
+    summary = report["summary"]
+    print(
+        "UE MRG UE-INTERNAL COMPOSITE LIVE PREFLIGHT "
+        f"evidence={summary['highest_evidence_level']} "
+        f"absolute_editor={summary['absolute_unreal_editor_cmd_available']} "
+        f"target_graph={summary['target_composite_graph_asset_file_exists']} "
+        f"executed={summary['execution_attempted']}"
+    )
+
+
+def _check_s62_asset_file(entry: dict, label: str) -> Path:
+    if not isinstance(entry, dict):
+        fail(f"UE MRG UE-internal composite graph {label} entry is missing")
+    if entry.get("exists") is not True:
+        fail(f"UE MRG UE-internal composite graph {label} should exist")
+    sha256 = entry.get("sha256")
+    if not isinstance(sha256, str) or not SHA256_PATTERN.fullmatch(sha256):
+        fail(f"UE MRG UE-internal composite graph {label} hash is invalid")
+    path = _resolve_reported_file_path(str(entry.get("disk_path", "")))
+    if path is None:
+        fail(f"UE MRG UE-internal composite graph {label} file is missing on disk")
+    if hashlib.sha256(path.read_bytes()).hexdigest() != sha256:
+        fail(f"UE MRG UE-internal composite graph {label} hash is stale")
+    if "size_bytes" in entry and int(entry.get("size_bytes", 0)) != path.stat().st_size:
+        fail(f"UE MRG UE-internal composite graph {label} size is stale")
+    return path
+
+
+def _check_s62_s61_source(report: dict) -> dict:
+    sources = report.get("source_reports", {})
+    s61 = sources.get("s61_mrg_ue_internal_composite_live_preflight")
+    if not isinstance(s61, dict):
+        fail("UE MRG UE-internal composite graph missing S61 source report")
+    if s61.get("exists") is not True:
+        fail("UE MRG UE-internal composite graph S61 source report is missing")
+    if s61.get("evidence_level") != "mrg_ue_internal_composite_live_preflight_ready_unexecuted":
+        fail("UE MRG UE-internal composite graph requires current S61 ready-unexecuted evidence")
+    for key in [
+        "absolute_unreal_editor_cmd_available",
+        "source_graph_asset_file_exists",
+        "target_composite_graph_asset_file_exists",
+        "live_execution_preflight_passed",
+    ]:
+        if s61.get(key) is not True:
+            fail(f"UE MRG UE-internal composite graph S61 source failed {key}")
+    for key, message in [
+        ("execution_attempted", "execution attempted"),
+        ("render_requested", "render requested"),
+        ("ue_internal_composite_output_available", "UE-internal composite output"),
+        ("production_compositing_quality_validated", "production compositing quality"),
+        ("runtime_data_channel_receipt", "Data Channel receipt"),
+        ("visible_niagara", "visible Niagara"),
+        ("final_toon_quality_verified", "final toon quality"),
+    ]:
+        if s61.get(key) is not False:
+            fail(f"UE MRG UE-internal composite graph S61 source overclaims {message}")
+    if s61.get("frames_rendered") != 0 or s61.get("new_frames_rendered") != 0:
+        fail("UE MRG UE-internal composite graph S61 source should not render frames")
+    if s61.get("primary_blocker") != "s61_execution_not_attempted":
+        fail("UE MRG UE-internal composite graph S61 source primary blocker mismatch")
+    return s61
+
+
+def check_ue_mrg_ue_internal_composite_graph_report_data(report: dict) -> None:
+    if report.get("mode") != "mrg_ue_internal_composite_graph_probe":
+        fail(
+            "UE MRG UE-internal composite graph mode is unexpected: "
+            f"{report.get('mode')}"
+        )
+    if report.get("inside_unreal") is not True:
+        fail("UE MRG UE-internal composite graph should be generated inside Unreal")
+    if set(report.get("target_primitive_ids", [])) != {
+        "fx_manga_focus_burst_v1",
+        "fx_sword_slash_arc_v1",
+    }:
+        fail("UE MRG UE-internal composite graph primitive set is unexpected")
+
+    _check_s62_s61_source(report)
+    contract = report.get("graph_contract", {})
+    if contract.get("contract_version") != "toon-mrg-ue-internal-composite-graph-v1":
+        fail("UE MRG UE-internal composite graph contract version mismatch")
+    if contract.get("source_gate_ids") != ["S61_mrg_ue_internal_composite_live_preflight"]:
+        fail("UE MRG UE-internal composite graph source gate mismatch")
+    if contract.get("source_graph_asset_path") != "/Game/Amara/Toon/Render/MRG_S48_SingleGraphMultilayerAOVProbe":
+        fail("UE MRG UE-internal composite graph source graph mismatch")
+    if contract.get("target_composite_graph_asset_path") != "/Game/Amara/Toon/Render/MRG_S60_UEInternalCompositeProbe":
+        fail("UE MRG UE-internal composite graph target graph mismatch")
+    if contract.get("callback_module") != "AmaraToonS45MovieGraphCallback":
+        fail("UE MRG UE-internal composite graph callback module mismatch")
+    if contract.get("callback_class") != "AmaraToonS45MovieGraphCallback":
+        fail("UE MRG UE-internal composite graph callback class mismatch")
+    if contract.get("composite_branch_name") != "s62_ue_internal_composite_layer":
+        fail("UE MRG UE-internal composite graph branch name mismatch")
+    if contract.get("composite_render_layer_name") != "s62_ue_internal_composite":
+        fail("UE MRG UE-internal composite graph render layer name mismatch")
+
+    asset_files = report.get("asset_files", {})
+    source_graph = asset_files.get("source_graph", {})
+    target_graph = asset_files.get("target_composite_graph", {})
+    if source_graph.get("asset_path") != "/Game/Amara/Toon/Render/MRG_S48_SingleGraphMultilayerAOVProbe":
+        fail("UE MRG UE-internal composite graph source asset path mismatch")
+    if target_graph.get("asset_path") != "/Game/Amara/Toon/Render/MRG_S60_UEInternalCompositeProbe":
+        fail("UE MRG UE-internal composite graph target asset path mismatch")
+    _check_s62_asset_file(source_graph, "source graph asset")
+    target_path = _check_s62_asset_file(target_graph, "target composite graph asset")
+    contract_path = _resolve_reported_file_path(str(contract.get("target_composite_graph_disk_path", "")))
+    if contract_path is None or contract_path != target_path:
+        fail("UE MRG UE-internal composite graph target disk path mismatch")
+
+    topology = report.get("graph_topology", {})
+    summary = report.get("summary", {})
+    evidence = summary.get("highest_evidence_level")
+    if evidence not in {
+        "mrg_ue_internal_composite_graph_asset_created_no_render",
+        "mrg_ue_internal_composite_graph_asset_loaded_queue_bound_no_render",
+    }:
+        fail("UE MRG UE-internal composite graph evidence level mismatch")
+    created = evidence == "mrg_ue_internal_composite_graph_asset_created_no_render"
+    if topology.get("graph_config_asset_exists") is not True:
+        fail("UE MRG UE-internal composite graph asset should exist")
+    if summary.get("graph_topology_ready") is not True:
+        if created:
+            fail("UE MRG UE-internal composite graph created evidence should be topology-ready")
+        fail("UE MRG UE-internal composite graph loaded evidence should be topology-ready")
+    for key in [
+        "output_setting_node_created",
+        "execute_script_node_created",
+        "python_callback_class_registered",
+        "execute_script_node_script_bound",
+        "png_output_node_created",
+        "deferred_render_node_created",
+        "render_layer_node_created",
+    ]:
+        if topology.get(key) is not True:
+            fail(f"UE MRG UE-internal composite graph topology missing {key}")
+    if topology.get("output_branch_names") != ["s62_ue_internal_composite_layer"]:
+        fail("UE MRG UE-internal composite graph output branch mismatch")
+    if topology.get("input_branch_names") != ["s62_ue_internal_composite_layer"]:
+        fail("UE MRG UE-internal composite graph input branch mismatch")
+    if topology.get("render_layer_names") != ["s62_ue_internal_composite"]:
+        fail("UE MRG UE-internal composite graph render layer mismatch")
+    if int(topology.get("graph_edges_created", 0)) < 7:
+        fail("UE MRG UE-internal composite graph edge count is too low")
+    if created:
+        if topology.get("graph_config_asset_created") is not True:
+            fail("UE MRG UE-internal composite graph created evidence should create graph")
+    elif topology.get("graph_config_asset_loaded") is not True:
+        fail("UE MRG UE-internal composite graph loaded evidence should load an existing graph")
+    if bool(topology.get("graph_config_asset_created")) == bool(topology.get("graph_config_asset_loaded")):
+        fail("UE MRG UE-internal composite graph should be either created or loaded")
+
+    queue_job = report.get("queue_job", {})
+    if queue_job.get("job_count") != 1 or summary.get("job_count") != 1:
+        fail("UE MRG UE-internal composite graph should use one queue job")
+    if queue_job.get("jobs_created") != summary.get("jobs_created"):
+        fail("UE MRG UE-internal composite graph job count mismatch")
+    if queue_job.get("graph_preset_bound_to_queue_job") is not True:
+        fail("UE MRG UE-internal composite graph preset was not bound")
+    if queue_job.get("render_requested") is not False:
+        fail("UE MRG UE-internal composite graph must not request render")
+
+    validation = report.get("validation", {})
+    for key in [
+        "source_s61_current",
+        "source_graph_asset_file_exists",
+        "target_composite_graph_asset_exists",
+        "target_composite_graph_asset_created_or_loaded",
+        "graph_preset_bound_to_queue_job",
+    ]:
+        if validation.get(key) is not True:
+            fail(f"UE MRG UE-internal composite graph validation failed: {key}")
+    if validation.get("graph_topology_ready") != summary.get("graph_topology_ready"):
+        fail("UE MRG UE-internal composite graph topology-ready summary mismatch")
+    for key, message in [
+        ("execution_attempted", "execution attempted"),
+        ("render_requested", "render requested"),
+        ("ue_internal_composite_output_available", "UE-internal composite output"),
+        ("ue_internal_compositing_validation_passed", "UE-internal compositing validation"),
+        ("multi_layer_production_aov_compositing", "production compositing"),
+        ("production_compositing_quality_validated", "production compositing quality"),
+        ("quality_reviewed", "quality review"),
+        ("production_quality_approved", "production quality"),
+        ("runtime_data_channel_receipt", "Data Channel receipt"),
+        ("visible_niagara", "visible Niagara"),
+        ("final_toon_quality_verified", "final toon quality"),
+    ]:
+        if validation.get(key) is not False or summary.get(key) is not False:
+            fail(f"UE MRG UE-internal composite graph overclaims {message}")
+    if summary.get("frames_rendered") != 0 or summary.get("new_frames_rendered") != 0:
+        fail("UE MRG UE-internal composite graph should not render frames")
+    if summary.get("output_hash_count") != 0:
+        fail("UE MRG UE-internal composite graph should not record output hashes")
+    if summary.get("target_composite_graph_asset_exists") is not True:
+        fail("UE MRG UE-internal composite graph target asset summary missing")
+    if summary.get("target_composite_graph_asset_created") is not bool(topology.get("graph_config_asset_created")):
+        fail("UE MRG UE-internal composite graph created summary mismatch")
+    if summary.get("target_composite_graph_asset_loaded") is not bool(topology.get("graph_config_asset_loaded")):
+        fail("UE MRG UE-internal composite graph loaded summary mismatch")
+    if summary.get("target_composite_graph_asset_created_or_loaded") is not True:
+        fail("UE MRG UE-internal composite graph created/loaded summary missing")
+    if summary.get("graph_preset_bound_to_queue_job") is not True:
+        fail("UE MRG UE-internal composite graph queue binding summary missing")
+    if summary.get("primary_blocker") not in {None, ""}:
+        fail("UE MRG UE-internal composite graph positive evidence should not keep a blocker")
+
+    attempts = report.get("attempts", [])
+    if not isinstance(attempts, list) or len(attempts) < 4:
+        fail("UE MRG UE-internal composite graph attempts are incomplete")
+    attempt_ids = {item.get("operation_id"): item for item in attempts if isinstance(item, dict)}
+    if "s62_001_source_gate_link" not in attempt_ids:
+        fail("UE MRG UE-internal composite graph missing source gate attempt")
+    if "s62_003_queue_job_binding_no_render" not in attempt_ids:
+        fail("UE MRG UE-internal composite graph missing queue binding attempt")
+    if "s62_004_no_render_execution" not in attempt_ids:
+        fail("UE MRG UE-internal composite graph missing no-render attempt")
+    graph_attempt_ids = {
+        "s62_002_create_target_composite_graph",
+        "s62_002_load_target_composite_graph",
+    }
+    if not graph_attempt_ids.intersection(attempt_ids):
+        fail("UE MRG UE-internal composite graph missing graph create/load attempt")
+    if attempt_ids["s62_003_queue_job_binding_no_render"].get("status") != "succeeded":
+        fail("UE MRG UE-internal composite graph queue binding did not succeed")
+    if attempt_ids["s62_004_no_render_execution"].get("status") != "skipped_not_rendered":
+        fail("UE MRG UE-internal composite graph no-render boundary mismatch")
+
+    boundary = summary.get("boundary", "")
+    for term in [
+        "S60 UE-internal composite Movie Graph target",
+        "without render execution",
+        "does not initialize MovieGraphPipeline",
+        "request render",
+        "UE-internal composite output",
+        "human review result",
+        "production compositing quality",
+        "runtime Data Channel receipt",
+        "visible Niagara",
+        "final toon quality",
+    ]:
+        if term not in boundary:
+            fail(f"UE MRG UE-internal composite graph boundary missing {term}")
+    remaining_gates = " ".join(report.get("remaining_gates", []))
+    for term in ["UnrealEditor-Cmd", "-AmaraToonExecutor=s60", "output hashes", "human review", "Data Channel", "visible Niagara"]:
+        if term not in remaining_gates:
+            fail(f"UE MRG UE-internal composite graph remaining gate missing {term}")
+
+
+def check_ue_mrg_ue_internal_composite_graph_report() -> None:
+    plan = load_json("fixtures/operation_plan.three_shot_vfx.sample.json")
+    s61_report = load_json("ue_mrg_ue_internal_composite_live_preflight.latest.json")
+    report = load_json("ue_mrg_ue_internal_composite_graph.latest.json")
+    if report["plan_trace_id"] != plan["trace_id"]:
+        fail("UE MRG UE-internal composite graph plan_trace_id does not match operation plan trace_id")
+    if report["styleboard_id"] != plan["styleboard_id"]:
+        fail("UE MRG UE-internal composite graph styleboard_id does not match operation plan styleboard_id")
+
+    linked_s61 = report["source_reports"]["s61_mrg_ue_internal_composite_live_preflight"]
+    if linked_s61.get("sha256") != hashlib.sha256((ROOT / "ue_mrg_ue_internal_composite_live_preflight.latest.json").read_bytes()).hexdigest():
+        fail("UE MRG UE-internal composite graph S61 source report hash is stale")
+    for key in [
+        "highest_evidence_level",
+        "source_gate_count",
+        "absolute_unreal_editor_cmd_available",
+        "source_graph_asset_file_exists",
+        "target_composite_graph_asset_file_exists",
+        "live_execution_preflight_passed",
+        "execution_attempted",
+        "render_requested",
+        "ue_internal_composite_output_available",
+        "production_compositing_quality_validated",
+        "runtime_data_channel_receipt",
+        "visible_niagara",
+        "final_toon_quality_verified",
+        "frames_rendered",
+        "new_frames_rendered",
+        "primary_blocker",
+    ]:
+        source_key = "evidence_level" if key == "highest_evidence_level" else key
+        if linked_s61.get(source_key) != s61_report["summary"].get(key):
+            fail(f"UE MRG UE-internal composite graph S61 {source_key} is stale")
+
+    check_ue_mrg_ue_internal_composite_graph_report_data(report)
+    summary = report["summary"]
+    print(
+        "UE MRG UE-INTERNAL COMPOSITE GRAPH "
+        f"evidence={summary['highest_evidence_level']} "
+        f"target_graph={summary['target_composite_graph_asset_exists']} "
+        f"queue={summary['graph_preset_bound_to_queue_job']} "
+        f"render={summary['render_requested']}"
+    )
+
+
+def _check_s63_s59_source(report: dict) -> dict:
+    sources = report.get("source_reports", {})
+    s59 = sources.get("s59_mrg_ue_internal_compositing_validation_blocker")
+    if not isinstance(s59, dict):
+        fail("UE MRG UE-internal composite execution missing S59 source report")
+    if s59.get("exists") is not True:
+        fail("UE MRG UE-internal composite execution S59 source report is missing")
+    if s59.get("evidence_level") != "mrg_ue_internal_compositing_validation_blocker":
+        fail("UE MRG UE-internal composite execution S59 evidence level mismatch")
+    if int(s59.get("source_gate_count", 0)) != 3:
+        fail("UE MRG UE-internal composite execution S59 source gate count mismatch")
+    if int(s59.get("blocker_count", 0)) < 1:
+        fail("UE MRG UE-internal composite execution S59 blocker count missing")
+    for key, message in [
+        ("ue_internal_composite_output_available", "UE-internal composite output"),
+        ("ue_internal_compositing_validation_passed", "UE-internal compositing validation"),
+        ("production_compositing_quality_validated", "production compositing quality"),
+        ("runtime_data_channel_receipt", "Data Channel receipt"),
+        ("visible_niagara", "visible Niagara"),
+        ("final_toon_quality_verified", "final toon quality"),
+    ]:
+        if s59.get(key) is not False:
+            fail(f"UE MRG UE-internal composite execution S59 source overclaims {message}")
+    return s59
+
+
+def _check_s63_output_files(report: dict) -> list[dict]:
+    outputs = report.get("outputs", {})
+    files = outputs.get("files", [])
+    if not isinstance(files, list):
+        fail("UE MRG UE-internal composite execution outputs.files must be a list")
+    for item in files:
+        if not isinstance(item, dict):
+            fail("UE MRG UE-internal composite execution output entry is invalid")
+        path = _resolve_reported_file_path(str(item.get("path", "")))
+        if path is None:
+            fail(f"UE MRG UE-internal composite execution output file missing: {item.get('path')}")
+        sha256 = item.get("sha256")
+        if not isinstance(sha256, str) or not SHA256_PATTERN.fullmatch(sha256):
+            fail("UE MRG UE-internal composite execution output hash is invalid")
+        if hashlib.sha256(path.read_bytes()).hexdigest() != sha256:
+            fail(f"UE MRG UE-internal composite execution output hash is stale: {path}")
+        if int(item.get("size_bytes", 0)) != path.stat().st_size:
+            fail(f"UE MRG UE-internal composite execution output size is stale: {path}")
+    return files
+
+
+def check_ue_mrg_ue_internal_composite_execution_report_data(report: dict) -> None:
+    if report.get("mode") != "mrg_ue_internal_composite_execution_probe":
+        fail(
+            "UE MRG UE-internal composite execution mode is unexpected: "
+            f"{report.get('mode')}"
+        )
+    if report.get("inside_unreal") is not True:
+        fail("UE MRG UE-internal composite execution should be generated inside Unreal")
+    if set(report.get("target_primitive_ids", [])) != {
+        "fx_manga_focus_burst_v1",
+        "fx_sword_slash_arc_v1",
+    }:
+        fail("UE MRG UE-internal composite execution primitive set is unexpected")
+
+    _check_s63_s59_source(report)
+    command = report.get("commandline_job", {})
+    if command.get("executor_class") != "AmaraToonS60UEInternalCompositeExecutor":
+        fail("UE MRG UE-internal composite execution executor class mismatch")
+    if command.get("map") != "/Game/Amara/Toon/Preview/LV_FlipbookAtlasBeautyLayerMRQProbe":
+        fail("UE MRG UE-internal composite execution map mismatch")
+    if command.get("sequence") != "/Game/Amara/Toon/Sequencer/LS_S34_BeautyLayerMRQProbe.LS_S34_BeautyLayerMRQProbe":
+        fail("UE MRG UE-internal composite execution sequence mismatch")
+    if command.get("source_graph_asset_path") != "/Game/Amara/Toon/Render/MRG_S48_SingleGraphMultilayerAOVProbe":
+        fail("UE MRG UE-internal composite execution source graph mismatch")
+    if command.get("target_composite_graph_asset_path") != "/Game/Amara/Toon/Render/MRG_S60_UEInternalCompositeProbe":
+        fail("UE MRG UE-internal composite execution target graph mismatch")
+    if command.get("graph_output_directory_overridden") is not True:
+        fail("UE MRG UE-internal composite execution missing graph output directory override")
+    if command.get("graph_output_directory") != command.get("output_directory"):
+        fail("UE MRG UE-internal composite execution graph output directory mismatch")
+    resolution = command.get("output_resolution", {})
+    if resolution.get("x") != 640 or resolution.get("y") != 360:
+        fail("UE MRG UE-internal composite execution output resolution mismatch")
+    settings = set(command.get("settings", []))
+    for required in [
+        "MoviePipelineOutputSetting",
+        "MoviePipelineImageSequenceOutput_PNG",
+        "MovieGraphPipeline",
+        "MovieGraphInitConfig",
+    ]:
+        if required not in settings:
+            fail(f"UE MRG UE-internal composite execution missing setting {required}")
+
+    graph_assets = report.get("graph_assets", {})
+    if graph_assets.get("source_graph_asset_exists") is not True:
+        fail("UE MRG UE-internal composite execution source graph missing")
+    if graph_assets.get("target_composite_graph_asset_exists") is not True:
+        fail("UE MRG UE-internal composite execution target graph missing")
+    if graph_assets.get("target_composite_graph_asset_path") != "/Game/Amara/Toon/Render/MRG_S60_UEInternalCompositeProbe":
+        fail("UE MRG UE-internal composite execution target graph path mismatch")
+
+    files = _check_s63_output_files(report)
+    summary = report.get("summary", {})
+    evidence = summary.get("highest_evidence_level")
+    if evidence not in {
+        "mrg_ue_internal_composite_execution_output_hashes",
+        "mrg_ue_internal_composite_render_requested_no_output_hashes",
+        "mrg_ue_internal_composite_execution_blocked_missing_graph",
+        "mrg_ue_internal_composite_execution_not_started",
+    }:
+        fail("UE MRG UE-internal composite execution evidence level mismatch")
+    positive = evidence == "mrg_ue_internal_composite_execution_output_hashes"
+    no_output = evidence == "mrg_ue_internal_composite_render_requested_no_output_hashes"
+
+    if no_output:
+        if command.get("job_created") is not True or summary.get("job_count") != 1:
+            fail("UE MRG UE-internal composite execution no-output evidence should create one job")
+        if command.get("render_requested") is not True or summary.get("render_requested") is not True:
+            fail("UE MRG UE-internal composite execution no-output evidence should request render")
+        if command.get("executor_finished") is not True or summary.get("executor_finished") is not True:
+            fail("UE MRG UE-internal composite execution no-output evidence should finish executor")
+        if command.get("executor_success") is not True or summary.get("executor_success") is not True:
+            fail("UE MRG UE-internal composite execution no-output evidence should record executor success")
+        if files:
+            fail("UE MRG UE-internal composite execution no-output evidence should not contain files")
+        if summary.get("frames_rendered") != 0 or summary.get("new_frames_rendered") != 0:
+            fail("UE MRG UE-internal composite execution no-output evidence should render zero frames")
+        if summary.get("output_hash_count") != 0:
+            fail("UE MRG UE-internal composite execution no-output evidence should have zero output hashes")
+        if summary.get("ue_internal_composite_output_available") is not False:
+            fail("UE MRG UE-internal composite execution no-output evidence overclaims output")
+        if not summary.get("primary_blocker") or "no output files" not in summary["primary_blocker"]:
+            fail("UE MRG UE-internal composite execution no-output evidence needs output blocker")
+    elif positive:
+        if (
+            command.get("render_requested") is not True
+            or command.get("executor_finished") is not True
+            or summary.get("render_requested") is not True
+            or summary.get("executor_finished") is not True
+        ):
+            fail("UE MRG UE-internal composite execution output evidence should render and finish")
+        if command.get("executor_success") is not True or summary.get("executor_success") is not True:
+            fail("UE MRG UE-internal composite execution output evidence requires executor success")
+        if not files:
+            fail("UE MRG UE-internal composite execution output evidence requires output files")
+        if summary.get("output_hash_count") != len(files):
+            fail("UE MRG UE-internal composite execution output hash count mismatch")
+        if summary.get("frames_rendered") != len(files) or summary.get("new_frames_rendered") != len(files):
+            fail("UE MRG UE-internal composite execution frame count mismatch")
+        if summary.get("ue_internal_composite_output_available") is not True:
+            fail("UE MRG UE-internal composite execution output evidence should mark output available")
+        if summary.get("primary_blocker") not in {None, ""}:
+            fail("UE MRG UE-internal composite execution output evidence should not keep blocker")
+    else:
+        if summary.get("primary_blocker") in {None, ""}:
+            fail("UE MRG UE-internal composite execution blocked evidence needs blocker")
+        if summary.get("ue_internal_composite_output_available") is not False:
+            fail("UE MRG UE-internal composite execution blocked evidence overclaims output")
+
+    render_budget = report.get("render_budget", {})
+    if render_budget.get("gate_id") != "S60_ue_internal_composite_execution_render_budget_manifest":
+        fail("UE MRG UE-internal composite execution render budget gate mismatch")
+    if render_budget.get("output_file_count") != len(files):
+        fail("UE MRG UE-internal composite execution render budget output count mismatch")
+    if render_budget.get("frame_count") != len(files):
+        fail("UE MRG UE-internal composite execution render budget frame count mismatch")
+    if no_output and render_budget.get("status") != "render_requested":
+        fail("UE MRG UE-internal composite execution no-output render budget status mismatch")
+    if positive:
+        if render_budget.get("measured") is not True:
+            fail("UE MRG UE-internal composite execution render budget measurement missing")
+        if render_budget.get("status") not in {"within_advisory_budget", "over_advisory_budget"}:
+            fail("UE MRG UE-internal composite execution render budget status mismatch")
+        if render_budget.get("output_total_bytes") != sum(int(item.get("size_bytes", 0)) for item in files):
+            fail("UE MRG UE-internal composite execution render budget output_total_bytes mismatch")
+        seconds_per_frame = render_budget.get("seconds_per_frame")
+        if not isinstance(seconds_per_frame, (int, float)) or seconds_per_frame <= 0:
+            fail("UE MRG UE-internal composite execution render budget seconds_per_frame is invalid")
+
+    for key, message in [
+        ("ue_internal_compositing_validation_passed", "UE-internal compositing validation"),
+        ("multi_layer_production_aov_compositing", "production compositing"),
+        ("production_compositing_quality_validated", "production compositing quality"),
+        ("quality_reviewed", "quality review"),
+        ("production_quality_approved", "production quality"),
+        ("runtime_data_channel_receipt", "Data Channel receipt"),
+        ("visible_niagara", "visible Niagara"),
+        ("final_toon_quality_verified", "final toon quality"),
+    ]:
+        if summary.get(key) is not False:
+            fail(f"UE MRG UE-internal composite execution overclaims {message}")
+    if summary.get("source_gate_count") != 1:
+        fail("UE MRG UE-internal composite execution source gate count mismatch")
+    if summary.get("source_graph_asset_exists") is not True:
+        fail("UE MRG UE-internal composite execution source graph summary missing")
+    if summary.get("target_composite_graph_asset_exists") is not True:
+        fail("UE MRG UE-internal composite execution target graph summary missing")
+
+    boundary = summary.get("boundary", "")
+    for term in [
+        "S60 UE-internal Movie Graph composite execution probe",
+        "output hashes",
+        "not production-quality approval",
+        "human review",
+        "production compositing validation",
+        "runtime Data Channel receipt",
+        "visible Niagara",
+        "final toon quality",
+    ]:
+        if term not in boundary:
+            fail(f"UE MRG UE-internal composite execution boundary missing {term}")
+    remaining_gates = " ".join(report.get("remaining_gates", []))
+    for term in ["output hashes", "human review", "Data Channel", "visible Niagara"]:
+        if term not in remaining_gates:
+            fail(f"UE MRG UE-internal composite execution remaining gate missing {term}")
+    if positive:
+        for stale_term in [
+            "Create or save MRG_S60_UEInternalCompositeProbe",
+            "Run S60 through UnrealEditor-Cmd",
+        ]:
+            if stale_term in remaining_gates:
+                fail("UE MRG UE-internal composite execution stale remaining gate after output hashes")
+
+
+def check_ue_mrg_ue_internal_composite_execution_report() -> None:
+    plan = load_json("fixtures/operation_plan.three_shot_vfx.sample.json")
+    s59_report = load_json("ue_mrg_ue_internal_compositing_validation_blocker.latest.json")
+    s62_report = load_json("ue_mrg_ue_internal_composite_graph.latest.json")
+    report = load_json("ue_mrg_ue_internal_composite_execution.latest.json")
+    if report["plan_trace_id"] != plan["trace_id"]:
+        fail("UE MRG UE-internal composite execution plan_trace_id does not match operation plan trace_id")
+    if report["styleboard_id"] != plan["styleboard_id"]:
+        fail("UE MRG UE-internal composite execution styleboard_id does not match operation plan styleboard_id")
+    linked_s59 = report["source_reports"]["s59_mrg_ue_internal_compositing_validation_blocker"]
+    s59_summary = s59_report["summary"]
+    for source_key, expected in [
+        ("evidence_level", s59_summary["highest_evidence_level"]),
+        ("source_gate_count", s59_summary["source_gate_count"]),
+        ("blocker_count", s59_summary["blocker_count"]),
+        ("ue_internal_composite_output_available", s59_summary["ue_internal_composite_output_available"]),
+        ("ue_internal_compositing_validation_passed", s59_summary["ue_internal_compositing_validation_passed"]),
+        ("production_compositing_quality_validated", s59_summary["production_compositing_quality_validated"]),
+        ("runtime_data_channel_receipt", s59_summary["runtime_data_channel_receipt"]),
+        ("visible_niagara", s59_summary["visible_niagara"]),
+        ("final_toon_quality_verified", s59_summary["final_toon_quality_verified"]),
+    ]:
+        if linked_s59.get(source_key) != expected:
+            fail(f"UE MRG UE-internal composite execution S59 source {source_key} is stale")
+    if s62_report["summary"].get("target_composite_graph_asset_exists") is not True:
+        fail("UE MRG UE-internal composite execution requires S62 target graph evidence")
+    if s62_report["summary"].get("graph_preset_bound_to_queue_job") is not True:
+        fail("UE MRG UE-internal composite execution requires S62 queue binding evidence")
+    if s62_report["summary"].get("render_requested") is not False:
+        fail("UE MRG UE-internal composite execution requires S62 no-render source boundary")
+
+    manifest_path = _resolve_reported_file_path(str(report.get("outputs", {}).get("manifest_path", "")))
+    if manifest_path is None:
+        fail("UE MRG UE-internal composite execution manifest is missing")
+    manifest = json.loads(manifest_path.read_text(encoding="utf-8"))
+    if manifest.get("summary") != report.get("summary"):
+        fail("UE MRG UE-internal composite execution manifest summary mismatch")
+
+    check_ue_mrg_ue_internal_composite_execution_report_data(report)
+    summary = report["summary"]
+    print(
+        "UE MRG UE-INTERNAL COMPOSITE EXECUTION "
+        f"evidence={summary['highest_evidence_level']} "
+        f"render={summary['render_requested']} "
+        f"executor_success={summary['executor_success']} "
+        f"output_hashes={summary['output_hash_count']}"
+    )
+
+
+def _check_s64_sources(report: dict) -> tuple[dict, dict]:
+    sources = report.get("source_reports", {})
+    s63 = sources.get("s63_mrg_ue_internal_composite_execution")
+    s57 = sources.get("s57_mrg_reference_composite_human_review_result_validation_blocker")
+    if not isinstance(s63, dict):
+        fail("UE MRG UE-internal composite production validation blocker missing S63 source report")
+    if not isinstance(s57, dict):
+        fail("UE MRG UE-internal composite production validation blocker missing S57 source report")
+    if s63.get("exists") is not True:
+        fail("UE MRG UE-internal composite production validation blocker S63 source is missing")
+    if s57.get("exists") is not True:
+        fail("UE MRG UE-internal composite production validation blocker S57 source is missing")
+    if s63.get("evidence_level") != "mrg_ue_internal_composite_execution_output_hashes":
+        fail("UE MRG UE-internal composite production validation blocker requires S63 output hashes")
+    if s63.get("ue_internal_composite_output_available") is not True:
+        fail("UE MRG UE-internal composite production validation blocker requires S63 UE-internal output")
+    if s63.get("render_requested") is not True or s63.get("executor_finished") is not True:
+        fail("UE MRG UE-internal composite production validation blocker requires S63 render completion")
+    if s63.get("executor_success") is not True:
+        fail("UE MRG UE-internal composite production validation blocker requires S63 executor success")
+    if int(s63.get("output_hash_count", 0)) <= 0:
+        fail("UE MRG UE-internal composite production validation blocker requires S63 output hashes")
+    if s57.get("evidence_level") != "mrg_reference_composite_human_review_result_validation_blocker":
+        fail("UE MRG UE-internal composite production validation blocker requires S57 review blocker")
+    if s57.get("result_validation_blocker_recorded") is not True:
+        fail("UE MRG UE-internal composite production validation blocker requires S57 blocker evidence")
+    if int(s57.get("blocking_incomplete_row_count", 0)) <= 0:
+        fail("UE MRG UE-internal composite production validation blocker requires S57 incomplete review rows")
+    if s57.get("completed_result_row_count") != 0:
+        fail("UE MRG UE-internal composite production validation blocker S57 overclaims completed human review")
+    if s57.get("review_result_recorded") is not False:
+        fail("UE MRG UE-internal composite production validation blocker S57 overclaims review result")
+    if s57.get("human_review_performed") is not False:
+        fail("UE MRG UE-internal composite production validation blocker S57 overclaims human review")
+    for label, source in [("S63", s63), ("S57", s57)]:
+        for key in [
+            "quality_reviewed",
+            "production_quality_approved",
+            "runtime_data_channel_receipt",
+            "visible_niagara",
+            "final_toon_quality_verified",
+        ]:
+            if source.get(key) is not False:
+                fail(f"UE MRG UE-internal composite production validation blocker {label} source overclaims {key}")
+    if s63.get("ue_internal_compositing_validation_passed") is not False:
+        fail("UE MRG UE-internal composite production validation blocker S63 overclaims compositing validation")
+    if s63.get("production_compositing_quality_validated") is not False:
+        fail("UE MRG UE-internal composite production validation blocker S63 overclaims production compositing quality")
+    return s63, s57
+
+
+def _check_s64_output_files(report: dict) -> list[dict]:
+    files = report.get("source_output_files", [])
+    if not isinstance(files, list) or not files:
+        fail("UE MRG UE-internal composite production validation blocker requires source output files")
+    seen_paths: set[str] = set()
+    for item in files:
+        if not isinstance(item, dict):
+            fail("UE MRG UE-internal composite production validation blocker output entry is invalid")
+        path_text = str(item.get("path", ""))
+        if path_text in seen_paths:
+            fail("UE MRG UE-internal composite production validation blocker duplicate output path")
+        seen_paths.add(path_text)
+        path = _resolve_reported_file_path(path_text)
+        if path is None:
+            fail(f"UE MRG UE-internal composite production validation blocker output file missing: {path_text}")
+        sha256 = item.get("sha256")
+        if not isinstance(sha256, str) or not SHA256_PATTERN.fullmatch(sha256):
+            fail("UE MRG UE-internal composite production validation blocker output hash is invalid")
+        if hashlib.sha256(path.read_bytes()).hexdigest() != sha256:
+            fail(f"UE MRG UE-internal composite production validation blocker output hash is stale: {path}")
+        if int(item.get("size_bytes", 0)) != path.stat().st_size:
+            fail(f"UE MRG UE-internal composite production validation blocker output size is stale: {path}")
+    return files
+
+
+def _check_s64_blocker_rows(report: dict) -> list[dict]:
+    rows = report.get("blocker_rows", [])
+    if not isinstance(rows, list) or len(rows) < 2:
+        fail("UE MRG UE-internal composite production validation blocker row count mismatch")
+    required_ids = {
+        "blank_human_review_result",
+        "production_compositing_validation_not_performed",
+    }
+    seen: set[str] = set()
+    for row in rows:
+        if not isinstance(row, dict):
+            fail("UE MRG UE-internal composite production validation blocker row must be an object")
+        blocker_id = row.get("blocker_id")
+        if not isinstance(blocker_id, str) or not blocker_id:
+            fail("UE MRG UE-internal composite production validation blocker row id is missing")
+        if blocker_id in seen:
+            fail("UE MRG UE-internal composite production validation blocker duplicate row")
+        seen.add(blocker_id)
+        if row.get("blocked") is not True:
+            fail("UE MRG UE-internal composite production validation blocker row must be blocked")
+        if not str(row.get("status", "")).startswith("blocked_"):
+            fail("UE MRG UE-internal composite production validation blocker row status mismatch")
+        if not row.get("source_gate_id"):
+            fail("UE MRG UE-internal composite production validation blocker row source gate is missing")
+        if not row.get("evidence"):
+            fail("UE MRG UE-internal composite production validation blocker row evidence is missing")
+    if not required_ids.issubset(seen):
+        fail("UE MRG UE-internal composite production validation blocker required row missing")
+    return rows
+
+
+def check_ue_mrg_ue_internal_composite_production_validation_blocker_report_data(report: dict) -> None:
+    if report.get("mode") != "mrg_ue_internal_composite_production_validation_blocker_probe":
+        fail(
+            "UE MRG UE-internal composite production validation blocker mode is unexpected: "
+            f"{report.get('mode')}"
+        )
+    if report.get("inside_unreal") is not False:
+        fail("UE MRG UE-internal composite production validation blocker should be generated outside Unreal")
+    if set(report.get("target_primitive_ids", [])) != {
+        "fx_manga_focus_burst_v1",
+        "fx_sword_slash_arc_v1",
+    }:
+        fail("UE MRG UE-internal composite production validation blocker primitive set is unexpected")
+
+    s63, s57 = _check_s64_sources(report)
+    files = _check_s64_output_files(report)
+    rows = _check_s64_blocker_rows(report)
+    contract = report.get("ue_internal_composite_production_validation_contract", {})
+    if contract.get("contract_version") != "toon-mrg-ue-internal-composite-production-validation-blocker-v1":
+        fail("UE MRG UE-internal composite production validation blocker contract version mismatch")
+    if contract.get("source_gate_ids") != [
+        "S63_mrg_ue_internal_composite_execution",
+        "S57_mrg_reference_composite_human_review_result_validation_blocker",
+    ]:
+        fail("UE MRG UE-internal composite production validation blocker source gate mismatch")
+    if contract.get("observed_composite_surface") != "ue_internal_movie_graph_composite_output_hashes":
+        fail("UE MRG UE-internal composite production validation blocker observed surface mismatch")
+    if contract.get("validation_status") != "blocked_pending_human_review_and_production_compositing_validation":
+        fail("UE MRG UE-internal composite production validation blocker status mismatch")
+    if contract.get("requires_completed_human_review_result") is not True:
+        fail("UE MRG UE-internal composite production validation blocker must require human review")
+    if contract.get("requires_production_compositing_validation") is not True:
+        fail("UE MRG UE-internal composite production validation blocker must require production compositing validation")
+    if contract.get("ue_internal_composite_output_available") is not True:
+        fail("UE MRG UE-internal composite production validation blocker should preserve S63 output availability")
+    if contract.get("production_compositing_quality_validated") is not False:
+        fail("UE MRG UE-internal composite production validation blocker overclaims production compositing quality")
+
+    validation = report.get("validation", {})
+    for key in [
+        "source_s63_current",
+        "source_s57_current",
+        "s63_output_hashes_verified",
+        "s57_blank_human_review_result_blocker_present",
+        "ue_internal_composite_output_available",
+    ]:
+        if validation.get(key) is not True:
+            fail(f"UE MRG UE-internal composite production validation blocker validation failed: {key}")
+    for key, message in [
+        ("ue_internal_compositing_validation_passed", "UE-internal compositing validation"),
+        ("multi_layer_production_aov_compositing", "production compositing"),
+        ("production_compositing_quality_validated", "production compositing quality"),
+        ("quality_reviewed", "quality review"),
+        ("production_quality_approved", "production quality"),
+        ("runtime_data_channel_receipt", "Data Channel receipt"),
+        ("visible_niagara", "visible Niagara"),
+        ("final_toon_quality_verified", "final toon quality"),
+    ]:
+        if validation.get(key) is not False:
+            fail(f"UE MRG UE-internal composite production validation blocker overclaims {message}")
+
+    summary = report.get("summary", {})
+    if summary.get("highest_evidence_level") != "mrg_ue_internal_composite_production_validation_blocker":
+        fail("UE MRG UE-internal composite production validation blocker evidence level mismatch")
+    if summary.get("source_gate_count") != 2:
+        fail("UE MRG UE-internal composite production validation blocker source gate count mismatch")
+    if summary.get("source_output_hash_count") != len(files):
+        fail("UE MRG UE-internal composite production validation blocker output hash count mismatch")
+    if summary.get("review_blocker_count") != int(s57.get("blocking_incomplete_row_count", 0)):
+        fail("UE MRG UE-internal composite production validation blocker review blocker count mismatch")
+    if summary.get("blocker_count") != len(rows):
+        fail("UE MRG UE-internal composite production validation blocker blocker count mismatch")
+    if summary.get("ue_internal_composite_output_available") is not True:
+        fail("UE MRG UE-internal composite production validation blocker should preserve output availability")
+    if summary.get("frames_rendered") != int(s63.get("frames_rendered", 0)):
+        fail("UE MRG UE-internal composite production validation blocker frame count mismatch")
+    if summary.get("output_hash_count") != len(files):
+        fail("UE MRG UE-internal composite production validation blocker summary output count mismatch")
+    if summary.get("new_frames_rendered") != 0:
+        fail("UE MRG UE-internal composite production validation blocker should not render new frames")
+    for key, message in [
+        ("ue_internal_compositing_validation_passed", "compositing validation"),
+        ("multi_layer_production_aov_compositing", "production compositing"),
+        ("production_compositing_quality_validated", "production compositing quality"),
+        ("quality_reviewed", "quality review"),
+        ("production_quality_approved", "production quality"),
+        ("runtime_data_channel_receipt", "Data Channel receipt"),
+        ("visible_niagara", "visible Niagara"),
+        ("final_toon_quality_verified", "final toon quality"),
+    ]:
+        if summary.get(key) is not False:
+            fail(f"UE MRG UE-internal composite production validation blocker overclaims {message}")
+    if summary.get("primary_blocker") != "blank_human_review_result":
+        fail("UE MRG UE-internal composite production validation blocker primary blocker mismatch")
+    boundary = summary.get("boundary", "")
+    for term in [
+        "Post-S63 UE-internal composite production validation blocker",
+        "S63 output hashes",
+        "S57 blank human review result",
+        "UE-internal composite output is available",
+        "does not prove",
+        "completed human review result",
+        "production compositing validation",
+        "production quality approval",
+        "runtime Data Channel receipt",
+        "visible Niagara",
+        "final toon quality",
+    ]:
+        if term not in boundary:
+            fail(f"UE MRG UE-internal composite production validation blocker boundary missing {term}")
+    remaining_gates = " ".join(report.get("remaining_gates", []))
+    for term in ["human art-direction reviewer", "S63", "production compositing validation", "Data Channel", "visible Niagara"]:
+        if term not in remaining_gates:
+            fail(f"UE MRG UE-internal composite production validation blocker remaining gate missing {term}")
+
+
+def check_ue_mrg_ue_internal_composite_production_validation_blocker_report() -> None:
+    plan = load_json("fixtures/operation_plan.three_shot_vfx.sample.json")
+    s63_report = load_json("ue_mrg_ue_internal_composite_execution.latest.json")
+    s57_report = load_json("ue_mrg_reference_composite_human_review_result_validation_blocker.latest.json")
+    report = load_json("ue_mrg_ue_internal_composite_production_validation_blocker.latest.json")
+    if report["plan_trace_id"] != plan["trace_id"]:
+        fail("UE MRG UE-internal composite production validation blocker plan_trace_id does not match operation plan trace_id")
+    if report["styleboard_id"] != plan["styleboard_id"]:
+        fail("UE MRG UE-internal composite production validation blocker styleboard_id does not match operation plan styleboard_id")
+
+    linked_s63 = report["source_reports"]["s63_mrg_ue_internal_composite_execution"]
+    s63_summary = s63_report["summary"]
+    for source_key, expected in [
+        ("evidence_level", s63_summary["highest_evidence_level"]),
+        ("source_gate_count", s63_summary["source_gate_count"]),
+        ("target_composite_graph_asset_exists", s63_summary["target_composite_graph_asset_exists"]),
+        ("render_requested", s63_summary["render_requested"]),
+        ("executor_finished", s63_summary["executor_finished"]),
+        ("executor_success", s63_summary["executor_success"]),
+        ("ue_internal_composite_output_available", s63_summary["ue_internal_composite_output_available"]),
+        ("ue_internal_compositing_validation_passed", s63_summary["ue_internal_compositing_validation_passed"]),
+        ("production_compositing_quality_validated", s63_summary["production_compositing_quality_validated"]),
+        ("quality_reviewed", s63_summary["quality_reviewed"]),
+        ("production_quality_approved", s63_summary["production_quality_approved"]),
+        ("runtime_data_channel_receipt", s63_summary["runtime_data_channel_receipt"]),
+        ("visible_niagara", s63_summary["visible_niagara"]),
+        ("final_toon_quality_verified", s63_summary["final_toon_quality_verified"]),
+        ("frames_rendered", s63_summary["frames_rendered"]),
+        ("new_frames_rendered", s63_summary["new_frames_rendered"]),
+        ("output_hash_count", s63_summary["output_hash_count"]),
+    ]:
+        if linked_s63.get(source_key) != expected:
+            fail(f"UE MRG UE-internal composite production validation blocker S63 source {source_key} is stale")
+
+    linked_s57 = report["source_reports"]["s57_mrg_reference_composite_human_review_result_validation_blocker"]
+    s57_summary = s57_report["summary"]
+    for source_key, expected in [
+        ("evidence_level", s57_summary["highest_evidence_level"]),
+        ("source_gate_count", s57_summary["source_gate_count"]),
+        ("review_packet_count", s57_summary["review_packet_count"]),
+        ("frames_review_ready", s57_summary["frames_review_ready"]),
+        ("review_criterion_count", s57_summary["review_criterion_count"]),
+        ("blocking_criterion_count", s57_summary["blocking_criterion_count"]),
+        ("result_intake_row_count", s57_summary["result_intake_row_count"]),
+        ("completed_result_row_count", s57_summary["completed_result_row_count"]),
+        ("blocking_incomplete_row_count", s57_summary["blocking_incomplete_row_count"]),
+        ("result_validation_blocker_recorded", s57_summary["result_validation_blocker_recorded"]),
+        ("review_result_recorded", s57_summary["review_result_recorded"]),
+        ("human_review_performed", s57_summary["human_review_performed"]),
+        ("quality_reviewed", s57_summary["quality_reviewed"]),
+        ("production_quality_approved", s57_summary["production_quality_approved"]),
+        ("runtime_data_channel_receipt", s57_summary["runtime_data_channel_receipt"]),
+        ("visible_niagara", s57_summary["visible_niagara"]),
+        ("final_toon_quality_verified", s57_summary["final_toon_quality_verified"]),
+    ]:
+        if linked_s57.get(source_key) != expected:
+            fail(f"UE MRG UE-internal composite production validation blocker S57 source {source_key} is stale")
+
+    source_files = report.get("source_output_files", [])
+    s63_files = s63_report.get("outputs", {}).get("files", [])
+    if len(source_files) != len(s63_files):
+        fail("UE MRG UE-internal composite production validation blocker S63 output count is stale")
+    for linked_file, s63_file in zip(source_files, s63_files, strict=True):
+        for key in ["path", "sha256", "size_bytes"]:
+            if linked_file.get(key) != s63_file.get(key):
+                fail(f"UE MRG UE-internal composite production validation blocker S63 output {key} is stale")
+
+    check_ue_mrg_ue_internal_composite_production_validation_blocker_report_data(report)
+    summary = report["summary"]
+    print(
+        "UE MRG UE-INTERNAL COMPOSITE PRODUCTION VALIDATION BLOCKER "
+        f"evidence={summary['highest_evidence_level']} "
+        f"outputs={summary['source_output_hash_count']} "
+        f"blockers={summary['blocker_count']} "
+        f"quality={summary['production_compositing_quality_validated']}"
+    )
+
+
+def _check_s65_sources(report: dict) -> tuple[dict, dict]:
+    sources = report.get("source_reports", {})
+    s63 = sources.get("s63_mrg_ue_internal_composite_execution")
+    s64 = sources.get("s64_mrg_ue_internal_composite_production_validation_blocker")
+    if not isinstance(s63, dict):
+        fail("UE MRG UE-internal composite production validation request package missing S63 source report")
+    if not isinstance(s64, dict):
+        fail("UE MRG UE-internal composite production validation request package missing S64 source report")
+    if s63.get("exists") is not True:
+        fail("UE MRG UE-internal composite production validation request package S63 source is missing")
+    if s64.get("exists") is not True:
+        fail("UE MRG UE-internal composite production validation request package S64 source is missing")
+    if s63.get("evidence_level") != "mrg_ue_internal_composite_execution_output_hashes":
+        fail("UE MRG UE-internal composite production validation request package requires S63 output hashes")
+    if s64.get("evidence_level") != "mrg_ue_internal_composite_production_validation_blocker":
+        fail("UE MRG UE-internal composite production validation request package requires S64 blocker evidence")
+    if s63.get("ue_internal_composite_output_available") is not True:
+        fail("UE MRG UE-internal composite production validation request package requires S63 output availability")
+    if s64.get("ue_internal_composite_output_available") is not True:
+        fail("UE MRG UE-internal composite production validation request package requires S64 output availability")
+    if int(s63.get("output_hash_count", 0)) <= 0:
+        fail("UE MRG UE-internal composite production validation request package requires S63 output hashes")
+    if int(s64.get("source_output_hash_count", 0)) != int(s63.get("output_hash_count", 0)):
+        fail("UE MRG UE-internal composite production validation request package S64 output count mismatch")
+    if s64.get("primary_blocker") != "blank_human_review_result":
+        fail("UE MRG UE-internal composite production validation request package requires S64 blocker state")
+    for label, source in [("S63", s63), ("S64", s64)]:
+        for key, message in [
+            ("ue_internal_compositing_validation_passed", "UE-internal compositing validation"),
+            ("production_compositing_quality_validated", "production compositing quality"),
+            ("quality_reviewed", "quality review"),
+            ("production_quality_approved", "production quality"),
+            ("runtime_data_channel_receipt", "Data Channel receipt"),
+            ("visible_niagara", "visible Niagara"),
+            ("final_toon_quality_verified", "final toon quality"),
+        ]:
+            if source.get(key) is not False:
+                fail(
+                    "UE MRG UE-internal composite production validation request package "
+                    f"{label} source overclaims {message}"
+                )
+    return s63, s64
+
+
+def _check_s65_output_files(report: dict) -> list[dict]:
+    files = report.get("source_output_files", [])
+    if not isinstance(files, list) or not files:
+        fail("UE MRG UE-internal composite production validation request package requires source output files")
+    seen_paths: set[str] = set()
+    for item in files:
+        if not isinstance(item, dict):
+            fail("UE MRG UE-internal composite production validation request package output entry is invalid")
+        path_text = str(item.get("path", ""))
+        if path_text in seen_paths:
+            fail("UE MRG UE-internal composite production validation request package duplicate output path")
+        seen_paths.add(path_text)
+        path = _resolve_reported_file_path(path_text)
+        if path is None:
+            fail(f"UE MRG UE-internal composite production validation request package output file missing: {path_text}")
+        sha256 = item.get("sha256")
+        if not isinstance(sha256, str) or not SHA256_PATTERN.fullmatch(sha256):
+            fail("UE MRG UE-internal composite production validation request package output hash is invalid")
+        if hashlib.sha256(path.read_bytes()).hexdigest() != sha256:
+            fail(f"UE MRG UE-internal composite production validation request package output hash is stale: {path}")
+        if int(item.get("size_bytes", 0)) != path.stat().st_size:
+            fail(f"UE MRG UE-internal composite production validation request package output size is stale: {path}")
+    return files
+
+
+def _check_s65_validation_slots(report: dict) -> list[dict]:
+    slots = report.get("requested_validation_slots", [])
+    required_ids = {
+        "output_hash_inspection",
+        "layer_composite_integrity",
+        "artifact_readability_review",
+        "frame_continuity_review",
+    }
+    if not isinstance(slots, list) or len(slots) < len(required_ids):
+        fail("UE MRG UE-internal composite production validation request package requested validation slot count mismatch")
+    seen: set[str] = set()
+    for slot in slots:
+        if not isinstance(slot, dict):
+            fail("UE MRG UE-internal composite production validation request package slot must be an object")
+        slot_id = slot.get("slot_id")
+        if not isinstance(slot_id, str) or not slot_id:
+            fail("UE MRG UE-internal composite production validation request package slot id is missing")
+        if slot_id in seen:
+            fail("UE MRG UE-internal composite production validation request package duplicate validation slot")
+        seen.add(slot_id)
+        if slot.get("blocking") is not True:
+            fail("UE MRG UE-internal composite production validation request package slot must be blocking")
+        if slot.get("validation_status") != "pending_production_compositing_validation":
+            fail("UE MRG UE-internal composite production validation request package slot status mismatch")
+        if slot.get("validator_result") is not None or slot.get("validator_notes") is not None:
+            fail("UE MRG UE-internal composite production validation request package slot overclaims validation result")
+    if not required_ids.issubset(seen):
+        fail("UE MRG UE-internal composite production validation request package required slot missing")
+    return slots
+
+
+def _check_s65_request_package_outputs(
+    report: dict,
+    source_output_count: int,
+    slot_count: int,
+) -> list[dict]:
+    outputs = report.get("validation_request_package_outputs", [])
+    if not isinstance(outputs, list) or len(outputs) != 1:
+        fail("UE MRG UE-internal composite production validation request package output count mismatch")
+    for item in outputs:
+        if not isinstance(item, dict):
+            fail("UE MRG UE-internal composite production validation request package output must be an object")
+        path_text = str(item.get("path", ""))
+        path = _resolve_reported_file_path(path_text)
+        if path is None:
+            fail(f"UE MRG UE-internal composite production validation request package file missing: {path_text}")
+        sha256 = item.get("sha256")
+        if not isinstance(sha256, str) or not SHA256_PATTERN.fullmatch(sha256):
+            fail("UE MRG UE-internal composite production validation request package hash is invalid")
+        if hashlib.sha256(path.read_bytes()).hexdigest() != sha256:
+            fail(f"UE MRG UE-internal composite production validation request package request package hash is stale: {path}")
+        if int(item.get("size_bytes", 0)) != path.stat().st_size:
+            fail(f"UE MRG UE-internal composite production validation request package size is stale: {path}")
+        if item.get("package_role") != "production_compositing_validation_request_markdown":
+            fail("UE MRG UE-internal composite production validation request package role mismatch")
+        if int(item.get("source_output_hash_count", 0)) != source_output_count:
+            fail("UE MRG UE-internal composite production validation request package source output count mismatch")
+        if item.get("review_status") != "ready_for_production_compositing_validation":
+            fail("UE MRG UE-internal composite production validation request package review status mismatch")
+        if item.get("decision_status") != "pending":
+            fail("UE MRG UE-internal composite production validation request package decision must be pending")
+        text = path.read_text(encoding="utf-8")
+        for term in [
+            "S63_mrg_ue_internal_composite_execution",
+            "S64_mrg_ue_internal_composite_production_validation_blocker",
+            "No production compositing validation result is recorded.",
+            "No production quality approval",
+            "runtime Data Channel receipt",
+            "visible Niagara",
+            "final toon quality",
+        ]:
+            if term not in text:
+                fail(f"UE MRG UE-internal composite production validation request package markdown missing {term}")
+    if slot_count < 4:
+        fail("UE MRG UE-internal composite production validation request package slot count mismatch")
+    return outputs
+
+
+def check_ue_mrg_ue_internal_composite_production_validation_request_package_report_data(report: dict) -> None:
+    if report.get("mode") != "mrg_ue_internal_composite_production_validation_request_package_probe":
+        fail(
+            "UE MRG UE-internal composite production validation request package mode is unexpected: "
+            f"{report.get('mode')}"
+        )
+    if report.get("inside_unreal") is not False:
+        fail("UE MRG UE-internal composite production validation request package should be generated outside Unreal")
+    if set(report.get("target_primitive_ids", [])) != {
+        "fx_manga_focus_burst_v1",
+        "fx_sword_slash_arc_v1",
+    }:
+        fail("UE MRG UE-internal composite production validation request package primitive set is unexpected")
+
+    s63, _s64 = _check_s65_sources(report)
+    files = _check_s65_output_files(report)
+    slots = _check_s65_validation_slots(report)
+    outputs = _check_s65_request_package_outputs(report, len(files), len(slots))
+    contract = report.get("production_validation_request_contract", {})
+    if contract.get("contract_version") != "toon-mrg-ue-internal-composite-production-validation-request-v1":
+        fail("UE MRG UE-internal composite production validation request package contract version mismatch")
+    if contract.get("source_gate_ids") != [
+        "S64_mrg_ue_internal_composite_production_validation_blocker",
+        "S63_mrg_ue_internal_composite_execution",
+    ]:
+        fail("UE MRG UE-internal composite production validation request package source gate mismatch")
+    if contract.get("request_status") != "ready_for_production_compositing_validation":
+        fail("UE MRG UE-internal composite production validation request package status mismatch")
+    if contract.get("validation_actor_type") != "production_compositing_validator":
+        fail("UE MRG UE-internal composite production validation request package actor type mismatch")
+    if contract.get("observed_composite_surface") != "ue_internal_movie_graph_composite_output_hashes":
+        fail("UE MRG UE-internal composite production validation request package observed surface mismatch")
+    for key, message in [
+        ("production_compositing_validation_recorded", "production compositing validation"),
+        ("production_compositing_quality_validated", "production compositing quality"),
+        ("quality_reviewed", "quality review"),
+        ("production_quality_approved", "production quality"),
+    ]:
+        if contract.get(key) is not False:
+            fail(f"UE MRG UE-internal composite production validation request package overclaims {message}")
+
+    validation = report.get("validation", {})
+    for key in [
+        "source_s64_current",
+        "source_s63_current",
+        "s63_output_hashes_verified",
+        "request_package_written",
+        "request_package_hash_verified",
+        "validation_slots_exported",
+        "ue_internal_composite_output_available",
+    ]:
+        if validation.get(key) is not True:
+            fail(f"UE MRG UE-internal composite production validation request package validation failed: {key}")
+    for key, message in [
+        ("production_compositing_validation_recorded", "production compositing validation"),
+        ("production_compositing_quality_validated", "production compositing quality"),
+        ("quality_reviewed", "quality review"),
+        ("production_quality_approved", "production quality"),
+        ("runtime_data_channel_receipt", "Data Channel receipt"),
+        ("visible_niagara", "visible Niagara"),
+        ("final_toon_quality_verified", "final toon quality"),
+    ]:
+        if validation.get(key) is not False:
+            fail(f"UE MRG UE-internal composite production validation request package overclaims {message}")
+
+    summary = report.get("summary", {})
+    if summary.get("highest_evidence_level") != "mrg_ue_internal_composite_production_validation_request_package":
+        fail("UE MRG UE-internal composite production validation request package evidence level mismatch")
+    if summary.get("source_gate_count") != 2:
+        fail("UE MRG UE-internal composite production validation request package source gate count mismatch")
+    if summary.get("source_output_hash_count") != len(files):
+        fail("UE MRG UE-internal composite production validation request package output hash count mismatch")
+    if summary.get("validation_request_package_count") != len(outputs):
+        fail("UE MRG UE-internal composite production validation request package output count mismatch")
+    if summary.get("validation_request_package_written") is not True:
+        fail("UE MRG UE-internal composite production validation request package should be written")
+    if summary.get("requested_validation_slot_count") != len(slots):
+        fail("UE MRG UE-internal composite production validation request package slot count mismatch")
+    if summary.get("ue_internal_composite_output_available") is not True:
+        fail("UE MRG UE-internal composite production validation request package should preserve output availability")
+    if summary.get("frames_rendered") != int(s63.get("frames_rendered", 0)):
+        fail("UE MRG UE-internal composite production validation request package frame count mismatch")
+    if summary.get("output_hash_count") != len(files):
+        fail("UE MRG UE-internal composite production validation request package summary output count mismatch")
+    if summary.get("new_frames_rendered") != 0:
+        fail("UE MRG UE-internal composite production validation request package should not render new frames")
+    for key, message in [
+        ("production_compositing_validation_recorded", "production compositing validation"),
+        ("production_compositing_quality_validated", "production compositing quality"),
+        ("quality_reviewed", "quality review"),
+        ("production_quality_approved", "production quality"),
+        ("runtime_data_channel_receipt", "Data Channel receipt"),
+        ("visible_niagara", "visible Niagara"),
+        ("final_toon_quality_verified", "final toon quality"),
+    ]:
+        if summary.get(key) is not False:
+            fail(f"UE MRG UE-internal composite production validation request package overclaims {message}")
+    if summary.get("primary_blocker") != "awaiting_production_compositing_validation_result":
+        fail("UE MRG UE-internal composite production validation request package primary blocker mismatch")
+    boundary = summary.get("boundary", "")
+    for term in [
+        "S65 UE-internal composite production validation request package",
+        "S63 output hashes",
+        "S64 blocker",
+        "does not prove",
+        "production compositing validation",
+        "production quality approval",
+        "runtime Data Channel receipt",
+        "visible Niagara",
+        "final toon quality",
+    ]:
+        if term not in boundary:
+            fail(f"UE MRG UE-internal composite production validation request package boundary missing {term}")
+    remaining_gates = " ".join(report.get("remaining_gates", []))
+    for term in [
+        "production compositing validator",
+        "human art-direction review result",
+        "Data Channel",
+        "visible Niagara",
+        "final toon quality",
+    ]:
+        if term not in remaining_gates:
+            fail(f"UE MRG UE-internal composite production validation request package remaining gate missing {term}")
+
+
+def check_ue_mrg_ue_internal_composite_production_validation_request_package_report() -> None:
+    plan = load_json("fixtures/operation_plan.three_shot_vfx.sample.json")
+    s63_report = load_json("ue_mrg_ue_internal_composite_execution.latest.json")
+    s64_report = load_json("ue_mrg_ue_internal_composite_production_validation_blocker.latest.json")
+    report = load_json("ue_mrg_ue_internal_composite_production_validation_request_package.latest.json")
+    if report["plan_trace_id"] != plan["trace_id"]:
+        fail("UE MRG UE-internal composite production validation request package plan_trace_id does not match operation plan trace_id")
+    if report["styleboard_id"] != plan["styleboard_id"]:
+        fail("UE MRG UE-internal composite production validation request package styleboard_id does not match operation plan styleboard_id")
+
+    linked_s63 = report["source_reports"]["s63_mrg_ue_internal_composite_execution"]
+    s63_summary = s63_report["summary"]
+    for source_key, expected in [
+        ("evidence_level", s63_summary["highest_evidence_level"]),
+        ("source_gate_count", s63_summary["source_gate_count"]),
+        ("target_composite_graph_asset_exists", s63_summary["target_composite_graph_asset_exists"]),
+        ("render_requested", s63_summary["render_requested"]),
+        ("executor_finished", s63_summary["executor_finished"]),
+        ("executor_success", s63_summary["executor_success"]),
+        ("ue_internal_composite_output_available", s63_summary["ue_internal_composite_output_available"]),
+        ("ue_internal_compositing_validation_passed", s63_summary["ue_internal_compositing_validation_passed"]),
+        ("production_compositing_quality_validated", s63_summary["production_compositing_quality_validated"]),
+        ("quality_reviewed", s63_summary["quality_reviewed"]),
+        ("production_quality_approved", s63_summary["production_quality_approved"]),
+        ("runtime_data_channel_receipt", s63_summary["runtime_data_channel_receipt"]),
+        ("visible_niagara", s63_summary["visible_niagara"]),
+        ("final_toon_quality_verified", s63_summary["final_toon_quality_verified"]),
+        ("frames_rendered", s63_summary["frames_rendered"]),
+        ("new_frames_rendered", s63_summary["new_frames_rendered"]),
+        ("output_hash_count", s63_summary["output_hash_count"]),
+    ]:
+        if linked_s63.get(source_key) != expected:
+            fail(f"UE MRG UE-internal composite production validation request package S63 source {source_key} is stale")
+
+    linked_s64 = report["source_reports"]["s64_mrg_ue_internal_composite_production_validation_blocker"]
+    s64_summary = s64_report["summary"]
+    for source_key, expected in [
+        ("evidence_level", s64_summary["highest_evidence_level"]),
+        ("source_gate_count", s64_summary["source_gate_count"]),
+        ("source_output_hash_count", s64_summary["source_output_hash_count"]),
+        ("review_blocker_count", s64_summary["review_blocker_count"]),
+        ("blocker_count", s64_summary["blocker_count"]),
+        ("ue_internal_composite_output_available", s64_summary["ue_internal_composite_output_available"]),
+        ("ue_internal_compositing_validation_passed", s64_summary["ue_internal_compositing_validation_passed"]),
+        ("production_compositing_quality_validated", s64_summary["production_compositing_quality_validated"]),
+        ("quality_reviewed", s64_summary["quality_reviewed"]),
+        ("production_quality_approved", s64_summary["production_quality_approved"]),
+        ("runtime_data_channel_receipt", s64_summary["runtime_data_channel_receipt"]),
+        ("visible_niagara", s64_summary["visible_niagara"]),
+        ("final_toon_quality_verified", s64_summary["final_toon_quality_verified"]),
+        ("frames_rendered", s64_summary["frames_rendered"]),
+        ("new_frames_rendered", s64_summary["new_frames_rendered"]),
+        ("output_hash_count", s64_summary["output_hash_count"]),
+        ("primary_blocker", s64_summary["primary_blocker"]),
+    ]:
+        if linked_s64.get(source_key) != expected:
+            fail(f"UE MRG UE-internal composite production validation request package S64 source {source_key} is stale")
+
+    source_files = report.get("source_output_files", [])
+    s64_files = s64_report.get("source_output_files", [])
+    if len(source_files) != len(s64_files):
+        fail("UE MRG UE-internal composite production validation request package S64 output count is stale")
+    for linked_file, s64_file in zip(source_files, s64_files, strict=True):
+        for key in ["path", "sha256", "size_bytes"]:
+            if linked_file.get(key) != s64_file.get(key):
+                fail(f"UE MRG UE-internal composite production validation request package S64 output {key} is stale")
+
+    check_ue_mrg_ue_internal_composite_production_validation_request_package_report_data(report)
+    summary = report["summary"]
+    print(
+        "UE MRG UE-INTERNAL COMPOSITE PRODUCTION VALIDATION REQUEST PACKAGE "
+        f"evidence={summary['highest_evidence_level']} "
+        f"outputs={summary['source_output_hash_count']} "
+        f"packages={summary['validation_request_package_count']} "
+        f"quality={summary['production_compositing_quality_validated']}"
+    )
+
+
+def _check_s66_sources(report: dict) -> dict:
+    sources = report.get("source_reports", {})
+    s65 = sources.get("s65_mrg_ue_internal_composite_production_validation_request_package")
+    if not isinstance(s65, dict):
+        fail("UE MRG UE-internal composite production validation result intake package missing S65 source report")
+    if s65.get("exists") is not True:
+        fail("UE MRG UE-internal composite production validation result intake package S65 source is missing")
+    if s65.get("evidence_level") != "mrg_ue_internal_composite_production_validation_request_package":
+        fail("UE MRG UE-internal composite production validation result intake package requires S65 request package")
+    if int(s65.get("source_gate_count", 0)) != 2:
+        fail("UE MRG UE-internal composite production validation result intake package S65 source gate count mismatch")
+    if int(s65.get("source_output_hash_count", 0)) <= 0:
+        fail("UE MRG UE-internal composite production validation result intake package requires S65 output hashes")
+    if int(s65.get("validation_request_package_count", 0)) < 1:
+        fail("UE MRG UE-internal composite production validation result intake package requires S65 request package")
+    if s65.get("validation_request_package_written") is not True:
+        fail("UE MRG UE-internal composite production validation result intake package S65 request package is not written")
+    if int(s65.get("requested_validation_slot_count", 0)) < 4:
+        fail("UE MRG UE-internal composite production validation result intake package requires S65 validation slots")
+    if s65.get("ue_internal_composite_output_available") is not True:
+        fail("UE MRG UE-internal composite production validation result intake package requires output availability")
+    if int(s65.get("frames_rendered", 0)) <= 0:
+        fail("UE MRG UE-internal composite production validation result intake package requires rendered source frames")
+    if int(s65.get("new_frames_rendered", 0)) != 0:
+        fail("UE MRG UE-internal composite production validation result intake package S65 source should not render new frames")
+    if int(s65.get("output_hash_count", 0)) != int(s65.get("source_output_hash_count", 0)):
+        fail("UE MRG UE-internal composite production validation result intake package S65 output count mismatch")
+    if s65.get("primary_blocker") != "awaiting_production_compositing_validation_result":
+        fail("UE MRG UE-internal composite production validation result intake package requires S65 pending blocker")
+    for key, message in [
+        ("production_compositing_validation_recorded", "production compositing validation"),
+        ("production_compositing_quality_validated", "production compositing quality"),
+        ("quality_reviewed", "quality review"),
+        ("production_quality_approved", "production quality"),
+        ("runtime_data_channel_receipt", "Data Channel receipt"),
+        ("visible_niagara", "visible Niagara"),
+        ("final_toon_quality_verified", "final toon quality"),
+    ]:
+        if s65.get(key) is not False:
+            fail(f"UE MRG UE-internal composite production validation result intake package S65 source overclaims {message}")
+    return s65
+
+
+def _check_s66_result_intake_rows(report: dict, expected_slot_count: int) -> list[dict]:
+    rows = report.get("result_intake_validation_rows", [])
+    required_ids = {
+        "output_hash_inspection",
+        "layer_composite_integrity",
+        "artifact_readability_review",
+        "frame_continuity_review",
+    }
+    if not isinstance(rows, list) or len(rows) != expected_slot_count:
+        fail("UE MRG UE-internal composite production validation result intake package intake row count mismatch")
+    seen: set[str] = set()
+    for row in rows:
+        if not isinstance(row, dict):
+            fail("UE MRG UE-internal composite production validation result intake package intake row must be an object")
+        slot_id = row.get("slot_id")
+        if not isinstance(slot_id, str) or not slot_id:
+            fail("UE MRG UE-internal composite production validation result intake package intake row id is missing")
+        if slot_id in seen:
+            fail("UE MRG UE-internal composite production validation result intake package duplicate intake row")
+        seen.add(slot_id)
+        if row.get("blocking") is not True:
+            fail("UE MRG UE-internal composite production validation result intake package intake row must be blocking")
+        if row.get("validation_status") != "pending_production_compositing_validation":
+            fail("UE MRG UE-internal composite production validation result intake package intake row status mismatch")
+        if row.get("allowed_results") != ["pass", "revise", "fail"]:
+            fail("UE MRG UE-internal composite production validation result intake package allowed results mismatch")
+        if (
+            row.get("validator_result") is not None
+            or row.get("validator_notes") is not None
+            or row.get("validator_initials") is not None
+        ):
+            fail("UE MRG UE-internal composite production validation result intake package overclaims production compositing validation result")
+    if not required_ids.issubset(seen):
+        fail("UE MRG UE-internal composite production validation result intake package required intake row missing")
+    return rows
+
+
+def _check_s66_result_intake_outputs(report: dict, slot_ids: set[str]) -> list[dict]:
+    outputs = report.get("result_intake_outputs", [])
+    if not isinstance(outputs, list) or len(outputs) != 1:
+        fail("UE MRG UE-internal composite production validation result intake package output count mismatch")
+    for item in outputs:
+        if not isinstance(item, dict):
+            fail("UE MRG UE-internal composite production validation result intake package output must be an object")
+        path_text = str(item.get("path", ""))
+        path = _resolve_reported_file_path(path_text)
+        if path is None:
+            fail(f"UE MRG UE-internal composite production validation result intake package file missing: {path_text}")
+        sha256 = item.get("sha256")
+        if not isinstance(sha256, str) or not SHA256_PATTERN.fullmatch(sha256):
+            fail("UE MRG UE-internal composite production validation result intake package hash is invalid")
+        if hashlib.sha256(path.read_bytes()).hexdigest() != sha256:
+            fail(f"UE MRG UE-internal composite production validation result intake package intake package hash is stale: {path}")
+        if int(item.get("size_bytes", 0)) != path.stat().st_size:
+            fail(f"UE MRG UE-internal composite production validation result intake package size is stale: {path}")
+        if item.get("package_role") != "production_compositing_validation_result_intake_markdown":
+            fail("UE MRG UE-internal composite production validation result intake package role mismatch")
+        if item.get("intake_status") != "ready_to_record_production_compositing_validation_result":
+            fail("UE MRG UE-internal composite production validation result intake package intake status mismatch")
+        if item.get("completed_result_artifact") is not False:
+            fail("UE MRG UE-internal composite production validation result intake package overclaims completed result artifact")
+        source_sha = item.get("source_request_package_sha256")
+        if not isinstance(source_sha, str) or not SHA256_PATTERN.fullmatch(source_sha):
+            fail("UE MRG UE-internal composite production validation result intake package source request hash is invalid")
+        if not item.get("source_request_package_path"):
+            fail("UE MRG UE-internal composite production validation result intake package source request path missing")
+        linked_slot_ids = item.get("validation_slot_ids", [])
+        if set(linked_slot_ids) != slot_ids:
+            fail("UE MRG UE-internal composite production validation result intake package slot id list mismatch")
+        text = path.read_text(encoding="utf-8")
+        for term in [
+            "S65",
+            "No production compositing validation result is recorded",
+            "No production quality approval",
+            "runtime Data Channel receipt",
+            "visible Niagara",
+            "final toon quality",
+            "blank intake",
+        ]:
+            if term not in text:
+                fail(f"UE MRG UE-internal composite production validation result intake package markdown missing {term}")
+    return outputs
+
+
+def check_ue_mrg_ue_internal_composite_production_validation_result_intake_package_report_data(report: dict) -> None:
+    if report.get("mode") != "mrg_ue_internal_composite_production_validation_result_intake_package_probe":
+        fail(
+            "UE MRG UE-internal composite production validation result intake package mode is unexpected: "
+            f"{report.get('mode')}"
+        )
+    if report.get("inside_unreal") is not False:
+        fail("UE MRG UE-internal composite production validation result intake package should be generated outside Unreal")
+    if set(report.get("target_primitive_ids", [])) != {
+        "fx_manga_focus_burst_v1",
+        "fx_sword_slash_arc_v1",
+    }:
+        fail("UE MRG UE-internal composite production validation result intake package primitive set is unexpected")
+
+    s65 = _check_s66_sources(report)
+    expected_slot_count = int(s65.get("requested_validation_slot_count", 0))
+    rows = _check_s66_result_intake_rows(report, expected_slot_count)
+    outputs = _check_s66_result_intake_outputs(report, {row["slot_id"] for row in rows})
+
+    contract = report.get("production_validation_result_intake_contract", {})
+    if contract.get("contract_version") != "toon-mrg-ue-internal-composite-production-validation-result-intake-v1":
+        fail("UE MRG UE-internal composite production validation result intake package contract version mismatch")
+    if contract.get("source_gate_id") != "S65_mrg_ue_internal_composite_production_validation_request_package":
+        fail("UE MRG UE-internal composite production validation result intake package source gate mismatch")
+    if contract.get("intake_status") != "ready_to_record_production_compositing_validation_result":
+        fail("UE MRG UE-internal composite production validation result intake package status mismatch")
+    if contract.get("validation_actor_type") != "production_compositing_validator":
+        fail("UE MRG UE-internal composite production validation result intake package actor type mismatch")
+    if contract.get("result_artifact_status") != "blank_template_only":
+        fail("UE MRG UE-internal composite production validation result intake package result artifact status mismatch")
+    if contract.get("validation_decision") != "pending":
+        fail("UE MRG UE-internal composite production validation result intake package decision must be pending")
+    for key, message in [
+        ("production_compositing_validation_recorded", "production compositing validation"),
+        ("production_compositing_quality_validated", "production compositing quality"),
+        ("quality_reviewed", "quality review"),
+        ("production_quality_approved", "production quality"),
+    ]:
+        if contract.get(key) is not False:
+            fail(f"UE MRG UE-internal composite production validation result intake package overclaims {message}")
+
+    validation = report.get("validation", {})
+    for key in [
+        "source_s65_current",
+        "source_request_package_hash_verified",
+        "result_intake_template_written",
+        "result_intake_template_hash_verified",
+        "validation_rows_exported",
+        "ue_internal_composite_output_available",
+    ]:
+        if validation.get(key) is not True:
+            fail(f"UE MRG UE-internal composite production validation result intake package validation failed: {key}")
+    for key, message in [
+        ("production_compositing_validation_recorded", "production compositing validation"),
+        ("production_compositing_quality_validated", "production compositing quality"),
+        ("quality_reviewed", "quality review"),
+        ("production_quality_approved", "production quality"),
+        ("runtime_data_channel_receipt", "Data Channel receipt"),
+        ("visible_niagara", "visible Niagara"),
+        ("final_toon_quality_verified", "final toon quality"),
+    ]:
+        if validation.get(key) is not False:
+            fail(f"UE MRG UE-internal composite production validation result intake package overclaims {message}")
+
+    summary = report.get("summary", {})
+    if summary.get("highest_evidence_level") != "mrg_ue_internal_composite_production_validation_result_intake_package":
+        fail("UE MRG UE-internal composite production validation result intake package evidence level mismatch")
+    if summary.get("source_gate_count") != 1:
+        fail("UE MRG UE-internal composite production validation result intake package source gate count mismatch")
+    if summary.get("upstream_source_gate_count") != int(s65.get("source_gate_count", 0)):
+        fail("UE MRG UE-internal composite production validation result intake package upstream source gate count mismatch")
+    for summary_key, source_key in [
+        ("source_output_hash_count", "source_output_hash_count"),
+        ("validation_request_package_count", "validation_request_package_count"),
+        ("requested_validation_slot_count", "requested_validation_slot_count"),
+        ("frames_rendered", "frames_rendered"),
+        ("output_hash_count", "output_hash_count"),
+    ]:
+        if summary.get(summary_key) != s65.get(source_key):
+            fail(f"UE MRG UE-internal composite production validation result intake package summary {summary_key} mismatch")
+    if summary.get("validation_request_package_written") is not True:
+        fail("UE MRG UE-internal composite production validation result intake package should preserve request package written")
+    if summary.get("result_intake_row_count") != len(rows):
+        fail("UE MRG UE-internal composite production validation result intake package intake row count mismatch")
+    if summary.get("result_intake_package_count") != len(outputs):
+        fail("UE MRG UE-internal composite production validation result intake package output count mismatch")
+    if summary.get("result_intake_package_written") is not True:
+        fail("UE MRG UE-internal composite production validation result intake package should be written")
+    if summary.get("ue_internal_composite_output_available") is not True:
+        fail("UE MRG UE-internal composite production validation result intake package should preserve output availability")
+    if summary.get("new_frames_rendered") != 0:
+        fail("UE MRG UE-internal composite production validation result intake package should not render new frames")
+    for key, message in [
+        ("production_compositing_validation_recorded", "production compositing validation"),
+        ("production_compositing_quality_validated", "production compositing quality"),
+        ("quality_reviewed", "quality review"),
+        ("production_quality_approved", "production quality"),
+        ("runtime_data_channel_receipt", "Data Channel receipt"),
+        ("visible_niagara", "visible Niagara"),
+        ("final_toon_quality_verified", "final toon quality"),
+    ]:
+        if summary.get(key) is not False:
+            fail(f"UE MRG UE-internal composite production validation result intake package overclaims {message}")
+    if summary.get("primary_blocker") != "awaiting_completed_production_compositing_validation_result":
+        fail("UE MRG UE-internal composite production validation result intake package primary blocker mismatch")
+    boundary = summary.get("boundary", "")
+    for term in [
+        "S66 UE-internal composite production validation result intake package",
+        "S65 request package",
+        "blank template",
+        "does not prove",
+        "production compositing validation",
+        "production quality approval",
+        "runtime Data Channel receipt",
+        "visible Niagara",
+        "final toon quality",
+    ]:
+        if term not in boundary:
+            fail(f"UE MRG UE-internal composite production validation result intake package boundary missing {term}")
+    remaining_gates = " ".join(report.get("remaining_gates", []))
+    for term in [
+        "production compositing validator",
+        "completed production compositing validation result",
+        "human art-direction review result",
+        "Data Channel",
+        "visible Niagara",
+    ]:
+        if term not in remaining_gates:
+            fail(f"UE MRG UE-internal composite production validation result intake package remaining gate missing {term}")
+
+
+def check_ue_mrg_ue_internal_composite_production_validation_result_intake_package_report() -> None:
+    plan = load_json("fixtures/operation_plan.three_shot_vfx.sample.json")
+    s65_report = load_json("ue_mrg_ue_internal_composite_production_validation_request_package.latest.json")
+    report = load_json("ue_mrg_ue_internal_composite_production_validation_result_intake_package.latest.json")
+    if report["plan_trace_id"] != plan["trace_id"]:
+        fail("UE MRG UE-internal composite production validation result intake package plan_trace_id does not match operation plan trace_id")
+    if report["styleboard_id"] != plan["styleboard_id"]:
+        fail("UE MRG UE-internal composite production validation result intake package styleboard_id does not match operation plan styleboard_id")
+
+    linked_s65 = report["source_reports"]["s65_mrg_ue_internal_composite_production_validation_request_package"]
+    s65_summary = s65_report["summary"]
+    for source_key, expected in [
+        ("evidence_level", s65_summary["highest_evidence_level"]),
+        ("source_gate_count", s65_summary["source_gate_count"]),
+        ("source_output_hash_count", s65_summary["source_output_hash_count"]),
+        ("validation_request_package_count", s65_summary["validation_request_package_count"]),
+        ("validation_request_package_written", s65_summary["validation_request_package_written"]),
+        ("requested_validation_slot_count", s65_summary["requested_validation_slot_count"]),
+        ("ue_internal_composite_output_available", s65_summary["ue_internal_composite_output_available"]),
+        ("production_compositing_validation_recorded", s65_summary["production_compositing_validation_recorded"]),
+        ("production_compositing_quality_validated", s65_summary["production_compositing_quality_validated"]),
+        ("quality_reviewed", s65_summary["quality_reviewed"]),
+        ("production_quality_approved", s65_summary["production_quality_approved"]),
+        ("runtime_data_channel_receipt", s65_summary["runtime_data_channel_receipt"]),
+        ("visible_niagara", s65_summary["visible_niagara"]),
+        ("final_toon_quality_verified", s65_summary["final_toon_quality_verified"]),
+        ("frames_rendered", s65_summary["frames_rendered"]),
+        ("new_frames_rendered", s65_summary["new_frames_rendered"]),
+        ("output_hash_count", s65_summary["output_hash_count"]),
+        ("primary_blocker", s65_summary["primary_blocker"]),
+    ]:
+        if linked_s65.get(source_key) != expected:
+            fail(f"UE MRG UE-internal composite production validation result intake package S65 source {source_key} is stale")
+
+    source_outputs = s65_report.get("validation_request_package_outputs", [])
+    linked_outputs = report.get("result_intake_outputs", [])
+    if len(source_outputs) != 1 or len(linked_outputs) != 1:
+        fail("UE MRG UE-internal composite production validation result intake package source output count mismatch")
+    if linked_outputs[0].get("source_request_package_path") != source_outputs[0].get("path"):
+        fail("UE MRG UE-internal composite production validation result intake package source request path is stale")
+    if linked_outputs[0].get("source_request_package_sha256") != source_outputs[0].get("sha256"):
+        fail("UE MRG UE-internal composite production validation result intake package source request hash is stale")
+
+    source_slot_ids = {slot.get("slot_id") for slot in s65_report.get("requested_validation_slots", [])}
+    result_slot_ids = {row.get("slot_id") for row in report.get("result_intake_validation_rows", [])}
+    if result_slot_ids != source_slot_ids:
+        fail("UE MRG UE-internal composite production validation result intake package requested slot ids are stale")
+
+    check_ue_mrg_ue_internal_composite_production_validation_result_intake_package_report_data(report)
+    summary = report["summary"]
+    print(
+        "UE MRG UE-INTERNAL COMPOSITE PRODUCTION VALIDATION RESULT INTAKE PACKAGE "
+        f"evidence={summary['highest_evidence_level']} "
+        f"rows={summary['result_intake_row_count']} "
+        f"packages={summary['result_intake_package_count']} "
+        f"validation={summary['production_compositing_validation_recorded']}"
+    )
+
+
+def _check_s67_source(report: dict) -> dict:
+    sources = report.get("source_reports", {})
+    s66 = sources.get("s66_mrg_ue_internal_composite_production_validation_result_intake_package")
+    if not isinstance(s66, dict):
+        fail("UE MRG UE-internal composite production validation result validation blocker missing S66 source report")
+    if s66.get("exists") is not True:
+        fail("UE MRG UE-internal composite production validation result validation blocker S66 source is missing")
+    if s66.get("evidence_level") != "mrg_ue_internal_composite_production_validation_result_intake_package":
+        fail("UE MRG UE-internal composite production validation result validation blocker requires S66 intake package")
+    if int(s66.get("source_gate_count", 0)) != 1:
+        fail("UE MRG UE-internal composite production validation result validation blocker S66 source gate count mismatch")
+    if int(s66.get("upstream_source_gate_count", 0)) != 2:
+        fail("UE MRG UE-internal composite production validation result validation blocker S66 upstream gate count mismatch")
+    if int(s66.get("source_output_hash_count", 0)) <= 0:
+        fail("UE MRG UE-internal composite production validation result validation blocker requires S66 source output hashes")
+    if int(s66.get("validation_request_package_count", 0)) < 1:
+        fail("UE MRG UE-internal composite production validation result validation blocker requires S66 request package")
+    if s66.get("validation_request_package_written") is not True:
+        fail("UE MRG UE-internal composite production validation result validation blocker S66 request package is not written")
+    if int(s66.get("requested_validation_slot_count", 0)) < 4:
+        fail("UE MRG UE-internal composite production validation result validation blocker requires S66 validation slots")
+    if int(s66.get("result_intake_row_count", 0)) != int(s66.get("requested_validation_slot_count", 0)):
+        fail("UE MRG UE-internal composite production validation result validation blocker S66 row count mismatch")
+    if int(s66.get("result_intake_package_count", 0)) < 1:
+        fail("UE MRG UE-internal composite production validation result validation blocker requires S66 intake package")
+    if s66.get("result_intake_package_written") is not True:
+        fail("UE MRG UE-internal composite production validation result validation blocker S66 intake package is not written")
+    if s66.get("ue_internal_composite_output_available") is not True:
+        fail("UE MRG UE-internal composite production validation result validation blocker requires output availability")
+    if int(s66.get("frames_rendered", 0)) <= 0:
+        fail("UE MRG UE-internal composite production validation result validation blocker requires rendered source frames")
+    if int(s66.get("new_frames_rendered", 0)) != 0:
+        fail("UE MRG UE-internal composite production validation result validation blocker S66 source should not render new frames")
+    if int(s66.get("output_hash_count", 0)) != int(s66.get("source_output_hash_count", 0)):
+        fail("UE MRG UE-internal composite production validation result validation blocker S66 output count mismatch")
+    if s66.get("primary_blocker") != "awaiting_completed_production_compositing_validation_result":
+        fail("UE MRG UE-internal composite production validation result validation blocker requires S66 pending result blocker")
+    for key, message in [
+        ("production_compositing_validation_recorded", "production compositing validation"),
+        ("production_compositing_quality_validated", "production compositing quality"),
+        ("quality_reviewed", "quality review"),
+        ("production_quality_approved", "production quality"),
+        ("runtime_data_channel_receipt", "Data Channel receipt"),
+        ("visible_niagara", "visible Niagara"),
+        ("final_toon_quality_verified", "final toon quality"),
+    ]:
+        if s66.get(key) is not False:
+            fail(f"UE MRG UE-internal composite production validation result validation blocker S66 source overclaims {message}")
+    return s66
+
+
+def _check_s67_source_result_intake_outputs(report: dict, slot_ids: set[str]) -> list[dict]:
+    outputs = report.get("source_result_intake_outputs", [])
+    if not isinstance(outputs, list) or len(outputs) != 1:
+        fail("UE MRG UE-internal composite production validation result validation blocker source intake output count mismatch")
+    for item in outputs:
+        if not isinstance(item, dict):
+            fail("UE MRG UE-internal composite production validation result validation blocker source intake output must be an object")
+        path_text = str(item.get("path", ""))
+        path = _resolve_reported_file_path(path_text)
+        if path is None:
+            fail(f"UE MRG UE-internal composite production validation result validation blocker intake file missing: {path_text}")
+        sha256 = item.get("sha256")
+        if not isinstance(sha256, str) or not SHA256_PATTERN.fullmatch(sha256):
+            fail("UE MRG UE-internal composite production validation result validation blocker intake hash is invalid")
+        if hashlib.sha256(path.read_bytes()).hexdigest() != sha256:
+            fail(f"UE MRG UE-internal composite production validation result validation blocker intake hash is stale: {path}")
+        if int(item.get("size_bytes", 0)) != path.stat().st_size:
+            fail(f"UE MRG UE-internal composite production validation result validation blocker intake size is stale: {path}")
+        if item.get("package_role") != "production_compositing_validation_result_intake_markdown":
+            fail("UE MRG UE-internal composite production validation result validation blocker intake role mismatch")
+        if item.get("intake_status") != "ready_to_record_production_compositing_validation_result":
+            fail("UE MRG UE-internal composite production validation result validation blocker intake status mismatch")
+        if item.get("completed_result_artifact") is not False:
+            fail("UE MRG UE-internal composite production validation result validation blocker overclaims completed production compositing validation result")
+        if set(item.get("validation_slot_ids", [])) != slot_ids:
+            fail("UE MRG UE-internal composite production validation result validation blocker slot id list mismatch")
+    return outputs
+
+
+def _check_s67_result_validation_rows(report: dict, expected_rows: int) -> list[dict]:
+    rows = report.get("result_validation_rows", [])
+    required_ids = {
+        "output_hash_inspection",
+        "layer_composite_integrity",
+        "artifact_readability_review",
+        "frame_continuity_review",
+    }
+    if not isinstance(rows, list) or len(rows) != expected_rows:
+        fail("UE MRG UE-internal composite production validation result validation blocker row count mismatch")
+    seen: set[str] = set()
+    blocking_count = 0
+    for row in rows:
+        if not isinstance(row, dict):
+            fail("UE MRG UE-internal composite production validation result validation blocker row must be an object")
+        slot_id = row.get("slot_id")
+        if not isinstance(slot_id, str) or not slot_id:
+            fail("UE MRG UE-internal composite production validation result validation blocker row id is missing")
+        if slot_id in seen:
+            fail("UE MRG UE-internal composite production validation result validation blocker duplicate row")
+        seen.add(slot_id)
+        if row.get("blocking") is True:
+            blocking_count += 1
+        if row.get("source_validation_status") != "pending_production_compositing_validation":
+            fail("UE MRG UE-internal composite production validation result validation blocker source row status mismatch")
+        if row.get("validator_result_present") is not False:
+            fail("UE MRG UE-internal composite production validation result validation blocker overclaims completed production compositing validation result")
+        if row.get("validator_notes_present") is not False:
+            fail("UE MRG UE-internal composite production validation result validation blocker overclaims completed production compositing validation result")
+        if row.get("validator_initials_present") is not False:
+            fail("UE MRG UE-internal composite production validation result validation blocker overclaims completed production compositing validation result")
+        if row.get("row_validation_status") != "blocked_blank_result":
+            fail("UE MRG UE-internal composite production validation result validation blocker row must remain blocked_blank_result")
+    if not required_ids.issubset(seen):
+        fail("UE MRG UE-internal composite production validation result validation blocker required row missing")
+    if blocking_count != expected_rows:
+        fail("UE MRG UE-internal composite production validation result validation blocker blocking row count mismatch")
+    return rows
+
+
+def check_ue_mrg_ue_internal_composite_production_validation_result_validation_blocker_report_data(report: dict) -> None:
+    if report.get("mode") != "mrg_ue_internal_composite_production_validation_result_validation_blocker_probe":
+        fail(
+            "UE MRG UE-internal composite production validation result validation blocker mode is unexpected: "
+            f"{report.get('mode')}"
+        )
+    if report.get("inside_unreal") is not False:
+        fail("UE MRG UE-internal composite production validation result validation blocker should be generated outside Unreal")
+    if set(report.get("target_primitive_ids", [])) != {
+        "fx_manga_focus_burst_v1",
+        "fx_sword_slash_arc_v1",
+    }:
+        fail("UE MRG UE-internal composite production validation result validation blocker primitive set is unexpected")
+
+    s66 = _check_s67_source(report)
+    rows = _check_s67_result_validation_rows(report, int(s66.get("result_intake_row_count", 0)))
+    _check_s67_source_result_intake_outputs(report, {row["slot_id"] for row in rows})
+
+    contract = report.get("production_validation_result_validation_contract", {})
+    if contract.get("contract_version") != "toon-mrg-ue-internal-composite-production-validation-result-validation-blocker-v1":
+        fail("UE MRG UE-internal composite production validation result validation blocker contract version mismatch")
+    if contract.get("source_gate_id") != "S66_mrg_ue_internal_composite_production_validation_result_intake_package":
+        fail("UE MRG UE-internal composite production validation result validation blocker source gate mismatch")
+    if contract.get("validation_status") != "blocked_blank_or_incomplete_production_compositing_validation_result":
+        fail("UE MRG UE-internal composite production validation result validation blocker status mismatch")
+    if contract.get("validation_actor_type") != "production_compositing_validator":
+        fail("UE MRG UE-internal composite production validation result validation blocker actor type mismatch")
+    if contract.get("requires_completed_result_artifact") is not True:
+        fail("UE MRG UE-internal composite production validation result validation blocker must require completed result artifact")
+    if contract.get("blank_template_detected") is not True:
+        fail("UE MRG UE-internal composite production validation result validation blocker must detect blank template")
+    if contract.get("validation_decision") != "pending":
+        fail("UE MRG UE-internal composite production validation result validation blocker decision must be pending")
+    for key, message in [
+        ("production_compositing_validation_recorded", "production compositing validation"),
+        ("production_compositing_quality_validated", "production compositing quality"),
+        ("quality_reviewed", "quality review"),
+        ("production_quality_approved", "production quality"),
+    ]:
+        if contract.get(key) is not False:
+            fail(f"UE MRG UE-internal composite production validation result validation blocker overclaims {message}")
+
+    validation = report.get("validation", {})
+    for key in [
+        "source_s66_current",
+        "source_result_intake_template_hash_verified",
+        "all_required_rows_present",
+    ]:
+        if validation.get(key) is not True:
+            fail(f"UE MRG UE-internal composite production validation result validation blocker validation failed: {key}")
+    if validation.get("completed_result_row_count") != 0:
+        fail("UE MRG UE-internal composite production validation result validation blocker overclaims completed production compositing validation result")
+    if validation.get("blocking_incomplete_row_count") != len(rows):
+        fail("UE MRG UE-internal composite production validation result validation blocker incomplete row count mismatch")
+    if validation.get("ue_internal_composite_output_available") is not True:
+        fail("UE MRG UE-internal composite production validation result validation blocker should preserve output availability")
+    for key, message in [
+        ("production_compositing_validation_recorded", "production compositing validation"),
+        ("production_compositing_quality_validated", "production compositing quality"),
+        ("quality_reviewed", "quality review"),
+        ("production_quality_approved", "production quality"),
+        ("runtime_data_channel_receipt", "Data Channel receipt"),
+        ("visible_niagara", "visible Niagara"),
+        ("final_toon_quality_verified", "final toon quality"),
+    ]:
+        if validation.get(key) is not False:
+            fail(f"UE MRG UE-internal composite production validation result validation blocker overclaims {message}")
+
+    summary = report.get("summary", {})
+    if summary.get("highest_evidence_level") != "mrg_ue_internal_composite_production_validation_result_validation_blocker":
+        fail("UE MRG UE-internal composite production validation result validation blocker evidence level mismatch")
+    if summary.get("source_gate_count") != 1:
+        fail("UE MRG UE-internal composite production validation result validation blocker source gate count mismatch")
+    if summary.get("upstream_source_gate_count") != int(s66.get("source_gate_count", 0)):
+        fail("UE MRG UE-internal composite production validation result validation blocker upstream gate count mismatch")
+    if summary.get("inherited_source_gate_count") != int(s66.get("upstream_source_gate_count", 0)):
+        fail("UE MRG UE-internal composite production validation result validation blocker inherited gate count mismatch")
+    for summary_key, source_key in [
+        ("source_output_hash_count", "source_output_hash_count"),
+        ("validation_request_package_count", "validation_request_package_count"),
+        ("requested_validation_slot_count", "requested_validation_slot_count"),
+        ("frames_rendered", "frames_rendered"),
+        ("output_hash_count", "output_hash_count"),
+    ]:
+        if summary.get(summary_key) != s66.get(source_key):
+            fail(f"UE MRG UE-internal composite production validation result validation blocker summary {summary_key} mismatch")
+    if summary.get("result_intake_row_count") != len(rows):
+        fail("UE MRG UE-internal composite production validation result validation blocker row count mismatch")
+    if summary.get("completed_result_row_count") != 0:
+        fail("UE MRG UE-internal composite production validation result validation blocker overclaims completed production compositing validation result")
+    if summary.get("blocking_incomplete_row_count") != len(rows):
+        fail("UE MRG UE-internal composite production validation result validation blocker incomplete row count mismatch")
+    if summary.get("result_validation_blocker_recorded") is not True:
+        fail("UE MRG UE-internal composite production validation result validation blocker marker missing")
+    if summary.get("validation_decision") != "pending":
+        fail("UE MRG UE-internal composite production validation result validation blocker decision must be pending")
+    if summary.get("ue_internal_composite_output_available") is not True:
+        fail("UE MRG UE-internal composite production validation result validation blocker should preserve output availability")
+    if summary.get("new_frames_rendered") != 0:
+        fail("UE MRG UE-internal composite production validation result validation blocker should not render new frames")
+    for key, message in [
+        ("production_compositing_validation_recorded", "production compositing validation"),
+        ("production_compositing_quality_validated", "production compositing quality"),
+        ("quality_reviewed", "quality review"),
+        ("production_quality_approved", "production quality"),
+        ("runtime_data_channel_receipt", "Data Channel receipt"),
+        ("visible_niagara", "visible Niagara"),
+        ("final_toon_quality_verified", "final toon quality"),
+    ]:
+        if summary.get(key) is not False:
+            fail(f"UE MRG UE-internal composite production validation result validation blocker overclaims {message}")
+    if summary.get("primary_blocker") != "blank_production_compositing_validation_result_intake":
+        fail("UE MRG UE-internal composite production validation result validation blocker primary blocker mismatch")
+    boundary = summary.get("boundary", "")
+    for term in [
+        "S67 UE-internal composite production validation result validation blocker",
+        "S66 blank intake",
+        "blank or incomplete",
+        "does not prove",
+        "production compositing validation",
+        "production quality approval",
+        "runtime Data Channel receipt",
+        "visible Niagara",
+        "final toon quality",
+    ]:
+        if term not in boundary:
+            fail(f"UE MRG UE-internal composite production validation result validation blocker boundary missing {term}")
+    remaining_gates = " ".join(report.get("remaining_gates", []))
+    for term in [
+        "production compositing validator",
+        "completed production compositing validation result",
+        "human art-direction review result",
+        "Data Channel",
+        "visible Niagara",
+    ]:
+        if term not in remaining_gates:
+            fail(f"UE MRG UE-internal composite production validation result validation blocker remaining gate missing {term}")
+
+
+def check_ue_mrg_ue_internal_composite_production_validation_result_validation_blocker_report() -> None:
+    plan = load_json("fixtures/operation_plan.three_shot_vfx.sample.json")
+    s66_report = load_json("ue_mrg_ue_internal_composite_production_validation_result_intake_package.latest.json")
+    report = load_json("ue_mrg_ue_internal_composite_production_validation_result_validation_blocker.latest.json")
+    if report["plan_trace_id"] != plan["trace_id"]:
+        fail("UE MRG UE-internal composite production validation result validation blocker plan_trace_id does not match operation plan trace_id")
+    if report["styleboard_id"] != plan["styleboard_id"]:
+        fail("UE MRG UE-internal composite production validation result validation blocker styleboard_id does not match operation plan styleboard_id")
+
+    linked_s66 = report["source_reports"]["s66_mrg_ue_internal_composite_production_validation_result_intake_package"]
+    s66_summary = s66_report["summary"]
+    for source_key, expected in [
+        ("evidence_level", s66_summary["highest_evidence_level"]),
+        ("source_gate_count", s66_summary["source_gate_count"]),
+        ("upstream_source_gate_count", s66_summary["upstream_source_gate_count"]),
+        ("source_output_hash_count", s66_summary["source_output_hash_count"]),
+        ("validation_request_package_count", s66_summary["validation_request_package_count"]),
+        ("validation_request_package_written", s66_summary["validation_request_package_written"]),
+        ("requested_validation_slot_count", s66_summary["requested_validation_slot_count"]),
+        ("result_intake_row_count", s66_summary["result_intake_row_count"]),
+        ("result_intake_package_count", s66_summary["result_intake_package_count"]),
+        ("result_intake_package_written", s66_summary["result_intake_package_written"]),
+        ("ue_internal_composite_output_available", s66_summary["ue_internal_composite_output_available"]),
+        ("production_compositing_validation_recorded", s66_summary["production_compositing_validation_recorded"]),
+        ("production_compositing_quality_validated", s66_summary["production_compositing_quality_validated"]),
+        ("quality_reviewed", s66_summary["quality_reviewed"]),
+        ("production_quality_approved", s66_summary["production_quality_approved"]),
+        ("runtime_data_channel_receipt", s66_summary["runtime_data_channel_receipt"]),
+        ("visible_niagara", s66_summary["visible_niagara"]),
+        ("final_toon_quality_verified", s66_summary["final_toon_quality_verified"]),
+        ("frames_rendered", s66_summary["frames_rendered"]),
+        ("new_frames_rendered", s66_summary["new_frames_rendered"]),
+        ("output_hash_count", s66_summary["output_hash_count"]),
+        ("primary_blocker", s66_summary["primary_blocker"]),
+    ]:
+        if linked_s66.get(source_key) != expected:
+            fail(f"UE MRG UE-internal composite production validation result validation blocker S66 source {source_key} is stale")
+
+    source_outputs = s66_report.get("result_intake_outputs", [])
+    linked_outputs = report.get("source_result_intake_outputs", [])
+    if len(source_outputs) != 1 or len(linked_outputs) != 1:
+        fail("UE MRG UE-internal composite production validation result validation blocker source output count mismatch")
+    for key in ["path", "sha256", "size_bytes"]:
+        if linked_outputs[0].get(key) != source_outputs[0].get(key):
+            fail(f"UE MRG UE-internal composite production validation result validation blocker source output {key} is stale")
+    output_path = _resolve_reported_file_path(str(source_outputs[0].get("path", "")))
+    if output_path is None:
+        fail("UE MRG UE-internal composite production validation result validation blocker S66 intake artifact is missing")
+    if hashlib.sha256(output_path.read_bytes()).hexdigest() != source_outputs[0].get("sha256"):
+        fail("UE MRG UE-internal composite production validation result validation blocker S66 intake artifact hash is stale")
+
+    source_slot_ids = {row.get("slot_id") for row in s66_report.get("result_intake_validation_rows", [])}
+    result_slot_ids = {row.get("slot_id") for row in report.get("result_validation_rows", [])}
+    if result_slot_ids != source_slot_ids:
+        fail("UE MRG UE-internal composite production validation result validation blocker requested slot ids are stale")
+
+    check_ue_mrg_ue_internal_composite_production_validation_result_validation_blocker_report_data(report)
+    summary = report["summary"]
+    print(
+        "UE MRG UE-INTERNAL COMPOSITE PRODUCTION VALIDATION RESULT VALIDATION BLOCKER "
+        f"evidence={summary['highest_evidence_level']} "
+        f"blocked_rows={summary['blocking_incomplete_row_count']} "
+        f"decision={summary['validation_decision']}"
+    )
+
+
+def _check_s68_sources(report: dict) -> tuple[dict, dict]:
+    sources = report.get("source_reports", {})
+    s57 = sources.get("s57_mrg_reference_composite_human_review_result_validation_blocker")
+    s67 = sources.get("s67_mrg_ue_internal_composite_production_validation_result_validation_blocker")
+    if not isinstance(s57, dict):
+        fail("UE MRG UE-internal composite quality release blocker missing S57 source report")
+    if not isinstance(s67, dict):
+        fail("UE MRG UE-internal composite quality release blocker missing S67 source report")
+    if s57.get("exists") is not True:
+        fail("UE MRG UE-internal composite quality release blocker S57 source is missing")
+    if s67.get("exists") is not True:
+        fail("UE MRG UE-internal composite quality release blocker S67 source is missing")
+    if s57.get("evidence_level") != "mrg_reference_composite_human_review_result_validation_blocker":
+        fail("UE MRG UE-internal composite quality release blocker requires S57 review blocker")
+    if s67.get("evidence_level") != "mrg_ue_internal_composite_production_validation_result_validation_blocker":
+        fail("UE MRG UE-internal composite quality release blocker requires S67 production validation result blocker")
+    if s57.get("result_validation_blocker_recorded") is not True:
+        fail("UE MRG UE-internal composite quality release blocker requires S57 blocker evidence")
+    if s67.get("result_validation_blocker_recorded") is not True:
+        fail("UE MRG UE-internal composite quality release blocker requires S67 blocker evidence")
+    if int(s57.get("blocking_incomplete_row_count", 0)) <= 0:
+        fail("UE MRG UE-internal composite quality release blocker requires S57 incomplete rows")
+    if int(s67.get("blocking_incomplete_row_count", 0)) <= 0:
+        fail("UE MRG UE-internal composite quality release blocker requires S67 incomplete rows")
+    if s57.get("completed_result_row_count") != 0:
+        fail("UE MRG UE-internal composite quality release blocker S57 overclaims completed human review result")
+    if s67.get("completed_result_row_count") != 0:
+        fail("UE MRG UE-internal composite quality release blocker S67 overclaims completed production compositing validation result")
+    if s57.get("review_decision") != "pending":
+        fail("UE MRG UE-internal composite quality release blocker S57 decision must be pending")
+    if s67.get("validation_decision") != "pending":
+        fail("UE MRG UE-internal composite quality release blocker S67 decision must be pending")
+    if s67.get("ue_internal_composite_output_available") is not True:
+        fail("UE MRG UE-internal composite quality release blocker requires S67 output availability")
+    for key, message in [
+        ("review_result_recorded", "human review result"),
+        ("human_review_performed", "human review"),
+        ("quality_reviewed", "quality review"),
+        ("production_quality_approved", "production quality"),
+        ("runtime_data_channel_receipt", "Data Channel receipt"),
+        ("visible_niagara", "visible Niagara"),
+        ("final_toon_quality_verified", "final toon quality"),
+    ]:
+        if s57.get(key) is not False:
+            fail(f"UE MRG UE-internal composite quality release blocker S57 source overclaims {message}")
+    for key, message in [
+        ("production_compositing_validation_recorded", "production compositing validation"),
+        ("production_compositing_quality_validated", "production compositing quality"),
+        ("quality_reviewed", "quality review"),
+        ("production_quality_approved", "production quality"),
+        ("runtime_data_channel_receipt", "Data Channel receipt"),
+        ("visible_niagara", "visible Niagara"),
+        ("final_toon_quality_verified", "final toon quality"),
+    ]:
+        if s67.get(key) is not False:
+            fail(f"UE MRG UE-internal composite quality release blocker S67 source overclaims {message}")
+    return s57, s67
+
+
+def _check_s68_blocker_rows(report: dict, s57: dict, s67: dict) -> list[dict]:
+    rows = report.get("quality_release_blocker_rows", [])
+    if not isinstance(rows, list) or len(rows) != 2:
+        fail("UE MRG UE-internal composite quality release blocker row count mismatch")
+    expected = {
+        "blank_human_review_result": (
+            "S57_mrg_reference_composite_human_review_result_validation_blocker",
+            int(s57.get("blocking_incomplete_row_count", 0)),
+        ),
+        "blank_production_compositing_validation_result": (
+            "S67_mrg_ue_internal_composite_production_validation_result_validation_blocker",
+            int(s67.get("blocking_incomplete_row_count", 0)),
+        ),
+    }
+    seen: set[str] = set()
+    for row in rows:
+        if not isinstance(row, dict):
+            fail("UE MRG UE-internal composite quality release blocker row must be an object")
+        blocker_id = row.get("blocker_id")
+        if blocker_id not in expected:
+            fail("UE MRG UE-internal composite quality release blocker row id mismatch")
+        if blocker_id in seen:
+            fail("UE MRG UE-internal composite quality release blocker duplicate row")
+        seen.add(str(blocker_id))
+        expected_source, expected_count = expected[str(blocker_id)]
+        if row.get("source_gate_id") != expected_source:
+            fail("UE MRG UE-internal composite quality release blocker row source mismatch")
+        if row.get("blocked") is not True:
+            fail("UE MRG UE-internal composite quality release blocker row must be blocked")
+        if not str(row.get("status", "")).startswith("blocked_"):
+            fail("UE MRG UE-internal composite quality release blocker row status mismatch")
+        if row.get("incomplete_row_count") != expected_count:
+            fail("UE MRG UE-internal composite quality release blocker row incomplete count mismatch")
+        if not row.get("evidence"):
+            fail("UE MRG UE-internal composite quality release blocker row evidence is missing")
+    if set(expected) != seen:
+        fail("UE MRG UE-internal composite quality release blocker required row missing")
+    return rows
+
+
+def check_ue_mrg_ue_internal_composite_quality_release_blocker_report_data(report: dict) -> None:
+    if report.get("mode") != "mrg_ue_internal_composite_quality_release_blocker_probe":
+        fail(
+            "UE MRG UE-internal composite quality release blocker mode is unexpected: "
+            f"{report.get('mode')}"
+        )
+    if report.get("inside_unreal") is not False:
+        fail("UE MRG UE-internal composite quality release blocker should be generated outside Unreal")
+    if set(report.get("target_primitive_ids", [])) != {
+        "fx_manga_focus_burst_v1",
+        "fx_sword_slash_arc_v1",
+    }:
+        fail("UE MRG UE-internal composite quality release blocker primitive set is unexpected")
+
+    s57, s67 = _check_s68_sources(report)
+    rows = _check_s68_blocker_rows(report, s57, s67)
+    contract = report.get("quality_release_contract", {})
+    if contract.get("contract_version") != "toon-mrg-ue-internal-composite-quality-release-blocker-v1":
+        fail("UE MRG UE-internal composite quality release blocker contract version mismatch")
+    if contract.get("source_gate_ids") != [
+        "S57_mrg_reference_composite_human_review_result_validation_blocker",
+        "S67_mrg_ue_internal_composite_production_validation_result_validation_blocker",
+    ]:
+        fail("UE MRG UE-internal composite quality release blocker source gate mismatch")
+    if contract.get("release_status") != "blocked_missing_completed_human_review_and_production_validation_results":
+        fail("UE MRG UE-internal composite quality release blocker status mismatch")
+    if contract.get("requires_completed_human_review_result") is not True:
+        fail("UE MRG UE-internal composite quality release blocker must require completed human review result")
+    if contract.get("requires_completed_production_compositing_validation_result") is not True:
+        fail("UE MRG UE-internal composite quality release blocker must require completed production compositing validation result")
+    if contract.get("validation_decision") != "pending":
+        fail("UE MRG UE-internal composite quality release blocker decision must be pending")
+    for key, message in [
+        ("human_review_result_recorded", "human review result"),
+        ("production_compositing_validation_recorded", "production compositing validation"),
+        ("production_compositing_quality_validated", "production compositing quality"),
+        ("quality_reviewed", "quality review"),
+        ("production_quality_approved", "production quality"),
+    ]:
+        if contract.get(key) is not False:
+            fail(f"UE MRG UE-internal composite quality release blocker overclaims {message}")
+
+    validation = report.get("validation", {})
+    for key in [
+        "source_s57_current",
+        "source_s67_current",
+        "s57_blank_human_review_result_blocker_present",
+        "s67_blank_production_validation_result_blocker_present",
+        "required_blockers_present",
+        "ue_internal_composite_output_available",
+    ]:
+        if validation.get(key) is not True:
+            fail(f"UE MRG UE-internal composite quality release blocker validation failed: {key}")
+    for key, message in [
+        ("completed_human_review_result", "completed human review"),
+        ("completed_production_compositing_validation_result", "completed production compositing validation"),
+        ("human_review_result_recorded", "human review result"),
+        ("production_compositing_validation_recorded", "production compositing validation"),
+        ("production_compositing_quality_validated", "production compositing quality"),
+        ("quality_reviewed", "quality review"),
+        ("production_quality_approved", "production quality"),
+        ("runtime_data_channel_receipt", "Data Channel receipt"),
+        ("visible_niagara", "visible Niagara"),
+        ("final_toon_quality_verified", "final toon quality"),
+    ]:
+        if validation.get(key) is not False:
+            fail(f"UE MRG UE-internal composite quality release blocker overclaims {message}")
+
+    summary = report.get("summary", {})
+    if summary.get("highest_evidence_level") != "mrg_ue_internal_composite_quality_release_blocker":
+        fail("UE MRG UE-internal composite quality release blocker evidence level mismatch")
+    if summary.get("source_gate_count") != 2:
+        fail("UE MRG UE-internal composite quality release blocker source gate count mismatch")
+    if summary.get("human_review_blocking_incomplete_row_count") != int(s57.get("blocking_incomplete_row_count", 0)):
+        fail("UE MRG UE-internal composite quality release blocker human review blocker count mismatch")
+    if summary.get("production_validation_blocking_incomplete_row_count") != int(s67.get("blocking_incomplete_row_count", 0)):
+        fail("UE MRG UE-internal composite quality release blocker production validation blocker count mismatch")
+    if summary.get("quality_release_blocker_count") != len(rows):
+        fail("UE MRG UE-internal composite quality release blocker blocker count mismatch")
+    if summary.get("quality_release_blocker_recorded") is not True:
+        fail("UE MRG UE-internal composite quality release blocker marker missing")
+    if summary.get("validation_decision") != "pending":
+        fail("UE MRG UE-internal composite quality release blocker decision must be pending")
+    if summary.get("ue_internal_composite_output_available") is not True:
+        fail("UE MRG UE-internal composite quality release blocker should preserve output availability")
+    if summary.get("frames_rendered") != s67.get("frames_rendered"):
+        fail("UE MRG UE-internal composite quality release blocker frame count mismatch")
+    if summary.get("output_hash_count") != s67.get("output_hash_count"):
+        fail("UE MRG UE-internal composite quality release blocker output count mismatch")
+    if summary.get("new_frames_rendered") != 0:
+        fail("UE MRG UE-internal composite quality release blocker should not render new frames")
+    for key, message in [
+        ("completed_human_review_result", "completed human review"),
+        ("completed_production_compositing_validation_result", "completed production compositing validation"),
+        ("human_review_result_recorded", "human review result"),
+        ("production_compositing_validation_recorded", "production compositing validation"),
+        ("production_compositing_quality_validated", "production compositing quality"),
+        ("quality_reviewed", "quality review"),
+        ("production_quality_approved", "production quality"),
+        ("runtime_data_channel_receipt", "Data Channel receipt"),
+        ("visible_niagara", "visible Niagara"),
+        ("final_toon_quality_verified", "final toon quality"),
+    ]:
+        if summary.get(key) is not False:
+            fail(f"UE MRG UE-internal composite quality release blocker overclaims {message}")
+    if summary.get("primary_blocker") != "missing_completed_human_review_and_production_compositing_validation_results":
+        fail("UE MRG UE-internal composite quality release blocker primary blocker mismatch")
+    boundary = summary.get("boundary", "")
+    for term in [
+        "S68 UE-internal composite quality release blocker",
+        "S57",
+        "S67",
+        "completed human review",
+        "production compositing validation",
+        "does not prove",
+        "production quality approval",
+        "runtime Data Channel receipt",
+        "visible Niagara",
+        "final toon quality",
+    ]:
+        if term not in boundary:
+            fail(f"UE MRG UE-internal composite quality release blocker boundary missing {term}")
+    remaining_gates = " ".join(report.get("remaining_gates", []))
+    for term in ["human art-direction review result", "production compositing validation result", "Data Channel", "visible Niagara"]:
+        if term not in remaining_gates:
+            fail(f"UE MRG UE-internal composite quality release blocker remaining gate missing {term}")
+
+
+def check_ue_mrg_ue_internal_composite_quality_release_blocker_report() -> None:
+    plan = load_json("fixtures/operation_plan.three_shot_vfx.sample.json")
+    s57_report = load_json("ue_mrg_reference_composite_human_review_result_validation_blocker.latest.json")
+    s67_report = load_json("ue_mrg_ue_internal_composite_production_validation_result_validation_blocker.latest.json")
+    report = load_json("ue_mrg_ue_internal_composite_quality_release_blocker.latest.json")
+    if report["plan_trace_id"] != plan["trace_id"]:
+        fail("UE MRG UE-internal composite quality release blocker plan_trace_id does not match operation plan trace_id")
+    if report["styleboard_id"] != plan["styleboard_id"]:
+        fail("UE MRG UE-internal composite quality release blocker styleboard_id does not match operation plan styleboard_id")
+
+    linked_s57 = report["source_reports"]["s57_mrg_reference_composite_human_review_result_validation_blocker"]
+    s57_summary = s57_report["summary"]
+    for source_key, expected in [
+        ("evidence_level", s57_summary["highest_evidence_level"]),
+        ("source_gate_count", s57_summary["source_gate_count"]),
+        ("upstream_source_gate_count", s57_summary["upstream_source_gate_count"]),
+        ("inherited_source_gate_count", s57_summary["inherited_source_gate_count"]),
+        ("review_packet_count", s57_summary["review_packet_count"]),
+        ("frames_review_ready", s57_summary["frames_review_ready"]),
+        ("review_criterion_count", s57_summary["review_criterion_count"]),
+        ("blocking_criterion_count", s57_summary["blocking_criterion_count"]),
+        ("result_intake_row_count", s57_summary["result_intake_row_count"]),
+        ("completed_result_row_count", s57_summary["completed_result_row_count"]),
+        ("blocking_incomplete_row_count", s57_summary["blocking_incomplete_row_count"]),
+        ("result_validation_blocker_recorded", s57_summary["result_validation_blocker_recorded"]),
+        ("review_result_recorded", s57_summary["review_result_recorded"]),
+        ("human_review_performed", s57_summary["human_review_performed"]),
+        ("review_decision", s57_summary["review_decision"]),
+        ("automated_quality_decision", s57_summary["automated_quality_decision"]),
+        ("quality_reviewed", s57_summary["quality_reviewed"]),
+        ("production_quality_approved", s57_summary["production_quality_approved"]),
+        ("multi_layer_production_aov_compositing", s57_summary["multi_layer_production_aov_compositing"]),
+        ("runtime_data_channel_receipt", s57_summary["runtime_data_channel_receipt"]),
+        ("visible_niagara", s57_summary["visible_niagara"]),
+        ("final_toon_quality_verified", s57_summary["final_toon_quality_verified"]),
+        ("primary_blocker", s57_summary["primary_blocker"]),
+    ]:
+        if linked_s57.get(source_key) != expected:
+            fail(f"UE MRG UE-internal composite quality release blocker S57 source {source_key} is stale")
+
+    linked_s67 = report["source_reports"]["s67_mrg_ue_internal_composite_production_validation_result_validation_blocker"]
+    s67_summary = s67_report["summary"]
+    for source_key, expected in [
+        ("evidence_level", s67_summary["highest_evidence_level"]),
+        ("source_gate_count", s67_summary["source_gate_count"]),
+        ("upstream_source_gate_count", s67_summary["upstream_source_gate_count"]),
+        ("inherited_source_gate_count", s67_summary["inherited_source_gate_count"]),
+        ("source_output_hash_count", s67_summary["source_output_hash_count"]),
+        ("validation_request_package_count", s67_summary["validation_request_package_count"]),
+        ("requested_validation_slot_count", s67_summary["requested_validation_slot_count"]),
+        ("result_intake_row_count", s67_summary["result_intake_row_count"]),
+        ("completed_result_row_count", s67_summary["completed_result_row_count"]),
+        ("blocking_incomplete_row_count", s67_summary["blocking_incomplete_row_count"]),
+        ("result_validation_blocker_recorded", s67_summary["result_validation_blocker_recorded"]),
+        ("validation_decision", s67_summary["validation_decision"]),
+        ("ue_internal_composite_output_available", s67_summary["ue_internal_composite_output_available"]),
+        ("production_compositing_validation_recorded", s67_summary["production_compositing_validation_recorded"]),
+        ("production_compositing_quality_validated", s67_summary["production_compositing_quality_validated"]),
+        ("quality_reviewed", s67_summary["quality_reviewed"]),
+        ("production_quality_approved", s67_summary["production_quality_approved"]),
+        ("runtime_data_channel_receipt", s67_summary["runtime_data_channel_receipt"]),
+        ("visible_niagara", s67_summary["visible_niagara"]),
+        ("final_toon_quality_verified", s67_summary["final_toon_quality_verified"]),
+        ("frames_rendered", s67_summary["frames_rendered"]),
+        ("new_frames_rendered", s67_summary["new_frames_rendered"]),
+        ("output_hash_count", s67_summary["output_hash_count"]),
+        ("primary_blocker", s67_summary["primary_blocker"]),
+    ]:
+        if linked_s67.get(source_key) != expected:
+            fail(f"UE MRG UE-internal composite quality release blocker S67 source {source_key} is stale")
+
+    check_ue_mrg_ue_internal_composite_quality_release_blocker_report_data(report)
+    summary = report["summary"]
+    print(
+        "UE MRG UE-INTERNAL COMPOSITE QUALITY RELEASE BLOCKER "
+        f"evidence={summary['highest_evidence_level']} "
+        f"blockers={summary['quality_release_blocker_count']} "
+        f"decision={summary['validation_decision']}"
+    )
+
+
+def _check_s69_sources(report: dict) -> tuple[dict, dict, dict]:
+    sources = report.get("source_reports", {})
+    s56 = sources.get("s56_mrg_reference_composite_human_review_result_intake_package")
+    s66 = sources.get("s66_mrg_ue_internal_composite_production_validation_result_intake_package")
+    s68 = sources.get("s68_mrg_ue_internal_composite_quality_release_blocker")
+    if not isinstance(s56, dict):
+        fail("UE MRG UE-internal composite dual-result completion handoff missing S56 source report")
+    if not isinstance(s66, dict):
+        fail("UE MRG UE-internal composite dual-result completion handoff missing S66 source report")
+    if not isinstance(s68, dict):
+        fail("UE MRG UE-internal composite dual-result completion handoff missing S68 source report")
+    if s56.get("exists") is not True:
+        fail("UE MRG UE-internal composite dual-result completion handoff S56 source is missing")
+    if s66.get("exists") is not True:
+        fail("UE MRG UE-internal composite dual-result completion handoff S66 source is missing")
+    if s68.get("exists") is not True:
+        fail("UE MRG UE-internal composite dual-result completion handoff S68 source is missing")
+    if s56.get("evidence_level") != "mrg_reference_composite_human_review_result_intake_package":
+        fail("UE MRG UE-internal composite dual-result completion handoff requires S56 human review result intake")
+    if s66.get("evidence_level") != "mrg_ue_internal_composite_production_validation_result_intake_package":
+        fail("UE MRG UE-internal composite dual-result completion handoff requires S66 production validation result intake")
+    if s68.get("evidence_level") != "mrg_ue_internal_composite_quality_release_blocker":
+        fail("UE MRG UE-internal composite dual-result completion handoff requires S68 quality release blocker")
+    if int(s56.get("source_gate_count", 0)) != 1 or int(s56.get("upstream_source_gate_count", 0)) != 3:
+        fail("UE MRG UE-internal composite dual-result completion handoff S56 source gate count mismatch")
+    if int(s66.get("source_gate_count", 0)) != 1 or int(s66.get("upstream_source_gate_count", 0)) != 2:
+        fail("UE MRG UE-internal composite dual-result completion handoff S66 source gate count mismatch")
+    if int(s68.get("source_gate_count", 0)) != 2:
+        fail("UE MRG UE-internal composite dual-result completion handoff S68 source gate count mismatch")
+    if int(s56.get("result_intake_row_count", 0)) < 5:
+        fail("UE MRG UE-internal composite dual-result completion handoff requires S56 intake rows")
+    if int(s66.get("result_intake_row_count", 0)) < 4:
+        fail("UE MRG UE-internal composite dual-result completion handoff requires S66 intake rows")
+    if int(s68.get("quality_release_blocker_count", 0)) != 2:
+        fail("UE MRG UE-internal composite dual-result completion handoff requires S68 quality release blockers")
+    if s56.get("result_intake_package_written") is not True:
+        fail("UE MRG UE-internal composite dual-result completion handoff S56 intake package is not written")
+    if s66.get("result_intake_package_written") is not True:
+        fail("UE MRG UE-internal composite dual-result completion handoff S66 intake package is not written")
+    if s68.get("quality_release_blocker_recorded") is not True:
+        fail("UE MRG UE-internal composite dual-result completion handoff S68 blocker is not recorded")
+    if s56.get("review_decision") != "pending":
+        fail("UE MRG UE-internal composite dual-result completion handoff S56 decision must be pending")
+    if s68.get("validation_decision") != "pending":
+        fail("UE MRG UE-internal composite dual-result completion handoff S68 decision must be pending")
+    if s66.get("ue_internal_composite_output_available") is not True:
+        fail("UE MRG UE-internal composite dual-result completion handoff requires S66 output availability")
+    if s68.get("ue_internal_composite_output_available") is not True:
+        fail("UE MRG UE-internal composite dual-result completion handoff requires S68 output availability")
+    if int(s66.get("frames_rendered", 0)) <= 0 or int(s66.get("output_hash_count", 0)) <= 0:
+        fail("UE MRG UE-internal composite dual-result completion handoff requires S66 rendered output hashes")
+    if int(s68.get("frames_rendered", 0)) != int(s66.get("frames_rendered", 0)):
+        fail("UE MRG UE-internal composite dual-result completion handoff S68 frame count mismatch")
+    if int(s68.get("output_hash_count", 0)) != int(s66.get("output_hash_count", 0)):
+        fail("UE MRG UE-internal composite dual-result completion handoff S68 output hash count mismatch")
+    for key, message in [
+        ("review_result_recorded", "human review result"),
+        ("human_review_performed", "human review"),
+        ("quality_reviewed", "quality review"),
+        ("production_quality_approved", "production quality"),
+        ("runtime_data_channel_receipt", "Data Channel receipt"),
+        ("visible_niagara", "visible Niagara"),
+        ("final_toon_quality_verified", "final toon quality"),
+    ]:
+        if s56.get(key) is not False:
+            fail(f"UE MRG UE-internal composite dual-result completion handoff S56 source overclaims {message}")
+    for key, message in [
+        ("production_compositing_validation_recorded", "production compositing validation"),
+        ("production_compositing_quality_validated", "production compositing quality"),
+        ("quality_reviewed", "quality review"),
+        ("production_quality_approved", "production quality"),
+        ("runtime_data_channel_receipt", "Data Channel receipt"),
+        ("visible_niagara", "visible Niagara"),
+        ("final_toon_quality_verified", "final toon quality"),
+    ]:
+        if s66.get(key) is not False:
+            fail(f"UE MRG UE-internal composite dual-result completion handoff S66 source overclaims {message}")
+    for key, message in [
+        ("completed_human_review_result", "completed human review"),
+        ("completed_production_compositing_validation_result", "completed production compositing validation"),
+        ("human_review_result_recorded", "human review result"),
+        ("production_compositing_validation_recorded", "production compositing validation"),
+        ("production_compositing_quality_validated", "production compositing quality"),
+        ("quality_reviewed", "quality review"),
+        ("production_quality_approved", "production quality"),
+        ("runtime_data_channel_receipt", "Data Channel receipt"),
+        ("visible_niagara", "visible Niagara"),
+        ("final_toon_quality_verified", "final toon quality"),
+    ]:
+        if s68.get(key) is not False:
+            fail(f"UE MRG UE-internal composite dual-result completion handoff S68 source overclaims {message}")
+    return s56, s66, s68
+
+
+def _check_s69_intake_artifacts(report: dict, s56: dict, s66: dict) -> list[dict]:
+    artifacts = report.get("intake_artifacts", [])
+    if not isinstance(artifacts, list) or len(artifacts) != 2:
+        fail("UE MRG UE-internal composite dual-result completion handoff intake artifact count mismatch")
+    expected = {
+        "s56_human_review_result_intake": {
+            "source_gate_id": "S56_mrg_reference_composite_human_review_result_intake_package",
+            "actor_type": "human_art_direction_reviewer",
+            "package_role": "human_review_result_intake_markdown",
+            "intake_status": "ready_to_record_human_review_result",
+            "required_row_count": int(s56.get("result_intake_row_count", 0)),
+            "id_list_key": "criterion_ids",
+        },
+        "s66_production_compositing_validation_result_intake": {
+            "source_gate_id": "S66_mrg_ue_internal_composite_production_validation_result_intake_package",
+            "actor_type": "production_compositing_validator",
+            "package_role": "production_compositing_validation_result_intake_markdown",
+            "intake_status": "ready_to_record_production_compositing_validation_result",
+            "required_row_count": int(s66.get("result_intake_row_count", 0)),
+            "id_list_key": "validation_slot_ids",
+        },
+    }
+    seen: set[str] = set()
+    for artifact in artifacts:
+        if not isinstance(artifact, dict):
+            fail("UE MRG UE-internal composite dual-result completion handoff intake artifact must be an object")
+        artifact_id = artifact.get("artifact_id")
+        if artifact_id not in expected:
+            fail("UE MRG UE-internal composite dual-result completion handoff intake artifact id mismatch")
+        if artifact_id in seen:
+            fail("UE MRG UE-internal composite dual-result completion handoff duplicate intake artifact")
+        seen.add(str(artifact_id))
+        spec = expected[str(artifact_id)]
+        for key in ["source_gate_id", "actor_type", "package_role", "intake_status", "required_row_count"]:
+            if artifact.get(key) != spec[key]:
+                fail(f"UE MRG UE-internal composite dual-result completion handoff intake artifact {key} mismatch")
+        if artifact.get("completed_result_artifact") is not False:
+            fail("UE MRG UE-internal composite dual-result completion handoff overclaims completed result artifact")
+        path = _resolve_reported_file_path(str(artifact.get("path", "")))
+        if path is None:
+            fail("UE MRG UE-internal composite dual-result completion handoff intake artifact file is missing")
+        sha256 = artifact.get("sha256")
+        if not isinstance(sha256, str) or not SHA256_PATTERN.fullmatch(sha256):
+            fail("UE MRG UE-internal composite dual-result completion handoff intake artifact hash is invalid")
+        if hashlib.sha256(path.read_bytes()).hexdigest() != sha256:
+            fail("UE MRG UE-internal composite dual-result completion handoff intake artifact hash is stale")
+        if int(artifact.get("size_bytes", 0)) != path.stat().st_size:
+            fail("UE MRG UE-internal composite dual-result completion handoff intake artifact size is stale")
+        row_ids = artifact.get(str(spec["id_list_key"]), [])
+        if not isinstance(row_ids, list) or len(row_ids) != int(spec["required_row_count"]):
+            fail("UE MRG UE-internal composite dual-result completion handoff intake artifact row id count mismatch")
+    if set(expected) != seen:
+        fail("UE MRG UE-internal composite dual-result completion handoff required intake artifact missing")
+    return artifacts
+
+
+def _check_s69_completion_requirement_rows(report: dict, s56: dict, s66: dict) -> list[dict]:
+    rows = report.get("completion_requirement_rows", [])
+    human_count = int(s56.get("result_intake_row_count", 0))
+    production_count = int(s66.get("result_intake_row_count", 0))
+    if not isinstance(rows, list) or len(rows) != human_count + production_count:
+        fail("UE MRG UE-internal composite dual-result completion handoff completion requirement row count mismatch")
+    specs = {
+        "human_review_result_row": {
+            "source_gate_id": "S56_mrg_reference_composite_human_review_result_intake_package",
+            "actor_type": "human_art_direction_reviewer",
+            "required_fields": ["selected_result", "reviewer_notes", "reviewer_initials"],
+            "current_status": "pending_human_review",
+            "expected_count": human_count,
+            "message": "completed human review",
+        },
+        "production_compositing_validation_result_row": {
+            "source_gate_id": "S66_mrg_ue_internal_composite_production_validation_result_intake_package",
+            "actor_type": "production_compositing_validator",
+            "required_fields": ["validator_result", "validator_notes", "validator_initials"],
+            "current_status": "pending_production_compositing_validation",
+            "expected_count": production_count,
+            "message": "completed production compositing validation",
+        },
+    }
+    seen_ids: set[str] = set()
+    counts = {key: 0 for key in specs}
+    for row in rows:
+        if not isinstance(row, dict):
+            fail("UE MRG UE-internal composite dual-result completion handoff requirement row must be an object")
+        requirement_id = row.get("requirement_id")
+        if not isinstance(requirement_id, str) or not requirement_id:
+            fail("UE MRG UE-internal composite dual-result completion handoff requirement row id is missing")
+        if requirement_id in seen_ids:
+            fail("UE MRG UE-internal composite dual-result completion handoff duplicate requirement row")
+        seen_ids.add(requirement_id)
+        requirement_type = row.get("requirement_type")
+        if requirement_type not in specs:
+            fail("UE MRG UE-internal composite dual-result completion handoff requirement row type mismatch")
+        spec = specs[str(requirement_type)]
+        counts[str(requirement_type)] += 1
+        for key in ["source_gate_id", "actor_type", "required_fields", "current_status"]:
+            if row.get(key) != spec[key]:
+                fail(f"UE MRG UE-internal composite dual-result completion handoff requirement row {key} mismatch")
+        if row.get("allowed_results") != ["pass", "revise", "fail"]:
+            fail("UE MRG UE-internal composite dual-result completion handoff allowed results mismatch")
+        if row.get("completed") is not False:
+            fail(f"UE MRG UE-internal composite dual-result completion handoff overclaims {spec['message']}")
+        source_row_id = row.get("source_row_id")
+        if not isinstance(source_row_id, str) or not source_row_id:
+            fail("UE MRG UE-internal composite dual-result completion handoff source row id is missing")
+    for requirement_type, spec in specs.items():
+        if counts[requirement_type] != spec["expected_count"]:
+            fail("UE MRG UE-internal composite dual-result completion handoff requirement type count mismatch")
+    return rows
+
+
+def check_ue_mrg_ue_internal_composite_dual_result_completion_handoff_report_data(report: dict) -> None:
+    if report.get("mode") != "mrg_ue_internal_composite_dual_result_completion_handoff_probe":
+        fail(
+            "UE MRG UE-internal composite dual-result completion handoff mode is unexpected: "
+            f"{report.get('mode')}"
+        )
+    if report.get("inside_unreal") is not False:
+        fail("UE MRG UE-internal composite dual-result completion handoff should be generated outside Unreal")
+    if set(report.get("target_primitive_ids", [])) != {
+        "fx_manga_focus_burst_v1",
+        "fx_sword_slash_arc_v1",
+    }:
+        fail("UE MRG UE-internal composite dual-result completion handoff primitive set is unexpected")
+
+    s56, s66, s68 = _check_s69_sources(report)
+    artifacts = _check_s69_intake_artifacts(report, s56, s66)
+    rows = _check_s69_completion_requirement_rows(report, s56, s66)
+
+    contract = report.get("dual_result_completion_handoff_contract", {})
+    if contract.get("contract_version") != "toon-mrg-ue-internal-composite-dual-result-completion-handoff-v1":
+        fail("UE MRG UE-internal composite dual-result completion handoff contract version mismatch")
+    if contract.get("source_gate_ids") != [
+        "S56_mrg_reference_composite_human_review_result_intake_package",
+        "S66_mrg_ue_internal_composite_production_validation_result_intake_package",
+        "S68_mrg_ue_internal_composite_quality_release_blocker",
+    ]:
+        fail("UE MRG UE-internal composite dual-result completion handoff source gate mismatch")
+    if contract.get("handoff_status") != "ready_for_manual_result_completion":
+        fail("UE MRG UE-internal composite dual-result completion handoff status mismatch")
+    if contract.get("requires_completed_human_review_result") is not True:
+        fail("UE MRG UE-internal composite dual-result completion handoff must require completed human review result")
+    if contract.get("requires_completed_production_compositing_validation_result") is not True:
+        fail("UE MRG UE-internal composite dual-result completion handoff must require completed production compositing validation result")
+    if contract.get("quality_release_blocked") is not True:
+        fail("UE MRG UE-internal composite dual-result completion handoff must preserve quality release blocker")
+    if contract.get("validation_decision") != "pending":
+        fail("UE MRG UE-internal composite dual-result completion handoff decision must be pending")
+    for key, message in [
+        ("completed_human_review_result", "completed human review"),
+        ("completed_production_compositing_validation_result", "completed production compositing validation"),
+        ("production_quality_approved", "production quality"),
+    ]:
+        if contract.get(key) is not False:
+            fail(f"UE MRG UE-internal composite dual-result completion handoff overclaims {message}")
+
+    validation = report.get("validation", {})
+    for key in [
+        "source_s56_current",
+        "source_s66_current",
+        "source_s68_current",
+        "human_intake_hash_verified",
+        "production_intake_hash_verified",
+        "all_completion_requirement_rows_present",
+        "quality_release_blocked",
+        "ue_internal_composite_output_available",
+    ]:
+        if validation.get(key) is not True:
+            fail(f"UE MRG UE-internal composite dual-result completion handoff validation failed: {key}")
+    for key, message in [
+        ("completed_human_review_result", "completed human review"),
+        ("completed_production_compositing_validation_result", "completed production compositing validation"),
+        ("human_review_result_recorded", "human review result"),
+        ("production_compositing_validation_recorded", "production compositing validation"),
+        ("production_compositing_quality_validated", "production compositing quality"),
+        ("quality_reviewed", "quality review"),
+        ("production_quality_approved", "production quality"),
+        ("runtime_data_channel_receipt", "Data Channel receipt"),
+        ("visible_niagara", "visible Niagara"),
+        ("final_toon_quality_verified", "final toon quality"),
+    ]:
+        if validation.get(key) is not False:
+            fail(f"UE MRG UE-internal composite dual-result completion handoff overclaims {message}")
+
+    summary = report.get("summary", {})
+    if summary.get("highest_evidence_level") != "mrg_ue_internal_composite_dual_result_completion_handoff":
+        fail("UE MRG UE-internal composite dual-result completion handoff evidence level mismatch")
+    if summary.get("source_gate_count") != 3:
+        fail("UE MRG UE-internal composite dual-result completion handoff source gate count mismatch")
+    if summary.get("intake_artifact_count") != len(artifacts):
+        fail("UE MRG UE-internal composite dual-result completion handoff intake artifact count mismatch")
+    if summary.get("human_review_required_row_count") != int(s56.get("result_intake_row_count", 0)):
+        fail("UE MRG UE-internal composite dual-result completion handoff human review row count mismatch")
+    if summary.get("production_validation_required_row_count") != int(s66.get("result_intake_row_count", 0)):
+        fail("UE MRG UE-internal composite dual-result completion handoff production validation row count mismatch")
+    if summary.get("completion_requirement_count") != len(rows):
+        fail("UE MRG UE-internal composite dual-result completion handoff completion requirement count mismatch")
+    if summary.get("manual_completion_handoff_recorded") is not True:
+        fail("UE MRG UE-internal composite dual-result completion handoff marker missing")
+    if summary.get("quality_release_blocked") is not True:
+        fail("UE MRG UE-internal composite dual-result completion handoff must remain quality-release blocked")
+    if summary.get("validation_decision") != "pending":
+        fail("UE MRG UE-internal composite dual-result completion handoff decision must be pending")
+    if summary.get("ue_internal_composite_output_available") is not True:
+        fail("UE MRG UE-internal composite dual-result completion handoff should preserve output availability")
+    if summary.get("frames_rendered") != int(s66.get("frames_rendered", 0)):
+        fail("UE MRG UE-internal composite dual-result completion handoff frame count mismatch")
+    if summary.get("frames_rendered") != int(s68.get("frames_rendered", 0)):
+        fail("UE MRG UE-internal composite dual-result completion handoff S68 frame count mismatch")
+    if summary.get("new_frames_rendered") != 0:
+        fail("UE MRG UE-internal composite dual-result completion handoff should not render new frames")
+    if summary.get("output_hash_count") != int(s66.get("output_hash_count", 0)):
+        fail("UE MRG UE-internal composite dual-result completion handoff output hash count mismatch")
+    if summary.get("output_hash_count") != int(s68.get("output_hash_count", 0)):
+        fail("UE MRG UE-internal composite dual-result completion handoff S68 output hash count mismatch")
+    for key, message in [
+        ("completed_human_review_result", "completed human review"),
+        ("completed_production_compositing_validation_result", "completed production compositing validation"),
+        ("human_review_result_recorded", "human review result"),
+        ("production_compositing_validation_recorded", "production compositing validation"),
+        ("production_compositing_quality_validated", "production compositing quality"),
+        ("quality_reviewed", "quality review"),
+        ("production_quality_approved", "production quality"),
+        ("runtime_data_channel_receipt", "Data Channel receipt"),
+        ("visible_niagara", "visible Niagara"),
+        ("final_toon_quality_verified", "final toon quality"),
+    ]:
+        if summary.get(key) is not False:
+            fail(f"UE MRG UE-internal composite dual-result completion handoff overclaims {message}")
+    if summary.get("primary_blocker") != "awaiting_manual_completion_of_human_review_and_production_validation_results":
+        fail("UE MRG UE-internal composite dual-result completion handoff primary blocker mismatch")
+    boundary = summary.get("boundary", "")
+    for term in [
+        "S69 dual-result completion handoff",
+        "S56",
+        "S66",
+        "S68",
+        "blank intake artifacts",
+        "required rows",
+        "does not prove",
+        "completed human review",
+        "production compositing validation",
+        "production quality approval",
+        "runtime Data Channel receipt",
+        "visible Niagara",
+        "final toon quality",
+    ]:
+        if term not in boundary:
+            fail(f"UE MRG UE-internal composite dual-result completion handoff boundary missing {term}")
+    remaining_gates = " ".join(report.get("remaining_gates", []))
+    for term in [
+        "human art-direction reviewer",
+        "production compositing validator",
+        "completed result artifacts",
+    ]:
+        if term not in remaining_gates:
+            fail(f"UE MRG UE-internal composite dual-result completion handoff remaining gate missing {term}")
+
+
+def check_ue_mrg_ue_internal_composite_dual_result_completion_handoff_report() -> None:
+    plan = load_json("fixtures/operation_plan.three_shot_vfx.sample.json")
+    s56_report = load_json("ue_mrg_reference_composite_human_review_result_intake_package.latest.json")
+    s66_report = load_json("ue_mrg_ue_internal_composite_production_validation_result_intake_package.latest.json")
+    s68_report = load_json("ue_mrg_ue_internal_composite_quality_release_blocker.latest.json")
+    report = load_json("ue_mrg_ue_internal_composite_dual_result_completion_handoff.latest.json")
+    if report["plan_trace_id"] != plan["trace_id"]:
+        fail("UE MRG UE-internal composite dual-result completion handoff plan_trace_id does not match operation plan trace_id")
+    if report["styleboard_id"] != plan["styleboard_id"]:
+        fail("UE MRG UE-internal composite dual-result completion handoff styleboard_id does not match operation plan styleboard_id")
+
+    linked_s56 = report["source_reports"]["s56_mrg_reference_composite_human_review_result_intake_package"]
+    s56_summary = s56_report["summary"]
+    for source_key, expected in [
+        ("evidence_level", s56_summary["highest_evidence_level"]),
+        ("source_gate_count", s56_summary["source_gate_count"]),
+        ("upstream_source_gate_count", s56_summary["upstream_source_gate_count"]),
+        ("review_packet_count", s56_summary["review_packet_count"]),
+        ("frames_review_ready", s56_summary["frames_review_ready"]),
+        ("review_criterion_count", s56_summary["review_criterion_count"]),
+        ("blocking_criterion_count", s56_summary["blocking_criterion_count"]),
+        ("requested_criterion_slot_count", s56_summary["requested_criterion_slot_count"]),
+        ("review_request_package_count", s56_summary["review_request_package_count"]),
+        ("review_request_package_written", s56_summary["review_request_package_written"]),
+        ("result_intake_row_count", s56_summary["result_intake_row_count"]),
+        ("result_intake_package_count", s56_summary["result_intake_package_count"]),
+        ("result_intake_package_written", s56_summary["result_intake_package_written"]),
+        ("review_result_recorded", s56_summary["review_result_recorded"]),
+        ("human_review_performed", s56_summary["human_review_performed"]),
+        ("review_decision", s56_summary["review_decision"]),
+        ("automated_quality_decision", s56_summary["automated_quality_decision"]),
+        ("quality_reviewed", s56_summary["quality_reviewed"]),
+        ("production_quality_approved", s56_summary["production_quality_approved"]),
+        ("runtime_data_channel_receipt", s56_summary["runtime_data_channel_receipt"]),
+        ("visible_niagara", s56_summary["visible_niagara"]),
+        ("final_toon_quality_verified", s56_summary["final_toon_quality_verified"]),
+        ("primary_blocker", s56_summary["primary_blocker"]),
+    ]:
+        if linked_s56.get(source_key) != expected:
+            fail(f"UE MRG UE-internal composite dual-result completion handoff S56 source {source_key} is stale")
+
+    linked_s66 = report["source_reports"]["s66_mrg_ue_internal_composite_production_validation_result_intake_package"]
+    s66_summary = s66_report["summary"]
+    for source_key, expected in [
+        ("evidence_level", s66_summary["highest_evidence_level"]),
+        ("source_gate_count", s66_summary["source_gate_count"]),
+        ("upstream_source_gate_count", s66_summary["upstream_source_gate_count"]),
+        ("source_output_hash_count", s66_summary["source_output_hash_count"]),
+        ("validation_request_package_count", s66_summary["validation_request_package_count"]),
+        ("validation_request_package_written", s66_summary["validation_request_package_written"]),
+        ("requested_validation_slot_count", s66_summary["requested_validation_slot_count"]),
+        ("result_intake_row_count", s66_summary["result_intake_row_count"]),
+        ("result_intake_package_count", s66_summary["result_intake_package_count"]),
+        ("result_intake_package_written", s66_summary["result_intake_package_written"]),
+        ("ue_internal_composite_output_available", s66_summary["ue_internal_composite_output_available"]),
+        ("production_compositing_validation_recorded", s66_summary["production_compositing_validation_recorded"]),
+        ("production_compositing_quality_validated", s66_summary["production_compositing_quality_validated"]),
+        ("quality_reviewed", s66_summary["quality_reviewed"]),
+        ("production_quality_approved", s66_summary["production_quality_approved"]),
+        ("runtime_data_channel_receipt", s66_summary["runtime_data_channel_receipt"]),
+        ("visible_niagara", s66_summary["visible_niagara"]),
+        ("final_toon_quality_verified", s66_summary["final_toon_quality_verified"]),
+        ("frames_rendered", s66_summary["frames_rendered"]),
+        ("new_frames_rendered", s66_summary["new_frames_rendered"]),
+        ("output_hash_count", s66_summary["output_hash_count"]),
+        ("primary_blocker", s66_summary["primary_blocker"]),
+    ]:
+        if linked_s66.get(source_key) != expected:
+            fail(f"UE MRG UE-internal composite dual-result completion handoff S66 source {source_key} is stale")
+
+    linked_s68 = report["source_reports"]["s68_mrg_ue_internal_composite_quality_release_blocker"]
+    s68_summary = s68_report["summary"]
+    for source_key, expected in [
+        ("evidence_level", s68_summary["highest_evidence_level"]),
+        ("source_gate_count", s68_summary["source_gate_count"]),
+        ("human_review_blocking_incomplete_row_count", s68_summary["human_review_blocking_incomplete_row_count"]),
+        ("production_validation_blocking_incomplete_row_count", s68_summary["production_validation_blocking_incomplete_row_count"]),
+        ("quality_release_blocker_count", s68_summary["quality_release_blocker_count"]),
+        ("quality_release_blocker_recorded", s68_summary["quality_release_blocker_recorded"]),
+        ("completed_human_review_result", s68_summary["completed_human_review_result"]),
+        ("completed_production_compositing_validation_result", s68_summary["completed_production_compositing_validation_result"]),
+        ("validation_decision", s68_summary["validation_decision"]),
+        ("ue_internal_composite_output_available", s68_summary["ue_internal_composite_output_available"]),
+        ("human_review_result_recorded", s68_summary["human_review_result_recorded"]),
+        ("production_compositing_validation_recorded", s68_summary["production_compositing_validation_recorded"]),
+        ("production_compositing_quality_validated", s68_summary["production_compositing_quality_validated"]),
+        ("quality_reviewed", s68_summary["quality_reviewed"]),
+        ("production_quality_approved", s68_summary["production_quality_approved"]),
+        ("runtime_data_channel_receipt", s68_summary["runtime_data_channel_receipt"]),
+        ("visible_niagara", s68_summary["visible_niagara"]),
+        ("final_toon_quality_verified", s68_summary["final_toon_quality_verified"]),
+        ("frames_rendered", s68_summary["frames_rendered"]),
+        ("new_frames_rendered", s68_summary["new_frames_rendered"]),
+        ("output_hash_count", s68_summary["output_hash_count"]),
+        ("primary_blocker", s68_summary["primary_blocker"]),
+    ]:
+        if linked_s68.get(source_key) != expected:
+            fail(f"UE MRG UE-internal composite dual-result completion handoff S68 source {source_key} is stale")
+
+    artifacts = {artifact.get("artifact_id"): artifact for artifact in report.get("intake_artifacts", [])}
+    for artifact_id, source_output in [
+        ("s56_human_review_result_intake", s56_report["result_intake_outputs"][0]),
+        ("s66_production_compositing_validation_result_intake", s66_report["result_intake_outputs"][0]),
+    ]:
+        artifact = artifacts.get(artifact_id)
+        if not isinstance(artifact, dict):
+            fail("UE MRG UE-internal composite dual-result completion handoff required intake artifact missing")
+        for key in ["path", "sha256", "size_bytes", "package_role", "completed_result_artifact"]:
+            if artifact.get(key) != source_output.get(key):
+                fail(f"UE MRG UE-internal composite dual-result completion handoff intake artifact {key} is stale")
+
+    human_row_ids = {
+        row.get("source_row_id")
+        for row in report.get("completion_requirement_rows", [])
+        if row.get("requirement_type") == "human_review_result_row"
+    }
+    expected_human_row_ids = {row.get("criterion_id") for row in s56_report.get("result_intake_criterion_rows", [])}
+    if human_row_ids != expected_human_row_ids:
+        fail("UE MRG UE-internal composite dual-result completion handoff S56 requirement rows are stale")
+    production_row_ids = {
+        row.get("source_row_id")
+        for row in report.get("completion_requirement_rows", [])
+        if row.get("requirement_type") == "production_compositing_validation_result_row"
+    }
+    expected_production_row_ids = {row.get("slot_id") for row in s66_report.get("result_intake_validation_rows", [])}
+    if production_row_ids != expected_production_row_ids:
+        fail("UE MRG UE-internal composite dual-result completion handoff S66 requirement rows are stale")
+
+    check_ue_mrg_ue_internal_composite_dual_result_completion_handoff_report_data(report)
+    summary = report["summary"]
+    print(
+        "UE MRG UE-INTERNAL COMPOSITE DUAL RESULT COMPLETION HANDOFF "
+        f"evidence={summary['highest_evidence_level']} "
+        f"requirements={summary['completion_requirement_count']} "
+        f"decision={summary['validation_decision']}"
+    )
+
+
+def _check_s70_source(report: dict) -> dict:
+    sources = report.get("source_reports", {})
+    s69 = sources.get("s69_mrg_ue_internal_composite_dual_result_completion_handoff")
+    if not isinstance(s69, dict):
+        fail("UE MRG UE-internal composite completed result artifact contract missing S69 source report")
+    if s69.get("exists") is not True:
+        fail("UE MRG UE-internal composite completed result artifact contract S69 source is missing")
+    if s69.get("evidence_level") != "mrg_ue_internal_composite_dual_result_completion_handoff":
+        fail("UE MRG UE-internal composite completed result artifact contract requires S69 handoff evidence")
+    if int(s69.get("source_gate_count", 0)) != 3:
+        fail("UE MRG UE-internal composite completed result artifact contract S69 source gate count mismatch")
+    if int(s69.get("intake_artifact_count", 0)) != 2:
+        fail("UE MRG UE-internal composite completed result artifact contract requires both S69 intake artifacts")
+    if int(s69.get("human_review_required_row_count", 0)) != 5:
+        fail("UE MRG UE-internal composite completed result artifact contract S69 human row count mismatch")
+    if int(s69.get("production_validation_required_row_count", 0)) != 4:
+        fail("UE MRG UE-internal composite completed result artifact contract S69 production row count mismatch")
+    if int(s69.get("completion_requirement_count", 0)) != 9:
+        fail("UE MRG UE-internal composite completed result artifact contract S69 completion row count mismatch")
+    if s69.get("manual_completion_handoff_recorded") is not True:
+        fail("UE MRG UE-internal composite completed result artifact contract requires S69 handoff marker")
+    if s69.get("quality_release_blocked") is not True:
+        fail("UE MRG UE-internal composite completed result artifact contract must preserve S69 quality blocker")
+    if s69.get("validation_decision") != "pending":
+        fail("UE MRG UE-internal composite completed result artifact contract S69 decision must be pending")
+    if s69.get("ue_internal_composite_output_available") is not True:
+        fail("UE MRG UE-internal composite completed result artifact contract requires S69 output availability")
+    if int(s69.get("frames_rendered", 0)) <= 0 or int(s69.get("output_hash_count", 0)) <= 0:
+        fail("UE MRG UE-internal composite completed result artifact contract requires S69 output hashes")
+    for key, message in [
+        ("completed_human_review_result", "completed human review"),
+        ("completed_production_compositing_validation_result", "completed production compositing validation"),
+        ("human_review_result_recorded", "human review result"),
+        ("production_compositing_validation_recorded", "production compositing validation"),
+        ("production_compositing_quality_validated", "production compositing quality"),
+        ("quality_reviewed", "quality review"),
+        ("production_quality_approved", "production quality"),
+        ("runtime_data_channel_receipt", "Data Channel receipt"),
+        ("visible_niagara", "visible Niagara"),
+        ("final_toon_quality_verified", "final toon quality"),
+    ]:
+        if s69.get(key) is not False:
+            fail(f"UE MRG UE-internal composite completed result artifact contract S69 source overclaims {message}")
+    return s69
+
+
+def _check_s70_artifact_contracts(report: dict, s69: dict) -> list[dict]:
+    contracts = report.get("artifact_contracts", [])
+    if not isinstance(contracts, list) or len(contracts) != 2:
+        fail("UE MRG UE-internal composite completed result artifact contract artifact contract count mismatch")
+    expected = {
+        "s56_completed_human_review_result_artifact": {
+            "source_intake_artifact_id": "s56_human_review_result_intake",
+            "actor_type": "human_art_direction_reviewer",
+            "artifact_role": "completed_human_review_result_artifact",
+            "expected_row_count": int(s69.get("human_review_required_row_count", 0)),
+            "expected_row_ids": {
+                "layer_alignment",
+                "toon_style_adherence",
+                "readability",
+                "artifact_control",
+                "shot_continuity",
+            },
+            "required_top_level_fields": [
+                "reviewer_name",
+                "reviewer_role",
+                "review_date",
+                "reviewer_signature",
+                "overall_decision",
+            ],
+            "required_row_fields": [
+                "source_row_id",
+                "selected_result",
+                "reviewer_notes",
+                "reviewer_initials",
+            ],
+            "validation_status": "awaiting_completed_human_review_result_artifact",
+        },
+        "s66_completed_production_validation_result_artifact": {
+            "source_intake_artifact_id": "s66_production_compositing_validation_result_intake",
+            "actor_type": "production_compositing_validator",
+            "artifact_role": "completed_production_compositing_validation_result_artifact",
+            "expected_row_count": int(s69.get("production_validation_required_row_count", 0)),
+            "expected_row_ids": {
+                "output_hash_inspection",
+                "layer_composite_integrity",
+                "artifact_readability_review",
+                "frame_continuity_review",
+            },
+            "required_top_level_fields": [
+                "validator_name",
+                "validator_role",
+                "validation_date",
+                "validator_signature",
+                "overall_decision",
+            ],
+            "required_row_fields": [
+                "source_row_id",
+                "validator_result",
+                "validator_notes",
+                "validator_initials",
+            ],
+            "validation_status": "awaiting_completed_production_validation_result_artifact",
+        },
+    }
+    seen: set[str] = set()
+    for contract in contracts:
+        if not isinstance(contract, dict):
+            fail("UE MRG UE-internal composite completed result artifact contract row must be an object")
+        contract_id = contract.get("artifact_contract_id")
+        if contract_id not in expected:
+            fail("UE MRG UE-internal composite completed result artifact contract id mismatch")
+        if contract_id in seen:
+            fail("UE MRG UE-internal composite completed result artifact contract duplicate row")
+        seen.add(str(contract_id))
+        spec = expected[str(contract_id)]
+        if contract.get("source_gate_id") != "S69_mrg_ue_internal_composite_dual_result_completion_handoff":
+            fail("UE MRG UE-internal composite completed result artifact contract source gate mismatch")
+        for key in [
+            "source_intake_artifact_id",
+            "actor_type",
+            "artifact_role",
+            "expected_row_count",
+            "required_top_level_fields",
+            "required_row_fields",
+            "validation_status",
+        ]:
+            if contract.get(key) != spec[key]:
+                fail(f"UE MRG UE-internal composite completed result artifact contract {key} mismatch")
+        if set(contract.get("expected_row_ids", [])) != spec["expected_row_ids"]:
+            fail("UE MRG UE-internal composite completed result artifact contract row id mismatch")
+        if contract.get("allowed_results") != ["pass", "revise", "fail"]:
+            fail("UE MRG UE-internal composite completed result artifact contract allowed results mismatch")
+        if contract.get("completed_artifact_present") is not False:
+            fail("UE MRG UE-internal composite completed result artifact contract overclaims completed result artifact")
+        path = _resolve_reported_file_path(str(contract.get("source_intake_path", "")))
+        if path is None:
+            fail("UE MRG UE-internal composite completed result artifact contract source intake file is missing")
+        sha256 = contract.get("source_intake_sha256")
+        if not isinstance(sha256, str) or not SHA256_PATTERN.fullmatch(sha256):
+            fail("UE MRG UE-internal composite completed result artifact contract source intake hash is invalid")
+        if hashlib.sha256(path.read_bytes()).hexdigest() != sha256:
+            fail("UE MRG UE-internal composite completed result artifact contract source intake hash is stale")
+        if int(contract.get("source_intake_size_bytes", 0)) != path.stat().st_size:
+            fail("UE MRG UE-internal composite completed result artifact contract source intake size is stale")
+    if set(expected) != seen:
+        fail("UE MRG UE-internal composite completed result artifact contract required artifact contract missing")
+    return contracts
+
+
+def check_ue_mrg_ue_internal_composite_completed_result_artifact_contract_report_data(report: dict) -> None:
+    if report.get("mode") != "mrg_ue_internal_composite_completed_result_artifact_contract_probe":
+        fail(
+            "UE MRG UE-internal composite completed result artifact contract mode is unexpected: "
+            f"{report.get('mode')}"
+        )
+    if report.get("inside_unreal") is not False:
+        fail("UE MRG UE-internal composite completed result artifact contract should be generated outside Unreal")
+    if set(report.get("target_primitive_ids", [])) != {
+        "fx_manga_focus_burst_v1",
+        "fx_sword_slash_arc_v1",
+    }:
+        fail("UE MRG UE-internal composite completed result artifact contract primitive set is unexpected")
+
+    s69 = _check_s70_source(report)
+    artifact_contracts = _check_s70_artifact_contracts(report, s69)
+
+    contract = report.get("completed_result_artifact_contract", {})
+    if contract.get("contract_version") != "toon-mrg-ue-internal-composite-completed-result-artifact-contract-v1":
+        fail("UE MRG UE-internal composite completed result artifact contract version mismatch")
+    if contract.get("source_gate_id") != "S69_mrg_ue_internal_composite_dual_result_completion_handoff":
+        fail("UE MRG UE-internal composite completed result artifact contract source gate mismatch")
+    if contract.get("contract_status") != "ready_to_validate_future_completed_result_artifacts":
+        fail("UE MRG UE-internal composite completed result artifact contract status mismatch")
+    if contract.get("requires_completed_human_review_result") is not True:
+        fail("UE MRG UE-internal composite completed result artifact contract must require completed human review result")
+    if contract.get("requires_completed_production_compositing_validation_result") is not True:
+        fail("UE MRG UE-internal composite completed result artifact contract must require completed production compositing validation result")
+    if contract.get("quality_release_blocked") is not True:
+        fail("UE MRG UE-internal composite completed result artifact contract must preserve quality release blocker")
+    if contract.get("validation_decision") != "pending":
+        fail("UE MRG UE-internal composite completed result artifact contract decision must be pending")
+    for key, message in [
+        ("completed_human_review_result", "completed human review"),
+        ("completed_production_compositing_validation_result", "completed production compositing validation"),
+        ("production_quality_approved", "production quality"),
+    ]:
+        if contract.get(key) is not False:
+            fail(f"UE MRG UE-internal composite completed result artifact contract overclaims {message}")
+
+    validation = report.get("validation", {})
+    for key in [
+        "source_s69_current",
+        "source_intake_artifact_hashes_verified",
+        "artifact_contracts_present",
+        "ready_to_validate_completed_artifacts",
+        "quality_release_blocked",
+        "ue_internal_composite_output_available",
+    ]:
+        if validation.get(key) is not True:
+            fail(f"UE MRG UE-internal composite completed result artifact contract validation failed: {key}")
+    if validation.get("completed_result_artifact_count") != 0:
+        fail("UE MRG UE-internal composite completed result artifact contract overclaims completed result artifact")
+    for key, message in [
+        ("completed_human_review_result", "completed human review"),
+        ("completed_production_compositing_validation_result", "completed production compositing validation"),
+        ("human_review_result_recorded", "human review result"),
+        ("production_compositing_validation_recorded", "production compositing validation"),
+        ("production_compositing_quality_validated", "production compositing quality"),
+        ("quality_reviewed", "quality review"),
+        ("production_quality_approved", "production quality"),
+        ("runtime_data_channel_receipt", "Data Channel receipt"),
+        ("visible_niagara", "visible Niagara"),
+        ("final_toon_quality_verified", "final toon quality"),
+    ]:
+        if validation.get(key) is not False:
+            fail(f"UE MRG UE-internal composite completed result artifact contract overclaims {message}")
+
+    summary = report.get("summary", {})
+    if summary.get("highest_evidence_level") != "mrg_ue_internal_composite_completed_result_artifact_contract":
+        fail("UE MRG UE-internal composite completed result artifact contract evidence level mismatch")
+    if summary.get("source_gate_count") != 1:
+        fail("UE MRG UE-internal composite completed result artifact contract source gate count mismatch")
+    if summary.get("upstream_source_gate_count") != int(s69.get("source_gate_count", 0)):
+        fail("UE MRG UE-internal composite completed result artifact contract upstream source gate count mismatch")
+    if summary.get("intake_artifact_count") != int(s69.get("intake_artifact_count", 0)):
+        fail("UE MRG UE-internal composite completed result artifact contract intake artifact count mismatch")
+    if summary.get("artifact_contract_count") != len(artifact_contracts):
+        fail("UE MRG UE-internal composite completed result artifact contract artifact contract count mismatch")
+    if summary.get("human_review_required_row_count") != int(s69.get("human_review_required_row_count", 0)):
+        fail("UE MRG UE-internal composite completed result artifact contract human review row count mismatch")
+    if summary.get("production_validation_required_row_count") != int(s69.get("production_validation_required_row_count", 0)):
+        fail("UE MRG UE-internal composite completed result artifact contract production validation row count mismatch")
+    if summary.get("completion_requirement_count") != int(s69.get("completion_requirement_count", 0)):
+        fail("UE MRG UE-internal composite completed result artifact contract completion row count mismatch")
+    if summary.get("completed_result_artifact_count") != 0:
+        fail("UE MRG UE-internal composite completed result artifact contract overclaims completed result artifact")
+    if summary.get("ready_to_validate_completed_artifacts") is not True:
+        fail("UE MRG UE-internal composite completed result artifact contract ready marker missing")
+    if summary.get("quality_release_blocked") is not True:
+        fail("UE MRG UE-internal composite completed result artifact contract must remain quality-release blocked")
+    if summary.get("validation_decision") != "pending":
+        fail("UE MRG UE-internal composite completed result artifact contract decision must be pending")
+    if summary.get("ue_internal_composite_output_available") is not True:
+        fail("UE MRG UE-internal composite completed result artifact contract should preserve output availability")
+    if summary.get("frames_rendered") != int(s69.get("frames_rendered", 0)):
+        fail("UE MRG UE-internal composite completed result artifact contract frame count mismatch")
+    if summary.get("new_frames_rendered") != 0:
+        fail("UE MRG UE-internal composite completed result artifact contract should not render new frames")
+    if summary.get("output_hash_count") != int(s69.get("output_hash_count", 0)):
+        fail("UE MRG UE-internal composite completed result artifact contract output hash count mismatch")
+    for key, message in [
+        ("completed_human_review_result", "completed human review"),
+        ("completed_production_compositing_validation_result", "completed production compositing validation"),
+        ("human_review_result_recorded", "human review result"),
+        ("production_compositing_validation_recorded", "production compositing validation"),
+        ("production_compositing_quality_validated", "production compositing quality"),
+        ("quality_reviewed", "quality review"),
+        ("production_quality_approved", "production quality"),
+        ("runtime_data_channel_receipt", "Data Channel receipt"),
+        ("visible_niagara", "visible Niagara"),
+        ("final_toon_quality_verified", "final toon quality"),
+    ]:
+        if summary.get(key) is not False:
+            fail(f"UE MRG UE-internal composite completed result artifact contract overclaims {message}")
+    if summary.get("primary_blocker") != "awaiting_completed_result_artifact_submission":
+        fail("UE MRG UE-internal composite completed result artifact contract primary blocker mismatch")
+    boundary = summary.get("boundary", "")
+    for term in [
+        "S70 completed-result artifact contract",
+        "S69",
+        "expected completed human review",
+        "production validation artifact",
+        "does not prove",
+        "completed human review",
+        "production compositing validation",
+        "production quality approval",
+        "runtime Data Channel receipt",
+        "visible Niagara",
+        "final toon quality",
+    ]:
+        if term not in boundary:
+            fail(f"UE MRG UE-internal composite completed result artifact contract boundary missing {term}")
+    remaining_gates = " ".join(report.get("remaining_gates", []))
+    for term in [
+        "completed S56 human review result artifact",
+        "completed S66 production validation result artifact",
+        "Validate both completed artifacts",
+    ]:
+        if term not in remaining_gates:
+            fail(f"UE MRG UE-internal composite completed result artifact contract remaining gate missing {term}")
+
+
+def check_ue_mrg_ue_internal_composite_completed_result_artifact_contract_report() -> None:
+    plan = load_json("fixtures/operation_plan.three_shot_vfx.sample.json")
+    s69_report = load_json("ue_mrg_ue_internal_composite_dual_result_completion_handoff.latest.json")
+    report = load_json("ue_mrg_ue_internal_composite_completed_result_artifact_contract.latest.json")
+    if report["plan_trace_id"] != plan["trace_id"]:
+        fail("UE MRG UE-internal composite completed result artifact contract plan_trace_id does not match operation plan trace_id")
+    if report["styleboard_id"] != plan["styleboard_id"]:
+        fail("UE MRG UE-internal composite completed result artifact contract styleboard_id does not match operation plan styleboard_id")
+
+    linked_s69 = report["source_reports"]["s69_mrg_ue_internal_composite_dual_result_completion_handoff"]
+    s69_summary = s69_report["summary"]
+    for source_key, expected in [
+        ("evidence_level", s69_summary["highest_evidence_level"]),
+        ("source_gate_count", s69_summary["source_gate_count"]),
+        ("intake_artifact_count", s69_summary["intake_artifact_count"]),
+        ("human_review_required_row_count", s69_summary["human_review_required_row_count"]),
+        ("production_validation_required_row_count", s69_summary["production_validation_required_row_count"]),
+        ("completion_requirement_count", s69_summary["completion_requirement_count"]),
+        ("manual_completion_handoff_recorded", s69_summary["manual_completion_handoff_recorded"]),
+        ("quality_release_blocked", s69_summary["quality_release_blocked"]),
+        ("completed_human_review_result", s69_summary["completed_human_review_result"]),
+        ("completed_production_compositing_validation_result", s69_summary["completed_production_compositing_validation_result"]),
+        ("validation_decision", s69_summary["validation_decision"]),
+        ("ue_internal_composite_output_available", s69_summary["ue_internal_composite_output_available"]),
+        ("human_review_result_recorded", s69_summary["human_review_result_recorded"]),
+        ("production_compositing_validation_recorded", s69_summary["production_compositing_validation_recorded"]),
+        ("production_compositing_quality_validated", s69_summary["production_compositing_quality_validated"]),
+        ("quality_reviewed", s69_summary["quality_reviewed"]),
+        ("production_quality_approved", s69_summary["production_quality_approved"]),
+        ("runtime_data_channel_receipt", s69_summary["runtime_data_channel_receipt"]),
+        ("visible_niagara", s69_summary["visible_niagara"]),
+        ("final_toon_quality_verified", s69_summary["final_toon_quality_verified"]),
+        ("frames_rendered", s69_summary["frames_rendered"]),
+        ("new_frames_rendered", s69_summary["new_frames_rendered"]),
+        ("output_hash_count", s69_summary["output_hash_count"]),
+        ("primary_blocker", s69_summary["primary_blocker"]),
+    ]:
+        if linked_s69.get(source_key) != expected:
+            fail(f"UE MRG UE-internal composite completed result artifact contract S69 source {source_key} is stale")
+
+    source_artifacts = {artifact.get("artifact_id"): artifact for artifact in s69_report.get("intake_artifacts", [])}
+    contracts = {contract.get("source_intake_artifact_id"): contract for contract in report.get("artifact_contracts", [])}
+    for artifact_id, source_artifact in source_artifacts.items():
+        contract = contracts.get(artifact_id)
+        if not isinstance(contract, dict):
+            fail("UE MRG UE-internal composite completed result artifact contract source intake artifact missing")
+        if contract.get("source_intake_path") != source_artifact.get("path"):
+            fail("UE MRG UE-internal composite completed result artifact contract source intake path is stale")
+        if contract.get("source_intake_sha256") != source_artifact.get("sha256"):
+            fail("UE MRG UE-internal composite completed result artifact contract source intake hash is stale")
+        if contract.get("source_intake_size_bytes") != source_artifact.get("size_bytes"):
+            fail("UE MRG UE-internal composite completed result artifact contract source intake size is stale")
+
+    human_row_ids = {
+        row.get("source_row_id")
+        for row in s69_report.get("completion_requirement_rows", [])
+        if row.get("requirement_type") == "human_review_result_row"
+    }
+    production_row_ids = {
+        row.get("source_row_id")
+        for row in s69_report.get("completion_requirement_rows", [])
+        if row.get("requirement_type") == "production_compositing_validation_result_row"
+    }
+    for contract in report.get("artifact_contracts", []):
+        if contract.get("artifact_contract_id") == "s56_completed_human_review_result_artifact":
+            if set(contract.get("expected_row_ids", [])) != human_row_ids:
+                fail("UE MRG UE-internal composite completed result artifact contract S56 row ids are stale")
+        if contract.get("artifact_contract_id") == "s66_completed_production_validation_result_artifact":
+            if set(contract.get("expected_row_ids", [])) != production_row_ids:
+                fail("UE MRG UE-internal composite completed result artifact contract S66 row ids are stale")
+
+    check_ue_mrg_ue_internal_composite_completed_result_artifact_contract_report_data(report)
+    summary = report["summary"]
+    print(
+        "UE MRG UE-INTERNAL COMPOSITE COMPLETED RESULT ARTIFACT CONTRACT "
+        f"evidence={summary['highest_evidence_level']} "
+        f"contracts={summary['artifact_contract_count']} "
+        f"completed={summary['completed_result_artifact_count']}"
+    )
+
+
+def _check_s71_source(report: dict) -> tuple[dict, dict]:
+    sources = report.get("source_reports", {})
+    s70 = sources.get("s70_mrg_ue_internal_composite_completed_result_artifact_contract")
+    if not isinstance(s70, dict):
+        fail("UE MRG UE-internal composite completed result artifact validation blocker missing S70 source report")
+    if s70.get("exists") is not True:
+        fail("UE MRG UE-internal composite completed result artifact validation blocker S70 source report missing")
+    if s70.get("evidence_level") != "mrg_ue_internal_composite_completed_result_artifact_contract":
+        fail("UE MRG UE-internal composite completed result artifact validation blocker S70 evidence level is unsupported")
+    path = _resolve_reported_file_path(str(s70.get("path", "")))
+    if path is None:
+        fail("UE MRG UE-internal composite completed result artifact validation blocker S70 source file is missing")
+    sha256 = s70.get("sha256")
+    if not isinstance(sha256, str) or not SHA256_PATTERN.fullmatch(sha256):
+        fail("UE MRG UE-internal composite completed result artifact validation blocker S70 source hash is invalid")
+    if hashlib.sha256(path.read_bytes()).hexdigest() != sha256:
+        fail("UE MRG UE-internal composite completed result artifact validation blocker S70 source hash is stale")
+    if int(s70.get("size_bytes", 0)) != path.stat().st_size:
+        fail("UE MRG UE-internal composite completed result artifact validation blocker S70 source size is stale")
+    s70_report = json.loads(path.read_text(encoding="utf-8"))
+    check_ue_mrg_ue_internal_composite_completed_result_artifact_contract_report_data(s70_report)
+    s70_summary = s70_report["summary"]
+    for source_key, expected in [
+        ("source_gate_count", s70_summary["source_gate_count"]),
+        ("upstream_source_gate_count", s70_summary["upstream_source_gate_count"]),
+        ("intake_artifact_count", s70_summary["intake_artifact_count"]),
+        ("artifact_contract_count", s70_summary["artifact_contract_count"]),
+        ("human_review_required_row_count", s70_summary["human_review_required_row_count"]),
+        ("production_validation_required_row_count", s70_summary["production_validation_required_row_count"]),
+        ("completion_requirement_count", s70_summary["completion_requirement_count"]),
+        ("completed_result_artifact_count", s70_summary["completed_result_artifact_count"]),
+        ("ready_to_validate_completed_artifacts", s70_summary["ready_to_validate_completed_artifacts"]),
+        ("quality_release_blocked", s70_summary["quality_release_blocked"]),
+        ("completed_human_review_result", s70_summary["completed_human_review_result"]),
+        ("completed_production_compositing_validation_result", s70_summary["completed_production_compositing_validation_result"]),
+        ("validation_decision", s70_summary["validation_decision"]),
+        ("ue_internal_composite_output_available", s70_summary["ue_internal_composite_output_available"]),
+        ("human_review_result_recorded", s70_summary["human_review_result_recorded"]),
+        ("production_compositing_validation_recorded", s70_summary["production_compositing_validation_recorded"]),
+        ("production_compositing_quality_validated", s70_summary["production_compositing_quality_validated"]),
+        ("quality_reviewed", s70_summary["quality_reviewed"]),
+        ("production_quality_approved", s70_summary["production_quality_approved"]),
+        ("runtime_data_channel_receipt", s70_summary["runtime_data_channel_receipt"]),
+        ("visible_niagara", s70_summary["visible_niagara"]),
+        ("final_toon_quality_verified", s70_summary["final_toon_quality_verified"]),
+        ("frames_rendered", s70_summary["frames_rendered"]),
+        ("new_frames_rendered", s70_summary["new_frames_rendered"]),
+        ("output_hash_count", s70_summary["output_hash_count"]),
+        ("primary_blocker", s70_summary["primary_blocker"]),
+    ]:
+        if s70.get(source_key) != expected:
+            fail(f"UE MRG UE-internal composite completed result artifact validation blocker S70 source {source_key} is stale")
+    for key, message in [
+        ("completed_human_review_result", "completed human review"),
+        ("completed_production_compositing_validation_result", "completed production compositing validation"),
+        ("production_quality_approved", "production quality"),
+        ("runtime_data_channel_receipt", "Data Channel receipt"),
+        ("visible_niagara", "visible Niagara"),
+        ("final_toon_quality_verified", "final toon quality"),
+    ]:
+        if s70.get(key) is not False:
+            fail(f"UE MRG UE-internal composite completed result artifact validation blocker S70 source overclaims {message}")
+    return s70, s70_report
+
+
+def _check_s71_artifact_validation_blocker_rows(report: dict, s70_report: dict) -> list[dict]:
+    rows = report.get("artifact_validation_blocker_rows", [])
+    if not isinstance(rows, list) or len(rows) != 2:
+        fail("UE MRG UE-internal composite completed result artifact validation blocker artifact validation blocker row count mismatch")
+    expected = {
+        contract["artifact_contract_id"]: contract
+        for contract in s70_report.get("artifact_contracts", [])
+    }
+    expected_status = {
+        "s56_completed_human_review_result_artifact": "blocked_missing_completed_human_review_result_artifact",
+        "s66_completed_production_validation_result_artifact": "blocked_missing_completed_production_validation_result_artifact",
+    }
+    seen: set[str] = set()
+    for row in rows:
+        if not isinstance(row, dict):
+            fail("UE MRG UE-internal composite completed result artifact validation blocker row must be an object")
+        contract_id = row.get("artifact_contract_id")
+        if contract_id not in expected:
+            fail("UE MRG UE-internal composite completed result artifact validation blocker artifact validation blocker row id mismatch")
+        if contract_id in seen:
+            fail("UE MRG UE-internal composite completed result artifact validation blocker duplicate artifact validation blocker row")
+        seen.add(str(contract_id))
+        contract = expected[str(contract_id)]
+        if row.get("source_gate_id") != "S70_mrg_ue_internal_composite_completed_result_artifact_contract":
+            fail("UE MRG UE-internal composite completed result artifact validation blocker row source gate mismatch")
+        for key in [
+            "source_intake_artifact_id",
+            "actor_type",
+            "artifact_role",
+            "expected_row_count",
+            "expected_row_ids",
+            "required_top_level_fields",
+            "required_row_fields",
+            "allowed_results",
+        ]:
+            if row.get(key) != contract.get(key):
+                fail(f"UE MRG UE-internal composite completed result artifact validation blocker row {key} mismatch")
+        if row.get("completed_artifact_present") is not False:
+            fail("UE MRG UE-internal composite completed result artifact validation blocker overclaims completed result artifact")
+        if row.get("submitted_artifact_path") is not None:
+            fail("UE MRG UE-internal composite completed result artifact validation blocker overclaims completed result artifact")
+        if row.get("submitted_artifact_sha256") is not None:
+            fail("UE MRG UE-internal composite completed result artifact validation blocker overclaims completed result artifact")
+        if row.get("blocking") is not True:
+            fail("UE MRG UE-internal composite completed result artifact validation blocker row must remain blocking")
+        if row.get("validation_status") != expected_status[str(contract_id)]:
+            fail("UE MRG UE-internal composite completed result artifact validation blocker row status mismatch")
+    if set(expected) != seen:
+        fail("UE MRG UE-internal composite completed result artifact validation blocker required artifact validation blocker row missing")
+    return rows
+
+
+def check_ue_mrg_ue_internal_composite_completed_result_artifact_validation_blocker_report_data(report: dict) -> None:
+    if report.get("mode") != "mrg_ue_internal_composite_completed_result_artifact_validation_blocker_probe":
+        fail(
+            "UE MRG UE-internal composite completed result artifact validation blocker mode is unexpected: "
+            f"{report.get('mode')}"
+        )
+    if report.get("inside_unreal") is not False:
+        fail("UE MRG UE-internal composite completed result artifact validation blocker should be generated outside Unreal")
+    if set(report.get("target_primitive_ids", [])) != {
+        "fx_manga_focus_burst_v1",
+        "fx_sword_slash_arc_v1",
+    }:
+        fail("UE MRG UE-internal composite completed result artifact validation blocker primitive set is unexpected")
+
+    _, s70_report = _check_s71_source(report)
+    rows = _check_s71_artifact_validation_blocker_rows(report, s70_report)
+    s70_summary = s70_report["summary"]
+
+    blocker = report.get("completed_result_artifact_validation_blocker", {})
+    if blocker.get("contract_version") != "toon-mrg-ue-internal-composite-completed-result-artifact-validation-blocker-v1":
+        fail("UE MRG UE-internal composite completed result artifact validation blocker version mismatch")
+    if blocker.get("source_gate_id") != "S70_mrg_ue_internal_composite_completed_result_artifact_contract":
+        fail("UE MRG UE-internal composite completed result artifact validation blocker source gate mismatch")
+    if blocker.get("validation_status") != "blocked_no_completed_result_artifact_submission":
+        fail("UE MRG UE-internal composite completed result artifact validation blocker status mismatch")
+    if blocker.get("requires_completed_human_review_result") is not True:
+        fail("UE MRG UE-internal composite completed result artifact validation blocker must require completed human review result")
+    if blocker.get("requires_completed_production_compositing_validation_result") is not True:
+        fail("UE MRG UE-internal composite completed result artifact validation blocker must require completed production compositing validation result")
+    if blocker.get("completed_artifact_submission_count") != 0:
+        fail("UE MRG UE-internal composite completed result artifact validation blocker overclaims completed result artifact")
+    if blocker.get("completed_artifacts_available_for_validation") is not False:
+        fail("UE MRG UE-internal composite completed result artifact validation blocker overclaims completed result artifact")
+    if blocker.get("quality_release_blocked") is not True:
+        fail("UE MRG UE-internal composite completed result artifact validation blocker must preserve quality release blocker")
+    if blocker.get("validation_decision") != "pending":
+        fail("UE MRG UE-internal composite completed result artifact validation blocker decision must be pending")
+    for key, message in [
+        ("completed_human_review_result", "completed human review"),
+        ("completed_production_compositing_validation_result", "completed production compositing validation"),
+        ("production_quality_approved", "production quality"),
+    ]:
+        if blocker.get(key) is not False:
+            fail(f"UE MRG UE-internal composite completed result artifact validation blocker overclaims {message}")
+
+    validation = report.get("validation", {})
+    for key in [
+        "source_s70_current",
+        "source_s70_hash_verified",
+        "source_artifact_contracts_rechecked",
+        "artifact_validation_blocker_rows_present",
+        "completed_result_artifact_validation_blocked",
+        "quality_release_blocked",
+        "ue_internal_composite_output_available",
+    ]:
+        if validation.get(key) is not True:
+            fail(f"UE MRG UE-internal composite completed result artifact validation blocker validation failed: {key}")
+    for key, expected in [
+        ("completed_artifact_submission_count", 0),
+        ("completed_result_artifact_count", 0),
+        ("missing_completed_artifact_count", len(rows)),
+    ]:
+        if validation.get(key) != expected:
+            fail(f"UE MRG UE-internal composite completed result artifact validation blocker {key} mismatch")
+    if validation.get("completed_artifacts_available_for_validation") is not False:
+        fail("UE MRG UE-internal composite completed result artifact validation blocker overclaims completed result artifact")
+    for key, message in [
+        ("completed_human_review_result", "completed human review"),
+        ("completed_production_compositing_validation_result", "completed production compositing validation"),
+        ("human_review_result_recorded", "human review result"),
+        ("production_compositing_validation_recorded", "production compositing validation"),
+        ("production_compositing_quality_validated", "production compositing quality"),
+        ("quality_reviewed", "quality review"),
+        ("production_quality_approved", "production quality"),
+        ("runtime_data_channel_receipt", "Data Channel receipt"),
+        ("visible_niagara", "visible Niagara"),
+        ("final_toon_quality_verified", "final toon quality"),
+    ]:
+        if validation.get(key) is not False:
+            fail(f"UE MRG UE-internal composite completed result artifact validation blocker overclaims {message}")
+
+    summary = report.get("summary", {})
+    if summary.get("highest_evidence_level") != "mrg_ue_internal_composite_completed_result_artifact_validation_blocker":
+        fail("UE MRG UE-internal composite completed result artifact validation blocker evidence level mismatch")
+    if summary.get("source_gate_count") != 1:
+        fail("UE MRG UE-internal composite completed result artifact validation blocker source gate count mismatch")
+    expected_upstream = int(s70_summary.get("source_gate_count", 0)) + int(s70_summary.get("upstream_source_gate_count", 0))
+    if summary.get("upstream_source_gate_count") != expected_upstream:
+        fail("UE MRG UE-internal composite completed result artifact validation blocker upstream source gate count mismatch")
+    for key in [
+        "intake_artifact_count",
+        "artifact_contract_count",
+        "human_review_required_row_count",
+        "production_validation_required_row_count",
+        "completion_requirement_count",
+        "frames_rendered",
+        "output_hash_count",
+    ]:
+        if summary.get(key) != s70_summary.get(key):
+            fail(f"UE MRG UE-internal composite completed result artifact validation blocker {key} mismatch")
+    if summary.get("artifact_validation_blocker_row_count") != len(rows):
+        fail("UE MRG UE-internal composite completed result artifact validation blocker row count mismatch")
+    for key, expected in [
+        ("completed_artifact_submission_count", 0),
+        ("completed_result_artifact_count", 0),
+        ("missing_completed_artifact_count", len(rows)),
+        ("new_frames_rendered", 0),
+    ]:
+        if summary.get(key) != expected:
+            fail(f"UE MRG UE-internal composite completed result artifact validation blocker {key} mismatch")
+    if summary.get("contract_ready_to_validate_completed_artifacts") is not True:
+        fail("UE MRG UE-internal composite completed result artifact validation blocker contract readiness mismatch")
+    if summary.get("completed_artifacts_available_for_validation") is not False:
+        fail("UE MRG UE-internal composite completed result artifact validation blocker overclaims completed result artifact")
+    if summary.get("completed_result_artifact_validation_blocked") is not True:
+        fail("UE MRG UE-internal composite completed result artifact validation blocker must record validation blocker")
+    if summary.get("quality_release_blocked") is not True:
+        fail("UE MRG UE-internal composite completed result artifact validation blocker must remain quality-release blocked")
+    if summary.get("validation_decision") != "pending":
+        fail("UE MRG UE-internal composite completed result artifact validation blocker decision must be pending")
+    if summary.get("ue_internal_composite_output_available") is not True:
+        fail("UE MRG UE-internal composite completed result artifact validation blocker should preserve output availability")
+    for key, message in [
+        ("completed_human_review_result", "completed human review"),
+        ("completed_production_compositing_validation_result", "completed production compositing validation"),
+        ("human_review_result_recorded", "human review result"),
+        ("production_compositing_validation_recorded", "production compositing validation"),
+        ("production_compositing_quality_validated", "production compositing quality"),
+        ("quality_reviewed", "quality review"),
+        ("production_quality_approved", "production quality"),
+        ("runtime_data_channel_receipt", "Data Channel receipt"),
+        ("visible_niagara", "visible Niagara"),
+        ("final_toon_quality_verified", "final toon quality"),
+    ]:
+        if summary.get(key) is not False:
+            fail(f"UE MRG UE-internal composite completed result artifact validation blocker overclaims {message}")
+    if summary.get("primary_blocker") != "missing_completed_result_artifacts":
+        fail("UE MRG UE-internal composite completed result artifact validation blocker primary blocker mismatch")
+    boundary = summary.get("boundary", "")
+    for term in [
+        "S71 completed-result artifact validation blocker",
+        "S70",
+        "no completed S56 human review",
+        "S66 production validation",
+        "does not prove",
+        "completed human review",
+        "production compositing validation",
+        "production quality approval",
+        "runtime Data Channel receipt",
+        "visible Niagara",
+        "final toon quality",
+    ]:
+        if term not in boundary:
+            fail(f"UE MRG UE-internal composite completed result artifact validation blocker boundary missing {term}")
+    remaining_gates = " ".join(report.get("remaining_gates", []))
+    for term in [
+        "completed S56 human review result artifact",
+        "completed S66 production validation result artifact",
+        "Re-run completed-result artifact validation",
+    ]:
+        if term not in remaining_gates:
+            fail(f"UE MRG UE-internal composite completed result artifact validation blocker remaining gate missing {term}")
+
+
+def check_ue_mrg_ue_internal_composite_completed_result_artifact_validation_blocker_report() -> None:
+    plan = load_json("fixtures/operation_plan.three_shot_vfx.sample.json")
+    s70_report = load_json("ue_mrg_ue_internal_composite_completed_result_artifact_contract.latest.json")
+    report = load_json("ue_mrg_ue_internal_composite_completed_result_artifact_validation_blocker.latest.json")
+    if report["plan_trace_id"] != plan["trace_id"]:
+        fail("UE MRG UE-internal composite completed result artifact validation blocker plan_trace_id does not match operation plan trace_id")
+    if report["styleboard_id"] != plan["styleboard_id"]:
+        fail("UE MRG UE-internal composite completed result artifact validation blocker styleboard_id does not match operation plan styleboard_id")
+
+    linked_s70 = report["source_reports"]["s70_mrg_ue_internal_composite_completed_result_artifact_contract"]
+    s70_path = ROOT / "ue_mrg_ue_internal_composite_completed_result_artifact_contract.latest.json"
+    if linked_s70.get("sha256") != hashlib.sha256(s70_path.read_bytes()).hexdigest():
+        fail("UE MRG UE-internal composite completed result artifact validation blocker S70 source hash is stale")
+    if linked_s70.get("size_bytes") != s70_path.stat().st_size:
+        fail("UE MRG UE-internal composite completed result artifact validation blocker S70 source size is stale")
+    s70_summary = s70_report["summary"]
+    for source_key, expected in [
+        ("evidence_level", s70_summary["highest_evidence_level"]),
+        ("source_gate_count", s70_summary["source_gate_count"]),
+        ("upstream_source_gate_count", s70_summary["upstream_source_gate_count"]),
+        ("intake_artifact_count", s70_summary["intake_artifact_count"]),
+        ("artifact_contract_count", s70_summary["artifact_contract_count"]),
+        ("human_review_required_row_count", s70_summary["human_review_required_row_count"]),
+        ("production_validation_required_row_count", s70_summary["production_validation_required_row_count"]),
+        ("completion_requirement_count", s70_summary["completion_requirement_count"]),
+        ("completed_result_artifact_count", s70_summary["completed_result_artifact_count"]),
+        ("ready_to_validate_completed_artifacts", s70_summary["ready_to_validate_completed_artifacts"]),
+        ("quality_release_blocked", s70_summary["quality_release_blocked"]),
+        ("completed_human_review_result", s70_summary["completed_human_review_result"]),
+        ("completed_production_compositing_validation_result", s70_summary["completed_production_compositing_validation_result"]),
+        ("validation_decision", s70_summary["validation_decision"]),
+        ("ue_internal_composite_output_available", s70_summary["ue_internal_composite_output_available"]),
+        ("human_review_result_recorded", s70_summary["human_review_result_recorded"]),
+        ("production_compositing_validation_recorded", s70_summary["production_compositing_validation_recorded"]),
+        ("production_compositing_quality_validated", s70_summary["production_compositing_quality_validated"]),
+        ("quality_reviewed", s70_summary["quality_reviewed"]),
+        ("production_quality_approved", s70_summary["production_quality_approved"]),
+        ("runtime_data_channel_receipt", s70_summary["runtime_data_channel_receipt"]),
+        ("visible_niagara", s70_summary["visible_niagara"]),
+        ("final_toon_quality_verified", s70_summary["final_toon_quality_verified"]),
+        ("frames_rendered", s70_summary["frames_rendered"]),
+        ("new_frames_rendered", s70_summary["new_frames_rendered"]),
+        ("output_hash_count", s70_summary["output_hash_count"]),
+        ("primary_blocker", s70_summary["primary_blocker"]),
+    ]:
+        if linked_s70.get(source_key) != expected:
+            fail(f"UE MRG UE-internal composite completed result artifact validation blocker S70 source {source_key} is stale")
+
+    check_ue_mrg_ue_internal_composite_completed_result_artifact_validation_blocker_report_data(report)
+    summary = report["summary"]
+    print(
+        "UE MRG UE-INTERNAL COMPOSITE COMPLETED RESULT ARTIFACT VALIDATION BLOCKER "
+        f"evidence={summary['highest_evidence_level']} "
+        f"missing={summary['missing_completed_artifact_count']} "
+        f"completed={summary['completed_result_artifact_count']}"
+    )
+
+
+def _check_s72_source(report: dict) -> tuple[dict, dict]:
+    sources = report.get("source_reports", {})
+    s71 = sources.get("s71_mrg_ue_internal_composite_completed_result_artifact_validation_blocker")
+    if not isinstance(s71, dict):
+        fail("UE MRG UE-internal composite completed result artifact submission preflight missing S71 source report")
+    if s71.get("exists") is not True:
+        fail("UE MRG UE-internal composite completed result artifact submission preflight S71 source report missing")
+    if s71.get("evidence_level") != "mrg_ue_internal_composite_completed_result_artifact_validation_blocker":
+        fail("UE MRG UE-internal composite completed result artifact submission preflight S71 evidence level is unsupported")
+    path = _resolve_reported_file_path(str(s71.get("path", "")))
+    if path is None:
+        fail("UE MRG UE-internal composite completed result artifact submission preflight S71 source file is missing")
+    sha256 = s71.get("sha256")
+    if not isinstance(sha256, str) or not SHA256_PATTERN.fullmatch(sha256):
+        fail("UE MRG UE-internal composite completed result artifact submission preflight S71 source hash is invalid")
+    if hashlib.sha256(path.read_bytes()).hexdigest() != sha256:
+        fail("UE MRG UE-internal composite completed result artifact submission preflight S71 source hash is stale")
+    if int(s71.get("size_bytes", 0)) != path.stat().st_size:
+        fail("UE MRG UE-internal composite completed result artifact submission preflight S71 source size is stale")
+    s71_report = json.loads(path.read_text(encoding="utf-8"))
+    check_ue_mrg_ue_internal_composite_completed_result_artifact_validation_blocker_report_data(s71_report)
+    s71_summary = s71_report["summary"]
+    for source_key, expected in [
+        ("source_gate_count", s71_summary["source_gate_count"]),
+        ("upstream_source_gate_count", s71_summary["upstream_source_gate_count"]),
+        ("artifact_contract_count", s71_summary["artifact_contract_count"]),
+        ("artifact_validation_blocker_row_count", s71_summary["artifact_validation_blocker_row_count"]),
+        ("human_review_required_row_count", s71_summary["human_review_required_row_count"]),
+        ("production_validation_required_row_count", s71_summary["production_validation_required_row_count"]),
+        ("completion_requirement_count", s71_summary["completion_requirement_count"]),
+        ("completed_artifact_submission_count", s71_summary["completed_artifact_submission_count"]),
+        ("completed_result_artifact_count", s71_summary["completed_result_artifact_count"]),
+        ("missing_completed_artifact_count", s71_summary["missing_completed_artifact_count"]),
+        ("completed_artifacts_available_for_validation", s71_summary["completed_artifacts_available_for_validation"]),
+        ("completed_result_artifact_validation_blocked", s71_summary["completed_result_artifact_validation_blocked"]),
+        ("quality_release_blocked", s71_summary["quality_release_blocked"]),
+        ("completed_human_review_result", s71_summary["completed_human_review_result"]),
+        ("completed_production_compositing_validation_result", s71_summary["completed_production_compositing_validation_result"]),
+        ("validation_decision", s71_summary["validation_decision"]),
+        ("ue_internal_composite_output_available", s71_summary["ue_internal_composite_output_available"]),
+        ("human_review_result_recorded", s71_summary["human_review_result_recorded"]),
+        ("production_compositing_validation_recorded", s71_summary["production_compositing_validation_recorded"]),
+        ("production_compositing_quality_validated", s71_summary["production_compositing_quality_validated"]),
+        ("quality_reviewed", s71_summary["quality_reviewed"]),
+        ("production_quality_approved", s71_summary["production_quality_approved"]),
+        ("runtime_data_channel_receipt", s71_summary["runtime_data_channel_receipt"]),
+        ("visible_niagara", s71_summary["visible_niagara"]),
+        ("final_toon_quality_verified", s71_summary["final_toon_quality_verified"]),
+        ("frames_rendered", s71_summary["frames_rendered"]),
+        ("new_frames_rendered", s71_summary["new_frames_rendered"]),
+        ("output_hash_count", s71_summary["output_hash_count"]),
+        ("primary_blocker", s71_summary["primary_blocker"]),
+    ]:
+        if s71.get(source_key) != expected:
+            fail(f"UE MRG UE-internal composite completed result artifact submission preflight S71 source {source_key} is stale")
+    for key, message in [
+        ("completed_human_review_result", "completed human review"),
+        ("completed_production_compositing_validation_result", "completed production compositing validation"),
+        ("production_quality_approved", "production quality"),
+        ("runtime_data_channel_receipt", "Data Channel receipt"),
+        ("visible_niagara", "visible Niagara"),
+        ("final_toon_quality_verified", "final toon quality"),
+    ]:
+        if s71.get(key) is not False:
+            fail(f"UE MRG UE-internal composite completed result artifact submission preflight S71 source overclaims {message}")
+    return s71, s71_report
+
+
+def _check_s72_expected_submission_artifacts(report: dict, s71_report: dict) -> list[dict]:
+    artifacts = report.get("expected_submission_artifacts", [])
+    if not isinstance(artifacts, list) or len(artifacts) != 2:
+        fail("UE MRG UE-internal composite completed result artifact submission preflight expected submission count mismatch")
+    expected_rows = {
+        row["artifact_contract_id"]: row
+        for row in s71_report.get("artifact_validation_blocker_rows", [])
+    }
+    expected_submission_ids = {
+        "s56_completed_human_review_result_artifact": "s56_completed_human_review_result_submission",
+        "s66_completed_production_validation_result_artifact": "s66_completed_production_validation_result_submission",
+    }
+    expected_filenames = {
+        "s56_completed_human_review_result_artifact": "s72_completed_human_review_result.md",
+        "s66_completed_production_validation_result_artifact": "s72_completed_production_validation_result.md",
+    }
+    seen: set[str] = set()
+    for artifact in artifacts:
+        if not isinstance(artifact, dict):
+            fail("UE MRG UE-internal composite completed result artifact submission preflight expected submission row must be an object")
+        contract_id = artifact.get("artifact_contract_id")
+        if contract_id not in expected_rows:
+            fail("UE MRG UE-internal composite completed result artifact submission preflight expected submission contract mismatch")
+        if contract_id in seen:
+            fail("UE MRG UE-internal composite completed result artifact submission preflight duplicate expected submission")
+        seen.add(str(contract_id))
+        source_row = expected_rows[str(contract_id)]
+        if artifact.get("artifact_submission_id") != expected_submission_ids[str(contract_id)]:
+            fail("UE MRG UE-internal composite completed result artifact submission preflight submission id mismatch")
+        if artifact.get("source_gate_id") != "S71_mrg_ue_internal_composite_completed_result_artifact_validation_blocker":
+            fail("UE MRG UE-internal composite completed result artifact submission preflight source gate mismatch")
+        expected_path_text = artifact.get("expected_submission_path")
+        if not isinstance(expected_path_text, str) or not expected_path_text:
+            fail("UE MRG UE-internal composite completed result artifact submission preflight expected path missing")
+        if Path(expected_path_text).name != expected_filenames[str(contract_id)]:
+            fail("UE MRG UE-internal composite completed result artifact submission preflight expected path mismatch")
+        if _resolve_reported_file_path(expected_path_text) is not None:
+            fail("UE MRG UE-internal composite completed result artifact submission preflight submission path is no longer missing")
+        for key in [
+            "source_intake_artifact_id",
+            "actor_type",
+            "artifact_role",
+            "expected_row_count",
+            "expected_row_ids",
+            "required_top_level_fields",
+            "required_row_fields",
+            "allowed_results",
+        ]:
+            if artifact.get(key) != source_row.get(key):
+                fail(f"UE MRG UE-internal composite completed result artifact submission preflight {key} mismatch")
+        if artifact.get("expected_file_exists") is not False:
+            fail("UE MRG UE-internal composite completed result artifact submission preflight overclaims completed result artifact")
+        if artifact.get("submitted_artifact_present") is not False:
+            fail("UE MRG UE-internal composite completed result artifact submission preflight overclaims completed result artifact")
+        if artifact.get("submitted_artifact_sha256") is not None:
+            fail("UE MRG UE-internal composite completed result artifact submission preflight overclaims completed result artifact")
+        if artifact.get("submitted_artifact_size_bytes") is not None:
+            fail("UE MRG UE-internal composite completed result artifact submission preflight overclaims completed result artifact")
+        if artifact.get("validation_status") != "awaiting_completed_result_artifact_file":
+            fail("UE MRG UE-internal composite completed result artifact submission preflight status mismatch")
+    if set(expected_rows) != seen:
+        fail("UE MRG UE-internal composite completed result artifact submission preflight required expected submission missing")
+    return artifacts
+
+
+def check_ue_mrg_ue_internal_composite_completed_result_artifact_submission_preflight_report_data(report: dict) -> None:
+    if report.get("mode") != "mrg_ue_internal_composite_completed_result_artifact_submission_preflight_probe":
+        fail(
+            "UE MRG UE-internal composite completed result artifact submission preflight mode is unexpected: "
+            f"{report.get('mode')}"
+        )
+    if report.get("inside_unreal") is not False:
+        fail("UE MRG UE-internal composite completed result artifact submission preflight should be generated outside Unreal")
+    if set(report.get("target_primitive_ids", [])) != {
+        "fx_manga_focus_burst_v1",
+        "fx_sword_slash_arc_v1",
+    }:
+        fail("UE MRG UE-internal composite completed result artifact submission preflight primitive set is unexpected")
+
+    _, s71_report = _check_s72_source(report)
+    expected_artifacts = _check_s72_expected_submission_artifacts(report, s71_report)
+    s71_summary = s71_report["summary"]
+
+    preflight = report.get("completed_result_artifact_submission_preflight", {})
+    if preflight.get("contract_version") != "toon-mrg-ue-internal-composite-completed-result-artifact-submission-preflight-v1":
+        fail("UE MRG UE-internal composite completed result artifact submission preflight version mismatch")
+    if preflight.get("source_gate_id") != "S71_mrg_ue_internal_composite_completed_result_artifact_validation_blocker":
+        fail("UE MRG UE-internal composite completed result artifact submission preflight source gate mismatch")
+    if preflight.get("submission_status") != "awaiting_completed_result_artifact_files":
+        fail("UE MRG UE-internal composite completed result artifact submission preflight status mismatch")
+    for key, expected in [
+        ("expected_submission_count", len(expected_artifacts)),
+        ("existing_submission_file_count", 0),
+        ("completed_artifact_submission_count", 0),
+    ]:
+        if preflight.get(key) != expected:
+            fail(f"UE MRG UE-internal composite completed result artifact submission preflight {key} mismatch")
+    if preflight.get("completed_artifacts_available_for_validation") is not False:
+        fail("UE MRG UE-internal composite completed result artifact submission preflight overclaims completed result artifact")
+    if preflight.get("quality_release_blocked") is not True:
+        fail("UE MRG UE-internal composite completed result artifact submission preflight must preserve quality release blocker")
+    if preflight.get("validation_decision") != "pending":
+        fail("UE MRG UE-internal composite completed result artifact submission preflight decision must be pending")
+    for key, message in [
+        ("completed_human_review_result", "completed human review"),
+        ("completed_production_compositing_validation_result", "completed production compositing validation"),
+        ("production_quality_approved", "production quality"),
+    ]:
+        if preflight.get(key) is not False:
+            fail(f"UE MRG UE-internal composite completed result artifact submission preflight overclaims {message}")
+
+    validation = report.get("validation", {})
+    for key in [
+        "source_s71_current",
+        "source_s71_hash_verified",
+        "source_blocker_rows_rechecked",
+        "expected_submission_paths_registered",
+        "completed_result_artifact_validation_blocked",
+        "quality_release_blocked",
+        "ue_internal_composite_output_available",
+    ]:
+        if validation.get(key) is not True:
+            fail(f"UE MRG UE-internal composite completed result artifact submission preflight validation failed: {key}")
+    for key, expected in [
+        ("expected_submission_file_count", len(expected_artifacts)),
+        ("existing_submission_file_count", 0),
+        ("completed_artifact_submission_count", 0),
+        ("completed_result_artifact_count", 0),
+        ("missing_completed_artifact_count", len(expected_artifacts)),
+    ]:
+        if validation.get(key) != expected:
+            fail(f"UE MRG UE-internal composite completed result artifact submission preflight {key} mismatch")
+    if validation.get("completed_artifacts_available_for_validation") is not False:
+        fail("UE MRG UE-internal composite completed result artifact submission preflight overclaims completed result artifact")
+    for key, message in [
+        ("completed_human_review_result", "completed human review"),
+        ("completed_production_compositing_validation_result", "completed production compositing validation"),
+        ("human_review_result_recorded", "human review result"),
+        ("production_compositing_validation_recorded", "production compositing validation"),
+        ("production_compositing_quality_validated", "production compositing quality"),
+        ("quality_reviewed", "quality review"),
+        ("production_quality_approved", "production quality"),
+        ("runtime_data_channel_receipt", "Data Channel receipt"),
+        ("visible_niagara", "visible Niagara"),
+        ("final_toon_quality_verified", "final toon quality"),
+    ]:
+        if validation.get(key) is not False:
+            fail(f"UE MRG UE-internal composite completed result artifact submission preflight overclaims {message}")
+
+    summary = report.get("summary", {})
+    if summary.get("highest_evidence_level") != "mrg_ue_internal_composite_completed_result_artifact_submission_preflight":
+        fail("UE MRG UE-internal composite completed result artifact submission preflight evidence level mismatch")
+    if summary.get("source_gate_count") != 1:
+        fail("UE MRG UE-internal composite completed result artifact submission preflight source gate count mismatch")
+    expected_upstream = int(s71_summary.get("source_gate_count", 0)) + int(s71_summary.get("upstream_source_gate_count", 0))
+    if summary.get("upstream_source_gate_count") != expected_upstream:
+        fail("UE MRG UE-internal composite completed result artifact submission preflight upstream source gate count mismatch")
+    for key in [
+        "artifact_contract_count",
+        "artifact_validation_blocker_row_count",
+        "human_review_required_row_count",
+        "production_validation_required_row_count",
+        "completion_requirement_count",
+        "frames_rendered",
+        "output_hash_count",
+    ]:
+        if summary.get(key) != s71_summary.get(key):
+            fail(f"UE MRG UE-internal composite completed result artifact submission preflight {key} mismatch")
+    for key, expected in [
+        ("expected_submission_file_count", len(expected_artifacts)),
+        ("existing_submission_file_count", 0),
+        ("completed_artifact_submission_count", 0),
+        ("completed_result_artifact_count", 0),
+        ("missing_completed_artifact_count", len(expected_artifacts)),
+        ("new_frames_rendered", 0),
+    ]:
+        if summary.get(key) != expected:
+            fail(f"UE MRG UE-internal composite completed result artifact submission preflight {key} mismatch")
+    if summary.get("completed_artifacts_available_for_validation") is not False:
+        fail("UE MRG UE-internal composite completed result artifact submission preflight overclaims completed result artifact")
+    if summary.get("completed_result_artifact_validation_blocked") is not True:
+        fail("UE MRG UE-internal composite completed result artifact submission preflight must remain validation blocked")
+    if summary.get("quality_release_blocked") is not True:
+        fail("UE MRG UE-internal composite completed result artifact submission preflight must remain quality-release blocked")
+    if summary.get("validation_decision") != "pending":
+        fail("UE MRG UE-internal composite completed result artifact submission preflight decision must be pending")
+    if summary.get("ue_internal_composite_output_available") is not True:
+        fail("UE MRG UE-internal composite completed result artifact submission preflight should preserve output availability")
+    for key, message in [
+        ("completed_human_review_result", "completed human review"),
+        ("completed_production_compositing_validation_result", "completed production compositing validation"),
+        ("human_review_result_recorded", "human review result"),
+        ("production_compositing_validation_recorded", "production compositing validation"),
+        ("production_compositing_quality_validated", "production compositing quality"),
+        ("quality_reviewed", "quality review"),
+        ("production_quality_approved", "production quality"),
+        ("runtime_data_channel_receipt", "Data Channel receipt"),
+        ("visible_niagara", "visible Niagara"),
+        ("final_toon_quality_verified", "final toon quality"),
+    ]:
+        if summary.get(key) is not False:
+            fail(f"UE MRG UE-internal composite completed result artifact submission preflight overclaims {message}")
+    if summary.get("primary_blocker") != "awaiting_completed_result_artifact_files":
+        fail("UE MRG UE-internal composite completed result artifact submission preflight primary blocker mismatch")
+    boundary = summary.get("boundary", "")
+    for term in [
+        "S72 completed-result artifact submission preflight",
+        "S71",
+        "canonical missing paths",
+        "S56 human review",
+        "S66 production validation",
+        "does not prove",
+        "completed human review",
+        "production compositing validation",
+        "production quality approval",
+        "runtime Data Channel receipt",
+        "visible Niagara",
+        "final toon quality",
+    ]:
+        if term not in boundary:
+            fail(f"UE MRG UE-internal composite completed result artifact submission preflight boundary missing {term}")
+    remaining_gates = " ".join(report.get("remaining_gates", []))
+    for term in [
+        "completed S56 human review result artifact",
+        "completed S66 production validation result artifact",
+        "content validation",
+    ]:
+        if term not in remaining_gates:
+            fail(f"UE MRG UE-internal composite completed result artifact submission preflight remaining gate missing {term}")
+
+
+def check_ue_mrg_ue_internal_composite_completed_result_artifact_submission_preflight_report() -> None:
+    plan = load_json("fixtures/operation_plan.three_shot_vfx.sample.json")
+    s71_report = load_json("ue_mrg_ue_internal_composite_completed_result_artifact_validation_blocker.latest.json")
+    report = load_json("ue_mrg_ue_internal_composite_completed_result_artifact_submission_preflight.latest.json")
+    if report["plan_trace_id"] != plan["trace_id"]:
+        fail("UE MRG UE-internal composite completed result artifact submission preflight plan_trace_id does not match operation plan trace_id")
+    if report["styleboard_id"] != plan["styleboard_id"]:
+        fail("UE MRG UE-internal composite completed result artifact submission preflight styleboard_id does not match operation plan styleboard_id")
+
+    linked_s71 = report["source_reports"]["s71_mrg_ue_internal_composite_completed_result_artifact_validation_blocker"]
+    s71_path = ROOT / "ue_mrg_ue_internal_composite_completed_result_artifact_validation_blocker.latest.json"
+    if linked_s71.get("sha256") != hashlib.sha256(s71_path.read_bytes()).hexdigest():
+        fail("UE MRG UE-internal composite completed result artifact submission preflight S71 source hash is stale")
+    if linked_s71.get("size_bytes") != s71_path.stat().st_size:
+        fail("UE MRG UE-internal composite completed result artifact submission preflight S71 source size is stale")
+    s71_summary = s71_report["summary"]
+    for source_key, expected in [
+        ("evidence_level", s71_summary["highest_evidence_level"]),
+        ("source_gate_count", s71_summary["source_gate_count"]),
+        ("upstream_source_gate_count", s71_summary["upstream_source_gate_count"]),
+        ("artifact_contract_count", s71_summary["artifact_contract_count"]),
+        ("artifact_validation_blocker_row_count", s71_summary["artifact_validation_blocker_row_count"]),
+        ("human_review_required_row_count", s71_summary["human_review_required_row_count"]),
+        ("production_validation_required_row_count", s71_summary["production_validation_required_row_count"]),
+        ("completion_requirement_count", s71_summary["completion_requirement_count"]),
+        ("completed_artifact_submission_count", s71_summary["completed_artifact_submission_count"]),
+        ("completed_result_artifact_count", s71_summary["completed_result_artifact_count"]),
+        ("missing_completed_artifact_count", s71_summary["missing_completed_artifact_count"]),
+        ("completed_artifacts_available_for_validation", s71_summary["completed_artifacts_available_for_validation"]),
+        ("completed_result_artifact_validation_blocked", s71_summary["completed_result_artifact_validation_blocked"]),
+        ("quality_release_blocked", s71_summary["quality_release_blocked"]),
+        ("completed_human_review_result", s71_summary["completed_human_review_result"]),
+        ("completed_production_compositing_validation_result", s71_summary["completed_production_compositing_validation_result"]),
+        ("validation_decision", s71_summary["validation_decision"]),
+        ("ue_internal_composite_output_available", s71_summary["ue_internal_composite_output_available"]),
+        ("human_review_result_recorded", s71_summary["human_review_result_recorded"]),
+        ("production_compositing_validation_recorded", s71_summary["production_compositing_validation_recorded"]),
+        ("production_compositing_quality_validated", s71_summary["production_compositing_quality_validated"]),
+        ("quality_reviewed", s71_summary["quality_reviewed"]),
+        ("production_quality_approved", s71_summary["production_quality_approved"]),
+        ("runtime_data_channel_receipt", s71_summary["runtime_data_channel_receipt"]),
+        ("visible_niagara", s71_summary["visible_niagara"]),
+        ("final_toon_quality_verified", s71_summary["final_toon_quality_verified"]),
+        ("frames_rendered", s71_summary["frames_rendered"]),
+        ("new_frames_rendered", s71_summary["new_frames_rendered"]),
+        ("output_hash_count", s71_summary["output_hash_count"]),
+        ("primary_blocker", s71_summary["primary_blocker"]),
+    ]:
+        if linked_s71.get(source_key) != expected:
+            fail(f"UE MRG UE-internal composite completed result artifact submission preflight S71 source {source_key} is stale")
+
+    check_ue_mrg_ue_internal_composite_completed_result_artifact_submission_preflight_report_data(report)
+    summary = report["summary"]
+    print(
+        "UE MRG UE-INTERNAL COMPOSITE COMPLETED RESULT ARTIFACT SUBMISSION PREFLIGHT "
+        f"evidence={summary['highest_evidence_level']} "
+        f"expected={summary['expected_submission_file_count']} "
+        f"existing={summary['existing_submission_file_count']}"
+    )
+
+
+S73_REQUIRED_CONTENT_FIELDS = {
+    "s56_completed_human_review_result_artifact": [
+        "reviewer_identity",
+        "reviewed_packet_source",
+        "reviewed_output_hashes",
+        "criterion_results",
+        "decision",
+        "decision_timestamp",
+        "limitations",
+    ],
+    "s66_completed_production_validation_result_artifact": [
+        "validator_identity",
+        "validated_output_source",
+        "validated_output_hashes",
+        "validation_rows",
+        "decision",
+        "decision_timestamp",
+        "limitations",
+    ],
+}
+
+S73_REQUIRED_HEADINGS = {
+    "s56_completed_human_review_result_artifact": [
+        "# Completed Human Review Result",
+        "## Reviewer Identity",
+        "## Reviewed Packet Source",
+        "## Reviewed Output Hashes",
+        "## Criterion Results",
+        "## Decision",
+        "## Limitations",
+    ],
+    "s66_completed_production_validation_result_artifact": [
+        "# Completed Production Validation Result",
+        "## Validator Identity",
+        "## Validated Output Source",
+        "## Validated Output Hashes",
+        "## Validation Rows",
+        "## Decision",
+        "## Limitations",
+    ],
+}
+
+
+def _check_s73_source(report: dict) -> tuple[dict, dict]:
+    sources = report.get("source_reports", {})
+    s72 = sources.get("s72_mrg_ue_internal_composite_completed_result_artifact_submission_preflight")
+    if not isinstance(s72, dict):
+        fail("UE MRG UE-internal composite completed result artifact content contract missing S72 source report")
+    if s72.get("exists") is not True:
+        fail("UE MRG UE-internal composite completed result artifact content contract S72 source report missing")
+    if s72.get("evidence_level") != "mrg_ue_internal_composite_completed_result_artifact_submission_preflight":
+        fail("UE MRG UE-internal composite completed result artifact content contract S72 evidence level is unsupported")
+    path = _resolve_reported_file_path(str(s72.get("path", "")))
+    if path is None:
+        fail("UE MRG UE-internal composite completed result artifact content contract S72 source file is missing")
+    sha256 = s72.get("sha256")
+    if not isinstance(sha256, str) or not SHA256_PATTERN.fullmatch(sha256):
+        fail("UE MRG UE-internal composite completed result artifact content contract S72 source hash is invalid")
+    if hashlib.sha256(path.read_bytes()).hexdigest() != sha256:
+        fail("UE MRG UE-internal composite completed result artifact content contract S72 source hash is stale")
+    if int(s72.get("size_bytes", 0)) != path.stat().st_size:
+        fail("UE MRG UE-internal composite completed result artifact content contract S72 source size is stale")
+    s72_report = json.loads(path.read_text(encoding="utf-8"))
+    check_ue_mrg_ue_internal_composite_completed_result_artifact_submission_preflight_report_data(s72_report)
+    s72_summary = s72_report["summary"]
+    for source_key, expected in [
+        ("source_gate_count", s72_summary["source_gate_count"]),
+        ("upstream_source_gate_count", s72_summary["upstream_source_gate_count"]),
+        ("artifact_contract_count", s72_summary["artifact_contract_count"]),
+        ("artifact_validation_blocker_row_count", s72_summary["artifact_validation_blocker_row_count"]),
+        ("expected_submission_file_count", s72_summary["expected_submission_file_count"]),
+        ("existing_submission_file_count", s72_summary["existing_submission_file_count"]),
+        ("human_review_required_row_count", s72_summary["human_review_required_row_count"]),
+        ("production_validation_required_row_count", s72_summary["production_validation_required_row_count"]),
+        ("completion_requirement_count", s72_summary["completion_requirement_count"]),
+        ("completed_artifact_submission_count", s72_summary["completed_artifact_submission_count"]),
+        ("completed_result_artifact_count", s72_summary["completed_result_artifact_count"]),
+        ("missing_completed_artifact_count", s72_summary["missing_completed_artifact_count"]),
+        ("completed_artifacts_available_for_validation", s72_summary["completed_artifacts_available_for_validation"]),
+        ("completed_result_artifact_validation_blocked", s72_summary["completed_result_artifact_validation_blocked"]),
+        ("quality_release_blocked", s72_summary["quality_release_blocked"]),
+        ("completed_human_review_result", s72_summary["completed_human_review_result"]),
+        ("completed_production_compositing_validation_result", s72_summary["completed_production_compositing_validation_result"]),
+        ("validation_decision", s72_summary["validation_decision"]),
+        ("ue_internal_composite_output_available", s72_summary["ue_internal_composite_output_available"]),
+        ("human_review_result_recorded", s72_summary["human_review_result_recorded"]),
+        ("production_compositing_validation_recorded", s72_summary["production_compositing_validation_recorded"]),
+        ("production_compositing_quality_validated", s72_summary["production_compositing_quality_validated"]),
+        ("quality_reviewed", s72_summary["quality_reviewed"]),
+        ("production_quality_approved", s72_summary["production_quality_approved"]),
+        ("runtime_data_channel_receipt", s72_summary["runtime_data_channel_receipt"]),
+        ("visible_niagara", s72_summary["visible_niagara"]),
+        ("final_toon_quality_verified", s72_summary["final_toon_quality_verified"]),
+        ("frames_rendered", s72_summary["frames_rendered"]),
+        ("new_frames_rendered", s72_summary["new_frames_rendered"]),
+        ("output_hash_count", s72_summary["output_hash_count"]),
+        ("primary_blocker", s72_summary["primary_blocker"]),
+    ]:
+        if s72.get(source_key) != expected:
+            fail(f"UE MRG UE-internal composite completed result artifact content contract S72 source {source_key} is stale")
+    for key, message in [
+        ("completed_human_review_result", "completed human review"),
+        ("completed_production_compositing_validation_result", "completed production compositing validation"),
+        ("production_quality_approved", "production quality"),
+        ("runtime_data_channel_receipt", "Data Channel receipt"),
+        ("visible_niagara", "visible Niagara"),
+        ("final_toon_quality_verified", "final toon quality"),
+    ]:
+        if s72.get(key) is not False:
+            fail(f"UE MRG UE-internal composite completed result artifact content contract S72 source overclaims {message}")
+    return s72, s72_report
+
+
+def _check_s73_content_contracts(report: dict, s72_report: dict) -> list[dict]:
+    contracts = report.get("content_contracts", [])
+    if not isinstance(contracts, list) or len(contracts) != 2:
+        fail("UE MRG UE-internal composite completed result artifact content contract count mismatch")
+    expected_artifacts = {
+        artifact["artifact_contract_id"]: artifact
+        for artifact in s72_report.get("expected_submission_artifacts", [])
+    }
+    expected_contract_ids = {
+        "s56_completed_human_review_result_artifact": "s56_completed_human_review_result_content_contract",
+        "s66_completed_production_validation_result_artifact": "s66_completed_production_validation_result_content_contract",
+    }
+    seen: set[str] = set()
+    total_required_fields = 0
+    for contract in contracts:
+        if not isinstance(contract, dict):
+            fail("UE MRG UE-internal composite completed result artifact content contract row must be an object")
+        contract_id = contract.get("artifact_contract_id")
+        if contract_id not in expected_artifacts:
+            fail("UE MRG UE-internal composite completed result artifact content contract artifact mismatch")
+        if contract_id in seen:
+            fail("UE MRG UE-internal composite completed result artifact duplicate content contract")
+        seen.add(str(contract_id))
+        expected_artifact = expected_artifacts[str(contract_id)]
+        if contract.get("content_contract_id") != expected_contract_ids[str(contract_id)]:
+            fail("UE MRG UE-internal composite completed result artifact content contract id mismatch")
+        if contract.get("source_gate_id") != "S72_mrg_ue_internal_composite_completed_result_artifact_submission_preflight":
+            fail("UE MRG UE-internal composite completed result artifact content contract source gate mismatch")
+        for key in [
+            "artifact_submission_id",
+            "source_intake_artifact_id",
+            "actor_type",
+            "artifact_role",
+            "expected_submission_path",
+            "expected_row_count",
+            "expected_row_ids",
+            "required_top_level_fields",
+            "required_row_fields",
+            "allowed_results",
+        ]:
+            if contract.get(key) != expected_artifact.get(key):
+                fail(f"UE MRG UE-internal composite completed result artifact content contract {key} mismatch")
+        if _resolve_reported_file_path(str(contract.get("expected_submission_path", ""))) is not None:
+            fail("UE MRG UE-internal composite completed result artifact content contract submission path is no longer missing")
+        if contract.get("required_format") != "markdown":
+            fail("UE MRG UE-internal composite completed result artifact content contract format mismatch")
+        expected_headings = S73_REQUIRED_HEADINGS[str(contract_id)]
+        expected_fields = S73_REQUIRED_CONTENT_FIELDS[str(contract_id)]
+        if contract.get("required_heading_count") != len(expected_headings):
+            fail("UE MRG UE-internal composite completed result artifact content contract heading count mismatch")
+        if contract.get("required_headings") != expected_headings:
+            fail("UE MRG UE-internal composite completed result artifact content contract required heading mismatch")
+        if contract.get("required_content_fields") != expected_fields:
+            fail("UE MRG UE-internal composite completed result artifact content contract required field mismatch")
+        total_required_fields += len(expected_fields)
+        if contract.get("expected_file_exists") is not False:
+            fail("UE MRG UE-internal composite completed result artifact content contract overclaims completed result artifact")
+        if contract.get("content_artifact_present") is not False:
+            fail("UE MRG UE-internal composite completed result artifact content contract overclaims completed result artifact")
+        if contract.get("content_artifact_sha256") is not None:
+            fail("UE MRG UE-internal composite completed result artifact content contract overclaims completed result artifact")
+        if contract.get("content_artifact_size_bytes") is not None:
+            fail("UE MRG UE-internal composite completed result artifact content contract overclaims completed result artifact")
+        if contract.get("content_validation_status") != "awaiting_completed_result_artifact_file":
+            fail("UE MRG UE-internal composite completed result artifact content contract status mismatch")
+    if set(expected_artifacts) != seen:
+        fail("UE MRG UE-internal composite completed result artifact content contract required contract missing")
+    if total_required_fields != 14:
+        fail("UE MRG UE-internal composite completed result artifact content contract required field count mismatch")
+    return contracts
+
+
+def check_ue_mrg_ue_internal_composite_completed_result_artifact_content_contract_report_data(report: dict) -> None:
+    if report.get("mode") != "mrg_ue_internal_composite_completed_result_artifact_content_contract_probe":
+        fail(
+            "UE MRG UE-internal composite completed result artifact content contract mode is unexpected: "
+            f"{report.get('mode')}"
+        )
+    if report.get("inside_unreal") is not False:
+        fail("UE MRG UE-internal composite completed result artifact content contract should be generated outside Unreal")
+    if set(report.get("target_primitive_ids", [])) != {
+        "fx_manga_focus_burst_v1",
+        "fx_sword_slash_arc_v1",
+    }:
+        fail("UE MRG UE-internal composite completed result artifact content contract primitive set is unexpected")
+
+    _, s72_report = _check_s73_source(report)
+    content_contracts = _check_s73_content_contracts(report, s72_report)
+    s72_summary = s72_report["summary"]
+
+    contract = report.get("completed_result_artifact_content_contract", {})
+    if contract.get("contract_version") != "toon-mrg-ue-internal-composite-completed-result-artifact-content-contract-v1":
+        fail("UE MRG UE-internal composite completed result artifact content contract version mismatch")
+    if contract.get("source_gate_id") != "S72_mrg_ue_internal_composite_completed_result_artifact_submission_preflight":
+        fail("UE MRG UE-internal composite completed result artifact content contract source gate mismatch")
+    if contract.get("content_contract_status") != "awaiting_completed_result_artifact_files":
+        fail("UE MRG UE-internal composite completed result artifact content contract status mismatch")
+    for key, expected in [
+        ("content_contract_count", len(content_contracts)),
+        ("required_markdown_artifact_count", len(content_contracts)),
+        ("total_required_field_count", 14),
+        ("existing_submission_file_count", 0),
+        ("content_validated_artifact_count", 0),
+    ]:
+        if contract.get(key) != expected:
+            fail(f"UE MRG UE-internal composite completed result artifact content contract {key} mismatch")
+    if contract.get("completed_artifacts_available_for_validation") is not False:
+        fail("UE MRG UE-internal composite completed result artifact content contract overclaims completed result artifact")
+    if contract.get("quality_release_blocked") is not True:
+        fail("UE MRG UE-internal composite completed result artifact content contract must preserve quality release blocker")
+    if contract.get("validation_decision") != "pending":
+        fail("UE MRG UE-internal composite completed result artifact content contract decision must be pending")
+    for key, message in [
+        ("completed_human_review_result", "completed human review"),
+        ("completed_production_compositing_validation_result", "completed production compositing validation"),
+        ("production_quality_approved", "production quality"),
+    ]:
+        if contract.get(key) is not False:
+            fail(f"UE MRG UE-internal composite completed result artifact content contract overclaims {message}")
+
+    validation = report.get("validation", {})
+    for key in [
+        "source_s72_current",
+        "source_s72_hash_verified",
+        "source_expected_submission_paths_rechecked",
+        "content_contracts_registered",
+        "completed_result_artifact_validation_blocked",
+        "completed_artifact_content_validation_blocked",
+        "quality_release_blocked",
+        "ue_internal_composite_output_available",
+    ]:
+        if validation.get(key) is not True:
+            fail(f"UE MRG UE-internal composite completed result artifact content contract validation failed: {key}")
+    for key, expected in [
+        ("content_contract_count", len(content_contracts)),
+        ("required_markdown_artifact_count", len(content_contracts)),
+        ("total_required_field_count", 14),
+        ("expected_submission_file_count", len(content_contracts)),
+        ("existing_submission_file_count", 0),
+        ("content_validated_artifact_count", 0),
+        ("completed_artifact_submission_count", 0),
+        ("completed_result_artifact_count", 0),
+        ("missing_completed_artifact_count", len(content_contracts)),
+    ]:
+        if validation.get(key) != expected:
+            fail(f"UE MRG UE-internal composite completed result artifact content contract {key} mismatch")
+    if validation.get("completed_artifacts_available_for_validation") is not False:
+        fail("UE MRG UE-internal composite completed result artifact content contract overclaims completed result artifact")
+    for key, message in [
+        ("completed_human_review_result", "completed human review"),
+        ("completed_production_compositing_validation_result", "completed production compositing validation"),
+        ("human_review_result_recorded", "human review result"),
+        ("production_compositing_validation_recorded", "production compositing validation"),
+        ("production_compositing_quality_validated", "production compositing quality"),
+        ("quality_reviewed", "quality review"),
+        ("production_quality_approved", "production quality"),
+        ("runtime_data_channel_receipt", "Data Channel receipt"),
+        ("visible_niagara", "visible Niagara"),
+        ("final_toon_quality_verified", "final toon quality"),
+    ]:
+        if validation.get(key) is not False:
+            fail(f"UE MRG UE-internal composite completed result artifact content contract overclaims {message}")
+
+    summary = report.get("summary", {})
+    if summary.get("highest_evidence_level") != "mrg_ue_internal_composite_completed_result_artifact_content_contract":
+        fail("UE MRG UE-internal composite completed result artifact content contract evidence level mismatch")
+    if summary.get("source_gate_count") != 1:
+        fail("UE MRG UE-internal composite completed result artifact content contract source gate count mismatch")
+    expected_upstream = int(s72_summary.get("source_gate_count", 0)) + int(s72_summary.get("upstream_source_gate_count", 0))
+    if summary.get("upstream_source_gate_count") != expected_upstream:
+        fail("UE MRG UE-internal composite completed result artifact content contract upstream source gate count mismatch")
+    for key in [
+        "artifact_contract_count",
+        "artifact_validation_blocker_row_count",
+        "expected_submission_file_count",
+        "existing_submission_file_count",
+        "human_review_required_row_count",
+        "production_validation_required_row_count",
+        "completion_requirement_count",
+        "frames_rendered",
+        "output_hash_count",
+    ]:
+        if summary.get(key) != s72_summary.get(key):
+            fail(f"UE MRG UE-internal composite completed result artifact content contract {key} mismatch")
+    for key, expected in [
+        ("content_contract_count", len(content_contracts)),
+        ("required_markdown_artifact_count", len(content_contracts)),
+        ("total_required_field_count", 14),
+        ("completed_artifact_submission_count", 0),
+        ("content_validated_artifact_count", 0),
+        ("completed_result_artifact_count", 0),
+        ("missing_completed_artifact_count", len(content_contracts)),
+        ("new_frames_rendered", 0),
+    ]:
+        if summary.get(key) != expected:
+            fail(f"UE MRG UE-internal composite completed result artifact content contract {key} mismatch")
+    if summary.get("completed_artifacts_available_for_validation") is not False:
+        fail("UE MRG UE-internal composite completed result artifact content contract overclaims completed result artifact")
+    if summary.get("completed_result_artifact_validation_blocked") is not True:
+        fail("UE MRG UE-internal composite completed result artifact content contract must remain validation blocked")
+    if summary.get("completed_artifact_content_validation_blocked") is not True:
+        fail("UE MRG UE-internal composite completed result artifact content contract must remain content-validation blocked")
+    if summary.get("quality_release_blocked") is not True:
+        fail("UE MRG UE-internal composite completed result artifact content contract must remain quality-release blocked")
+    if summary.get("validation_decision") != "pending":
+        fail("UE MRG UE-internal composite completed result artifact content contract decision must be pending")
+    if summary.get("ue_internal_composite_output_available") is not True:
+        fail("UE MRG UE-internal composite completed result artifact content contract should preserve output availability")
+    for key, message in [
+        ("completed_human_review_result", "completed human review"),
+        ("completed_production_compositing_validation_result", "completed production compositing validation"),
+        ("human_review_result_recorded", "human review result"),
+        ("production_compositing_validation_recorded", "production compositing validation"),
+        ("production_compositing_quality_validated", "production compositing quality"),
+        ("quality_reviewed", "quality review"),
+        ("production_quality_approved", "production quality"),
+        ("runtime_data_channel_receipt", "Data Channel receipt"),
+        ("visible_niagara", "visible Niagara"),
+        ("final_toon_quality_verified", "final toon quality"),
+    ]:
+        if summary.get(key) is not False:
+            fail(f"UE MRG UE-internal composite completed result artifact content contract overclaims {message}")
+    if summary.get("primary_blocker") != "awaiting_completed_result_artifact_files":
+        fail("UE MRG UE-internal composite completed result artifact content contract primary blocker mismatch")
+    boundary = summary.get("boundary", "")
+    for term in [
+        "S73 completed-result artifact content contract",
+        "S72",
+        "required Markdown fields",
+        "S56 human review",
+        "S66 production validation",
+        "does not prove",
+        "completed human review",
+        "production compositing validation",
+        "production quality approval",
+        "runtime Data Channel receipt",
+        "visible Niagara",
+        "final toon quality",
+    ]:
+        if term not in boundary:
+            fail(f"UE MRG UE-internal composite completed result artifact content contract boundary missing {term}")
+    remaining_gates = " ".join(report.get("remaining_gates", []))
+    for term in [
+        "completed S56 human review result artifact",
+        "completed S66 production validation result artifact",
+        "content validation",
+    ]:
+        if term not in remaining_gates:
+            fail(f"UE MRG UE-internal composite completed result artifact content contract remaining gate missing {term}")
+
+
+def check_ue_mrg_ue_internal_composite_completed_result_artifact_content_contract_report() -> None:
+    plan = load_json("fixtures/operation_plan.three_shot_vfx.sample.json")
+    s72_report = load_json("ue_mrg_ue_internal_composite_completed_result_artifact_submission_preflight.latest.json")
+    report = load_json("ue_mrg_ue_internal_composite_completed_result_artifact_content_contract.latest.json")
+    if report["plan_trace_id"] != plan["trace_id"]:
+        fail("UE MRG UE-internal composite completed result artifact content contract plan_trace_id does not match operation plan trace_id")
+    if report["styleboard_id"] != plan["styleboard_id"]:
+        fail("UE MRG UE-internal composite completed result artifact content contract styleboard_id does not match operation plan styleboard_id")
+
+    linked_s72 = report["source_reports"]["s72_mrg_ue_internal_composite_completed_result_artifact_submission_preflight"]
+    s72_path = ROOT / "ue_mrg_ue_internal_composite_completed_result_artifact_submission_preflight.latest.json"
+    if linked_s72.get("sha256") != hashlib.sha256(s72_path.read_bytes()).hexdigest():
+        fail("UE MRG UE-internal composite completed result artifact content contract S72 source hash is stale")
+    if linked_s72.get("size_bytes") != s72_path.stat().st_size:
+        fail("UE MRG UE-internal composite completed result artifact content contract S72 source size is stale")
+    s72_summary = s72_report["summary"]
+    for source_key, expected in [
+        ("evidence_level", s72_summary["highest_evidence_level"]),
+        ("source_gate_count", s72_summary["source_gate_count"]),
+        ("upstream_source_gate_count", s72_summary["upstream_source_gate_count"]),
+        ("artifact_contract_count", s72_summary["artifact_contract_count"]),
+        ("artifact_validation_blocker_row_count", s72_summary["artifact_validation_blocker_row_count"]),
+        ("expected_submission_file_count", s72_summary["expected_submission_file_count"]),
+        ("existing_submission_file_count", s72_summary["existing_submission_file_count"]),
+        ("human_review_required_row_count", s72_summary["human_review_required_row_count"]),
+        ("production_validation_required_row_count", s72_summary["production_validation_required_row_count"]),
+        ("completion_requirement_count", s72_summary["completion_requirement_count"]),
+        ("completed_artifact_submission_count", s72_summary["completed_artifact_submission_count"]),
+        ("completed_result_artifact_count", s72_summary["completed_result_artifact_count"]),
+        ("missing_completed_artifact_count", s72_summary["missing_completed_artifact_count"]),
+        ("completed_artifacts_available_for_validation", s72_summary["completed_artifacts_available_for_validation"]),
+        ("completed_result_artifact_validation_blocked", s72_summary["completed_result_artifact_validation_blocked"]),
+        ("quality_release_blocked", s72_summary["quality_release_blocked"]),
+        ("completed_human_review_result", s72_summary["completed_human_review_result"]),
+        ("completed_production_compositing_validation_result", s72_summary["completed_production_compositing_validation_result"]),
+        ("validation_decision", s72_summary["validation_decision"]),
+        ("ue_internal_composite_output_available", s72_summary["ue_internal_composite_output_available"]),
+        ("human_review_result_recorded", s72_summary["human_review_result_recorded"]),
+        ("production_compositing_validation_recorded", s72_summary["production_compositing_validation_recorded"]),
+        ("production_compositing_quality_validated", s72_summary["production_compositing_quality_validated"]),
+        ("quality_reviewed", s72_summary["quality_reviewed"]),
+        ("production_quality_approved", s72_summary["production_quality_approved"]),
+        ("runtime_data_channel_receipt", s72_summary["runtime_data_channel_receipt"]),
+        ("visible_niagara", s72_summary["visible_niagara"]),
+        ("final_toon_quality_verified", s72_summary["final_toon_quality_verified"]),
+        ("frames_rendered", s72_summary["frames_rendered"]),
+        ("new_frames_rendered", s72_summary["new_frames_rendered"]),
+        ("output_hash_count", s72_summary["output_hash_count"]),
+        ("primary_blocker", s72_summary["primary_blocker"]),
+    ]:
+        if linked_s72.get(source_key) != expected:
+            fail(f"UE MRG UE-internal composite completed result artifact content contract S72 source {source_key} is stale")
+
+    check_ue_mrg_ue_internal_composite_completed_result_artifact_content_contract_report_data(report)
+    summary = report["summary"]
+    print(
+        "UE MRG UE-INTERNAL COMPOSITE COMPLETED RESULT ARTIFACT CONTENT CONTRACT "
+        f"evidence={summary['highest_evidence_level']} "
+        f"contracts={summary['content_contract_count']} "
+        f"required_fields={summary['total_required_field_count']}"
+    )
+
+
+def _check_s74_source(report: dict) -> tuple[dict, dict]:
+    sources = report.get("source_reports", {})
+    s73 = sources.get("s73_mrg_ue_internal_composite_completed_result_artifact_content_contract")
+    if not isinstance(s73, dict):
+        fail("UE MRG UE-internal composite completed result artifact content validation blocker missing S73 source report")
+    if s73.get("exists") is not True:
+        fail("UE MRG UE-internal composite completed result artifact content validation blocker S73 source report missing")
+    if s73.get("evidence_level") != "mrg_ue_internal_composite_completed_result_artifact_content_contract":
+        fail("UE MRG UE-internal composite completed result artifact content validation blocker S73 evidence level is unsupported")
+    path = _resolve_reported_file_path(str(s73.get("path", "")))
+    if path is None:
+        fail("UE MRG UE-internal composite completed result artifact content validation blocker S73 source file is missing")
+    sha256 = s73.get("sha256")
+    if not isinstance(sha256, str) or not SHA256_PATTERN.fullmatch(sha256):
+        fail("UE MRG UE-internal composite completed result artifact content validation blocker S73 source hash is invalid")
+    if hashlib.sha256(path.read_bytes()).hexdigest() != sha256:
+        fail("UE MRG UE-internal composite completed result artifact content validation blocker S73 source hash is stale")
+    if int(s73.get("size_bytes", 0)) != path.stat().st_size:
+        fail("UE MRG UE-internal composite completed result artifact content validation blocker S73 source size is stale")
+    s73_report = json.loads(path.read_text(encoding="utf-8"))
+    check_ue_mrg_ue_internal_composite_completed_result_artifact_content_contract_report_data(s73_report)
+    s73_summary = s73_report["summary"]
+    for source_key, expected in [
+        ("source_gate_count", s73_summary["source_gate_count"]),
+        ("upstream_source_gate_count", s73_summary["upstream_source_gate_count"]),
+        ("artifact_contract_count", s73_summary["artifact_contract_count"]),
+        ("artifact_validation_blocker_row_count", s73_summary["artifact_validation_blocker_row_count"]),
+        ("expected_submission_file_count", s73_summary["expected_submission_file_count"]),
+        ("existing_submission_file_count", s73_summary["existing_submission_file_count"]),
+        ("content_contract_count", s73_summary["content_contract_count"]),
+        ("required_markdown_artifact_count", s73_summary["required_markdown_artifact_count"]),
+        ("total_required_field_count", s73_summary["total_required_field_count"]),
+        ("human_review_required_row_count", s73_summary["human_review_required_row_count"]),
+        ("production_validation_required_row_count", s73_summary["production_validation_required_row_count"]),
+        ("completion_requirement_count", s73_summary["completion_requirement_count"]),
+        ("completed_artifact_submission_count", s73_summary["completed_artifact_submission_count"]),
+        ("content_validated_artifact_count", s73_summary["content_validated_artifact_count"]),
+        ("completed_result_artifact_count", s73_summary["completed_result_artifact_count"]),
+        ("missing_completed_artifact_count", s73_summary["missing_completed_artifact_count"]),
+        ("completed_artifacts_available_for_validation", s73_summary["completed_artifacts_available_for_validation"]),
+        ("completed_result_artifact_validation_blocked", s73_summary["completed_result_artifact_validation_blocked"]),
+        ("completed_artifact_content_validation_blocked", s73_summary["completed_artifact_content_validation_blocked"]),
+        ("quality_release_blocked", s73_summary["quality_release_blocked"]),
+        ("completed_human_review_result", s73_summary["completed_human_review_result"]),
+        ("completed_production_compositing_validation_result", s73_summary["completed_production_compositing_validation_result"]),
+        ("validation_decision", s73_summary["validation_decision"]),
+        ("ue_internal_composite_output_available", s73_summary["ue_internal_composite_output_available"]),
+        ("human_review_result_recorded", s73_summary["human_review_result_recorded"]),
+        ("production_compositing_validation_recorded", s73_summary["production_compositing_validation_recorded"]),
+        ("production_compositing_quality_validated", s73_summary["production_compositing_quality_validated"]),
+        ("quality_reviewed", s73_summary["quality_reviewed"]),
+        ("production_quality_approved", s73_summary["production_quality_approved"]),
+        ("runtime_data_channel_receipt", s73_summary["runtime_data_channel_receipt"]),
+        ("visible_niagara", s73_summary["visible_niagara"]),
+        ("final_toon_quality_verified", s73_summary["final_toon_quality_verified"]),
+        ("frames_rendered", s73_summary["frames_rendered"]),
+        ("new_frames_rendered", s73_summary["new_frames_rendered"]),
+        ("output_hash_count", s73_summary["output_hash_count"]),
+        ("primary_blocker", s73_summary["primary_blocker"]),
+    ]:
+        if s73.get(source_key) != expected:
+            fail(f"UE MRG UE-internal composite completed result artifact content validation blocker S73 source {source_key} is stale")
+    for key, message in [
+        ("completed_human_review_result", "completed human review"),
+        ("completed_production_compositing_validation_result", "completed production compositing validation"),
+        ("production_quality_approved", "production quality"),
+        ("runtime_data_channel_receipt", "Data Channel receipt"),
+        ("visible_niagara", "visible Niagara"),
+        ("final_toon_quality_verified", "final toon quality"),
+    ]:
+        if s73.get(key) is not False:
+            fail(f"UE MRG UE-internal composite completed result artifact content validation blocker S73 source overclaims {message}")
+    return s73, s73_report
+
+
+def _s74_content_validation_blocker_id(content_contract_id: str) -> str:
+    return str(content_contract_id).replace("_content_contract", "_content_validation_blocker")
+
+
+def _check_s74_content_validation_blocker_rows(report: dict, s73_report: dict) -> list[dict]:
+    rows = report.get("content_validation_blocker_rows", [])
+    if not isinstance(rows, list) or len(rows) != 2:
+        fail("UE MRG UE-internal composite completed result artifact content validation blocker row count mismatch")
+    expected_contracts = {
+        contract["content_contract_id"]: contract
+        for contract in s73_report.get("content_contracts", [])
+    }
+    seen: set[str] = set()
+    for row in rows:
+        if not isinstance(row, dict):
+            fail("UE MRG UE-internal composite completed result artifact content validation blocker row must be an object")
+        content_contract_id = row.get("content_contract_id")
+        if content_contract_id not in expected_contracts:
+            fail("UE MRG UE-internal composite completed result artifact content validation blocker content contract mismatch")
+        if content_contract_id in seen:
+            fail("UE MRG UE-internal composite completed result artifact duplicate content validation blocker row")
+        seen.add(str(content_contract_id))
+        expected_contract = expected_contracts[str(content_contract_id)]
+        if row.get("content_validation_blocker_id") != _s74_content_validation_blocker_id(str(content_contract_id)):
+            fail("UE MRG UE-internal composite completed result artifact content validation blocker id mismatch")
+        if row.get("source_gate_id") != "S73_mrg_ue_internal_composite_completed_result_artifact_content_contract":
+            fail("UE MRG UE-internal composite completed result artifact content validation blocker source gate mismatch")
+        for key in [
+            "artifact_submission_id",
+            "artifact_contract_id",
+            "source_intake_artifact_id",
+            "actor_type",
+            "artifact_role",
+            "expected_submission_path",
+            "required_format",
+            "required_heading_count",
+            "required_headings",
+            "required_content_fields",
+            "expected_row_count",
+            "expected_row_ids",
+            "required_top_level_fields",
+            "required_row_fields",
+            "allowed_results",
+        ]:
+            if row.get(key) != expected_contract.get(key):
+                fail(f"UE MRG UE-internal composite completed result artifact content validation blocker {key} mismatch")
+        if _resolve_reported_file_path(str(row.get("expected_submission_path", ""))) is not None:
+            fail("UE MRG UE-internal composite completed result artifact content validation blocker submission path is no longer missing")
+        if row.get("expected_file_exists") is not False:
+            fail("UE MRG UE-internal composite completed result artifact content validation blocker overclaims completed result artifact")
+        if row.get("content_artifact_present") is not False:
+            fail("UE MRG UE-internal composite completed result artifact content validation blocker overclaims completed result artifact")
+        if row.get("content_artifact_sha256") is not None:
+            fail("UE MRG UE-internal composite completed result artifact content validation blocker overclaims completed result artifact")
+        if row.get("content_artifact_size_bytes") is not None:
+            fail("UE MRG UE-internal composite completed result artifact content validation blocker overclaims completed result artifact")
+        if row.get("content_validation_attempted") is not False:
+            fail("UE MRG UE-internal composite completed result artifact content validation blocker overclaims content validation")
+        if row.get("content_validation_blocked") is not True:
+            fail("UE MRG UE-internal composite completed result artifact content validation blocker must keep content validation blocked")
+        if row.get("blocking") is not True:
+            fail("UE MRG UE-internal composite completed result artifact content validation blocker row must be blocking")
+        if row.get("validation_status") != "blocked_missing_completed_result_artifact_file":
+            fail("UE MRG UE-internal composite completed result artifact content validation blocker status mismatch")
+    if set(expected_contracts) != seen:
+        fail("UE MRG UE-internal composite completed result artifact content validation blocker required row missing")
+    return rows
+
+
+def check_ue_mrg_ue_internal_composite_completed_result_artifact_content_validation_blocker_report_data(report: dict) -> None:
+    if report.get("mode") != "mrg_ue_internal_composite_completed_result_artifact_content_validation_blocker_probe":
+        fail(
+            "UE MRG UE-internal composite completed result artifact content validation blocker mode is unexpected: "
+            f"{report.get('mode')}"
+        )
+    if report.get("inside_unreal") is not False:
+        fail("UE MRG UE-internal composite completed result artifact content validation blocker should be generated outside Unreal")
+    if set(report.get("target_primitive_ids", [])) != {
+        "fx_manga_focus_burst_v1",
+        "fx_sword_slash_arc_v1",
+    }:
+        fail("UE MRG UE-internal composite completed result artifact content validation blocker primitive set is unexpected")
+
+    _, s73_report = _check_s74_source(report)
+    rows = _check_s74_content_validation_blocker_rows(report, s73_report)
+    s73_summary = s73_report["summary"]
+
+    blocker = report.get("completed_result_artifact_content_validation_blocker", {})
+    if blocker.get("contract_version") != "toon-mrg-ue-internal-composite-completed-result-artifact-content-validation-blocker-v1":
+        fail("UE MRG UE-internal composite completed result artifact content validation blocker version mismatch")
+    if blocker.get("source_gate_id") != "S73_mrg_ue_internal_composite_completed_result_artifact_content_contract":
+        fail("UE MRG UE-internal composite completed result artifact content validation blocker source gate mismatch")
+    if blocker.get("validation_status") != "blocked_missing_completed_result_artifact_files":
+        fail("UE MRG UE-internal composite completed result artifact content validation blocker status mismatch")
+    for key, expected in [
+        ("content_contract_count", len(rows)),
+        ("required_markdown_artifact_count", len(rows)),
+        ("total_required_field_count", 14),
+        ("expected_submission_file_count", len(rows)),
+        ("existing_submission_file_count", 0),
+        ("content_validation_blocker_row_count", len(rows)),
+        ("content_validation_attempted_count", 0),
+        ("content_validated_artifact_count", 0),
+        ("completed_artifact_submission_count", 0),
+    ]:
+        if blocker.get(key) != expected:
+            fail(f"UE MRG UE-internal composite completed result artifact content validation blocker {key} mismatch")
+    if blocker.get("completed_artifacts_available_for_validation") is not False:
+        fail("UE MRG UE-internal composite completed result artifact content validation blocker overclaims completed result artifact")
+    if blocker.get("completed_artifact_content_validation_blocked") is not True:
+        fail("UE MRG UE-internal composite completed result artifact content validation blocker must remain content-validation blocked")
+    if blocker.get("quality_release_blocked") is not True:
+        fail("UE MRG UE-internal composite completed result artifact content validation blocker must preserve quality release blocker")
+    if blocker.get("validation_decision") != "pending":
+        fail("UE MRG UE-internal composite completed result artifact content validation blocker decision must be pending")
+    for key, message in [
+        ("completed_human_review_result", "completed human review"),
+        ("completed_production_compositing_validation_result", "completed production compositing validation"),
+        ("production_quality_approved", "production quality"),
+    ]:
+        if blocker.get(key) is not False:
+            fail(f"UE MRG UE-internal composite completed result artifact content validation blocker overclaims {message}")
+
+    validation = report.get("validation", {})
+    for key in [
+        "source_s73_current",
+        "source_s73_hash_verified",
+        "source_content_contracts_rechecked",
+        "expected_submission_paths_rechecked",
+        "content_validation_blocker_rows_present",
+        "completed_result_artifact_validation_blocked",
+        "completed_artifact_content_validation_blocked",
+        "quality_release_blocked",
+        "ue_internal_composite_output_available",
+    ]:
+        if validation.get(key) is not True:
+            fail(f"UE MRG UE-internal composite completed result artifact content validation blocker validation failed: {key}")
+    for key, expected in [
+        ("content_contract_count", len(rows)),
+        ("required_markdown_artifact_count", len(rows)),
+        ("total_required_field_count", 14),
+        ("expected_submission_file_count", len(rows)),
+        ("existing_submission_file_count", 0),
+        ("content_validation_blocker_row_count", len(rows)),
+        ("content_validation_attempted_count", 0),
+        ("content_validated_artifact_count", 0),
+        ("completed_artifact_submission_count", 0),
+        ("completed_result_artifact_count", 0),
+        ("missing_completed_artifact_count", len(rows)),
+    ]:
+        if validation.get(key) != expected:
+            fail(f"UE MRG UE-internal composite completed result artifact content validation blocker {key} mismatch")
+    if validation.get("completed_artifacts_available_for_validation") is not False:
+        fail("UE MRG UE-internal composite completed result artifact content validation blocker overclaims completed result artifact")
+    for key, message in [
+        ("completed_human_review_result", "completed human review"),
+        ("completed_production_compositing_validation_result", "completed production compositing validation"),
+        ("human_review_result_recorded", "human review result"),
+        ("production_compositing_validation_recorded", "production compositing validation"),
+        ("production_compositing_quality_validated", "production compositing quality"),
+        ("quality_reviewed", "quality review"),
+        ("production_quality_approved", "production quality"),
+        ("runtime_data_channel_receipt", "Data Channel receipt"),
+        ("visible_niagara", "visible Niagara"),
+        ("final_toon_quality_verified", "final toon quality"),
+    ]:
+        if validation.get(key) is not False:
+            fail(f"UE MRG UE-internal composite completed result artifact content validation blocker overclaims {message}")
+
+    summary = report.get("summary", {})
+    if summary.get("highest_evidence_level") != "mrg_ue_internal_composite_completed_result_artifact_content_validation_blocker":
+        fail("UE MRG UE-internal composite completed result artifact content validation blocker evidence level mismatch")
+    if summary.get("source_gate_count") != 1:
+        fail("UE MRG UE-internal composite completed result artifact content validation blocker source gate count mismatch")
+    expected_upstream = int(s73_summary.get("source_gate_count", 0)) + int(s73_summary.get("upstream_source_gate_count", 0))
+    if summary.get("upstream_source_gate_count") != expected_upstream:
+        fail("UE MRG UE-internal composite completed result artifact content validation blocker upstream source gate count mismatch")
+    for key in [
+        "artifact_contract_count",
+        "artifact_validation_blocker_row_count",
+        "expected_submission_file_count",
+        "existing_submission_file_count",
+        "content_contract_count",
+        "required_markdown_artifact_count",
+        "total_required_field_count",
+        "human_review_required_row_count",
+        "production_validation_required_row_count",
+        "completion_requirement_count",
+        "frames_rendered",
+        "output_hash_count",
+    ]:
+        if summary.get(key) != s73_summary.get(key):
+            fail(f"UE MRG UE-internal composite completed result artifact content validation blocker {key} mismatch")
+    for key, expected in [
+        ("content_validation_blocker_row_count", len(rows)),
+        ("content_validation_attempted_count", 0),
+        ("completed_artifact_submission_count", 0),
+        ("content_validated_artifact_count", 0),
+        ("completed_result_artifact_count", 0),
+        ("missing_completed_artifact_count", len(rows)),
+        ("new_frames_rendered", 0),
+    ]:
+        if summary.get(key) != expected:
+            fail(f"UE MRG UE-internal composite completed result artifact content validation blocker {key} mismatch")
+    if summary.get("completed_artifacts_available_for_validation") is not False:
+        fail("UE MRG UE-internal composite completed result artifact content validation blocker overclaims completed result artifact")
+    if summary.get("completed_result_artifact_validation_blocked") is not True:
+        fail("UE MRG UE-internal composite completed result artifact content validation blocker must remain validation blocked")
+    if summary.get("completed_artifact_content_validation_blocked") is not True:
+        fail("UE MRG UE-internal composite completed result artifact content validation blocker must remain content-validation blocked")
+    if summary.get("quality_release_blocked") is not True:
+        fail("UE MRG UE-internal composite completed result artifact content validation blocker must remain quality-release blocked")
+    if summary.get("validation_decision") != "pending":
+        fail("UE MRG UE-internal composite completed result artifact content validation blocker decision must be pending")
+    if summary.get("ue_internal_composite_output_available") is not True:
+        fail("UE MRG UE-internal composite completed result artifact content validation blocker should preserve output availability")
+    for key, message in [
+        ("completed_human_review_result", "completed human review"),
+        ("completed_production_compositing_validation_result", "completed production compositing validation"),
+        ("human_review_result_recorded", "human review result"),
+        ("production_compositing_validation_recorded", "production compositing validation"),
+        ("production_compositing_quality_validated", "production compositing quality"),
+        ("quality_reviewed", "quality review"),
+        ("production_quality_approved", "production quality"),
+        ("runtime_data_channel_receipt", "Data Channel receipt"),
+        ("visible_niagara", "visible Niagara"),
+        ("final_toon_quality_verified", "final toon quality"),
+    ]:
+        if summary.get(key) is not False:
+            fail(f"UE MRG UE-internal composite completed result artifact content validation blocker overclaims {message}")
+    if summary.get("primary_blocker") != "missing_completed_result_artifact_files_for_content_validation":
+        fail("UE MRG UE-internal composite completed result artifact content validation blocker primary blocker mismatch")
+    boundary = summary.get("boundary", "")
+    for term in [
+        "S74 completed-result artifact content validation blocker",
+        "S73",
+        "content validation cannot run",
+        "S56 human review",
+        "S66 production validation",
+        "does not prove",
+        "completed human review",
+        "production compositing validation",
+        "production quality approval",
+        "runtime Data Channel receipt",
+        "visible Niagara",
+        "final toon quality",
+    ]:
+        if term not in boundary:
+            fail(f"UE MRG UE-internal composite completed result artifact content validation blocker boundary missing {term}")
+    remaining_gates = " ".join(report.get("remaining_gates", []))
+    for term in [
+        "completed S56 human review result artifact",
+        "completed S66 production validation result artifact",
+        "content validation",
+    ]:
+        if term not in remaining_gates:
+            fail(f"UE MRG UE-internal composite completed result artifact content validation blocker remaining gate missing {term}")
+
+
+def check_ue_mrg_ue_internal_composite_completed_result_artifact_content_validation_blocker_report() -> None:
+    plan = load_json("fixtures/operation_plan.three_shot_vfx.sample.json")
+    s73_report = load_json("ue_mrg_ue_internal_composite_completed_result_artifact_content_contract.latest.json")
+    report = load_json("ue_mrg_ue_internal_composite_completed_result_artifact_content_validation_blocker.latest.json")
+    if report["plan_trace_id"] != plan["trace_id"]:
+        fail("UE MRG UE-internal composite completed result artifact content validation blocker plan_trace_id does not match operation plan trace_id")
+    if report["styleboard_id"] != plan["styleboard_id"]:
+        fail("UE MRG UE-internal composite completed result artifact content validation blocker styleboard_id does not match operation plan styleboard_id")
+
+    linked_s73 = report["source_reports"]["s73_mrg_ue_internal_composite_completed_result_artifact_content_contract"]
+    s73_path = ROOT / "ue_mrg_ue_internal_composite_completed_result_artifact_content_contract.latest.json"
+    if linked_s73.get("sha256") != hashlib.sha256(s73_path.read_bytes()).hexdigest():
+        fail("UE MRG UE-internal composite completed result artifact content validation blocker S73 source hash is stale")
+    if linked_s73.get("size_bytes") != s73_path.stat().st_size:
+        fail("UE MRG UE-internal composite completed result artifact content validation blocker S73 source size is stale")
+    s73_summary = s73_report["summary"]
+    for source_key, expected in [
+        ("evidence_level", s73_summary["highest_evidence_level"]),
+        ("source_gate_count", s73_summary["source_gate_count"]),
+        ("upstream_source_gate_count", s73_summary["upstream_source_gate_count"]),
+        ("artifact_contract_count", s73_summary["artifact_contract_count"]),
+        ("artifact_validation_blocker_row_count", s73_summary["artifact_validation_blocker_row_count"]),
+        ("expected_submission_file_count", s73_summary["expected_submission_file_count"]),
+        ("existing_submission_file_count", s73_summary["existing_submission_file_count"]),
+        ("content_contract_count", s73_summary["content_contract_count"]),
+        ("required_markdown_artifact_count", s73_summary["required_markdown_artifact_count"]),
+        ("total_required_field_count", s73_summary["total_required_field_count"]),
+        ("human_review_required_row_count", s73_summary["human_review_required_row_count"]),
+        ("production_validation_required_row_count", s73_summary["production_validation_required_row_count"]),
+        ("completion_requirement_count", s73_summary["completion_requirement_count"]),
+        ("completed_artifact_submission_count", s73_summary["completed_artifact_submission_count"]),
+        ("content_validated_artifact_count", s73_summary["content_validated_artifact_count"]),
+        ("completed_result_artifact_count", s73_summary["completed_result_artifact_count"]),
+        ("missing_completed_artifact_count", s73_summary["missing_completed_artifact_count"]),
+        ("completed_artifacts_available_for_validation", s73_summary["completed_artifacts_available_for_validation"]),
+        ("completed_result_artifact_validation_blocked", s73_summary["completed_result_artifact_validation_blocked"]),
+        ("completed_artifact_content_validation_blocked", s73_summary["completed_artifact_content_validation_blocked"]),
+        ("quality_release_blocked", s73_summary["quality_release_blocked"]),
+        ("completed_human_review_result", s73_summary["completed_human_review_result"]),
+        ("completed_production_compositing_validation_result", s73_summary["completed_production_compositing_validation_result"]),
+        ("validation_decision", s73_summary["validation_decision"]),
+        ("ue_internal_composite_output_available", s73_summary["ue_internal_composite_output_available"]),
+        ("human_review_result_recorded", s73_summary["human_review_result_recorded"]),
+        ("production_compositing_validation_recorded", s73_summary["production_compositing_validation_recorded"]),
+        ("production_compositing_quality_validated", s73_summary["production_compositing_quality_validated"]),
+        ("quality_reviewed", s73_summary["quality_reviewed"]),
+        ("production_quality_approved", s73_summary["production_quality_approved"]),
+        ("runtime_data_channel_receipt", s73_summary["runtime_data_channel_receipt"]),
+        ("visible_niagara", s73_summary["visible_niagara"]),
+        ("final_toon_quality_verified", s73_summary["final_toon_quality_verified"]),
+        ("frames_rendered", s73_summary["frames_rendered"]),
+        ("new_frames_rendered", s73_summary["new_frames_rendered"]),
+        ("output_hash_count", s73_summary["output_hash_count"]),
+        ("primary_blocker", s73_summary["primary_blocker"]),
+    ]:
+        if linked_s73.get(source_key) != expected:
+            fail(f"UE MRG UE-internal composite completed result artifact content validation blocker S73 source {source_key} is stale")
+
+    check_ue_mrg_ue_internal_composite_completed_result_artifact_content_validation_blocker_report_data(report)
+    summary = report["summary"]
+    print(
+        "UE MRG UE-INTERNAL COMPOSITE COMPLETED RESULT ARTIFACT CONTENT VALIDATION BLOCKER "
+        f"evidence={summary['highest_evidence_level']} "
+        f"rows={summary['content_validation_blocker_row_count']} "
+        f"validated={summary['content_validated_artifact_count']}"
+    )
+
+
+def _check_s75_source(report: dict) -> tuple[dict, dict]:
+    sources = report.get("source_reports", {})
+    s74 = sources.get("s74_mrg_ue_internal_composite_completed_result_artifact_content_validation_blocker")
+    if not isinstance(s74, dict):
+        fail("UE MRG UE-internal composite completed result artifact content validation retry precondition missing S74 source report")
+    if s74.get("exists") is not True:
+        fail("UE MRG UE-internal composite completed result artifact content validation retry precondition S74 source report missing")
+    if s74.get("evidence_level") != "mrg_ue_internal_composite_completed_result_artifact_content_validation_blocker":
+        fail("UE MRG UE-internal composite completed result artifact content validation retry precondition S74 evidence level is unsupported")
+    path = _resolve_reported_file_path(str(s74.get("path", "")))
+    if path is None:
+        fail("UE MRG UE-internal composite completed result artifact content validation retry precondition S74 source file is missing")
+    sha256 = s74.get("sha256")
+    if not isinstance(sha256, str) or not SHA256_PATTERN.fullmatch(sha256):
+        fail("UE MRG UE-internal composite completed result artifact content validation retry precondition S74 source hash is invalid")
+    if hashlib.sha256(path.read_bytes()).hexdigest() != sha256:
+        fail("UE MRG UE-internal composite completed result artifact content validation retry precondition S74 source hash is stale")
+    if int(s74.get("size_bytes", 0)) != path.stat().st_size:
+        fail("UE MRG UE-internal composite completed result artifact content validation retry precondition S74 source size is stale")
+    s74_report = json.loads(path.read_text(encoding="utf-8"))
+    check_ue_mrg_ue_internal_composite_completed_result_artifact_content_validation_blocker_report_data(s74_report)
+    s74_summary = s74_report["summary"]
+    for source_key, expected in [
+        ("source_gate_count", s74_summary["source_gate_count"]),
+        ("upstream_source_gate_count", s74_summary["upstream_source_gate_count"]),
+        ("artifact_contract_count", s74_summary["artifact_contract_count"]),
+        ("artifact_validation_blocker_row_count", s74_summary["artifact_validation_blocker_row_count"]),
+        ("expected_submission_file_count", s74_summary["expected_submission_file_count"]),
+        ("existing_submission_file_count", s74_summary["existing_submission_file_count"]),
+        ("content_contract_count", s74_summary["content_contract_count"]),
+        ("required_markdown_artifact_count", s74_summary["required_markdown_artifact_count"]),
+        ("total_required_field_count", s74_summary["total_required_field_count"]),
+        ("content_validation_blocker_row_count", s74_summary["content_validation_blocker_row_count"]),
+        ("content_validation_attempted_count", s74_summary["content_validation_attempted_count"]),
+        ("human_review_required_row_count", s74_summary["human_review_required_row_count"]),
+        ("production_validation_required_row_count", s74_summary["production_validation_required_row_count"]),
+        ("completion_requirement_count", s74_summary["completion_requirement_count"]),
+        ("completed_artifact_submission_count", s74_summary["completed_artifact_submission_count"]),
+        ("content_validated_artifact_count", s74_summary["content_validated_artifact_count"]),
+        ("completed_result_artifact_count", s74_summary["completed_result_artifact_count"]),
+        ("missing_completed_artifact_count", s74_summary["missing_completed_artifact_count"]),
+        ("completed_artifacts_available_for_validation", s74_summary["completed_artifacts_available_for_validation"]),
+        ("completed_result_artifact_validation_blocked", s74_summary["completed_result_artifact_validation_blocked"]),
+        ("completed_artifact_content_validation_blocked", s74_summary["completed_artifact_content_validation_blocked"]),
+        ("quality_release_blocked", s74_summary["quality_release_blocked"]),
+        ("completed_human_review_result", s74_summary["completed_human_review_result"]),
+        ("completed_production_compositing_validation_result", s74_summary["completed_production_compositing_validation_result"]),
+        ("validation_decision", s74_summary["validation_decision"]),
+        ("ue_internal_composite_output_available", s74_summary["ue_internal_composite_output_available"]),
+        ("human_review_result_recorded", s74_summary["human_review_result_recorded"]),
+        ("production_compositing_validation_recorded", s74_summary["production_compositing_validation_recorded"]),
+        ("production_compositing_quality_validated", s74_summary["production_compositing_quality_validated"]),
+        ("quality_reviewed", s74_summary["quality_reviewed"]),
+        ("production_quality_approved", s74_summary["production_quality_approved"]),
+        ("runtime_data_channel_receipt", s74_summary["runtime_data_channel_receipt"]),
+        ("visible_niagara", s74_summary["visible_niagara"]),
+        ("final_toon_quality_verified", s74_summary["final_toon_quality_verified"]),
+        ("frames_rendered", s74_summary["frames_rendered"]),
+        ("new_frames_rendered", s74_summary["new_frames_rendered"]),
+        ("output_hash_count", s74_summary["output_hash_count"]),
+        ("primary_blocker", s74_summary["primary_blocker"]),
+    ]:
+        if s74.get(source_key) != expected:
+            fail(f"UE MRG UE-internal composite completed result artifact content validation retry precondition S74 source {source_key} is stale")
+    for key, message in [
+        ("completed_human_review_result", "completed human review"),
+        ("completed_production_compositing_validation_result", "completed production compositing validation"),
+        ("production_quality_approved", "production quality"),
+        ("runtime_data_channel_receipt", "Data Channel"),
+        ("visible_niagara", "visible Niagara"),
+        ("final_toon_quality_verified", "final toon quality"),
+    ]:
+        if s74.get(key) is not False:
+            fail(f"UE MRG UE-internal composite completed result artifact content validation retry precondition S74 source overclaims {message}")
+    return s74, s74_report
+
+
+def _s75_content_validation_retry_precondition_id(content_validation_blocker_id: str) -> str:
+    return str(content_validation_blocker_id).replace(
+        "_content_validation_blocker",
+        "_content_validation_retry_precondition",
+    )
+
+
+def _check_s75_content_validation_retry_precondition_rows(report: dict, s74_report: dict) -> list[dict]:
+    rows = report.get("content_validation_retry_precondition_rows", [])
+    if not isinstance(rows, list) or len(rows) != 2:
+        fail("UE MRG UE-internal composite completed result artifact content validation retry precondition row count mismatch")
+    expected_blockers = {
+        blocker["content_validation_blocker_id"]: blocker
+        for blocker in s74_report.get("content_validation_blocker_rows", [])
+    }
+    seen: set[str] = set()
+    for row in rows:
+        blocker_id = row.get("content_validation_blocker_id")
+        blocker = expected_blockers.get(blocker_id)
+        if not isinstance(blocker, dict):
+            fail("UE MRG UE-internal composite completed result artifact content validation retry precondition row has unsupported blocker")
+        seen.add(str(blocker_id))
+        if row.get("content_validation_retry_precondition_id") != _s75_content_validation_retry_precondition_id(str(blocker_id)):
+            fail("UE MRG UE-internal composite completed result artifact content validation retry precondition id mismatch")
+        if row.get("source_gate_id") != "S74_mrg_ue_internal_composite_completed_result_artifact_content_validation_blocker":
+            fail("UE MRG UE-internal composite completed result artifact content validation retry precondition source gate mismatch")
+        for key in [
+            "content_contract_id",
+            "artifact_submission_id",
+            "artifact_contract_id",
+            "source_intake_artifact_id",
+            "actor_type",
+            "artifact_role",
+            "expected_submission_path",
+            "required_format",
+            "required_heading_count",
+            "required_headings",
+            "required_content_fields",
+            "expected_row_count",
+            "expected_row_ids",
+            "required_top_level_fields",
+            "required_row_fields",
+            "allowed_results",
+        ]:
+            if row.get(key) != blocker.get(key):
+                fail(f"UE MRG UE-internal composite completed result artifact content validation retry precondition row {key} mismatch")
+        if _resolve_reported_file_path(str(row.get("expected_submission_path", ""))) is not None:
+            fail("UE MRG UE-internal composite completed result artifact content validation retry precondition submission path is no longer missing")
+        if row.get("required_precondition") != "completed_result_artifact_file_exists":
+            fail("UE MRG UE-internal composite completed result artifact content validation retry precondition requirement mismatch")
+        for key in [
+            "expected_file_exists",
+            "actual_file_exists",
+            "content_artifact_present",
+            "content_validation_retry_allowed",
+            "content_validation_retry_attempted",
+            "content_validation_attempted",
+        ]:
+            if row.get(key) is not False:
+                fail(f"UE MRG UE-internal composite completed result artifact content validation retry precondition overclaims content validation retry: {key}")
+        if row.get("content_artifact_sha256") is not None:
+            fail("UE MRG UE-internal composite completed result artifact content validation retry precondition overclaims completed result artifact")
+        if row.get("content_artifact_size_bytes") is not None:
+            fail("UE MRG UE-internal composite completed result artifact content validation retry precondition overclaims completed result artifact")
+        if row.get("content_validation_retry_blocked") is not True:
+            fail("UE MRG UE-internal composite completed result artifact content validation retry precondition must keep retry blocked")
+        if row.get("blocking") is not True:
+            fail("UE MRG UE-internal composite completed result artifact content validation retry precondition row must be blocking")
+        if row.get("precondition_status") != "blocked_missing_completed_result_artifact_file":
+            fail("UE MRG UE-internal composite completed result artifact content validation retry precondition status mismatch")
+    if set(expected_blockers) != seen:
+        fail("UE MRG UE-internal composite completed result artifact content validation retry precondition required row missing")
+    return rows
+
+
+def check_ue_mrg_ue_internal_composite_completed_result_artifact_content_validation_retry_precondition_report_data(report: dict) -> None:
+    if report.get("mode") != "mrg_ue_internal_composite_completed_result_artifact_content_validation_retry_precondition_probe":
+        fail(
+            "UE MRG UE-internal composite completed result artifact content validation retry precondition mode is unexpected: "
+            f"{report.get('mode')}"
+        )
+    if report.get("inside_unreal") is not False:
+        fail("UE MRG UE-internal composite completed result artifact content validation retry precondition should be generated outside Unreal")
+    if set(report.get("target_primitive_ids", [])) != {
+        "fx_manga_focus_burst_v1",
+        "fx_sword_slash_arc_v1",
+    }:
+        fail("UE MRG UE-internal composite completed result artifact content validation retry precondition primitive set is unexpected")
+
+    _, s74_report = _check_s75_source(report)
+    rows = _check_s75_content_validation_retry_precondition_rows(report, s74_report)
+    s74_summary = s74_report["summary"]
+
+    precondition = report.get("completed_result_artifact_content_validation_retry_precondition", {})
+    if precondition.get("contract_version") != "toon-mrg-ue-internal-composite-completed-result-artifact-content-validation-retry-precondition-v1":
+        fail("UE MRG UE-internal composite completed result artifact content validation retry precondition version mismatch")
+    if precondition.get("source_gate_id") != "S74_mrg_ue_internal_composite_completed_result_artifact_content_validation_blocker":
+        fail("UE MRG UE-internal composite completed result artifact content validation retry precondition source gate mismatch")
+    if precondition.get("precondition_status") != "retry_blocked_missing_completed_result_artifact_files":
+        fail("UE MRG UE-internal composite completed result artifact content validation retry precondition status mismatch")
+    for key, expected in [
+        ("content_contract_count", len(rows)),
+        ("required_markdown_artifact_count", len(rows)),
+        ("total_required_field_count", 14),
+        ("expected_submission_file_count", len(rows)),
+        ("existing_submission_file_count", 0),
+        ("content_validation_blocker_row_count", len(rows)),
+        ("content_validation_retry_precondition_row_count", len(rows)),
+        ("content_validation_retry_allowed_count", 0),
+        ("content_validation_retry_blocked_count", len(rows)),
+        ("content_validation_retry_attempted_count", 0),
+        ("content_validation_attempted_count", 0),
+        ("content_validated_artifact_count", 0),
+        ("completed_artifact_submission_count", 0),
+    ]:
+        if precondition.get(key) != expected:
+            fail(f"UE MRG UE-internal composite completed result artifact content validation retry precondition {key} mismatch")
+    if precondition.get("completed_artifacts_available_for_validation") is not False:
+        fail("UE MRG UE-internal composite completed result artifact content validation retry precondition overclaims completed result artifact")
+    if precondition.get("completed_artifact_content_validation_blocked") is not True:
+        fail("UE MRG UE-internal composite completed result artifact content validation retry precondition must remain content-validation blocked")
+    if precondition.get("content_validation_retry_blocked") is not True:
+        fail("UE MRG UE-internal composite completed result artifact content validation retry precondition must keep content validation retry blocked")
+    if precondition.get("quality_release_blocked") is not True:
+        fail("UE MRG UE-internal composite completed result artifact content validation retry precondition must preserve quality release blocker")
+    if precondition.get("validation_decision") != "pending":
+        fail("UE MRG UE-internal composite completed result artifact content validation retry precondition decision must be pending")
+    for key, message in [
+        ("completed_human_review_result", "completed human review"),
+        ("completed_production_compositing_validation_result", "completed production compositing validation"),
+        ("production_quality_approved", "production quality"),
+    ]:
+        if precondition.get(key) is not False:
+            fail(f"UE MRG UE-internal composite completed result artifact content validation retry precondition overclaims {message}")
+
+    validation = report.get("validation", {})
+    for key in [
+        "source_s74_current",
+        "source_s74_hash_verified",
+        "source_content_validation_blockers_rechecked",
+        "expected_submission_paths_rechecked",
+        "retry_preconditions_rechecked",
+        "content_validation_retry_precondition_rows_present",
+        "completed_result_artifact_validation_blocked",
+        "completed_artifact_content_validation_blocked",
+        "content_validation_retry_blocked",
+        "quality_release_blocked",
+        "ue_internal_composite_output_available",
+    ]:
+        if validation.get(key) is not True:
+            fail(f"UE MRG UE-internal composite completed result artifact content validation retry precondition validation failed: {key}")
+    for key, expected in [
+        ("content_contract_count", len(rows)),
+        ("required_markdown_artifact_count", len(rows)),
+        ("total_required_field_count", 14),
+        ("expected_submission_file_count", len(rows)),
+        ("existing_submission_file_count", 0),
+        ("content_validation_blocker_row_count", len(rows)),
+        ("content_validation_retry_precondition_row_count", len(rows)),
+        ("content_validation_retry_allowed_count", 0),
+        ("content_validation_retry_blocked_count", len(rows)),
+        ("content_validation_retry_attempted_count", 0),
+        ("content_validation_attempted_count", 0),
+        ("content_validated_artifact_count", 0),
+        ("completed_artifact_submission_count", 0),
+        ("completed_result_artifact_count", 0),
+        ("missing_completed_artifact_count", len(rows)),
+    ]:
+        if validation.get(key) != expected:
+            fail(f"UE MRG UE-internal composite completed result artifact content validation retry precondition {key} mismatch")
+    if validation.get("completed_artifacts_available_for_validation") is not False:
+        fail("UE MRG UE-internal composite completed result artifact content validation retry precondition overclaims completed result artifact")
+    for key, message in [
+        ("completed_human_review_result", "completed human review"),
+        ("completed_production_compositing_validation_result", "completed production compositing validation"),
+        ("human_review_result_recorded", "human review result"),
+        ("production_compositing_validation_recorded", "production compositing validation"),
+        ("production_compositing_quality_validated", "production compositing quality"),
+        ("quality_reviewed", "quality review"),
+        ("production_quality_approved", "production quality"),
+        ("runtime_data_channel_receipt", "Data Channel receipt"),
+        ("visible_niagara", "visible Niagara"),
+        ("final_toon_quality_verified", "final toon quality"),
+    ]:
+        if validation.get(key) is not False:
+            fail(f"UE MRG UE-internal composite completed result artifact content validation retry precondition overclaims {message}")
+
+    summary = report.get("summary", {})
+    if summary.get("highest_evidence_level") != "mrg_ue_internal_composite_completed_result_artifact_content_validation_retry_precondition":
+        fail("UE MRG UE-internal composite completed result artifact content validation retry precondition evidence level mismatch")
+    if summary.get("source_gate_count") != 1:
+        fail("UE MRG UE-internal composite completed result artifact content validation retry precondition source gate count mismatch")
+    expected_upstream = int(s74_summary.get("source_gate_count", 0)) + int(s74_summary.get("upstream_source_gate_count", 0))
+    if summary.get("upstream_source_gate_count") != expected_upstream:
+        fail("UE MRG UE-internal composite completed result artifact content validation retry precondition upstream source gate count mismatch")
+    for key in [
+        "artifact_contract_count",
+        "artifact_validation_blocker_row_count",
+        "expected_submission_file_count",
+        "existing_submission_file_count",
+        "content_contract_count",
+        "required_markdown_artifact_count",
+        "total_required_field_count",
+        "content_validation_blocker_row_count",
+        "human_review_required_row_count",
+        "production_validation_required_row_count",
+        "completion_requirement_count",
+        "frames_rendered",
+        "output_hash_count",
+    ]:
+        if summary.get(key) != s74_summary.get(key):
+            fail(f"UE MRG UE-internal composite completed result artifact content validation retry precondition {key} mismatch")
+    for key, expected in [
+        ("content_validation_retry_precondition_row_count", len(rows)),
+        ("content_validation_retry_allowed_count", 0),
+        ("content_validation_retry_blocked_count", len(rows)),
+        ("content_validation_retry_attempted_count", 0),
+        ("content_validation_attempted_count", 0),
+        ("completed_artifact_submission_count", 0),
+        ("content_validated_artifact_count", 0),
+        ("completed_result_artifact_count", 0),
+        ("missing_completed_artifact_count", len(rows)),
+        ("new_frames_rendered", 0),
+    ]:
+        if summary.get(key) != expected:
+            fail(f"UE MRG UE-internal composite completed result artifact content validation retry precondition {key} mismatch")
+    if summary.get("completed_artifacts_available_for_validation") is not False:
+        fail("UE MRG UE-internal composite completed result artifact content validation retry precondition overclaims completed result artifact")
+    if summary.get("completed_result_artifact_validation_blocked") is not True:
+        fail("UE MRG UE-internal composite completed result artifact content validation retry precondition must remain validation blocked")
+    if summary.get("completed_artifact_content_validation_blocked") is not True:
+        fail("UE MRG UE-internal composite completed result artifact content validation retry precondition must remain content-validation blocked")
+    if summary.get("content_validation_retry_blocked") is not True:
+        fail("UE MRG UE-internal composite completed result artifact content validation retry precondition must keep content validation retry blocked")
+    if summary.get("quality_release_blocked") is not True:
+        fail("UE MRG UE-internal composite completed result artifact content validation retry precondition must remain quality-release blocked")
+    if summary.get("validation_decision") != "pending":
+        fail("UE MRG UE-internal composite completed result artifact content validation retry precondition decision must be pending")
+    if summary.get("ue_internal_composite_output_available") is not True:
+        fail("UE MRG UE-internal composite completed result artifact content validation retry precondition should preserve output availability")
+    for key, message in [
+        ("completed_human_review_result", "completed human review"),
+        ("completed_production_compositing_validation_result", "completed production compositing validation"),
+        ("human_review_result_recorded", "human review result"),
+        ("production_compositing_validation_recorded", "production compositing validation"),
+        ("production_compositing_quality_validated", "production compositing quality"),
+        ("quality_reviewed", "quality review"),
+        ("production_quality_approved", "production quality"),
+        ("runtime_data_channel_receipt", "Data Channel receipt"),
+        ("visible_niagara", "visible Niagara"),
+        ("final_toon_quality_verified", "final toon quality"),
+    ]:
+        if summary.get(key) is not False:
+            fail(f"UE MRG UE-internal composite completed result artifact content validation retry precondition overclaims {message}")
+    if summary.get("primary_blocker") != "content_validation_retry_preconditions_failed_missing_completed_result_artifacts":
+        fail("UE MRG UE-internal composite completed result artifact content validation retry precondition primary blocker mismatch")
+    boundary = summary.get("boundary", "")
+    for term in [
+        "S75 completed-result artifact content validation retry precondition",
+        "S74",
+        "content validation retry remains blocked",
+        "S56 human review",
+        "S66 production validation",
+        "does not prove",
+        "completed human review",
+        "production compositing validation",
+        "production quality approval",
+        "runtime Data Channel receipt",
+        "visible Niagara",
+        "final toon quality",
+    ]:
+        if term not in boundary:
+            fail(f"UE MRG UE-internal composite completed result artifact content validation retry precondition boundary missing {term}")
+    remaining_gates = " ".join(report.get("remaining_gates", []))
+    for term in [
+        "completed S56 human review result artifact",
+        "completed S66 production validation result artifact",
+        "Retry completed-result artifact content validation",
+    ]:
+        if term not in remaining_gates:
+            fail(f"UE MRG UE-internal composite completed result artifact content validation retry precondition remaining gate missing {term}")
+
+
+def check_ue_mrg_ue_internal_composite_completed_result_artifact_content_validation_retry_precondition_report() -> None:
+    plan = load_json("fixtures/operation_plan.three_shot_vfx.sample.json")
+    s74_report = load_json("ue_mrg_ue_internal_composite_completed_result_artifact_content_validation_blocker.latest.json")
+    report = load_json("ue_mrg_ue_internal_composite_completed_result_artifact_content_validation_retry_precondition.latest.json")
+    if report["plan_trace_id"] != plan["trace_id"]:
+        fail("UE MRG UE-internal composite completed result artifact content validation retry precondition plan_trace_id does not match operation plan trace_id")
+    if report["styleboard_id"] != plan["styleboard_id"]:
+        fail("UE MRG UE-internal composite completed result artifact content validation retry precondition styleboard_id does not match operation plan styleboard_id")
+
+    linked_s74 = report["source_reports"]["s74_mrg_ue_internal_composite_completed_result_artifact_content_validation_blocker"]
+    s74_path = ROOT / "ue_mrg_ue_internal_composite_completed_result_artifact_content_validation_blocker.latest.json"
+    if linked_s74.get("sha256") != hashlib.sha256(s74_path.read_bytes()).hexdigest():
+        fail("UE MRG UE-internal composite completed result artifact content validation retry precondition S74 source hash is stale")
+    if linked_s74.get("size_bytes") != s74_path.stat().st_size:
+        fail("UE MRG UE-internal composite completed result artifact content validation retry precondition S74 source size is stale")
+    s74_summary = s74_report["summary"]
+    for source_key, expected in [
+        ("evidence_level", s74_summary["highest_evidence_level"]),
+        ("source_gate_count", s74_summary["source_gate_count"]),
+        ("upstream_source_gate_count", s74_summary["upstream_source_gate_count"]),
+        ("artifact_contract_count", s74_summary["artifact_contract_count"]),
+        ("artifact_validation_blocker_row_count", s74_summary["artifact_validation_blocker_row_count"]),
+        ("expected_submission_file_count", s74_summary["expected_submission_file_count"]),
+        ("existing_submission_file_count", s74_summary["existing_submission_file_count"]),
+        ("content_contract_count", s74_summary["content_contract_count"]),
+        ("required_markdown_artifact_count", s74_summary["required_markdown_artifact_count"]),
+        ("total_required_field_count", s74_summary["total_required_field_count"]),
+        ("content_validation_blocker_row_count", s74_summary["content_validation_blocker_row_count"]),
+        ("content_validation_attempted_count", s74_summary["content_validation_attempted_count"]),
+        ("human_review_required_row_count", s74_summary["human_review_required_row_count"]),
+        ("production_validation_required_row_count", s74_summary["production_validation_required_row_count"]),
+        ("completion_requirement_count", s74_summary["completion_requirement_count"]),
+        ("completed_artifact_submission_count", s74_summary["completed_artifact_submission_count"]),
+        ("content_validated_artifact_count", s74_summary["content_validated_artifact_count"]),
+        ("completed_result_artifact_count", s74_summary["completed_result_artifact_count"]),
+        ("missing_completed_artifact_count", s74_summary["missing_completed_artifact_count"]),
+        ("completed_artifacts_available_for_validation", s74_summary["completed_artifacts_available_for_validation"]),
+        ("completed_result_artifact_validation_blocked", s74_summary["completed_result_artifact_validation_blocked"]),
+        ("completed_artifact_content_validation_blocked", s74_summary["completed_artifact_content_validation_blocked"]),
+        ("quality_release_blocked", s74_summary["quality_release_blocked"]),
+        ("completed_human_review_result", s74_summary["completed_human_review_result"]),
+        ("completed_production_compositing_validation_result", s74_summary["completed_production_compositing_validation_result"]),
+        ("validation_decision", s74_summary["validation_decision"]),
+        ("ue_internal_composite_output_available", s74_summary["ue_internal_composite_output_available"]),
+        ("human_review_result_recorded", s74_summary["human_review_result_recorded"]),
+        ("production_compositing_validation_recorded", s74_summary["production_compositing_validation_recorded"]),
+        ("production_compositing_quality_validated", s74_summary["production_compositing_quality_validated"]),
+        ("quality_reviewed", s74_summary["quality_reviewed"]),
+        ("production_quality_approved", s74_summary["production_quality_approved"]),
+        ("runtime_data_channel_receipt", s74_summary["runtime_data_channel_receipt"]),
+        ("visible_niagara", s74_summary["visible_niagara"]),
+        ("final_toon_quality_verified", s74_summary["final_toon_quality_verified"]),
+        ("frames_rendered", s74_summary["frames_rendered"]),
+        ("new_frames_rendered", s74_summary["new_frames_rendered"]),
+        ("output_hash_count", s74_summary["output_hash_count"]),
+        ("primary_blocker", s74_summary["primary_blocker"]),
+    ]:
+        if linked_s74.get(source_key) != expected:
+            fail(f"UE MRG UE-internal composite completed result artifact content validation retry precondition S74 source {source_key} is stale")
+
+    check_ue_mrg_ue_internal_composite_completed_result_artifact_content_validation_retry_precondition_report_data(report)
+    summary = report["summary"]
+    print(
+        "UE MRG UE-INTERNAL COMPOSITE COMPLETED RESULT ARTIFACT CONTENT VALIDATION RETRY PRECONDITION "
+        f"evidence={summary['highest_evidence_level']} "
+        f"rows={summary['content_validation_retry_precondition_row_count']} "
+        f"retry_allowed={summary['content_validation_retry_allowed_count']}"
+    )
+
+
+def _check_s57_sources(report: dict) -> dict:
+    sources = report.get("source_reports", {})
+    s56 = sources.get("s56_mrg_reference_composite_human_review_result_intake_package")
+    if not isinstance(s56, dict):
+        fail("UE MRG reference composite human review result validation blocker missing S56 source report")
+    if s56.get("exists") is not True:
+        fail("UE MRG reference composite human review result validation blocker S56 source report missing")
+    if s56.get("evidence_level") != "mrg_reference_composite_human_review_result_intake_package":
+        fail("UE MRG reference composite human review result validation blocker S56 evidence level is unsupported")
+    if int(s56.get("source_gate_count", 0)) != 1:
+        fail("UE MRG reference composite human review result validation blocker S56 source gate count mismatch")
+    if int(s56.get("upstream_source_gate_count", 0)) != 3:
+        fail("UE MRG reference composite human review result validation blocker S56 upstream source gate count mismatch")
+    if int(s56.get("review_packet_count", 0)) < 1:
+        fail("UE MRG reference composite human review result validation blocker requires S56 review packet")
+    if int(s56.get("frames_review_ready", 0)) < 1:
+        fail("UE MRG reference composite human review result validation blocker requires S56 review-ready frames")
+    if int(s56.get("review_criterion_count", 0)) < 5:
+        fail("UE MRG reference composite human review result validation blocker requires S56 criteria")
+    if int(s56.get("blocking_criterion_count", 0)) < 5:
+        fail("UE MRG reference composite human review result validation blocker requires S56 blocking criteria")
+    if int(s56.get("requested_criterion_slot_count", 0)) != int(s56.get("review_criterion_count", 0)):
+        fail("UE MRG reference composite human review result validation blocker S56 slot count mismatch")
+    if int(s56.get("result_intake_row_count", 0)) != int(s56.get("review_criterion_count", 0)):
+        fail("UE MRG reference composite human review result validation blocker S56 intake row count mismatch")
+    if int(s56.get("result_intake_package_count", 0)) < 1:
+        fail("UE MRG reference composite human review result validation blocker requires S56 intake package")
+    if s56.get("result_intake_package_written") is not True:
+        fail("UE MRG reference composite human review result validation blocker S56 intake package is not written")
+    if s56.get("review_decision") != "pending":
+        fail("UE MRG reference composite human review result validation blocker S56 decision must be pending")
+    for key in [
+        "review_result_recorded",
+        "human_review_performed",
+        "automated_quality_decision",
+        "quality_reviewed",
+        "production_quality_approved",
+        "multi_layer_production_aov_compositing",
+        "runtime_data_channel_receipt",
+        "visible_niagara",
+        "final_toon_quality_verified",
+    ]:
+        if s56.get(key) is not False:
+            fail(f"UE MRG reference composite human review result validation blocker S56 source overclaims {key}")
+    return s56
+
+
+def _check_s57_result_validation_rows(report: dict, expected_criteria: int, expected_blocking: int) -> list[dict]:
+    rows = report.get("result_validation_rows", [])
+    if not isinstance(rows, list) or len(rows) != expected_criteria:
+        fail("UE MRG reference composite human review result validation blocker row count mismatch")
+    required_ids = {
+        "layer_alignment",
+        "toon_style_adherence",
+        "readability",
+        "artifact_control",
+        "shot_continuity",
+    }
+    seen_ids: set[str] = set()
+    blocking_count = 0
+    for row in rows:
+        if not isinstance(row, dict):
+            fail("UE MRG reference composite human review result validation blocker row must be an object")
+        criterion_id = row.get("criterion_id")
+        if not isinstance(criterion_id, str) or not criterion_id:
+            fail("UE MRG reference composite human review result validation blocker row id is missing")
+        if criterion_id in seen_ids:
+            fail("UE MRG reference composite human review result validation blocker duplicate row")
+        seen_ids.add(criterion_id)
+        if row.get("blocking") is True:
+            blocking_count += 1
+        if row.get("source_review_status") != "pending_human_review":
+            fail("UE MRG reference composite human review result validation blocker source row status mismatch")
+        if row.get("selected_result_present") is not False:
+            fail("UE MRG reference composite human review result validation blocker overclaims completed human review result")
+        if row.get("reviewer_notes_present") is not False:
+            fail("UE MRG reference composite human review result validation blocker overclaims completed human review result")
+        if row.get("reviewer_initials_present") is not False:
+            fail("UE MRG reference composite human review result validation blocker overclaims completed human review result")
+        if row.get("row_validation_status") != "blocked_blank_result":
+            fail("UE MRG reference composite human review result validation blocker overclaims completed human review result")
+    if not required_ids.issubset(seen_ids):
+        fail("UE MRG reference composite human review result validation blocker required row missing")
+    if blocking_count != expected_blocking:
+        fail("UE MRG reference composite human review result validation blocker blocking row count mismatch")
+    return rows
+
+
+def _legacy_check_ue_mrg_reference_composite_human_review_result_validation_blocker_report_data_duplicate(report: dict) -> None:
+    if report.get("mode") != "mrg_reference_composite_human_review_result_validation_blocker_probe":
+        fail(
+            "UE MRG reference composite human review result validation blocker mode is unexpected: "
+            f"{report.get('mode')}"
+        )
+    if report.get("inside_unreal") is not False:
+        fail("UE MRG reference composite human review result validation blocker should be generated outside Unreal")
+    if set(report.get("target_primitive_ids", [])) != {
+        "fx_manga_focus_burst_v1",
+        "fx_sword_slash_arc_v1",
+    }:
+        fail("UE MRG reference composite human review result validation blocker primitive set is unexpected")
+
+    s56 = _check_s57_sources(report)
+    contract = report.get("human_review_result_validation_contract", {})
+    if contract.get("contract_version") != "toon-mrg-reference-composite-human-review-result-validation-blocker-v1":
+        fail("UE MRG reference composite human review result validation blocker contract version mismatch")
+    if contract.get("source_gate_id") != "S56_mrg_reference_composite_human_review_result_intake_package":
+        fail("UE MRG reference composite human review result validation blocker source gate mismatch")
+    if contract.get("validation_status") != "blocked_blank_or_incomplete_human_review_result":
+        fail("UE MRG reference composite human review result validation blocker status mismatch")
+    if contract.get("review_actor_type") != "human_art_direction_reviewer":
+        fail("UE MRG reference composite human review result validation blocker actor type mismatch")
+    if contract.get("requires_completed_result_artifact") is not True:
+        fail("UE MRG reference composite human review result validation blocker must require completed result artifact")
+    if contract.get("blank_template_detected") is not True:
+        fail("UE MRG reference composite human review result validation blocker must detect blank template")
+    if contract.get("review_decision") != "pending":
+        fail("UE MRG reference composite human review result validation blocker decision must be pending")
+    for key, message in [
+        ("review_result_recorded", "review result"),
+        ("human_review_performed", "human review"),
+        ("automated_quality_decision", "automated quality decision"),
+        ("quality_reviewed", "quality review"),
+        ("production_quality_approved", "production quality"),
+    ]:
+        if contract.get(key) is not False:
+            fail(f"UE MRG reference composite human review result validation blocker overclaims {message}")
+
+    rows = _check_s57_result_validation_rows(
+        report,
+        int(s56.get("review_criterion_count", 0)),
+        int(s56.get("blocking_criterion_count", 0)),
+    )
+    validation = report.get("validation", {})
+    for key in [
+        "source_s56_current",
+        "source_result_intake_template_hash_verified",
+        "all_required_rows_present",
+    ]:
+        if validation.get(key) is not True:
+            fail(f"UE MRG reference composite human review result validation blocker validation failed: {key}")
+    if validation.get("completed_result_row_count") != 0:
+        fail("UE MRG reference composite human review result validation blocker overclaims completed human review result")
+    if validation.get("blocking_incomplete_row_count") != int(s56.get("blocking_criterion_count", 0)):
+        fail("UE MRG reference composite human review result validation blocker blocking incomplete row count mismatch")
+    for key, message in [
+        ("review_result_recorded", "review result"),
+        ("human_review_performed", "human review"),
+        ("automated_quality_decision", "automated quality decision"),
+        ("quality_reviewed", "quality review"),
+        ("production_quality_approved", "production quality"),
+        ("runtime_data_channel_receipt", "Data Channel receipt"),
+        ("visible_niagara", "visible Niagara"),
+        ("final_toon_quality_verified", "final toon quality"),
+    ]:
+        if validation.get(key) is not False:
+            fail(f"UE MRG reference composite human review result validation blocker overclaims {message}")
+
+    summary = report.get("summary", {})
+    if summary.get("highest_evidence_level") != "mrg_reference_composite_human_review_result_validation_blocker":
+        fail("UE MRG reference composite human review result validation blocker evidence level mismatch")
+    if summary.get("source_gate_count") != 1:
+        fail("UE MRG reference composite human review result validation blocker source gate count mismatch")
+    if summary.get("upstream_source_gate_count") != int(s56.get("source_gate_count", 0)):
+        fail("UE MRG reference composite human review result validation blocker upstream gate count mismatch")
+    if summary.get("inherited_source_gate_count") != int(s56.get("upstream_source_gate_count", 0)):
+        fail("UE MRG reference composite human review result validation blocker inherited source gate count mismatch")
+    if summary.get("review_packet_count") != int(s56.get("review_packet_count", 0)):
+        fail("UE MRG reference composite human review result validation blocker packet count mismatch")
+    if summary.get("frames_review_ready") != int(s56.get("frames_review_ready", 0)):
+        fail("UE MRG reference composite human review result validation blocker frame count mismatch")
+    if summary.get("review_criterion_count") != int(s56.get("review_criterion_count", 0)):
+        fail("UE MRG reference composite human review result validation blocker criterion count mismatch")
+    if summary.get("blocking_criterion_count") != int(s56.get("blocking_criterion_count", 0)):
+        fail("UE MRG reference composite human review result validation blocker blocking count mismatch")
+    if summary.get("result_intake_row_count") != len(rows):
+        fail("UE MRG reference composite human review result validation blocker intake row count mismatch")
+    if summary.get("completed_result_row_count") != 0:
+        fail("UE MRG reference composite human review result validation blocker overclaims completed human review result")
+    if summary.get("blocking_incomplete_row_count") != int(s56.get("blocking_criterion_count", 0)):
+        fail("UE MRG reference composite human review result validation blocker incomplete row count mismatch")
+    if summary.get("result_validation_blocker_recorded") is not True:
+        fail("UE MRG reference composite human review result validation blocker should be recorded")
+    if summary.get("review_decision") != "pending":
+        fail("UE MRG reference composite human review result validation blocker decision must be pending")
+    for key, message in [
+        ("review_result_recorded", "review result"),
+        ("human_review_performed", "human review"),
+        ("automated_quality_decision", "automated quality decision"),
+        ("quality_reviewed", "quality review"),
+        ("production_quality_approved", "production quality"),
+        ("multi_layer_production_aov_compositing", "production compositing"),
+        ("runtime_data_channel_receipt", "Data Channel receipt"),
+        ("visible_niagara", "visible Niagara"),
+        ("final_toon_quality_verified", "final toon quality"),
+    ]:
+        if summary.get(key) is not False:
+            fail(f"UE MRG reference composite human review result validation blocker overclaims {message}")
+    if summary.get("primary_blocker") != "blank_human_review_result_intake":
+        fail("UE MRG reference composite human review result validation blocker blocker mismatch")
+    boundary = summary.get("boundary", "")
+    for term in [
+        "Human review result validation blocker",
+        "S56",
+        "blank intake",
+        "does not prove",
+        "human review result",
+        "human art-direction approval",
+        "production compositing quality",
+        "runtime Data Channel receipt",
+        "visible Niagara",
+        "final toon quality",
+    ]:
+        if term not in boundary:
+            fail(f"UE MRG reference composite human review result validation blocker boundary missing {term}")
+    remaining_gates = " ".join(report.get("remaining_gates", []))
+    for term in ["human art-direction reviewer", "completed human review result", "UE-internal", "Data Channel", "visible Niagara"]:
+        if term not in remaining_gates:
+            fail(f"UE MRG reference composite human review result validation blocker remaining gate missing {term}")
+
+
+def _legacy_check_ue_mrg_reference_composite_human_review_result_validation_blocker_report_duplicate() -> None:
+    plan = load_json("fixtures/operation_plan.three_shot_vfx.sample.json")
+    s56_report = load_json("ue_mrg_reference_composite_human_review_result_intake_package.latest.json")
+    report = load_json("ue_mrg_reference_composite_human_review_result_validation_blocker.latest.json")
+    if report["plan_trace_id"] != plan["trace_id"]:
+        fail("UE MRG reference composite human review result validation blocker plan_trace_id does not match operation plan trace_id")
+    if report["styleboard_id"] != plan["styleboard_id"]:
+        fail("UE MRG reference composite human review result validation blocker styleboard_id does not match operation plan styleboard_id")
+
+    linked_s56 = report["source_reports"]["s56_mrg_reference_composite_human_review_result_intake_package"]
+    s56_summary = s56_report["summary"]
+    for key in [
+        "highest_evidence_level",
+        "source_gate_count",
+        "upstream_source_gate_count",
+        "review_packet_count",
+        "frames_review_ready",
+        "review_criterion_count",
+        "blocking_criterion_count",
+        "requested_criterion_slot_count",
+        "result_intake_row_count",
+        "result_intake_package_count",
+        "result_intake_package_written",
+        "review_result_recorded",
+        "human_review_performed",
+        "review_decision",
+        "automated_quality_decision",
+        "quality_reviewed",
+        "production_quality_approved",
+        "multi_layer_production_aov_compositing",
+        "runtime_data_channel_receipt",
+        "visible_niagara",
+        "final_toon_quality_verified",
+    ]:
+        source_key = "evidence_level" if key == "highest_evidence_level" else key
+        if linked_s56.get(source_key) != s56_summary.get(key):
+            fail(f"UE MRG reference composite human review result validation blocker S56 source {source_key} is stale")
+
+    source_outputs = s56_report.get("result_intake_outputs", [])
+    linked_outputs = report.get("source_result_intake_outputs", [])
+    if linked_outputs:
+        if len(linked_outputs) != len(source_outputs):
+            fail("UE MRG reference composite human review result validation blocker source output count is stale")
+        for linked_output, source_output in zip(linked_outputs, source_outputs, strict=True):
+            if linked_output.get("path") != source_output.get("path"):
+                fail("UE MRG reference composite human review result validation blocker source intake path is stale")
+            if linked_output.get("sha256") != source_output.get("sha256"):
+                fail("UE MRG reference composite human review result validation blocker source intake hash is stale")
+
+    check_ue_mrg_reference_composite_human_review_result_validation_blocker_report_data(report)
+    summary = report["summary"]
+    print(
+        "UE MRG REFERENCE COMPOSITE HUMAN REVIEW RESULT VALIDATION BLOCKER "
+        f"evidence={summary['highest_evidence_level']} "
+        f"incomplete_rows={summary['blocking_incomplete_row_count']} "
+        f"decision={summary['review_decision']}"
+    )
+
+
+def _check_ndc_impact_frame_sources(report: dict) -> tuple[dict, dict]:
+    sources = report.get("source_reports", {})
+    s18 = sources.get("s18_ndc_toon_impact_bridge", {})
+    if s18.get("exists") is not True:
+        fail("UE NDC impact-frame reuse manifest missing S18 source report")
+    if s18.get("evidence_level") != "ndc_listener_asset_written":
+        fail("UE NDC impact-frame reuse manifest S18 evidence level is unsupported")
+    if s18.get("primitive_id") != "ndc_toon_impact_v1":
+        fail("UE NDC impact-frame reuse manifest S18 primitive mismatch")
+    if s18.get("operation_id") != "op_ndc_impact":
+        fail("UE NDC impact-frame reuse manifest S18 operation mismatch")
+    if s18.get("shot_id") != "shot_020":
+        fail("UE NDC impact-frame reuse manifest S18 shot mismatch")
+    if not s18.get("target_sequence"):
+        fail("UE NDC impact-frame reuse manifest S18 target sequence is missing")
+    payload_count = int(s18.get("payload_count", 0))
+    expected_count = int(s18.get("expected_event_count", 0))
+    if payload_count <= 0 or payload_count != expected_count:
+        fail("UE NDC impact-frame reuse manifest S18 payload count mismatch")
+    payloads = s18.get("payloads", [])
+    if not isinstance(payloads, list) or len(payloads) != payload_count:
+        fail("UE NDC impact-frame reuse manifest S18 payload records are incomplete")
+    if s18.get("listener_asset_exists") is not True:
+        fail("UE NDC impact-frame reuse manifest S18 listener asset is missing")
+    if s18.get("binding_manifest_written") is not True:
+        fail("UE NDC impact-frame reuse manifest S18 binding manifest is missing")
+    if s18.get("frames_rendered") != 0:
+        fail("UE NDC impact-frame reuse manifest S18 should remain no-render evidence")
+    if s18.get("runtime_data_channel_receipt") is not False:
+        fail("UE NDC impact-frame reuse manifest S18 overclaims Data Channel receipt")
+    if s18.get("visible_niagara") is not False:
+        fail("UE NDC impact-frame reuse manifest S18 overclaims visible Niagara")
+    if s18.get("final_toon_quality_verified") is not False:
+        fail("UE NDC impact-frame reuse manifest S18 overclaims final toon quality")
+
+    s35 = sources.get("s35_mrg_callback_manifest", {})
+    if s35.get("exists") is not True:
+        fail("UE NDC impact-frame reuse manifest missing S35 source report")
+    if s35.get("evidence_level") != "mrq_executor_callback_manifest_over_mrq_layers":
+        fail("UE NDC impact-frame reuse manifest S35 evidence level is unsupported")
+    if s35.get("callback_record_count") != 2:
+        fail("UE NDC impact-frame reuse manifest S35 callback record count mismatch")
+    for key in ["frames_rendered", "mrq_frames_rendered", "output_hash_count"]:
+        if int(s35.get(key, 0)) < 2:
+            fail(f"UE NDC impact-frame reuse manifest S35 evidence is incomplete: {key}")
+    if s35.get("mrq_job_count") != 2:
+        fail("UE NDC impact-frame reuse manifest S35 MRQ job count mismatch")
+    if s35.get("new_frames_rendered") != 0:
+        fail("UE NDC impact-frame reuse manifest S35 should remain no-new-render evidence")
+    if s35.get("mrq_executor_callback_manifest") is not True:
+        fail("UE NDC impact-frame reuse manifest S35 callback fallback is missing")
+    if s35.get("movie_graph_callback_executed") is not False:
+        fail("UE NDC impact-frame reuse manifest S35 overclaims Movie Render Graph callback execution")
+    if s35.get("render_layer_aov_output") is not True:
+        fail("UE NDC impact-frame reuse manifest S35 render-layer evidence is missing")
+    if s35.get("mrg_aov_output") is not False:
+        fail("UE NDC impact-frame reuse manifest S35 overclaims MRG AOV")
+    if s35.get("runtime_data_channel_receipt") is not False:
+        fail("UE NDC impact-frame reuse manifest S35 overclaims Data Channel receipt")
+    if s35.get("visible_niagara") is not False:
+        fail("UE NDC impact-frame reuse manifest S35 overclaims visible Niagara")
+    if s35.get("final_toon_quality_verified") is not False:
+        fail("UE NDC impact-frame reuse manifest S35 overclaims final toon quality")
+    return s18, s35
+
+
+def check_ue_ndc_impact_frame_reuse_manifest_report_data(report: dict) -> None:
+    if report.get("mode") != "ndc_impact_frame_reuse_manifest_probe":
+        fail(
+            "UE NDC impact-frame reuse manifest mode is unexpected: "
+            f"{report.get('mode')}"
+        )
+    if report.get("inside_unreal") is not False:
+        fail("UE NDC impact-frame reuse manifest should be generated outside Unreal")
+    expected_ids = {
+        "ndc_toon_impact_v1",
+        "fx_manga_focus_burst_v1",
+        "fx_sword_slash_arc_v1",
+    }
+    if set(report.get("target_primitive_ids", [])) != expected_ids:
+        fail("UE NDC impact-frame reuse manifest primitive set is unexpected")
+    s18, s35 = _check_ndc_impact_frame_sources(report)
+
+    manifest = report.get("impact_frame_manifest", {})
+    if manifest.get("contract_version") != "toon-ndc-impact-frame-reuse-manifest-v1":
+        fail("UE NDC impact-frame reuse manifest contract version mismatch")
+    if manifest.get("implementation_surface") != "outside_unreal_manifest_over_existing_mrq_layers":
+        fail("UE NDC impact-frame reuse manifest implementation surface mismatch")
+    if manifest.get("target_sequence") != s18.get("target_sequence"):
+        fail("UE NDC impact-frame reuse manifest target sequence mismatch")
+    if manifest.get("channel_name") != "NDC_ToonImpact":
+        fail("UE NDC impact-frame reuse manifest channel name mismatch")
+    if manifest.get("payload_count") != s18.get("payload_count"):
+        fail("UE NDC impact-frame reuse manifest payload count mismatch")
+    if manifest.get("source_callback_manifest") != "s35_mrg_callback_manifest":
+        fail("UE NDC impact-frame reuse manifest source callback manifest mismatch")
+    if manifest.get("runtime_payload_write") is not False:
+        fail("UE NDC impact-frame reuse manifest overclaims runtime Data Channel write")
+    if manifest.get("runtime_data_channel_receipt") is not False:
+        fail("UE NDC impact-frame reuse manifest overclaims Data Channel receipt")
+    if manifest.get("impact_frame_rendered") is not False:
+        fail("UE NDC impact-frame reuse manifest overclaims impact frame render")
+    if manifest.get("reused_layer_output") is not True:
+        fail("UE NDC impact-frame reuse manifest did not record reused layer output")
+    if not manifest.get("manifest_path"):
+        fail("UE NDC impact-frame reuse manifest path is missing")
+
+    output_records = report.get("output_records", [])
+    if not isinstance(output_records, list) or not output_records:
+        fail("UE NDC impact-frame reuse manifest output records are missing")
+    output_by_role_and_frame: dict[tuple[str, int], dict] = {}
+    total_bytes = 0
+    for item in output_records:
+        role, _output_hash, size_bytes = _check_s35_output_record(item)
+        key = (role, int(item["frame_number"]))
+        if key in output_by_role_and_frame:
+            fail("UE NDC impact-frame reuse manifest duplicate output frame mapping")
+        output_by_role_and_frame[key] = item
+        total_bytes += size_bytes
+    if len(output_records) != int(s35["output_hash_count"]):
+        fail("UE NDC impact-frame reuse manifest output record count mismatch")
+
+    payloads_by_id = {item.get("payload_id"): item for item in s18.get("payloads", [])}
+    if len(payloads_by_id) != int(s18["payload_count"]):
+        fail("UE NDC impact-frame reuse manifest duplicate source payload ids")
+    assignments = report.get("payload_frame_assignments", [])
+    if not isinstance(assignments, list) or len(assignments) != int(s18["payload_count"]):
+        fail("UE NDC impact-frame reuse manifest assigned payload count mismatch")
+    seen_assignment_ids: set[str] = set()
+    for item in assignments:
+        payload_id = item.get("payload_id")
+        source_payload = payloads_by_id.get(payload_id)
+        if source_payload is None:
+            fail("UE NDC impact-frame reuse manifest assignment references unknown payload")
+        if payload_id in seen_assignment_ids:
+            fail(f"UE NDC impact-frame reuse manifest duplicate payload assignment: {payload_id}")
+        seen_assignment_ids.add(str(payload_id))
+        if item.get("event_index") != source_payload.get("event_index"):
+            fail("UE NDC impact-frame reuse manifest assignment event index mismatch")
+        if item.get("payload_frame") != source_payload.get("frame"):
+            fail("UE NDC impact-frame reuse manifest assignment frame mismatch")
+        if item.get("source_operation_id") != source_payload.get("source_operation_id"):
+            fail("UE NDC impact-frame reuse manifest assignment source operation mismatch")
+        frame_number = item.get("assigned_output_frame_number")
+        if not isinstance(frame_number, int) or frame_number < 0:
+            fail("UE NDC impact-frame reuse manifest assignment output frame is invalid")
+        if item.get("assignment_source") != "s35_mrg_callback_manifest":
+            fail("UE NDC impact-frame reuse manifest assignment source mismatch")
+        hashes = item.get("assigned_output_hashes", {})
+        paths = item.get("assigned_output_paths", {})
+        for role in ["beauty", "debug"]:
+            output = output_by_role_and_frame.get((role, frame_number))
+            if output is None:
+                fail("UE NDC impact-frame reuse manifest assignment output frame is missing")
+            if hashes.get(role) != output.get("sha256"):
+                fail("UE NDC impact-frame reuse manifest assignment hash mismatch")
+            if paths.get(role) != output.get("path"):
+                fail("UE NDC impact-frame reuse manifest assignment path mismatch")
+
+    unique_hash_count = len({item["sha256"] for item in output_records})
+    summary = report.get("summary", {})
+    if summary.get("highest_evidence_level") != "ndc_impact_frame_reuse_manifest_over_mrq_layers":
+        fail("UE NDC impact-frame reuse manifest evidence level is unsupported")
+    if summary.get("source_gate_count") != 2:
+        fail("UE NDC impact-frame reuse manifest source_gate_count mismatch")
+    if summary.get("payload_count") != s18["payload_count"]:
+        fail("UE NDC impact-frame reuse manifest summary payload count mismatch")
+    if summary.get("expected_event_count") != s18["expected_event_count"]:
+        fail("UE NDC impact-frame reuse manifest expected event count mismatch")
+    if summary.get("assigned_payload_count") != len(assignments):
+        fail("UE NDC impact-frame reuse manifest assigned payload count mismatch")
+    if manifest.get("assigned_payload_count") != len(assignments):
+        fail("UE NDC impact-frame reuse manifest assigned payload manifest count mismatch")
+    if summary.get("callback_record_count") != s35["callback_record_count"]:
+        fail("UE NDC impact-frame reuse manifest callback record count mismatch")
+    if summary.get("layer_count") != 2:
+        fail("UE NDC impact-frame reuse manifest layer count mismatch")
+    if summary.get("frames_rendered") != s35["frames_rendered"]:
+        fail("UE NDC impact-frame reuse manifest frame count mismatch")
+    if summary.get("mrq_frames_rendered") != s35["mrq_frames_rendered"]:
+        fail("UE NDC impact-frame reuse manifest MRQ frame count mismatch")
+    if summary.get("mrq_job_count") != s35["mrq_job_count"]:
+        fail("UE NDC impact-frame reuse manifest MRQ job count mismatch")
+    if summary.get("output_hash_count") != len(output_records):
+        fail("UE NDC impact-frame reuse manifest output hash count mismatch")
+    if summary.get("unique_output_hash_count") != unique_hash_count:
+        fail("UE NDC impact-frame reuse manifest unique output hash count mismatch")
+    if summary.get("output_total_bytes") != total_bytes:
+        fail("UE NDC impact-frame reuse manifest output_total_bytes mismatch")
+    if summary.get("new_frames_rendered") != 0:
+        fail("UE NDC impact-frame reuse manifest should not render new frames")
+    if summary.get("ndc_listener_asset_exists") is not True:
+        fail("UE NDC impact-frame reuse manifest summary missing NDC listener asset")
+    if summary.get("binding_manifest_written") is not True:
+        fail("UE NDC impact-frame reuse manifest summary missing binding manifest")
+    if summary.get("impact_frame_reuse_manifest") is not True:
+        fail("UE NDC impact-frame reuse manifest summary missing reuse marker")
+    if summary.get("runtime_payload_write") is not False:
+        fail("UE NDC impact-frame reuse manifest overclaims runtime Data Channel write")
+    if summary.get("runtime_data_channel_receipt") is not False:
+        fail("UE NDC impact-frame reuse manifest overclaims Data Channel receipt")
+    if summary.get("mrq_executor_callback_manifest") is not True:
+        fail("UE NDC impact-frame reuse manifest summary missing MRQ callback fallback")
+    if summary.get("movie_graph_callback_executed") is not False:
+        fail("UE NDC impact-frame reuse manifest overclaims Movie Render Graph callback execution")
+    if summary.get("render_layer_aov_output") is not True:
+        fail("UE NDC impact-frame reuse manifest summary missing render-layer evidence")
+    if summary.get("mrg_aov_output") is not False:
+        fail("UE NDC impact-frame reuse manifest overclaims MRG AOV output")
+    if summary.get("visible_niagara") is not False:
+        fail("UE NDC impact-frame reuse manifest overclaims visible Niagara")
+    if summary.get("final_toon_quality_verified") is not False:
+        fail("UE NDC impact-frame reuse manifest overclaims final toon quality")
+    if summary.get("impact_frame_rendered", False) is not False:
+        fail("UE NDC impact-frame reuse manifest overclaims impact frame render")
+    boundary = summary.get("boundary", "")
+    for term in [
+        "NDC impact-frame reuse manifest",
+        "does not prove",
+        "runtime Data Channel writes",
+        "runtime Data Channel receipt",
+        "visible Niagara",
+        "Movie Render Graph callback",
+        "MRG AOV",
+        "final toon quality",
+    ]:
+        if term not in boundary:
+            fail(f"UE NDC impact-frame reuse manifest boundary missing {term}")
+    if not report.get("remaining_gates"):
+        fail("UE NDC impact-frame reuse manifest remaining gates are missing")
+
+
+def check_ue_ndc_impact_frame_reuse_manifest_report() -> None:
+    plan = load_json("fixtures/operation_plan.three_shot_vfx.sample.json")
+    s18_report = load_json("ue_ndc_toon_impact_bridge.latest.json")
+    s35_report = load_json("ue_flipbook_atlas_mrg_callback_manifest.latest.json")
+    report = load_json("ue_ndc_impact_frame_reuse_manifest.latest.json")
+    if report["plan_trace_id"] != plan["trace_id"]:
+        fail("UE NDC impact-frame reuse manifest plan_trace_id does not match operation plan trace_id")
+    if report["styleboard_id"] != plan["styleboard_id"]:
+        fail("UE NDC impact-frame reuse manifest styleboard_id does not match operation plan styleboard_id")
+
+    linked_s18 = report["source_reports"]["s18_ndc_toon_impact_bridge"]
+    s18_summary = s18_report["summary"]
+    if linked_s18["evidence_level"] != s18_summary["highest_evidence_level"]:
+        fail("UE NDC impact-frame reuse manifest S18 evidence level is stale")
+    if linked_s18["payload_count"] != s18_summary["payload_count"]:
+        fail("UE NDC impact-frame reuse manifest S18 payload count is stale")
+    if linked_s18["expected_event_count"] != s18_summary["expected_event_count"]:
+        fail("UE NDC impact-frame reuse manifest S18 expected event count is stale")
+    if linked_s18["listener_asset_exists"] != s18_summary["listener_asset_exists"]:
+        fail("UE NDC impact-frame reuse manifest S18 listener state is stale")
+    if linked_s18["binding_manifest_written"] != s18_summary["binding_manifest_written"]:
+        fail("UE NDC impact-frame reuse manifest S18 binding manifest state is stale")
+    if linked_s18["frames_rendered"] != s18_summary["frames_rendered"]:
+        fail("UE NDC impact-frame reuse manifest S18 frame count is stale")
+    if linked_s18["target_sequence"] != s18_report["target"]["sequence"]:
+        fail("UE NDC impact-frame reuse manifest S18 target sequence is stale")
+    if linked_s18["payloads"] != s18_report["payload_contract"]["payloads"]:
+        fail("UE NDC impact-frame reuse manifest S18 payloads are stale")
+
+    linked_s35 = report["source_reports"]["s35_mrg_callback_manifest"]
+    s35_summary = s35_report["summary"]
+    for link_key, summary_key in [
+        ("evidence_level", "highest_evidence_level"),
+        ("callback_record_count", "callback_record_count"),
+        ("frames_rendered", "frames_rendered"),
+        ("mrq_frames_rendered", "mrq_frames_rendered"),
+        ("mrq_job_count", "mrq_job_count"),
+        ("output_hash_count", "output_hash_count"),
+        ("unique_output_hash_count", "unique_output_hash_count"),
+        ("output_total_bytes", "output_total_bytes"),
+        ("new_frames_rendered", "new_frames_rendered"),
+        ("mrq_executor_callback_manifest", "mrq_executor_callback_manifest"),
+        ("movie_graph_callback_executed", "movie_graph_callback_executed"),
+        ("render_layer_aov_output", "render_layer_aov_output"),
+        ("mrg_aov_output", "mrg_aov_output"),
+        ("runtime_data_channel_receipt", "runtime_data_channel_receipt"),
+        ("visible_niagara", "visible_niagara"),
+        ("final_toon_quality_verified", "final_toon_quality_verified"),
+    ]:
+        if linked_s35[link_key] != s35_summary[summary_key]:
+            fail(f"UE NDC impact-frame reuse manifest S35 {link_key} is stale")
+    source_hashes = sorted(item.get("sha256") for item in s35_report.get("output_records", []))
+    report_hashes = sorted(item.get("sha256") for item in report.get("output_records", []))
+    if report_hashes != source_hashes:
+        fail("UE NDC impact-frame reuse manifest output records are stale")
+
+    check_ue_ndc_impact_frame_reuse_manifest_report_data(report)
+    summary = report["summary"]
+    print(
+        "UE NDC IMPACT FRAME REUSE MANIFEST PROBE "
+        f"evidence={summary['highest_evidence_level']} "
+        f"payloads={summary['payload_count']} "
+        f"assigned={summary['assigned_payload_count']} "
+        f"runtime_receipt={summary['runtime_data_channel_receipt']}"
+    )
+
+
+def _check_ndc_runtime_write_receipt_sources(report: dict) -> tuple[dict, dict]:
+    sources = report.get("source_reports", {})
+    s18 = sources.get("s18_ndc_toon_impact_bridge", {})
+    if s18.get("exists") is not True:
+        fail("UE NDC runtime write/read probe missing S18 source report")
+    if s18.get("evidence_level") != "ndc_listener_asset_written":
+        fail("UE NDC runtime write/read probe S18 evidence level is unsupported")
+    if s18.get("primitive_id") != "ndc_toon_impact_v1":
+        fail("UE NDC runtime write/read probe S18 primitive mismatch")
+    if s18.get("operation_id") != "op_ndc_impact":
+        fail("UE NDC runtime write/read probe S18 operation mismatch")
+    if s18.get("shot_id") != "shot_020":
+        fail("UE NDC runtime write/read probe S18 shot mismatch")
+    if s18.get("channel_name") != "NDC_ToonImpact":
+        fail("UE NDC runtime write/read probe S18 channel mismatch")
+    payload_count = int(s18.get("payload_count", 0))
+    expected_count = int(s18.get("expected_event_count", 0))
+    if payload_count <= 0 or payload_count != expected_count:
+        fail("UE NDC runtime write/read probe S18 payload count mismatch")
+    payloads = s18.get("payloads", [])
+    if not isinstance(payloads, list) or len(payloads) != payload_count:
+        fail("UE NDC runtime write/read probe S18 payload records are incomplete")
+    if s18.get("listener_asset_exists") is not True:
+        fail("UE NDC runtime write/read probe S18 listener asset is missing")
+    if s18.get("binding_manifest_written") is not True:
+        fail("UE NDC runtime write/read probe S18 binding manifest is missing")
+    if s18.get("frames_rendered") != 0:
+        fail("UE NDC runtime write/read probe S18 should remain no-render evidence")
+    if s18.get("runtime_data_channel_receipt") is not False:
+        fail("UE NDC runtime write/read probe S18 overclaims Data Channel receipt")
+    if s18.get("visible_niagara") is not False:
+        fail("UE NDC runtime write/read probe S18 overclaims visible Niagara")
+    if s18.get("final_toon_quality_verified") is not False:
+        fail("UE NDC runtime write/read probe S18 overclaims final toon quality")
+
+    s36 = sources.get("s36_ndc_impact_frame_reuse_manifest", {})
+    if s36.get("exists") is not True:
+        fail("UE NDC runtime write/read probe missing S36 source report")
+    if s36.get("evidence_level") != "ndc_impact_frame_reuse_manifest_over_mrq_layers":
+        fail("UE NDC runtime write/read probe S36 evidence level is unsupported")
+    if s36.get("payload_count") != payload_count:
+        fail("UE NDC runtime write/read probe S36 payload count mismatch")
+    if s36.get("assigned_payload_count") != payload_count:
+        fail("UE NDC runtime write/read probe S36 assigned payload count mismatch")
+    if int(s36.get("frames_rendered", 0)) < 2:
+        fail("UE NDC runtime write/read probe S36 render-layer evidence is incomplete")
+    if s36.get("new_frames_rendered") != 0:
+        fail("UE NDC runtime write/read probe S36 should remain no-new-render evidence")
+    if s36.get("impact_frame_reuse_manifest") is not True:
+        fail("UE NDC runtime write/read probe S36 reuse manifest marker is missing")
+    if s36.get("runtime_payload_write") is not False:
+        fail("UE NDC runtime write/read probe S36 overclaims runtime Data Channel write")
+    if s36.get("runtime_data_channel_receipt") is not False:
+        fail("UE NDC runtime write/read probe S36 overclaims Data Channel receipt")
+    if s36.get("impact_frame_rendered") is not False:
+        fail("UE NDC runtime write/read probe S36 overclaims impact frame render")
+    if s36.get("render_layer_aov_output") is not True:
+        fail("UE NDC runtime write/read probe S36 render-layer evidence is missing")
+    if s36.get("mrg_aov_output") is not False:
+        fail("UE NDC runtime write/read probe S36 overclaims MRG AOV")
+    if s36.get("visible_niagara") is not False:
+        fail("UE NDC runtime write/read probe S36 overclaims visible Niagara")
+    if s36.get("final_toon_quality_verified") is not False:
+        fail("UE NDC runtime write/read probe S36 overclaims final toon quality")
+    return s18, s36
+
+
+def check_ue_ndc_runtime_write_receipt_probe_report_data(report: dict) -> None:
+    if report.get("mode") != "ndc_runtime_write_receipt_probe":
+        fail(
+            "UE NDC runtime write/read probe mode is unexpected: "
+            f"{report.get('mode')}"
+        )
+    if report.get("inside_unreal") is not True:
+        fail("UE NDC runtime write/read probe should be generated inside Unreal")
+    if not report.get("engine_version"):
+        fail("UE NDC runtime write/read probe engine_version is missing")
+    project = report.get("project", {})
+    for key in ["project_dir", "project_content_dir", "project_saved_dir"]:
+        if not project.get(key):
+            fail(f"UE NDC runtime write/read probe project {key} is missing")
+
+    s18, _s36 = _check_ndc_runtime_write_receipt_sources(report)
+    payload_count = int(s18["payload_count"])
+    target = report.get("target", {})
+    for key in ["primitive_id", "operation_id", "shot_id"]:
+        if target.get(key) != s18.get(key):
+            fail(f"UE NDC runtime write/read probe target {key} mismatch")
+    if target.get("target_sequence") != s18.get("target_sequence"):
+        fail("UE NDC runtime write/read probe target sequence mismatch")
+    if target.get("channel_name") != "NDC_ToonImpact":
+        fail("UE NDC runtime write/read probe target channel mismatch")
+    if target.get("channel_asset_path") != "/Game/Amara/Toon/FX/Niagara/NDC_ToonImpact":
+        fail("UE NDC runtime write/read probe target channel asset path mismatch")
+    if target.get("payload_count") != payload_count:
+        fail("UE NDC runtime write/read probe target payload count mismatch")
+    if target.get("expected_event_count") != s18.get("expected_event_count"):
+        fail("UE NDC runtime write/read probe target expected event count mismatch")
+
+    api_surface = report.get("api_surface", {})
+    for key in ["classes", "structs", "libraries", "methods"]:
+        if not isinstance(api_surface.get(key), dict):
+            fail(f"UE NDC runtime write/read probe api_surface {key} is missing")
+    if "NiagaraDataChannelAsset" not in api_surface["classes"]:
+        fail("UE NDC runtime write/read probe did not inspect NiagaraDataChannelAsset")
+    if "NiagaraDataChannelLibrary" not in api_surface["libraries"]:
+        fail("UE NDC runtime write/read probe did not inspect NiagaraDataChannelLibrary")
+    if int(api_surface.get("callable_method_count", -1)) < 0:
+        fail("UE NDC runtime write/read probe callable method count is invalid")
+
+    runtime = report.get("runtime_probe", {})
+    if runtime.get("contract_version") != "toon-ndc-runtime-write-receipt-probe-v1":
+        fail("UE NDC runtime write/read probe contract version mismatch")
+    if runtime.get("implementation_surface") != "unreal_python_runtime_ndc_library_call_surface":
+        fail("UE NDC runtime write/read probe implementation surface mismatch")
+    if runtime.get("channel_name") != "NDC_ToonImpact":
+        fail("UE NDC runtime write/read probe runtime channel mismatch")
+    if runtime.get("channel_asset_path") != target.get("channel_asset_path"):
+        fail("UE NDC runtime write/read probe runtime channel asset path mismatch")
+    if runtime.get("channel_asset_exists") is not True:
+        fail("UE NDC runtime write/read probe channel asset is missing")
+    if runtime.get("payloads_selected") != payload_count:
+        fail("UE NDC runtime write/read probe selected payload count mismatch")
+    call_attempts = runtime.get("call_attempts", [])
+    if not isinstance(call_attempts, list) or not call_attempts:
+        fail("UE NDC runtime write/read probe call attempts are missing")
+    for attempt in call_attempts:
+        if not attempt.get("call"):
+            fail("UE NDC runtime write/read probe call attempt is missing call name")
+        if attempt.get("status") not in {"succeeded", "failed", "blocked", "skipped"}:
+            fail("UE NDC runtime write/read probe call attempt status is unsupported")
+
+    summary = report.get("summary", {})
+    allowed_evidence = {
+        "ndc_runtime_write_read_surface_blocked",
+        "ndc_runtime_writer_created_no_receipt",
+        "ndc_runtime_payload_write_without_receipt",
+        "ndc_runtime_data_channel_receipt",
+    }
+    if summary.get("highest_evidence_level") not in allowed_evidence:
+        fail("UE NDC runtime write/read probe evidence level is unsupported")
+    if summary.get("source_gate_count") != 2:
+        fail("UE NDC runtime write/read probe source_gate_count mismatch")
+    if summary.get("payload_count") != payload_count:
+        fail("UE NDC runtime write/read probe summary payload count mismatch")
+    if summary.get("expected_event_count") != s18.get("expected_event_count"):
+        fail("UE NDC runtime write/read probe expected event count mismatch")
+    for key in [
+        "channel_asset_exists",
+        "runtime_payload_write_attempted",
+        "runtime_writer_created",
+        "runtime_payload_write_succeeded",
+        "runtime_read_attempted",
+        "runtime_data_channel_receipt",
+        "impact_frame_rendered",
+    ]:
+        if summary.get(key) != runtime.get(key):
+            fail(f"UE NDC runtime write/read probe summary {key} mismatch")
+    if summary.get("runtime_data_channel_read_count") != runtime.get("runtime_data_channel_read_count"):
+        fail("UE NDC runtime write/read probe read count mismatch")
+    read_count = runtime.get("runtime_data_channel_read_count")
+    if read_count is not None and (not isinstance(read_count, int) or read_count < 0):
+        fail("UE NDC runtime write/read probe read count is invalid")
+    if runtime.get("runtime_payload_write_succeeded") is True and runtime.get("runtime_payload_write_attempted") is not True:
+        fail("UE NDC runtime write/read probe write succeeded without write attempt")
+    if runtime.get("runtime_payload_write_succeeded") is True and runtime.get("runtime_writer_created") is not True:
+        fail("UE NDC runtime write/read probe write succeeded without writer")
+    if runtime.get("runtime_data_channel_receipt") is True:
+        if runtime.get("runtime_payload_write_succeeded") is not True:
+            fail("UE NDC runtime write/read probe receipt without payload write")
+        if not isinstance(read_count, int) or read_count < payload_count:
+            fail("UE NDC runtime write/read probe receipt without read proof")
+        if summary.get("highest_evidence_level") != "ndc_runtime_data_channel_receipt":
+            fail("UE NDC runtime write/read probe receipt evidence level mismatch")
+    else:
+        blockers = runtime.get("blockers", [])
+        if not isinstance(blockers, list) or not blockers:
+            fail("UE NDC runtime write/read probe blocker is missing")
+        if not summary.get("primary_blocker"):
+            fail("UE NDC runtime write/read probe primary blocker is missing")
+
+    records = report.get("payload_write_records", [])
+    if not isinstance(records, list):
+        fail("UE NDC runtime write/read probe payload_write_records should be a list")
+    if runtime.get("runtime_payload_write_succeeded") is True and len(records) != payload_count:
+        fail("UE NDC runtime write/read probe payload write record count mismatch")
+    for item in records:
+        if item.get("payload_id") not in {payload.get("payload_id") for payload in s18.get("payloads", [])}:
+            fail("UE NDC runtime write/read probe payload write references unknown payload")
+        if item.get("status") not in {"succeeded", "failed", "skipped"}:
+            fail("UE NDC runtime write/read probe payload write status is unsupported")
+
+    if summary.get("frames_rendered") != 0:
+        fail("UE NDC runtime write/read probe should not render frames")
+    if summary.get("new_frames_rendered") != 0:
+        fail("UE NDC runtime write/read probe should not render new frames")
+    if summary.get("impact_frame_rendered") is not False:
+        fail("UE NDC runtime write/read probe overclaims impact frame render")
+    if summary.get("render_layer_aov_output") is not True:
+        fail("UE NDC runtime write/read probe should inherit render-layer evidence only")
+    if summary.get("mrg_aov_output") is not False:
+        fail("UE NDC runtime write/read probe overclaims MRG AOV output")
+    if summary.get("visible_niagara") is not False:
+        fail("UE NDC runtime write/read probe overclaims visible Niagara")
+    if summary.get("final_toon_quality_verified") is not False:
+        fail("UE NDC runtime write/read probe overclaims final toon quality")
+    boundary = summary.get("boundary", "")
+    for term in [
+        "NDC runtime write/read surface probe",
+        "does not prove",
+        "runtime Data Channel receipt",
+        "impact frame render",
+        "visible Niagara",
+        "MRG AOV",
+        "final toon quality",
+    ]:
+        if term not in boundary:
+            fail(f"UE NDC runtime write/read probe boundary missing {term}")
+    if not report.get("remaining_gates"):
+        fail("UE NDC runtime write/read probe remaining gates are missing")
+
+
+def check_ue_ndc_runtime_write_receipt_probe_report() -> None:
+    plan = load_json("fixtures/operation_plan.three_shot_vfx.sample.json")
+    s18_report = load_json("ue_ndc_toon_impact_bridge.latest.json")
+    s36_report = load_json("ue_ndc_impact_frame_reuse_manifest.latest.json")
+    report = load_json("ue_ndc_runtime_write_receipt_probe.latest.json")
+    if report["plan_trace_id"] != plan["trace_id"]:
+        fail("UE NDC runtime write/read probe plan_trace_id does not match operation plan trace_id")
+    if report["styleboard_id"] != plan["styleboard_id"]:
+        fail("UE NDC runtime write/read probe styleboard_id does not match operation plan styleboard_id")
+
+    linked_s18 = report["source_reports"]["s18_ndc_toon_impact_bridge"]
+    s18_summary = s18_report["summary"]
+    for link_key, summary_key in [
+        ("evidence_level", "highest_evidence_level"),
+        ("payload_count", "payload_count"),
+        ("expected_event_count", "expected_event_count"),
+        ("listener_asset_exists", "listener_asset_exists"),
+        ("binding_manifest_written", "binding_manifest_written"),
+        ("frames_rendered", "frames_rendered"),
+    ]:
+        if linked_s18[link_key] != s18_summary[summary_key]:
+            fail(f"UE NDC runtime write/read probe S18 {link_key} is stale")
+    if linked_s18["target_sequence"] != s18_report["target"]["sequence"]:
+        fail("UE NDC runtime write/read probe S18 target sequence is stale")
+    if linked_s18["payloads"] != s18_report["payload_contract"]["payloads"]:
+        fail("UE NDC runtime write/read probe S18 payloads are stale")
+
+    linked_s36 = report["source_reports"]["s36_ndc_impact_frame_reuse_manifest"]
+    s36_summary = s36_report["summary"]
+    for link_key, summary_key in [
+        ("evidence_level", "highest_evidence_level"),
+        ("payload_count", "payload_count"),
+        ("assigned_payload_count", "assigned_payload_count"),
+        ("frames_rendered", "frames_rendered"),
+        ("new_frames_rendered", "new_frames_rendered"),
+        ("impact_frame_reuse_manifest", "impact_frame_reuse_manifest"),
+        ("runtime_payload_write", "runtime_payload_write"),
+        ("runtime_data_channel_receipt", "runtime_data_channel_receipt"),
+        ("impact_frame_rendered", "impact_frame_rendered"),
+        ("render_layer_aov_output", "render_layer_aov_output"),
+        ("mrg_aov_output", "mrg_aov_output"),
+        ("visible_niagara", "visible_niagara"),
+        ("final_toon_quality_verified", "final_toon_quality_verified"),
+    ]:
+        if linked_s36[link_key] != s36_summary[summary_key]:
+            fail(f"UE NDC runtime write/read probe S36 {link_key} is stale")
+
+    check_ue_ndc_runtime_write_receipt_probe_report_data(report)
+    summary = report["summary"]
+    print(
+        "UE NDC RUNTIME WRITE/READ RECEIPT PROBE "
+        f"evidence={summary['highest_evidence_level']} "
+        f"write_attempted={summary['runtime_payload_write_attempted']} "
+        f"writer={summary['runtime_writer_created']} "
+        f"receipt={summary['runtime_data_channel_receipt']}"
+    )
+
+
+def _check_ndc_runtime_context_diagnostics_sources(report: dict) -> tuple[dict, dict]:
+    sources = report.get("source_reports", {})
+    s18 = sources.get("s18_ndc_toon_impact_bridge", {})
+    if s18.get("exists") is not True:
+        fail("UE NDC runtime context diagnostics missing S18 source report")
+    if s18.get("evidence_level") != "ndc_listener_asset_written":
+        fail("UE NDC runtime context diagnostics S18 evidence level is unsupported")
+    if s18.get("primitive_id") != "ndc_toon_impact_v1":
+        fail("UE NDC runtime context diagnostics S18 primitive mismatch")
+    if s18.get("operation_id") != "op_ndc_impact":
+        fail("UE NDC runtime context diagnostics S18 operation mismatch")
+    if s18.get("shot_id") != "shot_020":
+        fail("UE NDC runtime context diagnostics S18 shot mismatch")
+    if s18.get("channel_name") != "NDC_ToonImpact":
+        fail("UE NDC runtime context diagnostics S18 channel mismatch")
+    payload_count = int(s18.get("payload_count", 0))
+    expected_count = int(s18.get("expected_event_count", 0))
+    if payload_count <= 0 or payload_count != expected_count:
+        fail("UE NDC runtime context diagnostics S18 payload count mismatch")
+    payloads = s18.get("payloads", [])
+    if not isinstance(payloads, list) or len(payloads) != payload_count:
+        fail("UE NDC runtime context diagnostics S18 payload records are incomplete")
+    if s18.get("listener_asset_exists") is not True:
+        fail("UE NDC runtime context diagnostics S18 listener asset is missing")
+    if s18.get("binding_manifest_written") is not True:
+        fail("UE NDC runtime context diagnostics S18 binding manifest is missing")
+    if s18.get("frames_rendered") != 0:
+        fail("UE NDC runtime context diagnostics S18 should remain no-render evidence")
+    if s18.get("runtime_data_channel_receipt") is not False:
+        fail("UE NDC runtime context diagnostics S18 overclaims Data Channel receipt")
+    if s18.get("visible_niagara") is not False:
+        fail("UE NDC runtime context diagnostics S18 overclaims visible Niagara")
+    if s18.get("final_toon_quality_verified") is not False:
+        fail("UE NDC runtime context diagnostics S18 overclaims final toon quality")
+
+    s37 = sources.get("s37_ndc_runtime_write_receipt_probe", {})
+    if s37.get("exists") is not True:
+        fail("UE NDC runtime context diagnostics missing S37 source report")
+    if s37.get("evidence_level") != "ndc_runtime_write_read_surface_blocked":
+        fail("UE NDC runtime context diagnostics S37 evidence level is unsupported")
+    if s37.get("payload_count") != payload_count:
+        fail("UE NDC runtime context diagnostics S37 payload count mismatch")
+    if s37.get("expected_event_count") != expected_count:
+        fail("UE NDC runtime context diagnostics S37 expected event count mismatch")
+    if s37.get("channel_asset_exists") is not True:
+        fail("UE NDC runtime context diagnostics S37 channel asset is missing")
+    if s37.get("runtime_payload_write_attempted") is not True:
+        fail("UE NDC runtime context diagnostics S37 did not attempt runtime write")
+    if s37.get("runtime_writer_created") is not False:
+        fail("UE NDC runtime context diagnostics S37 writer state should remain blocked")
+    if s37.get("runtime_payload_write_succeeded") is not False:
+        fail("UE NDC runtime context diagnostics S37 overclaims payload write success")
+    if s37.get("runtime_read_attempted") is not True:
+        fail("UE NDC runtime context diagnostics S37 did not attempt runtime read")
+    read_count = s37.get("runtime_data_channel_read_count")
+    if read_count not in {0, None}:
+        fail("UE NDC runtime context diagnostics S37 read count should not prove receipt")
+    if s37.get("runtime_data_channel_receipt") is not False:
+        fail("UE NDC runtime context diagnostics S37 overclaims receipt")
+    if s37.get("frames_rendered") != 0:
+        fail("UE NDC runtime context diagnostics S37 should remain no-render evidence")
+    if s37.get("impact_frame_rendered") is not False:
+        fail("UE NDC runtime context diagnostics S37 overclaims impact frame render")
+    if not s37.get("primary_blocker"):
+        fail("UE NDC runtime context diagnostics S37 primary blocker is missing")
+    return s18, s37
+
+
+def check_ue_ndc_runtime_context_diagnostics_report_data(report: dict) -> None:
+    if report.get("mode") != "ndc_runtime_context_diagnostics_probe":
+        fail(
+            "UE NDC runtime context diagnostics mode is unexpected: "
+            f"{report.get('mode')}"
+        )
+    if report.get("inside_unreal") is not True:
+        fail("UE NDC runtime context diagnostics should be generated inside Unreal")
+    if not report.get("engine_version"):
+        fail("UE NDC runtime context diagnostics engine_version is missing")
+    project = report.get("project", {})
+    for key in ["project_dir", "project_content_dir", "project_saved_dir"]:
+        if not project.get(key):
+            fail(f"UE NDC runtime context diagnostics project {key} is missing")
+
+    s18, _s37 = _check_ndc_runtime_context_diagnostics_sources(report)
+    payload_count = int(s18["payload_count"])
+    target = report.get("target", {})
+    for key in ["primitive_id", "operation_id", "shot_id"]:
+        if target.get(key) != s18.get(key):
+            fail(f"UE NDC runtime context diagnostics target {key} mismatch")
+    if target.get("target_sequence") != s18.get("target_sequence"):
+        fail("UE NDC runtime context diagnostics target sequence mismatch")
+    if target.get("channel_name") != "NDC_ToonImpact":
+        fail("UE NDC runtime context diagnostics target channel mismatch")
+    if target.get("channel_asset_path") != "/Game/Amara/Toon/FX/Niagara/NDC_ToonImpact":
+        fail("UE NDC runtime context diagnostics target channel asset path mismatch")
+    if target.get("payload_count") != payload_count:
+        fail("UE NDC runtime context diagnostics target payload count mismatch")
+    if target.get("expected_event_count") != s18.get("expected_event_count"):
+        fail("UE NDC runtime context diagnostics target expected event count mismatch")
+
+    method_diagnostics = report.get("method_diagnostics", [])
+    if not isinstance(method_diagnostics, list) or not method_diagnostics:
+        fail("UE NDC runtime context diagnostics method diagnostics are missing")
+    method_names = {item.get("method") for item in method_diagnostics}
+    if "write_to_niagara_data_channel" not in method_names:
+        fail("UE NDC runtime context diagnostics missing write_to_niagara_data_channel diagnostics")
+    for item in method_diagnostics:
+        if not item.get("owner") or not item.get("method"):
+            fail("UE NDC runtime context diagnostics method entry is incomplete")
+        if item.get("exists") is not True:
+            fail(f"UE NDC runtime context diagnostics method {item.get('method')} is missing")
+        if item.get("callable") is not True:
+            fail(f"UE NDC runtime context diagnostics method {item.get('method')} is not callable")
+        if not isinstance(item.get("doc"), str):
+            fail("UE NDC runtime context diagnostics method doc should be a string")
+        if item.get("signature_status") not in {"available", "unavailable", "failed"}:
+            fail("UE NDC runtime context diagnostics method signature status is unsupported")
+
+    struct_diagnostics = report.get("struct_diagnostics", [])
+    if not isinstance(struct_diagnostics, list) or not struct_diagnostics:
+        fail("UE NDC runtime context diagnostics struct diagnostics are missing")
+    struct_names = {item.get("struct_name") for item in struct_diagnostics}
+    for required_struct in ["NiagaraDataChannelSearchParameters", "NDCAccessContextInst"]:
+        if required_struct not in struct_names:
+            fail(f"UE NDC runtime context diagnostics missing {required_struct}")
+    for item in struct_diagnostics:
+        if item.get("exists") is not True:
+            fail(f"UE NDC runtime context diagnostics struct {item.get('struct_name')} is missing")
+        if item.get("constructed") is not True:
+            fail(f"UE NDC runtime context diagnostics struct {item.get('struct_name')} was not constructed")
+        probes = item.get("property_probes", [])
+        if not isinstance(probes, list):
+            fail("UE NDC runtime context diagnostics struct property probes should be a list")
+        for probe in probes:
+            if not probe.get("property"):
+                fail("UE NDC runtime context diagnostics struct property probe is missing property")
+            if probe.get("status") not in {"found", "missing", "failed"}:
+                fail("UE NDC runtime context diagnostics struct property probe status is unsupported")
+
+    asset = report.get("asset_diagnostics", {})
+    if asset.get("asset_path") != "/Game/Amara/Toon/FX/Niagara/NDC_ToonImpact":
+        fail("UE NDC runtime context diagnostics asset path mismatch")
+    if asset.get("asset_exists") is not True:
+        fail("UE NDC runtime context diagnostics asset is missing")
+    if asset.get("asset_class") != "NiagaraDataChannelAsset":
+        fail("UE NDC runtime context diagnostics asset class mismatch")
+    asset_probes = asset.get("property_probes", [])
+    if not isinstance(asset_probes, list) or not asset_probes:
+        fail("UE NDC runtime context diagnostics asset property probe is missing")
+    for probe in asset_probes:
+        if not probe.get("property"):
+            fail("UE NDC runtime context diagnostics asset property probe is missing property")
+        if probe.get("status") not in {"found", "missing", "failed"}:
+            fail("UE NDC runtime context diagnostics asset property probe status is unsupported")
+    if not isinstance(asset.get("layout_signal_count"), int) or asset["layout_signal_count"] < 0:
+        fail("UE NDC runtime context diagnostics layout signal count is invalid")
+
+    summary = report.get("summary", {})
+    if summary.get("highest_evidence_level") not in {
+        "ndc_runtime_context_diagnostics_no_receipt",
+        "ndc_runtime_context_diagnostics_asset_layout_signal",
+    }:
+        fail("UE NDC runtime context diagnostics evidence level is unsupported")
+    if summary.get("source_gate_count") != 2:
+        fail("UE NDC runtime context diagnostics source_gate_count mismatch")
+    if summary.get("payload_count") != payload_count:
+        fail("UE NDC runtime context diagnostics summary payload count mismatch")
+    if summary.get("expected_event_count") != s18.get("expected_event_count"):
+        fail("UE NDC runtime context diagnostics expected event count mismatch")
+    if summary.get("method_diagnostic_count") != len(method_diagnostics):
+        fail("UE NDC runtime context diagnostics method diagnostic count mismatch")
+    if summary.get("struct_diagnostic_count") != len(struct_diagnostics):
+        fail("UE NDC runtime context diagnostics struct diagnostic count mismatch")
+    if summary.get("asset_property_probe_count") != len(asset_probes):
+        fail("UE NDC runtime context diagnostics asset property probe count mismatch")
+    if summary.get("layout_signal_count") != asset.get("layout_signal_count"):
+        fail("UE NDC runtime context diagnostics layout signal count mismatch")
+    if summary.get("runtime_payload_write_attempted") is not False:
+        fail("UE NDC runtime context diagnostics should not attempt runtime payload writes")
+    if summary.get("runtime_writer_created") is not False:
+        fail("UE NDC runtime context diagnostics overclaims writer creation")
+    if summary.get("runtime_payload_write_succeeded") is not False:
+        fail("UE NDC runtime context diagnostics overclaims payload write success")
+    if summary.get("runtime_data_channel_receipt") is not False:
+        fail("UE NDC runtime context diagnostics overclaims receipt")
+    if summary.get("frames_rendered") != 0:
+        fail("UE NDC runtime context diagnostics should not render frames")
+    if summary.get("new_frames_rendered") != 0:
+        fail("UE NDC runtime context diagnostics should not render new frames")
+    if summary.get("impact_frame_rendered") is not False:
+        fail("UE NDC runtime context diagnostics overclaims impact frame render")
+    if summary.get("mrg_aov_output") is not False:
+        fail("UE NDC runtime context diagnostics overclaims MRG AOV output")
+    if summary.get("visible_niagara") is not False:
+        fail("UE NDC runtime context diagnostics overclaims visible Niagara")
+    if summary.get("final_toon_quality_verified") is not False:
+        fail("UE NDC runtime context diagnostics overclaims final toon quality")
+    if not summary.get("primary_diagnostic"):
+        fail("UE NDC runtime context diagnostics primary diagnostic is missing")
+    boundary = summary.get("boundary", "")
+    for term in [
+        "NDC runtime context diagnostics",
+        "does not prove",
+        "runtime Data Channel receipt",
+        "payload write success",
+        "impact frame render",
+        "visible Niagara",
+        "MRG AOV",
+        "final toon quality",
+    ]:
+        if term not in boundary:
+            fail(f"UE NDC runtime context diagnostics boundary missing {term}")
+    if not report.get("remaining_gates"):
+        fail("UE NDC runtime context diagnostics remaining gates are missing")
+
+
+def check_ue_ndc_runtime_context_diagnostics_report() -> None:
+    plan = load_json("fixtures/operation_plan.three_shot_vfx.sample.json")
+    s18_report = load_json("ue_ndc_toon_impact_bridge.latest.json")
+    s37_report = load_json("ue_ndc_runtime_write_receipt_probe.latest.json")
+    report = load_json("ue_ndc_runtime_context_diagnostics.latest.json")
+    if report["plan_trace_id"] != plan["trace_id"]:
+        fail("UE NDC runtime context diagnostics plan_trace_id does not match operation plan trace_id")
+    if report["styleboard_id"] != plan["styleboard_id"]:
+        fail("UE NDC runtime context diagnostics styleboard_id does not match operation plan styleboard_id")
+
+    linked_s18 = report["source_reports"]["s18_ndc_toon_impact_bridge"]
+    s18_summary = s18_report["summary"]
+    for link_key, summary_key in [
+        ("evidence_level", "highest_evidence_level"),
+        ("payload_count", "payload_count"),
+        ("expected_event_count", "expected_event_count"),
+        ("listener_asset_exists", "listener_asset_exists"),
+        ("binding_manifest_written", "binding_manifest_written"),
+        ("frames_rendered", "frames_rendered"),
+    ]:
+        if linked_s18[link_key] != s18_summary[summary_key]:
+            fail(f"UE NDC runtime context diagnostics S18 {link_key} is stale")
+    if linked_s18["target_sequence"] != s18_report["target"]["sequence"]:
+        fail("UE NDC runtime context diagnostics S18 target sequence is stale")
+    if linked_s18["payloads"] != s18_report["payload_contract"]["payloads"]:
+        fail("UE NDC runtime context diagnostics S18 payloads are stale")
+
+    linked_s37 = report["source_reports"]["s37_ndc_runtime_write_receipt_probe"]
+    s37_summary = s37_report["summary"]
+    for link_key, summary_key in [
+        ("evidence_level", "highest_evidence_level"),
+        ("payload_count", "payload_count"),
+        ("expected_event_count", "expected_event_count"),
+        ("channel_asset_exists", "channel_asset_exists"),
+        ("runtime_payload_write_attempted", "runtime_payload_write_attempted"),
+        ("runtime_writer_created", "runtime_writer_created"),
+        ("runtime_payload_write_succeeded", "runtime_payload_write_succeeded"),
+        ("runtime_read_attempted", "runtime_read_attempted"),
+        ("runtime_data_channel_read_count", "runtime_data_channel_read_count"),
+        ("runtime_data_channel_receipt", "runtime_data_channel_receipt"),
+        ("frames_rendered", "frames_rendered"),
+        ("impact_frame_rendered", "impact_frame_rendered"),
+        ("primary_blocker", "primary_blocker"),
+    ]:
+        if linked_s37[link_key] != s37_summary[summary_key]:
+            fail(f"UE NDC runtime context diagnostics S37 {link_key} is stale")
+
+    check_ue_ndc_runtime_context_diagnostics_report_data(report)
+    summary = report["summary"]
+    print(
+        "UE NDC RUNTIME CONTEXT DIAGNOSTICS "
+        f"evidence={summary['highest_evidence_level']} "
+        f"methods={summary['method_diagnostic_count']} "
+        f"structs={summary['struct_diagnostic_count']} "
+        f"layout_signals={summary['layout_signal_count']}"
+    )
+
+
+def _check_ndc_runtime_layout_reference_sources(report: dict) -> tuple[dict, dict, dict]:
+    s18, s37 = _check_ndc_runtime_context_diagnostics_sources(report)
+    payload_count = int(s18["payload_count"])
+    expected_count = int(s18["expected_event_count"])
+    sources = report.get("source_reports", {})
+    s38 = sources.get("s38_ndc_runtime_context_diagnostics", {})
+    if s38.get("exists") is not True:
+        fail("UE NDC runtime layout/reference probe missing S38 source report")
+    if s38.get("evidence_level") not in {
+        "ndc_runtime_context_diagnostics_no_receipt",
+        "ndc_runtime_context_diagnostics_asset_layout_signal",
+    }:
+        fail("UE NDC runtime layout/reference probe S38 evidence level is unsupported")
+    if s38.get("payload_count") != payload_count:
+        fail("UE NDC runtime layout/reference probe S38 payload count mismatch")
+    if s38.get("expected_event_count") != expected_count:
+        fail("UE NDC runtime layout/reference probe S38 expected event count mismatch")
+    for key in [
+        "method_diagnostic_count",
+        "struct_diagnostic_count",
+        "asset_property_probe_count",
+    ]:
+        if not isinstance(s38.get(key), int) or s38[key] <= 0:
+            fail(f"UE NDC runtime layout/reference probe S38 {key} is invalid")
+    if not isinstance(s38.get("layout_signal_count"), int) or s38["layout_signal_count"] < 0:
+        fail("UE NDC runtime layout/reference probe S38 layout signal count is invalid")
+    if s38.get("runtime_payload_write_attempted") is not False:
+        fail("UE NDC runtime layout/reference probe S38 overclaims payload write")
+    if s38.get("runtime_writer_created") is not False:
+        fail("UE NDC runtime layout/reference probe S38 overclaims writer creation")
+    if s38.get("runtime_payload_write_succeeded") is not False:
+        fail("UE NDC runtime layout/reference probe S38 overclaims payload write success")
+    if s38.get("runtime_data_channel_receipt") is not False:
+        fail("UE NDC runtime layout/reference probe S38 overclaims receipt")
+    if s38.get("frames_rendered") != 0:
+        fail("UE NDC runtime layout/reference probe S38 should remain no-render evidence")
+    if s38.get("impact_frame_rendered") is not False:
+        fail("UE NDC runtime layout/reference probe S38 overclaims impact frame render")
+    if not s38.get("primary_diagnostic"):
+        fail("UE NDC runtime layout/reference probe S38 primary diagnostic is missing")
+    return s18, s37, s38
+
+
+def _check_layout_reference_attempts(attempts: list, label: str) -> None:
+    if not isinstance(attempts, list) or not attempts:
+        fail(f"UE NDC runtime layout/reference probe {label} attempts are missing")
+    for attempt in attempts:
+        if not attempt.get("attempt_id"):
+            fail(f"UE NDC runtime layout/reference probe {label} attempt_id is missing")
+        if not attempt.get("target_object"):
+            fail(f"UE NDC runtime layout/reference probe {label} target_object is missing")
+        if not attempt.get("property"):
+            fail(f"UE NDC runtime layout/reference probe {label} property is missing")
+        if attempt.get("status") not in {"succeeded", "failed", "blocked", "skipped"}:
+            fail(f"UE NDC runtime layout/reference probe {label} status is unsupported")
+
+
+def check_ue_ndc_runtime_layout_reference_probe_report_data(report: dict) -> None:
+    if report.get("mode") != "ndc_runtime_layout_reference_probe":
+        fail(
+            "UE NDC runtime layout/reference probe mode is unexpected: "
+            f"{report.get('mode')}"
+        )
+    if report.get("inside_unreal") is not True:
+        fail("UE NDC runtime layout/reference probe should be generated inside Unreal")
+    if not report.get("engine_version"):
+        fail("UE NDC runtime layout/reference probe engine_version is missing")
+    project = report.get("project", {})
+    for key in ["project_dir", "project_content_dir", "project_saved_dir"]:
+        if not project.get(key):
+            fail(f"UE NDC runtime layout/reference probe project {key} is missing")
+
+    s18, _s37, _s38 = _check_ndc_runtime_layout_reference_sources(report)
+    payload_count = int(s18["payload_count"])
+    target = report.get("target", {})
+    for key in ["primitive_id", "operation_id", "shot_id"]:
+        if target.get(key) != s18.get(key):
+            fail(f"UE NDC runtime layout/reference probe target {key} mismatch")
+    if target.get("target_sequence") != s18.get("target_sequence"):
+        fail("UE NDC runtime layout/reference probe target sequence mismatch")
+    if target.get("channel_name") != "NDC_ToonImpact":
+        fail("UE NDC runtime layout/reference probe target channel mismatch")
+    if target.get("channel_asset_path") != "/Game/Amara/Toon/FX/Niagara/NDC_ToonImpact":
+        fail("UE NDC runtime layout/reference probe target channel asset path mismatch")
+    if target.get("payload_count") != payload_count:
+        fail("UE NDC runtime layout/reference probe target payload count mismatch")
+    if target.get("expected_event_count") != s18.get("expected_event_count"):
+        fail("UE NDC runtime layout/reference probe target expected event count mismatch")
+
+    probe = report.get("reference_probe", {})
+    if probe.get("contract_version") != "toon-ndc-runtime-layout-reference-probe-v1":
+        fail("UE NDC runtime layout/reference probe contract version mismatch")
+    if probe.get("implementation_surface") != "unreal_python_ndc_reference_context_assignment":
+        fail("UE NDC runtime layout/reference probe implementation surface mismatch")
+    if probe.get("channel_name") != "NDC_ToonImpact":
+        fail("UE NDC runtime layout/reference probe channel mismatch")
+    if probe.get("channel_asset_path") != target.get("channel_asset_path"):
+        fail("UE NDC runtime layout/reference probe channel asset path mismatch")
+    if probe.get("channel_asset_exists") is not True:
+        fail("UE NDC runtime layout/reference probe channel asset is missing")
+    if probe.get("data_channel_reference_created") is not True:
+        fail("UE NDC runtime layout/reference probe data channel reference was not created")
+    if probe.get("search_parameters_created") is not True:
+        fail("UE NDC runtime layout/reference probe search parameters were not created")
+    if probe.get("access_context_created") is not True:
+        fail("UE NDC runtime layout/reference probe access context was not created")
+
+    reference_attempts = probe.get("reference_attempts", [])
+    search_attempts = probe.get("search_parameter_attempts", [])
+    asset_reads = probe.get("asset_property_reads", [])
+    _check_layout_reference_attempts(reference_attempts, "reference")
+    _check_layout_reference_attempts(search_attempts, "search parameter")
+    if not isinstance(asset_reads, list) or not asset_reads:
+        fail("UE NDC runtime layout/reference probe asset property reads are missing")
+    for item in asset_reads:
+        if not item.get("property"):
+            fail("UE NDC runtime layout/reference probe asset read property is missing")
+        if item.get("status") not in {"found", "missing", "failed"}:
+            fail("UE NDC runtime layout/reference probe asset read status is unsupported")
+
+    reference_properties = {item.get("property") for item in reference_attempts}
+    if "data_channel" not in reference_properties:
+        fail("UE NDC runtime layout/reference probe missing reference data_channel attempt")
+    search_properties = {item.get("property") for item in search_attempts}
+    if not {"location", "override_location"}.issubset(search_properties):
+        fail("UE NDC runtime layout/reference probe missing search location/override attempts")
+    if "data_channel" not in {item.get("property") for item in asset_reads}:
+        fail("UE NDC runtime layout/reference probe missing asset data_channel read")
+
+    layout_reference_configured = probe.get("layout_reference_configured")
+    if layout_reference_configured is not True and layout_reference_configured is not False:
+        fail("UE NDC runtime layout/reference probe layout_reference_configured is invalid")
+    if layout_reference_configured is True:
+        data_channel_succeeded = any(
+            item.get("property") == "data_channel" and item.get("status") == "succeeded"
+            for item in reference_attempts
+        )
+        search_succeeded = any(
+            item.get("property") in {"location", "override_location"}
+            and item.get("status") == "succeeded"
+            for item in search_attempts
+        )
+        if not data_channel_succeeded or not search_succeeded:
+            fail("UE NDC runtime layout/reference probe configured without successful reference/search attempts")
+
+    call_attempts = probe.get("call_attempts", [])
+    if probe.get("writer_creation_attempted") is True:
+        if probe.get("writer_count_requested") != 0:
+            fail("UE NDC runtime layout/reference probe writer allocation should request zero payloads")
+        if not isinstance(call_attempts, list) or not call_attempts:
+            fail("UE NDC runtime layout/reference probe writer call attempt is missing")
+    elif probe.get("writer_creation_attempted") is not False:
+        fail("UE NDC runtime layout/reference probe writer_creation_attempted is invalid")
+    for attempt in call_attempts:
+        if not attempt.get("call"):
+            fail("UE NDC runtime layout/reference probe call attempt is missing call")
+        if attempt.get("status") not in {"succeeded", "failed", "blocked", "skipped"}:
+            fail("UE NDC runtime layout/reference probe call attempt status is unsupported")
+
+    summary = report.get("summary", {})
+    allowed_evidence = {
+        "ndc_runtime_layout_reference_probe_blocked",
+        "ndc_runtime_layout_reference_configured_no_writer",
+        "ndc_runtime_layout_reference_writer_created_no_payload",
+    }
+    if summary.get("highest_evidence_level") not in allowed_evidence:
+        fail("UE NDC runtime layout/reference probe evidence level is unsupported")
+    if summary.get("source_gate_count") != 3:
+        fail("UE NDC runtime layout/reference probe source_gate_count mismatch")
+    if summary.get("payload_count") != payload_count:
+        fail("UE NDC runtime layout/reference probe summary payload count mismatch")
+    if summary.get("expected_event_count") != s18.get("expected_event_count"):
+        fail("UE NDC runtime layout/reference probe expected event count mismatch")
+    if summary.get("reference_attempt_count") != len(reference_attempts):
+        fail("UE NDC runtime layout/reference probe reference attempt count mismatch")
+    if summary.get("search_parameter_attempt_count") != len(search_attempts):
+        fail("UE NDC runtime layout/reference probe search attempt count mismatch")
+    if summary.get("asset_property_read_count") != len(asset_reads):
+        fail("UE NDC runtime layout/reference probe asset read count mismatch")
+    for key in [
+        "layout_reference_configured",
+        "writer_creation_attempted",
+        "writer_count_requested",
+        "runtime_writer_created",
+        "runtime_payload_write_attempted",
+        "runtime_payload_write_succeeded",
+        "runtime_read_attempted",
+        "runtime_data_channel_read_count",
+        "runtime_data_channel_receipt",
+        "impact_frame_rendered",
+    ]:
+        if summary.get(key) != probe.get(key):
+            fail(f"UE NDC runtime layout/reference probe summary {key} mismatch")
+    if probe.get("runtime_payload_write_attempted") is not False:
+        fail("UE NDC runtime layout/reference probe must not attempt payload writes")
+    if probe.get("runtime_payload_write_succeeded") is not False:
+        fail("UE NDC runtime layout/reference probe overclaims payload write success")
+    if probe.get("runtime_read_attempted") is not False:
+        fail("UE NDC runtime layout/reference probe should not attempt runtime reads")
+    if probe.get("runtime_data_channel_read_count") is not None:
+        fail("UE NDC runtime layout/reference probe read count should stay null")
+    if probe.get("runtime_data_channel_receipt") is not False:
+        fail("UE NDC runtime layout/reference probe overclaims receipt")
+
+    if probe.get("runtime_writer_created") is True:
+        if summary.get("highest_evidence_level") != "ndc_runtime_layout_reference_writer_created_no_payload":
+            fail("UE NDC runtime layout/reference probe writer evidence level mismatch")
+    elif layout_reference_configured is True:
+        if summary.get("highest_evidence_level") != "ndc_runtime_layout_reference_configured_no_writer":
+            fail("UE NDC runtime layout/reference probe configured evidence level mismatch")
+        blockers = probe.get("blockers", [])
+        if not isinstance(blockers, list) or not blockers:
+            fail("UE NDC runtime layout/reference probe blocker is missing")
+    elif summary.get("highest_evidence_level") != "ndc_runtime_layout_reference_probe_blocked":
+        fail("UE NDC runtime layout/reference probe blocked evidence level mismatch")
+
+    records = report.get("payload_write_records", [])
+    if records != []:
+        fail("UE NDC runtime layout/reference probe must not contain payload write records")
+    if summary.get("frames_rendered") != 0:
+        fail("UE NDC runtime layout/reference probe should not render frames")
+    if summary.get("new_frames_rendered") != 0:
+        fail("UE NDC runtime layout/reference probe should not render new frames")
+    if summary.get("impact_frame_rendered") is not False:
+        fail("UE NDC runtime layout/reference probe overclaims impact frame render")
+    if summary.get("mrg_aov_output") is not False:
+        fail("UE NDC runtime layout/reference probe overclaims MRG AOV output")
+    if summary.get("visible_niagara") is not False:
+        fail("UE NDC runtime layout/reference probe overclaims visible Niagara")
+    if summary.get("final_toon_quality_verified") is not False:
+        fail("UE NDC runtime layout/reference probe overclaims final toon quality")
+    if not summary.get("primary_diagnostic"):
+        fail("UE NDC runtime layout/reference probe primary diagnostic is missing")
+    boundary = summary.get("boundary", "")
+    for term in [
+        "NDC runtime layout/reference probe",
+        "does not prove",
+        "runtime Data Channel receipt",
+        "payload write success",
+        "impact frame render",
+        "visible Niagara",
+        "MRG AOV",
+        "final toon quality",
+    ]:
+        if term not in boundary:
+            fail(f"UE NDC runtime layout/reference probe boundary missing {term}")
+    if not report.get("remaining_gates"):
+        fail("UE NDC runtime layout/reference probe remaining gates are missing")
+
+
+def check_ue_ndc_runtime_layout_reference_probe_report() -> None:
+    plan = load_json("fixtures/operation_plan.three_shot_vfx.sample.json")
+    s18_report = load_json("ue_ndc_toon_impact_bridge.latest.json")
+    s37_report = load_json("ue_ndc_runtime_write_receipt_probe.latest.json")
+    s38_report = load_json("ue_ndc_runtime_context_diagnostics.latest.json")
+    report = load_json("ue_ndc_runtime_layout_reference_probe.latest.json")
+    if report["plan_trace_id"] != plan["trace_id"]:
+        fail("UE NDC runtime layout/reference probe plan_trace_id does not match operation plan trace_id")
+    if report["styleboard_id"] != plan["styleboard_id"]:
+        fail("UE NDC runtime layout/reference probe styleboard_id does not match operation plan styleboard_id")
+
+    linked_s18 = report["source_reports"]["s18_ndc_toon_impact_bridge"]
+    s18_summary = s18_report["summary"]
+    for link_key, summary_key in [
+        ("evidence_level", "highest_evidence_level"),
+        ("payload_count", "payload_count"),
+        ("expected_event_count", "expected_event_count"),
+        ("listener_asset_exists", "listener_asset_exists"),
+        ("binding_manifest_written", "binding_manifest_written"),
+        ("frames_rendered", "frames_rendered"),
+    ]:
+        if linked_s18[link_key] != s18_summary[summary_key]:
+            fail(f"UE NDC runtime layout/reference probe S18 {link_key} is stale")
+    if linked_s18["target_sequence"] != s18_report["target"]["sequence"]:
+        fail("UE NDC runtime layout/reference probe S18 target sequence is stale")
+    if linked_s18["payloads"] != s18_report["payload_contract"]["payloads"]:
+        fail("UE NDC runtime layout/reference probe S18 payloads are stale")
+
+    linked_s37 = report["source_reports"]["s37_ndc_runtime_write_receipt_probe"]
+    s37_summary = s37_report["summary"]
+    for link_key, summary_key in [
+        ("evidence_level", "highest_evidence_level"),
+        ("payload_count", "payload_count"),
+        ("expected_event_count", "expected_event_count"),
+        ("channel_asset_exists", "channel_asset_exists"),
+        ("runtime_payload_write_attempted", "runtime_payload_write_attempted"),
+        ("runtime_writer_created", "runtime_writer_created"),
+        ("runtime_payload_write_succeeded", "runtime_payload_write_succeeded"),
+        ("runtime_read_attempted", "runtime_read_attempted"),
+        ("runtime_data_channel_read_count", "runtime_data_channel_read_count"),
+        ("runtime_data_channel_receipt", "runtime_data_channel_receipt"),
+        ("frames_rendered", "frames_rendered"),
+        ("impact_frame_rendered", "impact_frame_rendered"),
+        ("primary_blocker", "primary_blocker"),
+    ]:
+        if linked_s37[link_key] != s37_summary[summary_key]:
+            fail(f"UE NDC runtime layout/reference probe S37 {link_key} is stale")
+
+    linked_s38 = report["source_reports"]["s38_ndc_runtime_context_diagnostics"]
+    s38_summary = s38_report["summary"]
+    for link_key, summary_key in [
+        ("evidence_level", "highest_evidence_level"),
+        ("payload_count", "payload_count"),
+        ("expected_event_count", "expected_event_count"),
+        ("method_diagnostic_count", "method_diagnostic_count"),
+        ("struct_diagnostic_count", "struct_diagnostic_count"),
+        ("asset_property_probe_count", "asset_property_probe_count"),
+        ("layout_signal_count", "layout_signal_count"),
+        ("runtime_payload_write_attempted", "runtime_payload_write_attempted"),
+        ("runtime_writer_created", "runtime_writer_created"),
+        ("runtime_payload_write_succeeded", "runtime_payload_write_succeeded"),
+        ("runtime_data_channel_receipt", "runtime_data_channel_receipt"),
+        ("frames_rendered", "frames_rendered"),
+        ("impact_frame_rendered", "impact_frame_rendered"),
+        ("primary_diagnostic", "primary_diagnostic"),
+    ]:
+        if linked_s38[link_key] != s38_summary[summary_key]:
+            fail(f"UE NDC runtime layout/reference probe S38 {link_key} is stale")
+
+    check_ue_ndc_runtime_layout_reference_probe_report_data(report)
+    summary = report["summary"]
+    print(
+        "UE NDC RUNTIME LAYOUT/REFERENCE PROBE "
+        f"evidence={summary['highest_evidence_level']} "
+        f"configured={summary['layout_reference_configured']} "
+        f"writer={summary['runtime_writer_created']} "
+        f"receipt={summary['runtime_data_channel_receipt']}"
+    )
+
+
+def _check_ndc_runtime_asset_internals_sources(report: dict) -> tuple[dict, dict, dict, dict]:
+    s18, s37, s38 = _check_ndc_runtime_layout_reference_sources(report)
+    payload_count = int(s18["payload_count"])
+    expected_count = int(s18["expected_event_count"])
+    sources = report.get("source_reports", {})
+    s39 = sources.get("s39_ndc_runtime_layout_reference_probe", {})
+    if s39.get("exists") is not True:
+        fail("UE NDC runtime asset-internals probe missing S39 source report")
+    if s39.get("evidence_level") not in {
+        "ndc_runtime_layout_reference_probe_blocked",
+        "ndc_runtime_layout_reference_configured_no_writer",
+        "ndc_runtime_layout_reference_writer_created_no_payload",
+    }:
+        fail("UE NDC runtime asset-internals probe S39 evidence level is unsupported")
+    if s39.get("payload_count") != payload_count:
+        fail("UE NDC runtime asset-internals probe S39 payload count mismatch")
+    if s39.get("expected_event_count") != expected_count:
+        fail("UE NDC runtime asset-internals probe S39 expected event count mismatch")
+    for key in [
+        "reference_attempt_count",
+        "search_parameter_attempt_count",
+        "asset_property_read_count",
+    ]:
+        if not isinstance(s39.get(key), int) or s39[key] <= 0:
+            fail(f"UE NDC runtime asset-internals probe S39 {key} is invalid")
+    if s39.get("runtime_payload_write_attempted") is not False:
+        fail("UE NDC runtime asset-internals probe S39 overclaims payload write")
+    if s39.get("runtime_payload_write_succeeded") is not False:
+        fail("UE NDC runtime asset-internals probe S39 overclaims payload write success")
+    if s39.get("runtime_data_channel_receipt") is not False:
+        fail("UE NDC runtime asset-internals probe S39 overclaims receipt")
+    if s39.get("frames_rendered") != 0:
+        fail("UE NDC runtime asset-internals probe S39 should remain no-render evidence")
+    if s39.get("impact_frame_rendered") is not False:
+        fail("UE NDC runtime asset-internals probe S39 overclaims impact frame render")
+    if not s39.get("primary_diagnostic"):
+        fail("UE NDC runtime asset-internals probe S39 primary diagnostic is missing")
+    return s18, s37, s38, s39
+
+
+def _check_asset_internal_scan_items(items: list, label: str, name_key: str = "name") -> None:
+    if not isinstance(items, list) or not items:
+        fail(f"UE NDC runtime asset-internals probe {label} are missing")
+    for item in items:
+        if not item.get(name_key):
+            fail(f"UE NDC runtime asset-internals probe {label} entry name is missing")
+        if not item.get("status") and label != "asset member probes":
+            fail(f"UE NDC runtime asset-internals probe {label} entry status is missing")
+        if label == "asset member probes" and not item.get("kind"):
+            fail(f"UE NDC runtime asset-internals probe {label} entry kind is missing")
+
+
+def check_ue_ndc_runtime_asset_internals_probe_report_data(report: dict) -> None:
+    if report.get("mode") != "ndc_runtime_asset_internals_probe":
+        fail(
+            "UE NDC runtime asset-internals probe mode is unexpected: "
+            f"{report.get('mode')}"
+        )
+    if report.get("inside_unreal") is not True:
+        fail("UE NDC runtime asset-internals probe should be generated inside Unreal")
+    if not report.get("engine_version"):
+        fail("UE NDC runtime asset-internals probe engine_version is missing")
+    project = report.get("project", {})
+    for key in ["project_dir", "project_content_dir", "project_saved_dir"]:
+        if not project.get(key):
+            fail(f"UE NDC runtime asset-internals probe project {key} is missing")
+
+    s18, _s37, _s38, _s39 = _check_ndc_runtime_asset_internals_sources(report)
+    payload_count = int(s18["payload_count"])
+    target = report.get("target", {})
+    for key in ["primitive_id", "operation_id", "shot_id"]:
+        if target.get(key) != s18.get(key):
+            fail(f"UE NDC runtime asset-internals probe target {key} mismatch")
+    if target.get("target_sequence") != s18.get("target_sequence"):
+        fail("UE NDC runtime asset-internals probe target sequence mismatch")
+    if target.get("channel_name") != "NDC_ToonImpact":
+        fail("UE NDC runtime asset-internals probe target channel mismatch")
+    if target.get("channel_asset_path") != "/Game/Amara/Toon/FX/Niagara/NDC_ToonImpact":
+        fail("UE NDC runtime asset-internals probe target channel asset path mismatch")
+    if target.get("payload_count") != payload_count:
+        fail("UE NDC runtime asset-internals probe target payload count mismatch")
+    if target.get("expected_event_count") != s18.get("expected_event_count"):
+        fail("UE NDC runtime asset-internals probe target expected event count mismatch")
+
+    probe = report.get("asset_internal_probe", {})
+    if probe.get("contract_version") != "toon-ndc-runtime-asset-internals-probe-v1":
+        fail("UE NDC runtime asset-internals probe contract version mismatch")
+    if probe.get("implementation_surface") != "unreal_python_ndc_asset_internal_introspection":
+        fail("UE NDC runtime asset-internals probe implementation surface mismatch")
+    if probe.get("channel_name") != "NDC_ToonImpact":
+        fail("UE NDC runtime asset-internals probe channel mismatch")
+    if probe.get("channel_asset_path") != target.get("channel_asset_path"):
+        fail("UE NDC runtime asset-internals probe channel asset path mismatch")
+    if probe.get("channel_asset_exists") is not True:
+        fail("UE NDC runtime asset-internals probe channel asset is missing")
+    if probe.get("channel_asset_class") != "NiagaraDataChannelAsset":
+        fail("UE NDC runtime asset-internals probe channel asset class mismatch")
+
+    symbol_scan = probe.get("unreal_symbol_scan", [])
+    class_probes = probe.get("class_probes", [])
+    property_probes = probe.get("asset_property_probes", [])
+    member_probes = probe.get("asset_member_probes", [])
+    registry_tags = probe.get("asset_registry_tags", [])
+    _check_asset_internal_scan_items(symbol_scan, "symbol scan")
+    _check_asset_internal_scan_items(class_probes, "class probes", "class_name")
+    _check_asset_internal_scan_items(property_probes, "asset property probes", "property")
+    _check_asset_internal_scan_items(member_probes, "asset member probes")
+    if not isinstance(registry_tags, list):
+        fail("UE NDC runtime asset-internals probe asset registry tags are invalid")
+
+    symbol_names = {item.get("name") for item in symbol_scan}
+    if "NiagaraDataChannelAsset" not in symbol_names:
+        fail("UE NDC runtime asset-internals probe missing NiagaraDataChannelAsset symbol scan")
+    if "NiagaraDataChannelHandler" not in symbol_names:
+        fail("UE NDC runtime asset-internals probe missing NiagaraDataChannelHandler symbol scan")
+    class_names = {item.get("class_name") for item in class_probes}
+    if "NiagaraDataChannelAsset" not in class_names:
+        fail("UE NDC runtime asset-internals probe missing NiagaraDataChannelAsset class probe")
+    if "NiagaraDataChannelHandler" not in class_names:
+        fail("UE NDC runtime asset-internals probe missing NiagaraDataChannelHandler class probe")
+    property_names = {item.get("property") for item in property_probes}
+    if "data_channel" not in property_names:
+        fail("UE NDC runtime asset-internals probe missing data_channel property probe")
+    if "handler" not in property_names:
+        fail("UE NDC runtime asset-internals probe missing handler property probe")
+
+    for item in symbol_scan:
+        if item.get("status") not in {"found", "missing", "failed"}:
+            fail("UE NDC runtime asset-internals probe symbol status is unsupported")
+        if not isinstance(item.get("public_member_count"), int) or item["public_member_count"] < 0:
+            fail("UE NDC runtime asset-internals probe symbol member count is invalid")
+    for item in class_probes:
+        if item.get("status") not in {"found", "constructed", "missing", "failed"}:
+            fail("UE NDC runtime asset-internals probe class status is unsupported")
+        for key in ["construct_attempted", "instance_created"]:
+            if item.get(key) is not True and item.get(key) is not False:
+                fail(f"UE NDC runtime asset-internals probe class {key} is invalid")
+        if not isinstance(item.get("public_member_count"), int) or item["public_member_count"] < 0:
+            fail("UE NDC runtime asset-internals probe class member count is invalid")
+        if not isinstance(item.get("interesting_member_count"), int) or item["interesting_member_count"] < 0:
+            fail("UE NDC runtime asset-internals probe class interesting member count is invalid")
+        members = item.get("interesting_members", [])
+        if not isinstance(members, list):
+            fail("UE NDC runtime asset-internals probe class interesting members are invalid")
+        if item["interesting_member_count"] != len(members):
+            fail("UE NDC runtime asset-internals probe class interesting member count mismatch")
+    for item in property_probes:
+        if item.get("status") not in {"found", "missing", "failed"}:
+            fail("UE NDC runtime asset-internals probe property status is unsupported")
+        if item.get("positive_signal") is not True and item.get("positive_signal") is not False:
+            fail("UE NDC runtime asset-internals probe property positive_signal is invalid")
+    for item in member_probes:
+        if item.get("kind") not in {"callable", "value", "error"}:
+            fail("UE NDC runtime asset-internals probe member kind is unsupported")
+        if item.get("positive_signal") is not True and item.get("positive_signal") is not False:
+            fail("UE NDC runtime asset-internals probe member positive_signal is invalid")
+    for item in registry_tags:
+        if not item.get("tag"):
+            fail("UE NDC runtime asset-internals probe registry tag is missing")
+        if item.get("status") not in {"found", "missing", "failed"}:
+            fail("UE NDC runtime asset-internals probe registry tag status is unsupported")
+        if item.get("positive_signal") is not True and item.get("positive_signal") is not False:
+            fail("UE NDC runtime asset-internals probe registry tag positive_signal is invalid")
+
+    handler_surface_detected = probe.get("handler_surface_detected")
+    data_channel_internal_object_detected = probe.get("data_channel_internal_object_detected")
+    if handler_surface_detected is not True and handler_surface_detected is not False:
+        fail("UE NDC runtime asset-internals probe handler_surface_detected is invalid")
+    if data_channel_internal_object_detected is not True and data_channel_internal_object_detected is not False:
+        fail("UE NDC runtime asset-internals probe data_channel_internal_object_detected is invalid")
+
+    if probe.get("runtime_payload_write_attempted") is not False:
+        fail("UE NDC runtime asset-internals probe must not attempt payload writes")
+    if probe.get("runtime_payload_write_succeeded") is not False:
+        fail("UE NDC runtime asset-internals probe overclaims payload write success")
+    if probe.get("runtime_read_attempted") is not False:
+        fail("UE NDC runtime asset-internals probe should not attempt runtime reads")
+    if probe.get("runtime_data_channel_read_count") is not None:
+        fail("UE NDC runtime asset-internals probe read count should stay null")
+    if probe.get("runtime_data_channel_receipt") is not False:
+        fail("UE NDC runtime asset-internals probe overclaims receipt")
+    if probe.get("impact_frame_rendered") is not False:
+        fail("UE NDC runtime asset-internals probe overclaims impact frame render")
+
+    summary = report.get("summary", {})
+    allowed_evidence = {
+        "ndc_runtime_asset_internals_probe_blocked",
+        "ndc_runtime_asset_internals_no_handler_surface",
+        "ndc_runtime_asset_internals_handler_surface_detected",
+        "ndc_runtime_asset_internals_internal_data_channel_detected",
+    }
+    if summary.get("highest_evidence_level") not in allowed_evidence:
+        fail("UE NDC runtime asset-internals probe evidence level is unsupported")
+    if summary.get("source_gate_count") != 4:
+        fail("UE NDC runtime asset-internals probe source_gate_count mismatch")
+    if summary.get("payload_count") != payload_count:
+        fail("UE NDC runtime asset-internals probe summary payload count mismatch")
+    if summary.get("expected_event_count") != s18.get("expected_event_count"):
+        fail("UE NDC runtime asset-internals probe expected event count mismatch")
+    for summary_key, expected in [
+        ("unreal_symbol_count", len(symbol_scan)),
+        ("class_probe_count", len(class_probes)),
+        ("asset_property_probe_count", len(property_probes)),
+        ("asset_member_probe_count", len(member_probes)),
+        ("asset_registry_tag_count", len(registry_tags)),
+    ]:
+        if summary.get(summary_key) != expected:
+            fail(f"UE NDC runtime asset-internals probe summary {summary_key} mismatch")
+    for key in [
+        "handler_surface_detected",
+        "data_channel_internal_object_detected",
+        "runtime_payload_write_attempted",
+        "runtime_payload_write_succeeded",
+        "runtime_read_attempted",
+        "runtime_data_channel_read_count",
+        "runtime_data_channel_receipt",
+        "impact_frame_rendered",
+    ]:
+        if summary.get(key) != probe.get(key):
+            fail(f"UE NDC runtime asset-internals probe summary {key} mismatch")
+
+    if data_channel_internal_object_detected is True:
+        if summary.get("highest_evidence_level") != "ndc_runtime_asset_internals_internal_data_channel_detected":
+            fail("UE NDC runtime asset-internals probe internal data-channel evidence level mismatch")
+    elif handler_surface_detected is True:
+        if summary.get("highest_evidence_level") != "ndc_runtime_asset_internals_handler_surface_detected":
+            fail("UE NDC runtime asset-internals probe handler evidence level mismatch")
+    elif summary.get("highest_evidence_level") == "ndc_runtime_asset_internals_no_handler_surface":
+        blockers = probe.get("blockers", [])
+        if not isinstance(blockers, list) or not blockers:
+            fail("UE NDC runtime asset-internals probe blocker is missing")
+    elif summary.get("highest_evidence_level") != "ndc_runtime_asset_internals_probe_blocked":
+        fail("UE NDC runtime asset-internals probe blocked evidence level mismatch")
+
+    records = report.get("payload_write_records", [])
+    if records != []:
+        fail("UE NDC runtime asset-internals probe must not contain payload write records")
+    if summary.get("frames_rendered") != 0:
+        fail("UE NDC runtime asset-internals probe should not render frames")
+    if summary.get("new_frames_rendered") != 0:
+        fail("UE NDC runtime asset-internals probe should not render new frames")
+    if summary.get("impact_frame_rendered") is not False:
+        fail("UE NDC runtime asset-internals probe overclaims impact frame render")
+    if summary.get("mrg_aov_output") is not False:
+        fail("UE NDC runtime asset-internals probe overclaims MRG AOV output")
+    if summary.get("visible_niagara") is not False:
+        fail("UE NDC runtime asset-internals probe overclaims visible Niagara")
+    if summary.get("final_toon_quality_verified") is not False:
+        fail("UE NDC runtime asset-internals probe overclaims final toon quality")
+    if not summary.get("primary_diagnostic"):
+        fail("UE NDC runtime asset-internals probe primary diagnostic is missing")
+    boundary = summary.get("boundary", "")
+    for term in [
+        "NDC runtime asset-internals probe",
+        "does not prove",
+        "runtime Data Channel receipt",
+        "payload write success",
+        "impact frame render",
+        "visible Niagara",
+        "MRG AOV",
+        "final toon quality",
+    ]:
+        if term not in boundary:
+            fail(f"UE NDC runtime asset-internals probe boundary missing {term}")
+    if not report.get("remaining_gates"):
+        fail("UE NDC runtime asset-internals probe remaining gates are missing")
+
+
+def check_ue_ndc_runtime_asset_internals_probe_report() -> None:
+    plan = load_json("fixtures/operation_plan.three_shot_vfx.sample.json")
+    s18_report = load_json("ue_ndc_toon_impact_bridge.latest.json")
+    s37_report = load_json("ue_ndc_runtime_write_receipt_probe.latest.json")
+    s38_report = load_json("ue_ndc_runtime_context_diagnostics.latest.json")
+    s39_report = load_json("ue_ndc_runtime_layout_reference_probe.latest.json")
+    report = load_json("ue_ndc_runtime_asset_internals_probe.latest.json")
+    if report["plan_trace_id"] != plan["trace_id"]:
+        fail("UE NDC runtime asset-internals probe plan_trace_id does not match operation plan trace_id")
+    if report["styleboard_id"] != plan["styleboard_id"]:
+        fail("UE NDC runtime asset-internals probe styleboard_id does not match operation plan styleboard_id")
+
+    linked_s18 = report["source_reports"]["s18_ndc_toon_impact_bridge"]
+    s18_summary = s18_report["summary"]
+    for link_key, summary_key in [
+        ("evidence_level", "highest_evidence_level"),
+        ("payload_count", "payload_count"),
+        ("expected_event_count", "expected_event_count"),
+        ("listener_asset_exists", "listener_asset_exists"),
+        ("binding_manifest_written", "binding_manifest_written"),
+        ("frames_rendered", "frames_rendered"),
+    ]:
+        if linked_s18[link_key] != s18_summary[summary_key]:
+            fail(f"UE NDC runtime asset-internals probe S18 {link_key} is stale")
+    if linked_s18["target_sequence"] != s18_report["target"]["sequence"]:
+        fail("UE NDC runtime asset-internals probe S18 target sequence is stale")
+    if linked_s18["payloads"] != s18_report["payload_contract"]["payloads"]:
+        fail("UE NDC runtime asset-internals probe S18 payloads are stale")
+
+    linked_s37 = report["source_reports"]["s37_ndc_runtime_write_receipt_probe"]
+    s37_summary = s37_report["summary"]
+    for link_key, summary_key in [
+        ("evidence_level", "highest_evidence_level"),
+        ("payload_count", "payload_count"),
+        ("expected_event_count", "expected_event_count"),
+        ("channel_asset_exists", "channel_asset_exists"),
+        ("runtime_payload_write_attempted", "runtime_payload_write_attempted"),
+        ("runtime_writer_created", "runtime_writer_created"),
+        ("runtime_payload_write_succeeded", "runtime_payload_write_succeeded"),
+        ("runtime_read_attempted", "runtime_read_attempted"),
+        ("runtime_data_channel_read_count", "runtime_data_channel_read_count"),
+        ("runtime_data_channel_receipt", "runtime_data_channel_receipt"),
+        ("frames_rendered", "frames_rendered"),
+        ("impact_frame_rendered", "impact_frame_rendered"),
+        ("primary_blocker", "primary_blocker"),
+    ]:
+        if linked_s37[link_key] != s37_summary[summary_key]:
+            fail(f"UE NDC runtime asset-internals probe S37 {link_key} is stale")
+
+    linked_s38 = report["source_reports"]["s38_ndc_runtime_context_diagnostics"]
+    s38_summary = s38_report["summary"]
+    for link_key, summary_key in [
+        ("evidence_level", "highest_evidence_level"),
+        ("payload_count", "payload_count"),
+        ("expected_event_count", "expected_event_count"),
+        ("method_diagnostic_count", "method_diagnostic_count"),
+        ("struct_diagnostic_count", "struct_diagnostic_count"),
+        ("asset_property_probe_count", "asset_property_probe_count"),
+        ("layout_signal_count", "layout_signal_count"),
+        ("runtime_payload_write_attempted", "runtime_payload_write_attempted"),
+        ("runtime_writer_created", "runtime_writer_created"),
+        ("runtime_payload_write_succeeded", "runtime_payload_write_succeeded"),
+        ("runtime_data_channel_receipt", "runtime_data_channel_receipt"),
+        ("frames_rendered", "frames_rendered"),
+        ("impact_frame_rendered", "impact_frame_rendered"),
+        ("primary_diagnostic", "primary_diagnostic"),
+    ]:
+        if linked_s38[link_key] != s38_summary[summary_key]:
+            fail(f"UE NDC runtime asset-internals probe S38 {link_key} is stale")
+
+    linked_s39 = report["source_reports"]["s39_ndc_runtime_layout_reference_probe"]
+    s39_summary = s39_report["summary"]
+    for link_key, summary_key in [
+        ("evidence_level", "highest_evidence_level"),
+        ("payload_count", "payload_count"),
+        ("expected_event_count", "expected_event_count"),
+        ("reference_attempt_count", "reference_attempt_count"),
+        ("search_parameter_attempt_count", "search_parameter_attempt_count"),
+        ("asset_property_read_count", "asset_property_read_count"),
+        ("layout_reference_configured", "layout_reference_configured"),
+        ("writer_creation_attempted", "writer_creation_attempted"),
+        ("writer_count_requested", "writer_count_requested"),
+        ("runtime_writer_created", "runtime_writer_created"),
+        ("runtime_payload_write_attempted", "runtime_payload_write_attempted"),
+        ("runtime_payload_write_succeeded", "runtime_payload_write_succeeded"),
+        ("runtime_data_channel_receipt", "runtime_data_channel_receipt"),
+        ("frames_rendered", "frames_rendered"),
+        ("impact_frame_rendered", "impact_frame_rendered"),
+        ("primary_diagnostic", "primary_diagnostic"),
+    ]:
+        if linked_s39[link_key] != s39_summary[summary_key]:
+            fail(f"UE NDC runtime asset-internals probe S39 {link_key} is stale")
+
+    check_ue_ndc_runtime_asset_internals_probe_report_data(report)
+    summary = report["summary"]
+    print(
+        "UE NDC RUNTIME ASSET-INTERNALS PROBE "
+        f"evidence={summary['highest_evidence_level']} "
+        f"handler={summary['handler_surface_detected']} "
+        f"internal_data_channel={summary['data_channel_internal_object_detected']} "
+        f"receipt={summary['runtime_data_channel_receipt']}"
+    )
+
+
+def _check_ndc_runtime_handler_context_sources(report: dict) -> tuple[dict, dict, dict, dict, dict]:
+    s18, s37, s38, s39 = _check_ndc_runtime_asset_internals_sources(report)
+    payload_count = int(s18["payload_count"])
+    expected_count = int(s18["expected_event_count"])
+    sources = report.get("source_reports", {})
+    s40 = sources.get("s40_ndc_runtime_asset_internals_probe", {})
+    if s40.get("exists") is not True:
+        fail("UE NDC runtime handler/context probe missing S40 source report")
+    if s40.get("evidence_level") not in {
+        "ndc_runtime_asset_internals_probe_blocked",
+        "ndc_runtime_asset_internals_no_handler_surface",
+        "ndc_runtime_asset_internals_handler_surface_detected",
+        "ndc_runtime_asset_internals_internal_data_channel_detected",
+    }:
+        fail("UE NDC runtime handler/context probe S40 evidence level is unsupported")
+    if s40.get("payload_count") != payload_count:
+        fail("UE NDC runtime handler/context probe S40 payload count mismatch")
+    if s40.get("expected_event_count") != expected_count:
+        fail("UE NDC runtime handler/context probe S40 expected event count mismatch")
+    for key in [
+        "unreal_symbol_count",
+        "class_probe_count",
+        "asset_property_probe_count",
+        "asset_member_probe_count",
+    ]:
+        if not isinstance(s40.get(key), int) or s40[key] <= 0:
+            fail(f"UE NDC runtime handler/context probe S40 {key} is invalid")
+    if not isinstance(s40.get("asset_registry_tag_count"), int) or s40["asset_registry_tag_count"] < 0:
+        fail("UE NDC runtime handler/context probe S40 asset registry tag count is invalid")
+    for key in ["handler_surface_detected", "data_channel_internal_object_detected"]:
+        if s40.get(key) is not True and s40.get(key) is not False:
+            fail(f"UE NDC runtime handler/context probe S40 {key} is invalid")
+    if s40.get("runtime_payload_write_attempted") is not False:
+        fail("UE NDC runtime handler/context probe S40 overclaims payload write")
+    if s40.get("runtime_payload_write_succeeded") is not False:
+        fail("UE NDC runtime handler/context probe S40 overclaims payload write success")
+    if s40.get("runtime_data_channel_receipt") is not False:
+        fail("UE NDC runtime handler/context probe S40 overclaims receipt")
+    if s40.get("frames_rendered") != 0:
+        fail("UE NDC runtime handler/context probe S40 should remain no-render evidence")
+    if s40.get("impact_frame_rendered") is not False:
+        fail("UE NDC runtime handler/context probe S40 overclaims impact frame render")
+    if not s40.get("primary_diagnostic"):
+        fail("UE NDC runtime handler/context probe S40 primary diagnostic is missing")
+    return s18, s37, s38, s39, s40
+
+
+def _check_handler_context_attempts(attempts: list, label: str) -> None:
+    if not isinstance(attempts, list):
+        fail(f"UE NDC runtime handler/context probe {label} are invalid")
+    for item in attempts:
+        if not item.get("call"):
+            fail(f"UE NDC runtime handler/context probe {label} call is missing")
+        if item.get("status") not in {"succeeded", "failed", "blocked", "skipped"}:
+            fail(f"UE NDC runtime handler/context probe {label} status is unsupported")
+        if "result" not in item:
+            fail(f"UE NDC runtime handler/context probe {label} result is missing")
+
+
+def check_ue_ndc_runtime_handler_context_probe_report_data(report: dict) -> None:
+    if report.get("mode") != "ndc_runtime_handler_context_probe":
+        fail(
+            "UE NDC runtime handler/context probe mode is unexpected: "
+            f"{report.get('mode')}"
+        )
+    if report.get("inside_unreal") is not True:
+        fail("UE NDC runtime handler/context probe should be generated inside Unreal")
+    if not report.get("engine_version"):
+        fail("UE NDC runtime handler/context probe engine_version is missing")
+    project = report.get("project", {})
+    for key in ["project_dir", "project_content_dir", "project_saved_dir"]:
+        if not project.get(key):
+            fail(f"UE NDC runtime handler/context probe project {key} is missing")
+
+    s18, _s37, _s38, _s39, s40 = _check_ndc_runtime_handler_context_sources(report)
+    payload_count = int(s18["payload_count"])
+    target = report.get("target", {})
+    for key in ["primitive_id", "operation_id", "shot_id"]:
+        if target.get(key) != s18.get(key):
+            fail(f"UE NDC runtime handler/context probe target {key} mismatch")
+    if target.get("target_sequence") != s18.get("target_sequence"):
+        fail("UE NDC runtime handler/context probe target sequence mismatch")
+    if target.get("channel_name") != "NDC_ToonImpact":
+        fail("UE NDC runtime handler/context probe target channel mismatch")
+    if target.get("channel_asset_path") != "/Game/Amara/Toon/FX/Niagara/NDC_ToonImpact":
+        fail("UE NDC runtime handler/context probe target channel asset path mismatch")
+    if target.get("payload_count") != payload_count:
+        fail("UE NDC runtime handler/context probe target payload count mismatch")
+    if target.get("expected_event_count") != s18.get("expected_event_count"):
+        fail("UE NDC runtime handler/context probe target expected event count mismatch")
+
+    probe = report.get("handler_context_probe", {})
+    if probe.get("contract_version") != "toon-ndc-runtime-handler-context-probe-v1":
+        fail("UE NDC runtime handler/context probe contract version mismatch")
+    if probe.get("implementation_surface") != "unreal_python_ndc_handler_context_acquisition":
+        fail("UE NDC runtime handler/context probe implementation surface mismatch")
+    if probe.get("channel_name") != "NDC_ToonImpact":
+        fail("UE NDC runtime handler/context probe channel mismatch")
+    if probe.get("channel_asset_path") != target.get("channel_asset_path"):
+        fail("UE NDC runtime handler/context probe channel asset path mismatch")
+    if probe.get("channel_asset_exists") is not True:
+        fail("UE NDC runtime handler/context probe channel asset is missing")
+    if probe.get("channel_asset_class") != "NiagaraDataChannelAsset":
+        fail("UE NDC runtime handler/context probe channel asset class mismatch")
+    if probe.get("handler_surface_detected") != s40.get("handler_surface_detected"):
+        fail("UE NDC runtime handler/context probe handler surface source mismatch")
+
+    world_attempts = probe.get("world_context_attempts", [])
+    handler_attempts = probe.get("handler_acquisition_attempts", [])
+    method_attempts = probe.get("handler_method_attempts", [])
+    if not isinstance(world_attempts, list) or not world_attempts:
+        fail("UE NDC runtime handler/context probe world context attempts are missing")
+    if not isinstance(handler_attempts, list) or not handler_attempts:
+        fail("UE NDC runtime handler/context probe handler acquisition attempts are missing")
+    _check_handler_context_attempts(world_attempts, "world context attempts")
+    _check_handler_context_attempts(handler_attempts, "handler acquisition attempts")
+    _check_handler_context_attempts(method_attempts, "handler method attempts")
+
+    for key in ["handler_acquired", "zero_count_writer_attempted", "runtime_writer_created"]:
+        if probe.get(key) is not True and probe.get(key) is not False:
+            fail(f"UE NDC runtime handler/context probe {key} is invalid")
+    if probe.get("handler_public_member_count") is None:
+        fail("UE NDC runtime handler/context probe handler member count is missing")
+    if not isinstance(probe.get("handler_public_member_count"), int) or probe["handler_public_member_count"] < 0:
+        fail("UE NDC runtime handler/context probe handler member count is invalid")
+    if probe.get("handler_acquired") is False:
+        if probe.get("handler_object_class") is not None:
+            fail("UE NDC runtime handler/context probe handler object class should be null without handler")
+        if probe.get("handler_public_member_count") != 0:
+            fail("UE NDC runtime handler/context probe handler member count should be zero without handler")
+        if probe.get("zero_count_writer_attempted") is True:
+            fail("UE NDC runtime handler/context probe writer attempted without handler")
+    else:
+        if not probe.get("handler_object_class"):
+            fail("UE NDC runtime handler/context probe handler object class is missing")
+
+    if probe.get("zero_count_writer_attempted") is True:
+        if probe.get("writer_count_requested") != 0:
+            fail("UE NDC runtime handler/context probe writer count request should be zero")
+    else:
+        if probe.get("writer_count_requested") is not None:
+            fail("UE NDC runtime handler/context probe writer count request should be null")
+        if probe.get("runtime_writer_created") is not False:
+            fail("UE NDC runtime handler/context probe writer overclaims without attempt")
+    if probe.get("runtime_writer_created") is True and probe.get("zero_count_writer_attempted") is not True:
+        fail("UE NDC runtime handler/context probe writer created without writer attempt")
+    if probe.get("runtime_writer_num") is not None:
+        if not isinstance(probe.get("runtime_writer_num"), int) or probe["runtime_writer_num"] < 0:
+            fail("UE NDC runtime handler/context probe writer num is invalid")
+
+    if probe.get("runtime_payload_write_attempted") is not False:
+        fail("UE NDC runtime handler/context probe must not attempt payload writes")
+    if probe.get("runtime_payload_write_succeeded") is not False:
+        fail("UE NDC runtime handler/context probe overclaims payload write success")
+    if probe.get("runtime_read_attempted") is not False:
+        fail("UE NDC runtime handler/context probe should not attempt runtime reads")
+    if probe.get("runtime_data_channel_read_count") is not None:
+        fail("UE NDC runtime handler/context probe read count should stay null")
+    if probe.get("runtime_data_channel_receipt") is not False:
+        fail("UE NDC runtime handler/context probe overclaims receipt")
+    if probe.get("impact_frame_rendered") is not False:
+        fail("UE NDC runtime handler/context probe overclaims impact frame render")
+
+    summary = report.get("summary", {})
+    allowed_evidence = {
+        "ndc_runtime_handler_context_probe_blocked",
+        "ndc_runtime_handler_context_no_handler_acquired",
+        "ndc_runtime_handler_context_handler_acquired_no_writer",
+        "ndc_runtime_handler_context_writer_created_no_payload",
+    }
+    if summary.get("highest_evidence_level") not in allowed_evidence:
+        fail("UE NDC runtime handler/context probe evidence level is unsupported")
+    if summary.get("source_gate_count") != 5:
+        fail("UE NDC runtime handler/context probe source_gate_count mismatch")
+    if summary.get("payload_count") != payload_count:
+        fail("UE NDC runtime handler/context probe summary payload count mismatch")
+    if summary.get("expected_event_count") != s18.get("expected_event_count"):
+        fail("UE NDC runtime handler/context probe expected event count mismatch")
+    for summary_key, expected in [
+        ("world_context_attempt_count", len(world_attempts)),
+        ("handler_acquisition_attempt_count", len(handler_attempts)),
+        ("handler_method_attempt_count", len(method_attempts)),
+    ]:
+        if summary.get(summary_key) != expected:
+            fail(f"UE NDC runtime handler/context probe summary {summary_key} mismatch")
+    for key in [
+        "handler_surface_detected",
+        "handler_acquired",
+        "zero_count_writer_attempted",
+        "writer_count_requested",
+        "runtime_writer_created",
+        "runtime_payload_write_attempted",
+        "runtime_payload_write_succeeded",
+        "runtime_read_attempted",
+        "runtime_data_channel_read_count",
+        "runtime_data_channel_receipt",
+        "impact_frame_rendered",
+    ]:
+        if summary.get(key) != probe.get(key):
+            fail(f"UE NDC runtime handler/context probe summary {key} mismatch")
+
+    if probe.get("runtime_writer_created") is True:
+        if summary.get("highest_evidence_level") != "ndc_runtime_handler_context_writer_created_no_payload":
+            fail("UE NDC runtime handler/context probe writer evidence level mismatch")
+    elif probe.get("handler_acquired") is True:
+        if summary.get("highest_evidence_level") != "ndc_runtime_handler_context_handler_acquired_no_writer":
+            fail("UE NDC runtime handler/context probe handler evidence level mismatch")
+    elif summary.get("highest_evidence_level") == "ndc_runtime_handler_context_no_handler_acquired":
+        blockers = probe.get("blockers", [])
+        if not isinstance(blockers, list) or not blockers:
+            fail("UE NDC runtime handler/context probe blocker is missing")
+    elif summary.get("highest_evidence_level") != "ndc_runtime_handler_context_probe_blocked":
+        fail("UE NDC runtime handler/context probe blocked evidence level mismatch")
+
+    records = report.get("payload_write_records", [])
+    if records != []:
+        fail("UE NDC runtime handler/context probe must not contain payload write records")
+    if summary.get("frames_rendered") != 0:
+        fail("UE NDC runtime handler/context probe should not render frames")
+    if summary.get("new_frames_rendered") != 0:
+        fail("UE NDC runtime handler/context probe should not render new frames")
+    if summary.get("impact_frame_rendered") is not False:
+        fail("UE NDC runtime handler/context probe overclaims impact frame render")
+    if summary.get("mrg_aov_output") is not False:
+        fail("UE NDC runtime handler/context probe overclaims MRG AOV output")
+    if summary.get("visible_niagara") is not False:
+        fail("UE NDC runtime handler/context probe overclaims visible Niagara")
+    if summary.get("final_toon_quality_verified") is not False:
+        fail("UE NDC runtime handler/context probe overclaims final toon quality")
+    if not summary.get("primary_diagnostic"):
+        fail("UE NDC runtime handler/context probe primary diagnostic is missing")
+    boundary = summary.get("boundary", "")
+    for term in [
+        "NDC runtime handler/context probe",
+        "does not prove",
+        "runtime Data Channel receipt",
+        "payload write success",
+        "impact frame render",
+        "visible Niagara",
+        "MRG AOV",
+        "final toon quality",
+    ]:
+        if term not in boundary:
+            fail(f"UE NDC runtime handler/context probe boundary missing {term}")
+    if not report.get("remaining_gates"):
+        fail("UE NDC runtime handler/context probe remaining gates are missing")
+
+
+def check_ue_ndc_runtime_handler_context_probe_report() -> None:
+    plan = load_json("fixtures/operation_plan.three_shot_vfx.sample.json")
+    s18_report = load_json("ue_ndc_toon_impact_bridge.latest.json")
+    s37_report = load_json("ue_ndc_runtime_write_receipt_probe.latest.json")
+    s38_report = load_json("ue_ndc_runtime_context_diagnostics.latest.json")
+    s39_report = load_json("ue_ndc_runtime_layout_reference_probe.latest.json")
+    s40_report = load_json("ue_ndc_runtime_asset_internals_probe.latest.json")
+    report = load_json("ue_ndc_runtime_handler_context_probe.latest.json")
+    if report["plan_trace_id"] != plan["trace_id"]:
+        fail("UE NDC runtime handler/context probe plan_trace_id does not match operation plan trace_id")
+    if report["styleboard_id"] != plan["styleboard_id"]:
+        fail("UE NDC runtime handler/context probe styleboard_id does not match operation plan styleboard_id")
+
+    linked_s18 = report["source_reports"]["s18_ndc_toon_impact_bridge"]
+    s18_summary = s18_report["summary"]
+    for link_key, summary_key in [
+        ("evidence_level", "highest_evidence_level"),
+        ("payload_count", "payload_count"),
+        ("expected_event_count", "expected_event_count"),
+        ("listener_asset_exists", "listener_asset_exists"),
+        ("binding_manifest_written", "binding_manifest_written"),
+        ("frames_rendered", "frames_rendered"),
+    ]:
+        if linked_s18[link_key] != s18_summary[summary_key]:
+            fail(f"UE NDC runtime handler/context probe S18 {link_key} is stale")
+    if linked_s18["target_sequence"] != s18_report["target"]["sequence"]:
+        fail("UE NDC runtime handler/context probe S18 target sequence is stale")
+    if linked_s18["payloads"] != s18_report["payload_contract"]["payloads"]:
+        fail("UE NDC runtime handler/context probe S18 payloads are stale")
+
+    linked_s37 = report["source_reports"]["s37_ndc_runtime_write_receipt_probe"]
+    s37_summary = s37_report["summary"]
+    for link_key, summary_key in [
+        ("evidence_level", "highest_evidence_level"),
+        ("payload_count", "payload_count"),
+        ("expected_event_count", "expected_event_count"),
+        ("channel_asset_exists", "channel_asset_exists"),
+        ("runtime_payload_write_attempted", "runtime_payload_write_attempted"),
+        ("runtime_writer_created", "runtime_writer_created"),
+        ("runtime_payload_write_succeeded", "runtime_payload_write_succeeded"),
+        ("runtime_read_attempted", "runtime_read_attempted"),
+        ("runtime_data_channel_read_count", "runtime_data_channel_read_count"),
+        ("runtime_data_channel_receipt", "runtime_data_channel_receipt"),
+        ("frames_rendered", "frames_rendered"),
+        ("impact_frame_rendered", "impact_frame_rendered"),
+        ("primary_blocker", "primary_blocker"),
+    ]:
+        if linked_s37[link_key] != s37_summary[summary_key]:
+            fail(f"UE NDC runtime handler/context probe S37 {link_key} is stale")
+
+    linked_s38 = report["source_reports"]["s38_ndc_runtime_context_diagnostics"]
+    s38_summary = s38_report["summary"]
+    for link_key, summary_key in [
+        ("evidence_level", "highest_evidence_level"),
+        ("payload_count", "payload_count"),
+        ("expected_event_count", "expected_event_count"),
+        ("method_diagnostic_count", "method_diagnostic_count"),
+        ("struct_diagnostic_count", "struct_diagnostic_count"),
+        ("asset_property_probe_count", "asset_property_probe_count"),
+        ("layout_signal_count", "layout_signal_count"),
+        ("runtime_payload_write_attempted", "runtime_payload_write_attempted"),
+        ("runtime_writer_created", "runtime_writer_created"),
+        ("runtime_payload_write_succeeded", "runtime_payload_write_succeeded"),
+        ("runtime_data_channel_receipt", "runtime_data_channel_receipt"),
+        ("frames_rendered", "frames_rendered"),
+        ("impact_frame_rendered", "impact_frame_rendered"),
+        ("primary_diagnostic", "primary_diagnostic"),
+    ]:
+        if linked_s38[link_key] != s38_summary[summary_key]:
+            fail(f"UE NDC runtime handler/context probe S38 {link_key} is stale")
+
+    linked_s39 = report["source_reports"]["s39_ndc_runtime_layout_reference_probe"]
+    s39_summary = s39_report["summary"]
+    for link_key, summary_key in [
+        ("evidence_level", "highest_evidence_level"),
+        ("payload_count", "payload_count"),
+        ("expected_event_count", "expected_event_count"),
+        ("reference_attempt_count", "reference_attempt_count"),
+        ("search_parameter_attempt_count", "search_parameter_attempt_count"),
+        ("asset_property_read_count", "asset_property_read_count"),
+        ("layout_reference_configured", "layout_reference_configured"),
+        ("writer_creation_attempted", "writer_creation_attempted"),
+        ("writer_count_requested", "writer_count_requested"),
+        ("runtime_writer_created", "runtime_writer_created"),
+        ("runtime_payload_write_attempted", "runtime_payload_write_attempted"),
+        ("runtime_payload_write_succeeded", "runtime_payload_write_succeeded"),
+        ("runtime_data_channel_receipt", "runtime_data_channel_receipt"),
+        ("frames_rendered", "frames_rendered"),
+        ("impact_frame_rendered", "impact_frame_rendered"),
+        ("primary_diagnostic", "primary_diagnostic"),
+    ]:
+        if linked_s39[link_key] != s39_summary[summary_key]:
+            fail(f"UE NDC runtime handler/context probe S39 {link_key} is stale")
+
+    linked_s40 = report["source_reports"]["s40_ndc_runtime_asset_internals_probe"]
+    s40_summary = s40_report["summary"]
+    for link_key, summary_key in [
+        ("evidence_level", "highest_evidence_level"),
+        ("payload_count", "payload_count"),
+        ("expected_event_count", "expected_event_count"),
+        ("unreal_symbol_count", "unreal_symbol_count"),
+        ("class_probe_count", "class_probe_count"),
+        ("asset_property_probe_count", "asset_property_probe_count"),
+        ("asset_member_probe_count", "asset_member_probe_count"),
+        ("asset_registry_tag_count", "asset_registry_tag_count"),
+        ("handler_surface_detected", "handler_surface_detected"),
+        ("data_channel_internal_object_detected", "data_channel_internal_object_detected"),
+        ("runtime_payload_write_attempted", "runtime_payload_write_attempted"),
+        ("runtime_payload_write_succeeded", "runtime_payload_write_succeeded"),
+        ("runtime_data_channel_receipt", "runtime_data_channel_receipt"),
+        ("frames_rendered", "frames_rendered"),
+        ("impact_frame_rendered", "impact_frame_rendered"),
+        ("primary_diagnostic", "primary_diagnostic"),
+    ]:
+        if linked_s40[link_key] != s40_summary[summary_key]:
+            fail(f"UE NDC runtime handler/context probe S40 {link_key} is stale")
+
+    check_ue_ndc_runtime_handler_context_probe_report_data(report)
+    summary = report["summary"]
+    print(
+        "UE NDC RUNTIME HANDLER/CONTEXT PROBE "
+        f"evidence={summary['highest_evidence_level']} "
+        f"handler={summary['handler_acquired']} "
+        f"writer={summary['runtime_writer_created']} "
+        f"receipt={summary['runtime_data_channel_receipt']}"
+    )
+
+
+def _check_ndc_runtime_source_route_map_sources(report: dict) -> tuple[dict, dict, dict, dict, dict, dict]:
+    s18, s37, s38, s39, s40 = _check_ndc_runtime_handler_context_sources(report)
+    payload_count = int(s18["payload_count"])
+    expected_count = int(s18["expected_event_count"])
+    sources = report.get("source_reports", {})
+    s41 = sources.get("s41_ndc_runtime_handler_context_probe", {})
+    if s41.get("exists") is not True:
+        fail("UE NDC runtime source-route map missing S41 source report")
+    if s41.get("evidence_level") not in {
+        "ndc_runtime_handler_context_probe_blocked",
+        "ndc_runtime_handler_context_no_handler_acquired",
+        "ndc_runtime_handler_context_handler_acquired_no_writer",
+        "ndc_runtime_handler_context_writer_created_no_payload",
+    }:
+        fail("UE NDC runtime source-route map S41 evidence level is unsupported")
+    if s41.get("payload_count") != payload_count:
+        fail("UE NDC runtime source-route map S41 payload count mismatch")
+    if s41.get("expected_event_count") != expected_count:
+        fail("UE NDC runtime source-route map S41 expected event count mismatch")
+    for key in [
+        "world_context_attempt_count",
+        "handler_acquisition_attempt_count",
+        "handler_method_attempt_count",
+    ]:
+        if not isinstance(s41.get(key), int) or s41[key] < 0:
+            fail(f"UE NDC runtime source-route map S41 {key} is invalid")
+    for key in [
+        "handler_surface_detected",
+        "handler_acquired",
+        "zero_count_writer_attempted",
+        "runtime_writer_created",
+    ]:
+        if s41.get(key) is not True and s41.get(key) is not False:
+            fail(f"UE NDC runtime source-route map S41 {key} is invalid")
+    if s41.get("runtime_payload_write_attempted") is not False:
+        fail("UE NDC runtime source-route map S41 overclaims payload write")
+    if s41.get("runtime_payload_write_succeeded") is not False:
+        fail("UE NDC runtime source-route map S41 overclaims payload write success")
+    if s41.get("runtime_data_channel_receipt") is not False:
+        fail("UE NDC runtime source-route map S41 overclaims receipt")
+    if s41.get("frames_rendered") != 0:
+        fail("UE NDC runtime source-route map S41 should remain no-render evidence")
+    if s41.get("impact_frame_rendered") is not False:
+        fail("UE NDC runtime source-route map S41 overclaims impact frame render")
+    if not s41.get("primary_diagnostic"):
+        fail("UE NDC runtime source-route map S41 primary diagnostic is missing")
+    return s18, s37, s38, s39, s40, s41
+
+
+def _check_source_route_file_entries(entries: list) -> set[str]:
+    if not isinstance(entries, list) or len(entries) < 3:
+        fail("UE NDC runtime source-route map required source files are missing")
+    route_ids: set[str] = set()
+    for entry in entries:
+        route_id = entry.get("route_id")
+        if not route_id:
+            fail("UE NDC runtime source-route map source file route_id is missing")
+        if route_id in route_ids:
+            fail(f"UE NDC runtime source-route map duplicate source file route_id: {route_id}")
+        route_ids.add(route_id)
+        if not entry.get("path"):
+            fail(f"UE NDC runtime source-route map source file path is missing: {route_id}")
+        if entry.get("exists") is not True:
+            fail(f"UE NDC runtime source-route map source file is missing: {route_id}")
+        sha256 = entry.get("sha256")
+        if not isinstance(sha256, str) or not SHA256_PATTERN.fullmatch(sha256):
+            fail(f"UE NDC runtime source-route map source file hash is invalid: {route_id}")
+        symbols = entry.get("symbols", [])
+        if not isinstance(symbols, list) or not symbols:
+            fail(f"UE NDC runtime source-route map source file symbols are missing: {route_id}")
+        if not isinstance(entry.get("match_count"), int) or entry["match_count"] < len(symbols):
+            fail(f"UE NDC runtime source-route map source file match_count is invalid: {route_id}")
+        line_numbers = entry.get("line_numbers", [])
+        if not isinstance(line_numbers, list) or len(line_numbers) < len(symbols):
+            fail(f"UE NDC runtime source-route map source file line numbers are invalid: {route_id}")
+        if any(not isinstance(line, int) or line <= 0 for line in line_numbers):
+            fail(f"UE NDC runtime source-route map source file line number is invalid: {route_id}")
+        if not entry.get("evidence_kind"):
+            fail(f"UE NDC runtime source-route map source file evidence kind is missing: {route_id}")
+    required = {
+        "niagara_function_library_header",
+        "niagara_function_library_cpp",
+        "pcg_niagara_interop_writer_sample",
+    }
+    missing = sorted(required - route_ids)
+    if missing:
+        fail(f"UE NDC runtime source-route map missing required source files: {', '.join(missing)}")
+    return route_ids
+
+
+def _check_source_route_candidates(candidates: list) -> dict[str, dict]:
+    if not isinstance(candidates, list) or len(candidates) < 3:
+        fail("UE NDC runtime source-route map route candidates are missing")
+    by_id: dict[str, dict] = {}
+    for candidate in candidates:
+        route_id = candidate.get("route_id")
+        if not route_id:
+            fail("UE NDC runtime source-route map route candidate route_id is missing")
+        if route_id in by_id:
+            fail(f"UE NDC runtime source-route map duplicate route candidate: {route_id}")
+        by_id[route_id] = candidate
+        for key in ["route_type", "status", "callable_name", "source_file_key", "rationale"]:
+            if not candidate.get(key):
+                fail(f"UE NDC runtime source-route map route candidate {key} is missing: {route_id}")
+        for key in [
+            "uses_asset_channel",
+            "uses_raw_data_channel",
+            "requires_world_context",
+            "requires_compiled_cpp",
+            "recommended_next",
+        ]:
+            if candidate.get(key) is not True and candidate.get(key) is not False:
+                fail(f"UE NDC runtime source-route map route candidate {key} is invalid: {route_id}")
+    raw_route = by_id.get("cpp_raw_channel_create_writer")
+    if raw_route is None:
+        fail("UE NDC runtime source-route map raw-channel CreateDataChannelWriter route is missing")
+    if raw_route.get("status") != "candidate" or raw_route.get("recommended_next") is not True:
+        fail("UE NDC runtime source-route map raw-channel route is not the recommended candidate")
+    if raw_route.get("uses_raw_data_channel") is not True or raw_route.get("asset_get_required") is not True:
+        fail("UE NDC runtime source-route map raw-channel route does not require DataChannelAsset->Get")
+    if raw_route.get("requires_compiled_cpp") is not True:
+        fail("UE NDC runtime source-route map raw-channel route must require compiled C++")
+    if raw_route.get("sample_source_key") != "pcg_niagara_interop_writer_sample":
+        fail("UE NDC runtime source-route map raw-channel route is missing PCG sample evidence")
+    bp_route = by_id.get("bp_asset_write_function")
+    if bp_route is None:
+        fail("UE NDC runtime source-route map Blueprint asset route is missing")
+    if bp_route.get("recommended_next") is not False:
+        fail("UE NDC runtime source-route map Blueprint asset route should not be recommended after S37")
+    return by_id
+
+
+def check_ue_ndc_runtime_source_route_map_report_data(report: dict) -> None:
+    if report.get("mode") != "ndc_runtime_source_route_map":
+        fail(
+            "UE NDC runtime source-route map mode is unexpected: "
+            f"{report.get('mode')}"
+        )
+    if report.get("inside_unreal") is not False:
+        fail("UE NDC runtime source-route map should be generated outside Unreal")
+    if not report.get("engine_version"):
+        fail("UE NDC runtime source-route map engine_version is missing")
+
+    s18, _s37, _s38, _s39, _s40, _s41 = _check_ndc_runtime_source_route_map_sources(report)
+    payload_count = int(s18["payload_count"])
+    target = report.get("target", {})
+    for key in ["primitive_id", "operation_id", "shot_id"]:
+        if target.get(key) != s18.get(key):
+            fail(f"UE NDC runtime source-route map target {key} mismatch")
+    if target.get("target_sequence") != s18.get("target_sequence"):
+        fail("UE NDC runtime source-route map target sequence mismatch")
+    if target.get("channel_name") != "NDC_ToonImpact":
+        fail("UE NDC runtime source-route map target channel mismatch")
+    if target.get("channel_asset_path") != "/Game/Amara/Toon/FX/Niagara/NDC_ToonImpact":
+        fail("UE NDC runtime source-route map target channel asset path mismatch")
+    if target.get("payload_count") != payload_count:
+        fail("UE NDC runtime source-route map target payload count mismatch")
+    if target.get("expected_event_count") != s18.get("expected_event_count"):
+        fail("UE NDC runtime source-route map target expected event count mismatch")
+
+    route_map = report.get("source_route_map", {})
+    if route_map.get("contract_version") != "toon-ndc-runtime-source-route-map-v1":
+        fail("UE NDC runtime source-route map contract version mismatch")
+    if route_map.get("implementation_surface") != "ue58_niagara_source_route_scan":
+        fail("UE NDC runtime source-route map implementation surface mismatch")
+    if route_map.get("engine_source_available") is not True:
+        fail("UE NDC runtime source-route map engine source is unavailable")
+    if not route_map.get("engine_root"):
+        fail("UE NDC runtime source-route map engine_root is missing")
+    source_file_ids = _check_source_route_file_entries(route_map.get("required_source_files", []))
+    candidates = _check_source_route_candidates(route_map.get("route_candidates", []))
+    for candidate in candidates.values():
+        if candidate.get("source_file_key") not in source_file_ids:
+            fail("UE NDC runtime source-route map candidate source file key is stale")
+        sample_key = candidate.get("sample_source_key")
+        if sample_key is not None and sample_key not in source_file_ids:
+            fail("UE NDC runtime source-route map candidate sample source key is stale")
+
+    for key in [
+        "raw_channel_create_writer_detected",
+        "raw_channel_context_writer_detected",
+        "asset_get_route_detected",
+        "pcg_sample_detected",
+        "water_sample_detected",
+        "bp_asset_route_delegates_to_raw_writer",
+        "python_lower_level_route_exposed",
+    ]:
+        if route_map.get(key) is not True and route_map.get(key) is not False:
+            fail(f"UE NDC runtime source-route map {key} is invalid")
+    if route_map.get("raw_channel_create_writer_detected") is not True:
+        fail("UE NDC runtime source-route map raw-channel CreateDataChannelWriter route is missing")
+    if route_map.get("asset_get_route_detected") is not True:
+        fail("UE NDC runtime source-route map DataChannelAsset->Get route is missing")
+    if route_map.get("pcg_sample_detected") is not True:
+        fail("UE NDC runtime source-route map PCG sample evidence is missing")
+    if route_map.get("recommended_route_id") != "cpp_raw_channel_create_writer":
+        fail("UE NDC runtime source-route map recommended route mismatch")
+
+    summary = report.get("summary", {})
+    if summary.get("highest_evidence_level") not in {
+        "ndc_runtime_source_route_map_cpp_helper_candidate",
+        "ndc_runtime_source_route_map_source_unavailable",
+    }:
+        fail("UE NDC runtime source-route map evidence level is unsupported")
+    if summary.get("source_gate_count") != 6:
+        fail("UE NDC runtime source-route map source_gate_count mismatch")
+    if summary.get("payload_count") != payload_count:
+        fail("UE NDC runtime source-route map summary payload count mismatch")
+    if summary.get("expected_event_count") != s18.get("expected_event_count"):
+        fail("UE NDC runtime source-route map expected event count mismatch")
+    if summary.get("required_source_file_count") != len(route_map.get("required_source_files", [])):
+        fail("UE NDC runtime source-route map source file count mismatch")
+    if summary.get("route_candidate_count") != len(route_map.get("route_candidates", [])):
+        fail("UE NDC runtime source-route map route candidate count mismatch")
+    for key in [
+        "recommended_route_id",
+        "raw_channel_create_writer_detected",
+        "asset_get_route_detected",
+        "pcg_sample_detected",
+    ]:
+        if summary.get(key) != route_map.get(key):
+            fail(f"UE NDC runtime source-route map summary {key} mismatch")
+    if summary.get("recommended_route_id") != route_map.get("recommended_route_id"):
+        fail("UE NDC runtime source-route map summary recommended route mismatch")
+    if report.get("payload_write_records") != []:
+        fail("UE NDC runtime source-route map must not contain payload write records")
+    for key in [
+        "runtime_payload_write_attempted",
+        "runtime_writer_created",
+        "runtime_payload_write_succeeded",
+        "runtime_data_channel_receipt",
+        "impact_frame_rendered",
+        "mrg_aov_output",
+        "visible_niagara",
+        "final_toon_quality_verified",
+    ]:
+        if summary.get(key) is not False:
+            if "payload_write" in key:
+                fail("UE NDC runtime source-route map overclaims payload write")
+            if key == "runtime_writer_created":
+                fail("UE NDC runtime source-route map overclaims writer allocation")
+            if key == "runtime_data_channel_receipt":
+                fail("UE NDC runtime source-route map overclaims receipt")
+            if key == "impact_frame_rendered":
+                fail("UE NDC runtime source-route map overclaims impact frame render")
+            if key == "mrg_aov_output":
+                fail("UE NDC runtime source-route map overclaims MRG AOV output")
+            if key == "visible_niagara":
+                fail("UE NDC runtime source-route map overclaims visible Niagara")
+            if key == "final_toon_quality_verified":
+                fail("UE NDC runtime source-route map overclaims final toon quality")
+            fail(f"UE NDC runtime source-route map overclaims {key}")
+    if summary.get("frames_rendered") != 0:
+        fail("UE NDC runtime source-route map should not render frames")
+    if summary.get("new_frames_rendered") != 0:
+        fail("UE NDC runtime source-route map should not render new frames")
+    if not summary.get("primary_diagnostic"):
+        fail("UE NDC runtime source-route map primary diagnostic is missing")
+    boundary = summary.get("boundary", "")
+    for term in [
+        "NDC runtime source-route map",
+        "does not prove",
+        "compiled helper",
+        "writer allocation",
+        "payload write success",
+        "runtime Data Channel receipt",
+        "impact frame render",
+        "visible Niagara",
+        "MRG AOV",
+        "final toon quality",
+    ]:
+        if term not in boundary:
+            fail(f"UE NDC runtime source-route map boundary missing {term}")
+    remaining_gates = " ".join(report.get("remaining_gates", []))
+    for term in ["C++", "CreateDataChannelWriter", "receipt"]:
+        if term not in remaining_gates:
+            fail(f"UE NDC runtime source-route map remaining gate missing {term}")
+
+
+def _check_linked_summary_values(
+    gate_label: str,
+    linked: dict,
+    summary: dict,
+    pairs: list[tuple[str, str]],
+) -> None:
+    for link_key, summary_key in pairs:
+        if linked.get(link_key) != summary.get(summary_key):
+            fail(f"UE NDC runtime source-route map {gate_label} {link_key} is stale")
+
+
+def check_ue_ndc_runtime_source_route_map_report() -> None:
+    plan = load_json("fixtures/operation_plan.three_shot_vfx.sample.json")
+    s18_report = load_json("ue_ndc_toon_impact_bridge.latest.json")
+    s37_report = load_json("ue_ndc_runtime_write_receipt_probe.latest.json")
+    s38_report = load_json("ue_ndc_runtime_context_diagnostics.latest.json")
+    s39_report = load_json("ue_ndc_runtime_layout_reference_probe.latest.json")
+    s40_report = load_json("ue_ndc_runtime_asset_internals_probe.latest.json")
+    s41_report = load_json("ue_ndc_runtime_handler_context_probe.latest.json")
+    report = load_json("ue_ndc_runtime_source_route_map.latest.json")
+    if report["plan_trace_id"] != plan["trace_id"]:
+        fail("UE NDC runtime source-route map plan_trace_id does not match operation plan trace_id")
+    if report["styleboard_id"] != plan["styleboard_id"]:
+        fail("UE NDC runtime source-route map styleboard_id does not match operation plan styleboard_id")
+
+    linked_s18 = report["source_reports"]["s18_ndc_toon_impact_bridge"]
+    s18_summary = s18_report["summary"]
+    _check_linked_summary_values(
+        "S18",
+        linked_s18,
+        s18_summary,
+        [
+            ("evidence_level", "highest_evidence_level"),
+            ("payload_count", "payload_count"),
+            ("expected_event_count", "expected_event_count"),
+            ("listener_asset_exists", "listener_asset_exists"),
+            ("binding_manifest_written", "binding_manifest_written"),
+            ("frames_rendered", "frames_rendered"),
+        ],
+    )
+    if linked_s18["target_sequence"] != s18_report["target"]["sequence"]:
+        fail("UE NDC runtime source-route map S18 target sequence is stale")
+    if linked_s18["payloads"] != s18_report["payload_contract"]["payloads"]:
+        fail("UE NDC runtime source-route map S18 payloads are stale")
+
+    linked_s37 = report["source_reports"]["s37_ndc_runtime_write_receipt_probe"]
+    _check_linked_summary_values(
+        "S37",
+        linked_s37,
+        s37_report["summary"],
+        [
+            ("evidence_level", "highest_evidence_level"),
+            ("payload_count", "payload_count"),
+            ("expected_event_count", "expected_event_count"),
+            ("channel_asset_exists", "channel_asset_exists"),
+            ("runtime_payload_write_attempted", "runtime_payload_write_attempted"),
+            ("runtime_writer_created", "runtime_writer_created"),
+            ("runtime_payload_write_succeeded", "runtime_payload_write_succeeded"),
+            ("runtime_read_attempted", "runtime_read_attempted"),
+            ("runtime_data_channel_read_count", "runtime_data_channel_read_count"),
+            ("runtime_data_channel_receipt", "runtime_data_channel_receipt"),
+            ("frames_rendered", "frames_rendered"),
+            ("impact_frame_rendered", "impact_frame_rendered"),
+            ("primary_blocker", "primary_blocker"),
+        ],
+    )
+    linked_s38 = report["source_reports"]["s38_ndc_runtime_context_diagnostics"]
+    _check_linked_summary_values(
+        "S38",
+        linked_s38,
+        s38_report["summary"],
+        [
+            ("evidence_level", "highest_evidence_level"),
+            ("payload_count", "payload_count"),
+            ("expected_event_count", "expected_event_count"),
+            ("method_diagnostic_count", "method_diagnostic_count"),
+            ("struct_diagnostic_count", "struct_diagnostic_count"),
+            ("asset_property_probe_count", "asset_property_probe_count"),
+            ("layout_signal_count", "layout_signal_count"),
+            ("runtime_payload_write_attempted", "runtime_payload_write_attempted"),
+            ("runtime_writer_created", "runtime_writer_created"),
+            ("runtime_payload_write_succeeded", "runtime_payload_write_succeeded"),
+            ("runtime_data_channel_receipt", "runtime_data_channel_receipt"),
+            ("frames_rendered", "frames_rendered"),
+            ("impact_frame_rendered", "impact_frame_rendered"),
+            ("primary_diagnostic", "primary_diagnostic"),
+        ],
+    )
+    linked_s39 = report["source_reports"]["s39_ndc_runtime_layout_reference_probe"]
+    _check_linked_summary_values(
+        "S39",
+        linked_s39,
+        s39_report["summary"],
+        [
+            ("evidence_level", "highest_evidence_level"),
+            ("payload_count", "payload_count"),
+            ("expected_event_count", "expected_event_count"),
+            ("reference_attempt_count", "reference_attempt_count"),
+            ("search_parameter_attempt_count", "search_parameter_attempt_count"),
+            ("asset_property_read_count", "asset_property_read_count"),
+            ("layout_reference_configured", "layout_reference_configured"),
+            ("writer_creation_attempted", "writer_creation_attempted"),
+            ("writer_count_requested", "writer_count_requested"),
+            ("runtime_writer_created", "runtime_writer_created"),
+            ("runtime_payload_write_attempted", "runtime_payload_write_attempted"),
+            ("runtime_payload_write_succeeded", "runtime_payload_write_succeeded"),
+            ("runtime_data_channel_receipt", "runtime_data_channel_receipt"),
+            ("frames_rendered", "frames_rendered"),
+            ("impact_frame_rendered", "impact_frame_rendered"),
+            ("primary_diagnostic", "primary_diagnostic"),
+        ],
+    )
+    linked_s40 = report["source_reports"]["s40_ndc_runtime_asset_internals_probe"]
+    _check_linked_summary_values(
+        "S40",
+        linked_s40,
+        s40_report["summary"],
+        [
+            ("evidence_level", "highest_evidence_level"),
+            ("payload_count", "payload_count"),
+            ("expected_event_count", "expected_event_count"),
+            ("unreal_symbol_count", "unreal_symbol_count"),
+            ("class_probe_count", "class_probe_count"),
+            ("asset_property_probe_count", "asset_property_probe_count"),
+            ("asset_member_probe_count", "asset_member_probe_count"),
+            ("asset_registry_tag_count", "asset_registry_tag_count"),
+            ("handler_surface_detected", "handler_surface_detected"),
+            ("data_channel_internal_object_detected", "data_channel_internal_object_detected"),
+            ("runtime_payload_write_attempted", "runtime_payload_write_attempted"),
+            ("runtime_payload_write_succeeded", "runtime_payload_write_succeeded"),
+            ("runtime_data_channel_receipt", "runtime_data_channel_receipt"),
+            ("frames_rendered", "frames_rendered"),
+            ("impact_frame_rendered", "impact_frame_rendered"),
+            ("primary_diagnostic", "primary_diagnostic"),
+        ],
+    )
+    linked_s41 = report["source_reports"]["s41_ndc_runtime_handler_context_probe"]
+    _check_linked_summary_values(
+        "S41",
+        linked_s41,
+        s41_report["summary"],
+        [
+            ("evidence_level", "highest_evidence_level"),
+            ("payload_count", "payload_count"),
+            ("expected_event_count", "expected_event_count"),
+            ("world_context_attempt_count", "world_context_attempt_count"),
+            ("handler_acquisition_attempt_count", "handler_acquisition_attempt_count"),
+            ("handler_method_attempt_count", "handler_method_attempt_count"),
+            ("handler_surface_detected", "handler_surface_detected"),
+            ("handler_acquired", "handler_acquired"),
+            ("zero_count_writer_attempted", "zero_count_writer_attempted"),
+            ("runtime_writer_created", "runtime_writer_created"),
+            ("runtime_payload_write_attempted", "runtime_payload_write_attempted"),
+            ("runtime_payload_write_succeeded", "runtime_payload_write_succeeded"),
+            ("runtime_data_channel_receipt", "runtime_data_channel_receipt"),
+            ("frames_rendered", "frames_rendered"),
+            ("impact_frame_rendered", "impact_frame_rendered"),
+            ("primary_diagnostic", "primary_diagnostic"),
+        ],
+    )
+
+    check_ue_ndc_runtime_source_route_map_report_data(report)
+    summary = report["summary"]
+    print(
+        "UE NDC RUNTIME SOURCE-ROUTE MAP PROBE "
+        f"evidence={summary['highest_evidence_level']} "
+        f"route={summary['recommended_route_id']} "
+        f"pcg={summary['pcg_sample_detected']} "
+        f"receipt={summary['runtime_data_channel_receipt']}"
+    )
+
+
+def _check_ndc_runtime_cpp_helper_source_sources(report: dict) -> tuple[dict, dict]:
+    sources = report.get("source_reports", {})
+    s42 = sources.get("s42_ndc_runtime_source_route_map")
+    if not isinstance(s42, dict):
+        fail("UE NDC runtime C++ helper source missing S42 source-route map source report")
+    s11 = sources.get("s11_niagara_project_system_wrapper")
+    if not isinstance(s11, dict):
+        fail("UE NDC runtime C++ helper source missing S11 project wrapper source report")
+    if s42.get("exists") is not True:
+        fail("UE NDC runtime C++ helper source S42 report is missing")
+    if s42.get("evidence_level") != "ndc_runtime_source_route_map_cpp_helper_candidate":
+        fail("UE NDC runtime C++ helper source S42 evidence level is unsupported")
+    if s42.get("recommended_route_id") != "cpp_raw_channel_create_writer":
+        fail("UE NDC runtime C++ helper source S42 recommended route mismatch")
+    for key in [
+        "raw_channel_create_writer_detected",
+        "asset_get_route_detected",
+        "pcg_sample_detected",
+    ]:
+        if s42.get(key) is not True:
+            fail(f"UE NDC runtime C++ helper source S42 {key} is not true")
+    for key in [
+        "runtime_payload_write_attempted",
+        "runtime_writer_created",
+        "runtime_payload_write_succeeded",
+        "runtime_data_channel_receipt",
+        "impact_frame_rendered",
+    ]:
+        if s42.get(key) is not False:
+            fail(f"UE NDC runtime C++ helper source S42 overclaims {key}")
+    if s42.get("frames_rendered") != 0:
+        fail("UE NDC runtime C++ helper source S42 should remain no-render evidence")
+    if s11.get("exists") is not True:
+        fail("UE NDC runtime C++ helper source S11 report is missing")
+    if s11.get("evidence_level") != "wrapper_build_blocked":
+        fail("UE NDC runtime C++ helper source S11 should remain toolchain-blocked evidence")
+    if s11.get("plugin_name") != "AmaraToonNiagaraAuthoring":
+        fail("UE NDC runtime C++ helper source S11 plugin name mismatch")
+    if s11.get("module_name") != "AmaraToonNiagaraAuthoring":
+        fail("UE NDC runtime C++ helper source S11 module name mismatch")
+    if s11.get("python_class_available") is not False:
+        fail("UE NDC runtime C++ helper source overclaims Python exposure")
+    if s11.get("python_function_available") is not False:
+        fail("UE NDC runtime C++ helper source overclaims Python exposure")
+    if not s11.get("primary_blocker"):
+        fail("UE NDC runtime C++ helper source S11 toolchain blocker is missing")
+    return s42, s11
+
+
+def _check_helper_source_file_entries(entries: list) -> dict[str, dict]:
+    if not isinstance(entries, list) or len(entries) < 3:
+        fail("UE NDC runtime C++ helper source files are missing")
+    by_id: dict[str, dict] = {}
+    for entry in entries:
+        source_id = entry.get("source_id")
+        if not source_id:
+            fail("UE NDC runtime C++ helper source file source_id is missing")
+        if source_id in by_id:
+            fail(f"UE NDC runtime C++ helper source duplicate source file: {source_id}")
+        by_id[source_id] = entry
+        if not entry.get("path"):
+            fail(f"UE NDC runtime C++ helper source file path is missing: {source_id}")
+        if entry.get("exists") is not True:
+            fail(f"UE NDC runtime C++ helper source file is missing: {source_id}")
+        sha256 = entry.get("sha256")
+        if not isinstance(sha256, str) or not SHA256_PATTERN.fullmatch(sha256):
+            fail(f"UE NDC runtime C++ helper source file hash is invalid: {source_id}")
+        if not entry.get("role"):
+            fail(f"UE NDC runtime C++ helper source file role is missing: {source_id}")
+        symbols = entry.get("symbols", [])
+        if not isinstance(symbols, list) or not symbols:
+            fail(f"UE NDC runtime C++ helper source file symbols are missing: {source_id}")
+        if not isinstance(entry.get("match_count"), int) or entry["match_count"] < len(symbols):
+            fail(f"UE NDC runtime C++ helper source file match_count is invalid: {source_id}")
+        line_numbers = entry.get("line_numbers", [])
+        if not isinstance(line_numbers, list) or len(line_numbers) < len(symbols):
+            fail(f"UE NDC runtime C++ helper source file line numbers are invalid: {source_id}")
+        if any(not isinstance(line, int) or line <= 0 for line in line_numbers):
+            fail(f"UE NDC runtime C++ helper source file line number is invalid: {source_id}")
+    required = {"plugin_header", "plugin_cpp", "plugin_build_cs"}
+    missing = sorted(required - set(by_id))
+    if missing:
+        fail(f"UE NDC runtime C++ helper source missing files: {', '.join(missing)}")
+    header_symbols = set(by_id["plugin_header"]["symbols"])
+    for symbol in ["UNiagaraDataChannelAsset", "ProbeNdcRawChannelWriterRouteJson", "WorldContext"]:
+        if symbol not in header_symbols:
+            fail(f"UE NDC runtime C++ helper source header missing {symbol}")
+    cpp_symbols = set(by_id["plugin_cpp"]["symbols"])
+    for symbol in [
+        "NiagaraDataChannelAsset.h",
+        "NiagaraDataChannelFunctionLibrary.h",
+        "NiagaraDataChannelAccessor.h",
+        "UNiagaraDataChannelLibrary::CreateDataChannelWriter",
+        "runtime_payload_write_attempted",
+        "runtime_data_channel_receipt",
+    ]:
+        if symbol not in cpp_symbols:
+            fail(f"UE NDC runtime C++ helper source cpp missing {symbol}")
+    if "Channel->Get()" not in cpp_symbols:
+        fail("UE NDC runtime C++ helper source missing DataChannelAsset->Get raw route")
+    build_symbols = set(by_id["plugin_build_cs"]["symbols"])
+    for symbol in ["Niagara", "Json", "JsonUtilities"]:
+        if symbol not in build_symbols:
+            fail(f"UE NDC runtime C++ helper source Build.cs missing {symbol}")
+    return by_id
+
+
+def _check_helper_source_file_hashes(entries: dict[str, dict]) -> None:
+    for source_id, entry in entries.items():
+        path_text = entry["path"]
+        candidates = [ROOT / path_text, ROOT.parent / path_text]
+        path = next((candidate for candidate in candidates if candidate.is_file()), None)
+        if path is None:
+            fail(f"UE NDC runtime C++ helper source file is not present locally: {source_id}")
+        digest = hashlib.sha256(path.read_bytes()).hexdigest()
+        if digest != entry["sha256"]:
+            fail(f"UE NDC runtime C++ helper source hash is stale: {source_id}")
+
+
+def check_ue_ndc_runtime_cpp_helper_source_report_data(report: dict) -> None:
+    if report.get("mode") != "ndc_runtime_cpp_helper_source":
+        fail(
+            "UE NDC runtime C++ helper source mode is unexpected: "
+            f"{report.get('mode')}"
+        )
+    if report.get("inside_unreal") is not False:
+        fail("UE NDC runtime C++ helper source should be generated outside Unreal")
+    if not report.get("engine_version"):
+        fail("UE NDC runtime C++ helper source engine_version is missing")
+
+    s42, s11 = _check_ndc_runtime_cpp_helper_source_sources(report)
+    payload_count = int(s42["payload_count"])
+    expected_event_count = int(s42["expected_event_count"])
+    target = report.get("target", {})
+    if target.get("primitive_id") != "ndc_toon_impact_v1":
+        fail("UE NDC runtime C++ helper source target primitive mismatch")
+    if target.get("operation_id") != "op_ndc_impact":
+        fail("UE NDC runtime C++ helper source target operation mismatch")
+    if target.get("shot_id") != "shot_020":
+        fail("UE NDC runtime C++ helper source target shot mismatch")
+    if target.get("channel_name") != "NDC_ToonImpact":
+        fail("UE NDC runtime C++ helper source target channel mismatch")
+    if target.get("channel_asset_path") != "/Game/Amara/Toon/FX/Niagara/NDC_ToonImpact":
+        fail("UE NDC runtime C++ helper source target channel asset path mismatch")
+    if target.get("payload_count") != payload_count:
+        fail("UE NDC runtime C++ helper source target payload count mismatch")
+    if target.get("expected_event_count") != expected_event_count:
+        fail("UE NDC runtime C++ helper source target expected event count mismatch")
+
+    helper = report.get("helper_source", {})
+    if helper.get("contract_version") != "toon-ndc-runtime-cpp-helper-source-v1":
+        fail("UE NDC runtime C++ helper source contract version mismatch")
+    if helper.get("implementation_surface") != "project_plugin_static_cpp_helper_source":
+        fail("UE NDC runtime C++ helper source implementation surface mismatch")
+    if helper.get("plugin_name") != "AmaraToonNiagaraAuthoring":
+        fail("UE NDC runtime C++ helper source plugin name mismatch")
+    if helper.get("module_name") != "AmaraToonNiagaraAuthoring":
+        fail("UE NDC runtime C++ helper source module name mismatch")
+    if helper.get("helper_function_name") != "ProbeNdcRawChannelWriterRouteJson":
+        fail("UE NDC runtime C++ helper source helper function mismatch")
+    if helper.get("recommended_route_id") != "cpp_raw_channel_create_writer":
+        fail("UE NDC runtime C++ helper source recommended route mismatch")
+    if helper.get("plugin_enabled_in_project") is not False:
+        fail("UE NDC runtime C++ helper source should not enable the plugin while toolchain-blocked")
+    source_files = _check_helper_source_file_entries(helper.get("helper_source_files", []))
+    found_symbol_count = sum(len(entry["symbols"]) for entry in source_files.values())
+    if helper.get("required_symbol_count") != found_symbol_count:
+        fail("UE NDC runtime C++ helper source required symbol count mismatch")
+    if helper.get("required_symbols_detected") is not True:
+        fail("UE NDC runtime C++ helper source required symbols are missing")
+    if helper.get("raw_asset_get_call_detected") is not True:
+        fail("UE NDC runtime C++ helper source missing DataChannelAsset->Get raw route")
+    if helper.get("create_writer_call_detected") is not True:
+        fail("UE NDC runtime C++ helper source missing CreateDataChannelWriter call")
+    if helper.get("positive_count_guard_detected") is not True:
+        fail("UE NDC runtime C++ helper source missing positive Count guard")
+    if helper.get("json_result_contract_detected") is not True:
+        fail("UE NDC runtime C++ helper source JSON result contract is missing")
+    if helper.get("compiled_helper_available") is not False:
+        fail("UE NDC runtime C++ helper source overclaims compiled helper availability")
+    if helper.get("python_function_available") is not False:
+        fail("UE NDC runtime C++ helper source overclaims Python exposure")
+    if helper.get("toolchain_blocker_inherited") is not True:
+        fail("UE NDC runtime C++ helper source should inherit the S11 toolchain blocker")
+    if helper.get("toolchain_blocker") != s11.get("primary_blocker"):
+        fail("UE NDC runtime C++ helper source toolchain blocker is stale")
+
+    if report.get("payload_write_records") != []:
+        fail("UE NDC runtime C++ helper source must not contain payload write records")
+
+    summary = report.get("summary", {})
+    if summary.get("highest_evidence_level") not in {
+        "ndc_runtime_cpp_helper_source_authored_toolchain_blocked",
+        "ndc_runtime_cpp_helper_source_incomplete",
+    }:
+        fail("UE NDC runtime C++ helper source evidence level is unsupported")
+    if summary.get("source_gate_count") != 2:
+        fail("UE NDC runtime C++ helper source source_gate_count mismatch")
+    if summary.get("payload_count") != payload_count:
+        fail("UE NDC runtime C++ helper source summary payload count mismatch")
+    if summary.get("expected_event_count") != expected_event_count:
+        fail("UE NDC runtime C++ helper source summary expected event count mismatch")
+    if summary.get("helper_source_file_count") != len(source_files):
+        fail("UE NDC runtime C++ helper source summary file count mismatch")
+    for key in [
+        "required_symbol_count",
+        "required_symbols_detected",
+        "recommended_route_id",
+        "helper_function_name",
+        "raw_asset_get_call_detected",
+        "create_writer_call_detected",
+        "positive_count_guard_detected",
+        "compiled_helper_available",
+        "python_function_available",
+    ]:
+        if summary.get(key) != helper.get(key):
+            fail(f"UE NDC runtime C++ helper source summary {key} mismatch")
+    if summary.get("compiled_helper_available") is not False:
+        fail("UE NDC runtime C++ helper source overclaims compiled helper availability")
+    if summary.get("python_function_available") is not False:
+        fail("UE NDC runtime C++ helper source overclaims Python exposure")
+    for key in [
+        "runtime_payload_write_attempted",
+        "runtime_writer_created",
+        "runtime_payload_write_succeeded",
+        "runtime_data_channel_receipt",
+        "impact_frame_rendered",
+        "mrg_aov_output",
+        "visible_niagara",
+        "final_toon_quality_verified",
+    ]:
+        if summary.get(key) is not False:
+            if "payload_write" in key:
+                fail("UE NDC runtime C++ helper source overclaims payload write")
+            if key == "runtime_writer_created":
+                fail("UE NDC runtime C++ helper source overclaims writer allocation")
+            if key == "runtime_data_channel_receipt":
+                fail("UE NDC runtime C++ helper source overclaims receipt")
+            if key == "impact_frame_rendered":
+                fail("UE NDC runtime C++ helper source overclaims impact frame")
+            if key == "mrg_aov_output":
+                fail("UE NDC runtime C++ helper source overclaims MRG AOV output")
+            if key == "visible_niagara":
+                fail("UE NDC runtime C++ helper source overclaims visible Niagara")
+            if key == "final_toon_quality_verified":
+                fail("UE NDC runtime C++ helper source overclaims final toon quality")
+            fail(f"UE NDC runtime C++ helper source overclaims {key}")
+    if summary.get("frames_rendered") != 0:
+        fail("UE NDC runtime C++ helper source should not render frames")
+    if summary.get("new_frames_rendered") != 0:
+        fail("UE NDC runtime C++ helper source should not render new frames")
+    if not summary.get("primary_diagnostic"):
+        fail("UE NDC runtime C++ helper source primary diagnostic is missing")
+    boundary = summary.get("boundary", "")
+    for term in [
+        "NDC runtime C++ helper source",
+        "does not prove",
+        "compiled helper",
+        "Python exposure",
+        "writer allocation",
+        "payload write success",
+        "runtime Data Channel receipt",
+        "impact frame render",
+        "visible Niagara",
+        "MRG AOV",
+        "final toon quality",
+    ]:
+        if term not in boundary:
+            fail(f"UE NDC runtime C++ helper source boundary missing {term}")
+    remaining_gates = " ".join(report.get("remaining_gates", []))
+    for term in ["toolchain", "ProbeNdcRawChannelWriterRouteJson", "positive Count"]:
+        if term not in remaining_gates:
+            fail(f"UE NDC runtime C++ helper source remaining gate missing {term}")
+
+
+def check_ue_ndc_runtime_cpp_helper_source_report() -> None:
+    plan = load_json("fixtures/operation_plan.three_shot_vfx.sample.json")
+    s42_report = load_json("ue_ndc_runtime_source_route_map.latest.json")
+    s11_report = load_json("ue_niagara_project_system_wrapper.latest.json")
+    report = load_json("ue_ndc_runtime_cpp_helper_source.latest.json")
+    if report["plan_trace_id"] != plan["trace_id"]:
+        fail("UE NDC runtime C++ helper source plan_trace_id does not match operation plan trace_id")
+    if report["styleboard_id"] != plan["styleboard_id"]:
+        fail("UE NDC runtime C++ helper source styleboard_id does not match operation plan styleboard_id")
+
+    linked_s42 = report["source_reports"]["s42_ndc_runtime_source_route_map"]
+    _check_linked_summary_values(
+        "S42",
+        linked_s42,
+        s42_report["summary"],
+        [
+            ("evidence_level", "highest_evidence_level"),
+            ("payload_count", "payload_count"),
+            ("expected_event_count", "expected_event_count"),
+            ("recommended_route_id", "recommended_route_id"),
+            ("required_source_file_count", "required_source_file_count"),
+            ("route_candidate_count", "route_candidate_count"),
+            ("raw_channel_create_writer_detected", "raw_channel_create_writer_detected"),
+            ("asset_get_route_detected", "asset_get_route_detected"),
+            ("pcg_sample_detected", "pcg_sample_detected"),
+            ("runtime_payload_write_attempted", "runtime_payload_write_attempted"),
+            ("runtime_writer_created", "runtime_writer_created"),
+            ("runtime_payload_write_succeeded", "runtime_payload_write_succeeded"),
+            ("runtime_data_channel_receipt", "runtime_data_channel_receipt"),
+            ("frames_rendered", "frames_rendered"),
+            ("impact_frame_rendered", "impact_frame_rendered"),
+            ("primary_diagnostic", "primary_diagnostic"),
+        ],
+    )
+    linked_s11 = report["source_reports"]["s11_niagara_project_system_wrapper"]
+    if linked_s11.get("evidence_level") != s11_report["summary"]["highest_evidence_level"]:
+        fail("UE NDC runtime C++ helper source S11 evidence level is stale")
+    if linked_s11.get("primary_blocker") != s11_report["summary"]["primary_blocker"]:
+        fail("UE NDC runtime C++ helper source S11 blocker is stale")
+    if linked_s11.get("plugin_name") != s11_report["plugin"]["name"]:
+        fail("UE NDC runtime C++ helper source S11 plugin name is stale")
+    if linked_s11.get("module_name") != s11_report["plugin"]["module_name"]:
+        fail("UE NDC runtime C++ helper source S11 module name is stale")
+    if linked_s11.get("python_class_available") != s11_report["plugin"]["python_class_available"]:
+        fail("UE NDC runtime C++ helper source S11 Python class availability is stale")
+    if linked_s11.get("python_function_available") != s11_report["plugin"]["python_function_available"]:
+        fail("UE NDC runtime C++ helper source S11 Python function availability is stale")
+
+    check_ue_ndc_runtime_cpp_helper_source_report_data(report)
+    _check_helper_source_file_hashes(
+        {
+            entry["source_id"]: entry
+            for entry in report["helper_source"]["helper_source_files"]
+        }
+    )
+    summary = report["summary"]
+    print(
+        "UE NDC RUNTIME C++ HELPER SOURCE PROBE "
+        f"evidence={summary['highest_evidence_level']} "
+        f"helper={summary['helper_function_name']} "
+        f"compiled={summary['compiled_helper_available']} "
+        f"receipt={summary['runtime_data_channel_receipt']}"
+    )
+
+
+def _check_ndc_runtime_cpp_helper_build_sources(report: dict) -> dict:
+    sources = report.get("source_reports", {})
+    s43 = sources.get("s43_ndc_runtime_cpp_helper_source")
+    if not isinstance(s43, dict):
+        fail("UE NDC runtime C++ helper build missing S43 helper source report")
+    if s43.get("exists") is not True:
+        fail("UE NDC runtime C++ helper build S43 report is missing")
+    if s43.get("evidence_level") != "ndc_runtime_cpp_helper_source_authored_toolchain_blocked":
+        fail("UE NDC runtime C++ helper build S43 evidence level is unsupported")
+    if s43.get("plugin_name") != "AmaraToonNiagaraAuthoring":
+        fail("UE NDC runtime C++ helper build S43 plugin name mismatch")
+    if s43.get("module_name") != "AmaraToonNiagaraAuthoring":
+        fail("UE NDC runtime C++ helper build S43 module name mismatch")
+    if s43.get("helper_function_name") != "ProbeNdcRawChannelWriterRouteJson":
+        fail("UE NDC runtime C++ helper build S43 helper function mismatch")
+    if s43.get("recommended_route_id") != "cpp_raw_channel_create_writer":
+        fail("UE NDC runtime C++ helper build S43 recommended route mismatch")
+    for key in [
+        "required_symbols_detected",
+        "raw_asset_get_call_detected",
+        "create_writer_call_detected",
+        "positive_count_guard_detected",
+    ]:
+        if s43.get(key) is not True:
+            fail(f"UE NDC runtime C++ helper build S43 {key} is not true")
+    for key in [
+        "compiled_helper_available",
+        "python_function_available",
+        "runtime_writer_created",
+        "runtime_data_channel_receipt",
+    ]:
+        if s43.get(key) is not False:
+            fail(f"UE NDC runtime C++ helper build S43 overclaims {key}")
+    if s43.get("frames_rendered") != 0:
+        fail("UE NDC runtime C++ helper build S43 should remain no-render evidence")
+    return s43
+
+
+def check_ue_ndc_runtime_cpp_helper_build_report_data(report: dict) -> None:
+    if report.get("mode") != "ndc_runtime_cpp_helper_build":
+        fail(
+            "UE NDC runtime C++ helper build mode is unexpected: "
+            f"{report.get('mode')}"
+        )
+    if report.get("inside_unreal") is not False:
+        fail("UE NDC runtime C++ helper build should be generated outside Unreal")
+    if not report.get("engine_version"):
+        fail("UE NDC runtime C++ helper build engine_version is missing")
+
+    s43 = _check_ndc_runtime_cpp_helper_build_sources(report)
+    payload_count = int(s43["payload_count"])
+    expected_event_count = int(s43["expected_event_count"])
+    target = report.get("target", {})
+    if target.get("primitive_id") != "ndc_toon_impact_v1":
+        fail("UE NDC runtime C++ helper build target primitive mismatch")
+    if target.get("operation_id") != "op_ndc_impact":
+        fail("UE NDC runtime C++ helper build target operation mismatch")
+    if target.get("shot_id") != "shot_020":
+        fail("UE NDC runtime C++ helper build target shot mismatch")
+    if target.get("channel_name") != "NDC_ToonImpact":
+        fail("UE NDC runtime C++ helper build target channel mismatch")
+    if target.get("channel_asset_path") != "/Game/Amara/Toon/FX/Niagara/NDC_ToonImpact":
+        fail("UE NDC runtime C++ helper build target channel asset path mismatch")
+    if target.get("payload_count") != payload_count:
+        fail("UE NDC runtime C++ helper build target payload count mismatch")
+    if target.get("expected_event_count") != expected_event_count:
+        fail("UE NDC runtime C++ helper build target expected event count mismatch")
+
+    build = report.get("build_gate", {})
+    if build.get("contract_version") != "toon-ndc-runtime-cpp-helper-build-v1":
+        fail("UE NDC runtime C++ helper build contract version mismatch")
+    if build.get("implementation_surface") != "runuat_buildplugin_compile_gate":
+        fail("UE NDC runtime C++ helper build implementation surface mismatch")
+    if build.get("plugin_name") != "AmaraToonNiagaraAuthoring":
+        fail("UE NDC runtime C++ helper build plugin name mismatch")
+    if build.get("module_name") != "AmaraToonNiagaraAuthoring":
+        fail("UE NDC runtime C++ helper build module name mismatch")
+    if build.get("helper_function_name") != "ProbeNdcRawChannelWriterRouteJson":
+        fail("UE NDC runtime C++ helper build helper function mismatch")
+    if build.get("recommended_route_id") != "cpp_raw_channel_create_writer":
+        fail("UE NDC runtime C++ helper build recommended route mismatch")
+    if build.get("plugin_enabled_in_project") is not False:
+        fail("UE NDC runtime C++ helper build should not enable the project plugin while toolchain-blocked")
+    if build.get("build_tool") != "RunUAT BuildPlugin":
+        fail("UE NDC runtime C++ helper build should use RunUAT BuildPlugin")
+    for key in ["runuat_path", "plugin_uplugin_path", "package_output_dir", "build_command"]:
+        if not build.get(key):
+            fail(f"UE NDC runtime C++ helper build {key} is missing")
+    if "AmaraToonNiagaraAuthoring" not in build.get("build_command", ""):
+        fail("UE NDC runtime C++ helper build command does not target the project plugin")
+    if "BuildPlugin" not in build.get("build_command", ""):
+        fail("UE NDC runtime C++ helper build command is not a BuildPlugin command")
+    platforms = build.get("target_platforms", [])
+    if "Win64" not in platforms:
+        fail("UE NDC runtime C++ helper build target platforms should include Win64")
+    if build.get("build_attempted") is not True:
+        fail("UE NDC runtime C++ helper build did not attempt a build")
+    if build.get("build_succeeded") is not False:
+        fail("UE NDC runtime C++ helper build overclaims build success")
+    if not isinstance(build.get("exit_code"), int) or build["exit_code"] == 0:
+        fail("UE NDC runtime C++ helper build exit code should be nonzero while blocked")
+    if build.get("ubt_invoked") is not True:
+        fail("UE NDC runtime C++ helper build did not reach UBT")
+    if build.get("helper_compile_reached") is not False:
+        fail("UE NDC runtime C++ helper build overclaims helper compilation")
+    if build.get("compiled_helper_available") is not False:
+        fail("UE NDC runtime C++ helper build overclaims compiled helper availability")
+    if build.get("python_function_available") is not False:
+        fail("UE NDC runtime C++ helper build overclaims Python exposure")
+    scan = build.get("toolchain_scan", {})
+    versions = scan.get("installed_msvc_versions", [])
+    if not any("14.43.34808" in version for version in versions):
+        fail("UE NDC runtime C++ helper build toolchain scan is missing MSVC 14.43.34808")
+    if scan.get("clang_cl_found") is not False:
+        fail("UE NDC runtime C++ helper build should not report clang-cl while blocked")
+    if build.get("toolchain_blocker_detected") is not True:
+        fail("UE NDC runtime C++ helper build should detect the toolchain blocker")
+    if build.get("banned_msvc_range_detected") is not True:
+        fail("UE NDC runtime C++ helper build should detect the banned MSVC range")
+    if "14.50" not in build.get("required_toolchain_hint", ""):
+        fail("UE NDC runtime C++ helper build missing required toolchain hint")
+    excerpt = "\n".join(build.get("log_excerpt", []))
+    for term in ["Visual Studio", "UnrealBuildTool", "banned", "BUILD FAILED"]:
+        if term not in excerpt:
+            fail(f"UE NDC runtime C++ helper build log excerpt missing {term}")
+    if not build.get("primary_blocker"):
+        fail("UE NDC runtime C++ helper build primary blocker is missing")
+    if "before helper compilation" not in build["primary_blocker"]:
+        fail("UE NDC runtime C++ helper build blocker should state helper compilation was not reached")
+
+    if report.get("payload_write_records") != []:
+        fail("UE NDC runtime C++ helper build must not contain payload write records")
+
+    summary = report.get("summary", {})
+    if summary.get("highest_evidence_level") != "ndc_runtime_cpp_helper_buildplugin_toolchain_blocked":
+        fail("UE NDC runtime C++ helper build evidence level should remain toolchain-blocked")
+    if summary.get("source_gate_count") != 1:
+        fail("UE NDC runtime C++ helper build source_gate_count mismatch")
+    if summary.get("payload_count") != payload_count:
+        fail("UE NDC runtime C++ helper build summary payload count mismatch")
+    if summary.get("expected_event_count") != expected_event_count:
+        fail("UE NDC runtime C++ helper build summary expected event count mismatch")
+    for key in [
+        "helper_function_name",
+        "recommended_route_id",
+        "build_attempted",
+        "build_succeeded",
+        "ubt_invoked",
+        "toolchain_blocker_detected",
+        "banned_msvc_range_detected",
+        "helper_compile_reached",
+        "compiled_helper_available",
+        "python_function_available",
+    ]:
+        if summary.get(key) != build.get(key):
+            fail(f"UE NDC runtime C++ helper build summary {key} mismatch")
+    if summary.get("build_exit_code") != build.get("exit_code"):
+        fail("UE NDC runtime C++ helper build summary exit code mismatch")
+    if summary.get("build_succeeded") is not False:
+        fail("UE NDC runtime C++ helper build overclaims build success")
+    if summary.get("helper_compile_reached") is not False:
+        fail("UE NDC runtime C++ helper build overclaims helper compilation")
+    if summary.get("compiled_helper_available") is not False:
+        fail("UE NDC runtime C++ helper build overclaims compiled helper availability")
+    if summary.get("python_function_available") is not False:
+        fail("UE NDC runtime C++ helper build overclaims Python exposure")
+    for key in [
+        "runtime_payload_write_attempted",
+        "runtime_writer_created",
+        "runtime_payload_write_succeeded",
+        "runtime_data_channel_receipt",
+        "impact_frame_rendered",
+        "mrg_aov_output",
+        "visible_niagara",
+        "final_toon_quality_verified",
+    ]:
+        if summary.get(key) is not False:
+            if "payload_write" in key:
+                fail("UE NDC runtime C++ helper build overclaims payload write")
+            if key == "runtime_writer_created":
+                fail("UE NDC runtime C++ helper build overclaims writer allocation")
+            if key == "runtime_data_channel_receipt":
+                fail("UE NDC runtime C++ helper build overclaims receipt")
+            if key == "impact_frame_rendered":
+                fail("UE NDC runtime C++ helper build overclaims impact frame")
+            if key == "mrg_aov_output":
+                fail("UE NDC runtime C++ helper build overclaims MRG AOV output")
+            if key == "visible_niagara":
+                fail("UE NDC runtime C++ helper build overclaims visible Niagara")
+            if key == "final_toon_quality_verified":
+                fail("UE NDC runtime C++ helper build overclaims final toon quality")
+            fail(f"UE NDC runtime C++ helper build overclaims {key}")
+    if summary.get("frames_rendered") != 0:
+        fail("UE NDC runtime C++ helper build should not render frames")
+    if summary.get("new_frames_rendered") != 0:
+        fail("UE NDC runtime C++ helper build should not render new frames")
+    if not summary.get("primary_diagnostic"):
+        fail("UE NDC runtime C++ helper build primary diagnostic is missing")
+    boundary = summary.get("boundary", "")
+    for term in [
+        "NDC runtime C++ helper build gate",
+        "failed before helper compilation",
+        "does not prove",
+        "compiled helper",
+        "Python exposure",
+        "writer allocation",
+        "payload write success",
+        "runtime Data Channel receipt",
+        "impact frame render",
+        "visible Niagara",
+        "MRG AOV",
+        "final toon quality",
+    ]:
+        if term not in boundary:
+            fail(f"UE NDC runtime C++ helper build boundary missing {term}")
+    remaining_gates = " ".join(report.get("remaining_gates", []))
+    for term in ["MSVC 14.50", "RunUAT BuildPlugin", "ProbeNdcRawChannelWriterRouteJson", "positive Count"]:
+        if term not in remaining_gates:
+            fail(f"UE NDC runtime C++ helper build remaining gate missing {term}")
+
+
+def check_ue_ndc_runtime_cpp_helper_build_report() -> None:
+    plan = load_json("fixtures/operation_plan.three_shot_vfx.sample.json")
+    s43_report = load_json("ue_ndc_runtime_cpp_helper_source.latest.json")
+    report = load_json("ue_ndc_runtime_cpp_helper_build.latest.json")
+    if report["plan_trace_id"] != plan["trace_id"]:
+        fail("UE NDC runtime C++ helper build plan_trace_id does not match operation plan trace_id")
+    if report["styleboard_id"] != plan["styleboard_id"]:
+        fail("UE NDC runtime C++ helper build styleboard_id does not match operation plan styleboard_id")
+
+    linked_s43 = report["source_reports"]["s43_ndc_runtime_cpp_helper_source"]
+    _check_linked_summary_values(
+        "S43",
+        linked_s43,
+        s43_report["summary"],
+        [
+            ("evidence_level", "highest_evidence_level"),
+            ("helper_function_name", "helper_function_name"),
+            ("recommended_route_id", "recommended_route_id"),
+            ("payload_count", "payload_count"),
+            ("expected_event_count", "expected_event_count"),
+            ("required_symbols_detected", "required_symbols_detected"),
+            ("raw_asset_get_call_detected", "raw_asset_get_call_detected"),
+            ("create_writer_call_detected", "create_writer_call_detected"),
+            ("positive_count_guard_detected", "positive_count_guard_detected"),
+            ("compiled_helper_available", "compiled_helper_available"),
+            ("python_function_available", "python_function_available"),
+            ("runtime_writer_created", "runtime_writer_created"),
+            ("runtime_data_channel_receipt", "runtime_data_channel_receipt"),
+            ("frames_rendered", "frames_rendered"),
+            ("primary_diagnostic", "primary_diagnostic"),
+        ],
+    )
+    if linked_s43.get("plugin_name") != s43_report["helper_source"]["plugin_name"]:
+        fail("UE NDC runtime C++ helper build S43 plugin name is stale")
+    if linked_s43.get("module_name") != s43_report["helper_source"]["module_name"]:
+        fail("UE NDC runtime C++ helper build S43 module name is stale")
+
+    check_ue_ndc_runtime_cpp_helper_build_report_data(report)
+    summary = report["summary"]
+    print(
+        "UE NDC RUNTIME C++ HELPER BUILD PROBE "
+        f"evidence={summary['highest_evidence_level']} "
+        f"exit={summary['build_exit_code']} "
+        f"toolchain_blocker={summary['toolchain_blocker_detected']} "
+        f"compiled={summary['compiled_helper_available']}"
+    )
+
+
+def _legacy_check_ndc_runtime_cpp_toolchain_inventory_sources_duplicate(report: dict) -> dict:
+    sources = report.get("source_reports", {})
+    s44 = sources.get("s44_ndc_runtime_cpp_helper_build")
+    if not isinstance(s44, dict):
+        fail("UE NDC runtime C++ toolchain inventory missing S44 helper build report")
+    if s44.get("exists") is not True:
+        fail("UE NDC runtime C++ toolchain inventory S44 report is missing")
+    if s44.get("evidence_level") != "ndc_runtime_cpp_helper_buildplugin_toolchain_blocked":
+        fail("UE NDC runtime C++ toolchain inventory S44 evidence level is unsupported")
+    if s44.get("build_attempted") is not True:
+        fail("UE NDC runtime C++ toolchain inventory S44 should be the attempted build gate")
+    if s44.get("build_succeeded") is not False:
+        fail("UE NDC runtime C++ toolchain inventory S44 overclaims build success")
+    if not isinstance(s44.get("build_exit_code"), int) or s44["build_exit_code"] == 0:
+        fail("UE NDC runtime C++ toolchain inventory S44 should have a nonzero build exit code")
+    if s44.get("ubt_invoked") is not True:
+        fail("UE NDC runtime C++ toolchain inventory S44 should have reached UBT")
+    if s44.get("toolchain_blocker_detected") is not True:
+        fail("UE NDC runtime C++ toolchain inventory S44 should detect the toolchain blocker")
+    if s44.get("banned_msvc_range_detected") is not True:
+        fail("UE NDC runtime C++ toolchain inventory S44 should detect the banned MSVC range")
+    if "14.50" not in s44.get("required_toolchain_hint", ""):
+        fail("UE NDC runtime C++ toolchain inventory S44 missing required toolchain hint")
+    versions = s44.get("installed_msvc_versions", [])
+    if not any("14.43.34808" in version for version in versions):
+        fail("UE NDC runtime C++ toolchain inventory S44 missing banned MSVC 14.43.34808")
+    if s44.get("clang_cl_found") is not False:
+        fail("UE NDC runtime C++ toolchain inventory S44 should not report clang-cl while blocked")
+    for key in [
+        "helper_compile_reached",
+        "compiled_helper_available",
+        "python_function_available",
+        "runtime_data_channel_receipt",
+        "visible_niagara",
+        "final_toon_quality_verified",
+    ]:
+        if s44.get(key) is not False:
+            fail(f"UE NDC runtime C++ toolchain inventory S44 overclaims {key}")
+    if not s44.get("primary_diagnostic"):
+        fail("UE NDC runtime C++ toolchain inventory S44 diagnostic is missing")
+    return s44
+
+
+def _legacy_check_ue_ndc_runtime_cpp_toolchain_inventory_report_data_duplicate(report: dict) -> None:
+    if report.get("mode") != "ndc_runtime_cpp_toolchain_inventory":
+        fail(
+            "UE NDC runtime C++ toolchain inventory mode is unexpected: "
+            f"{report.get('mode')}"
+        )
+    if report.get("inside_unreal") is not False:
+        fail("UE NDC runtime C++ toolchain inventory should be generated outside Unreal")
+    if not report.get("engine_version"):
+        fail("UE NDC runtime C++ toolchain inventory engine_version is missing")
+
+    s44 = _legacy_check_ndc_runtime_cpp_toolchain_inventory_sources_duplicate(report)
+    target = report.get("target", {})
+    if target.get("primitive_id") != "ndc_toon_impact_v1":
+        fail("UE NDC runtime C++ toolchain inventory target primitive mismatch")
+    if target.get("operation_id") != "op_ndc_impact":
+        fail("UE NDC runtime C++ toolchain inventory target operation mismatch")
+    if target.get("shot_id") != "shot_020":
+        fail("UE NDC runtime C++ toolchain inventory target shot mismatch")
+    if target.get("channel_name") != "NDC_ToonImpact":
+        fail("UE NDC runtime C++ toolchain inventory target channel mismatch")
+    if target.get("channel_asset_path") != "/Game/Amara/Toon/FX/Niagara/NDC_ToonImpact":
+        fail("UE NDC runtime C++ toolchain inventory target channel asset path mismatch")
+    if target.get("payload_count") != int(s44.get("payload_count", target.get("payload_count"))):
+        fail("UE NDC runtime C++ toolchain inventory target payload count mismatch")
+    if target.get("expected_event_count") != int(s44.get("expected_event_count", target.get("expected_event_count"))):
+        fail("UE NDC runtime C++ toolchain inventory target expected event count mismatch")
+
+    inventory = report.get("toolchain_inventory", {})
+    if inventory.get("contract_version") != "toon-ndc-runtime-cpp-toolchain-inventory-v1":
+        fail("UE NDC runtime C++ toolchain inventory contract version mismatch")
+    if inventory.get("implementation_surface") != "local_toolchain_inventory_no_build":
+        fail("UE NDC runtime C++ toolchain inventory implementation surface mismatch")
+    if inventory.get("source_build_gate") != "ue_ndc_runtime_cpp_helper_build.latest.json":
+        fail("UE NDC runtime C++ toolchain inventory source build gate mismatch")
+    installed = inventory.get("installed_msvc_versions", [])
+    if not isinstance(installed, list) or not installed:
+        fail("UE NDC runtime C++ toolchain inventory missing installed MSVC versions")
+    if inventory.get("installed_msvc_version_count") != len(installed):
+        fail("UE NDC runtime C++ toolchain inventory installed MSVC version count mismatch")
+    if not any("14.43.34808" in version for version in installed):
+        fail("UE NDC runtime C++ toolchain inventory missing banned MSVC 14.43.34808")
+    banned = inventory.get("banned_msvc_versions", [])
+    if not isinstance(banned, list) or not banned:
+        fail("UE NDC runtime C++ toolchain inventory missing banned MSVC versions")
+    if inventory.get("banned_msvc_version_count") != len(banned):
+        fail("UE NDC runtime C++ toolchain inventory banned MSVC version count mismatch")
+    if not any("14.43.34808" in version for version in banned):
+        fail("UE NDC runtime C++ toolchain inventory missing banned MSVC 14.43.34808")
+    if inventory.get("banned_msvc_range") != "14.40.0-14.43.99999":
+        fail("UE NDC runtime C++ toolchain inventory banned MSVC range mismatch")
+    if inventory.get("banned_msvc_range_detected") is not True:
+        fail("UE NDC runtime C++ toolchain inventory should detect the banned MSVC range")
+    if inventory.get("supported_msvc_versions") != []:
+        fail("UE NDC runtime C++ toolchain inventory should not report supported MSVC versions")
+    if inventory.get("supported_msvc_version_found") is not False:
+        fail("UE NDC runtime C++ toolchain inventory overclaims supported MSVC")
+    if inventory.get("required_toolchain_hint") != "14.50.35717":
+        fail("UE NDC runtime C++ toolchain inventory required toolchain hint mismatch")
+    if inventory.get("clang_cl_found") is not False:
+        fail("UE NDC runtime C++ toolchain inventory should not report clang-cl while blocked")
+    for key in [
+        "build_attempted",
+        "build_succeeded",
+        "helper_compile_reached",
+        "compiled_helper_available",
+        "python_function_available",
+    ]:
+        if inventory.get(key) is not False:
+            if key == "build_attempted":
+                fail("UE NDC runtime C++ toolchain inventory overclaims build attempt")
+            if key == "build_succeeded":
+                fail("UE NDC runtime C++ toolchain inventory overclaims build success")
+            if key == "helper_compile_reached":
+                fail("UE NDC runtime C++ toolchain inventory overclaims helper compilation")
+            if key == "compiled_helper_available":
+                fail("UE NDC runtime C++ toolchain inventory overclaims compiled helper availability")
+            if key == "python_function_available":
+                fail("UE NDC runtime C++ toolchain inventory overclaims Python exposure")
+    if not inventory.get("primary_blocker"):
+        fail("UE NDC runtime C++ toolchain inventory primary blocker is missing")
+
+    if report.get("payload_write_records") != []:
+        fail("UE NDC runtime C++ toolchain inventory must not contain payload write records")
+
+    summary = report.get("summary", {})
+    if summary.get("highest_evidence_level") != "ndc_runtime_cpp_toolchain_inventory_toolchain_blocked":
+        fail("UE NDC runtime C++ toolchain inventory evidence level should remain toolchain-blocked")
+    if summary.get("source_gate_count") != 1:
+        fail("UE NDC runtime C++ toolchain inventory source_gate_count mismatch")
+    if summary.get("payload_count") != target.get("payload_count"):
+        fail("UE NDC runtime C++ toolchain inventory summary payload count mismatch")
+    if summary.get("expected_event_count") != target.get("expected_event_count"):
+        fail("UE NDC runtime C++ toolchain inventory summary expected event count mismatch")
+    for key in [
+        "installed_msvc_version_count",
+        "banned_msvc_version_count",
+        "supported_msvc_version_found",
+        "required_toolchain_hint",
+        "clang_cl_found",
+        "banned_msvc_range_detected",
+        "build_attempted",
+        "build_succeeded",
+        "helper_compile_reached",
+        "compiled_helper_available",
+        "python_function_available",
+    ]:
+        if summary.get(key) != inventory.get(key):
+            fail(f"UE NDC runtime C++ toolchain inventory summary {key} mismatch")
+    if summary.get("toolchain_blocker_detected") is not True:
+        fail("UE NDC runtime C++ toolchain inventory should detect the toolchain blocker")
+    for key in [
+        "build_attempted",
+        "build_succeeded",
+        "helper_compile_reached",
+        "compiled_helper_available",
+        "python_function_available",
+        "runtime_payload_write_attempted",
+        "runtime_writer_created",
+        "runtime_payload_write_succeeded",
+        "runtime_data_channel_receipt",
+        "impact_frame_rendered",
+        "mrg_aov_output",
+        "visible_niagara",
+        "final_toon_quality_verified",
+    ]:
+        if summary.get(key) is not False:
+            if key == "build_attempted":
+                fail("UE NDC runtime C++ toolchain inventory overclaims build attempt")
+            if key == "build_succeeded":
+                fail("UE NDC runtime C++ toolchain inventory overclaims build success")
+            if key == "helper_compile_reached":
+                fail("UE NDC runtime C++ toolchain inventory overclaims helper compilation")
+            if key == "compiled_helper_available":
+                fail("UE NDC runtime C++ toolchain inventory overclaims compiled helper availability")
+            if key == "python_function_available":
+                fail("UE NDC runtime C++ toolchain inventory overclaims Python exposure")
+            if "payload_write" in key:
+                fail("UE NDC runtime C++ toolchain inventory overclaims payload write")
+            if key == "runtime_writer_created":
+                fail("UE NDC runtime C++ toolchain inventory overclaims writer allocation")
+            if key == "runtime_data_channel_receipt":
+                fail("UE NDC runtime C++ toolchain inventory overclaims receipt")
+            if key == "impact_frame_rendered":
+                fail("UE NDC runtime C++ toolchain inventory overclaims impact frame")
+            if key == "mrg_aov_output":
+                fail("UE NDC runtime C++ toolchain inventory overclaims MRG AOV output")
+            if key == "visible_niagara":
+                fail("UE NDC runtime C++ toolchain inventory overclaims visible Niagara")
+            if key == "final_toon_quality_verified":
+                fail("UE NDC runtime C++ toolchain inventory overclaims final toon quality")
+            fail(f"UE NDC runtime C++ toolchain inventory overclaims {key}")
+    if summary.get("frames_rendered") != 0:
+        fail("UE NDC runtime C++ toolchain inventory should not render frames")
+    if summary.get("new_frames_rendered") != 0:
+        fail("UE NDC runtime C++ toolchain inventory should not render new frames")
+    if not summary.get("primary_diagnostic"):
+        fail("UE NDC runtime C++ toolchain inventory primary diagnostic is missing")
+    boundary = summary.get("boundary", "")
+    for term in [
+        "NDC runtime C++ toolchain inventory",
+        "no BuildPlugin retry",
+        "does not prove",
+        "helper compilation",
+        "compiled helper",
+        "Python exposure",
+        "writer allocation",
+        "payload write success",
+        "runtime Data Channel receipt",
+        "impact frame render",
+        "visible Niagara",
+        "MRG AOV",
+        "final toon quality",
+    ]:
+        if term not in boundary:
+            fail(f"UE NDC runtime C++ toolchain inventory boundary missing {term}")
+    remaining_gates = " ".join(report.get("remaining_gates", []))
+    for term in ["MSVC 14.50", "S44 RunUAT BuildPlugin", "positive Count"]:
+        if term not in remaining_gates:
+            fail(f"UE NDC runtime C++ toolchain inventory remaining gate missing {term}")
+
+
+def _legacy_check_ue_ndc_runtime_cpp_toolchain_inventory_report_duplicate() -> None:
+    plan = load_json("fixtures/operation_plan.three_shot_vfx.sample.json")
+    s44_report = load_json("ue_ndc_runtime_cpp_helper_build.latest.json")
+    report = load_json("ue_ndc_runtime_cpp_toolchain_inventory.latest.json")
+    if report["plan_trace_id"] != plan["trace_id"]:
+        fail("UE NDC runtime C++ toolchain inventory plan_trace_id does not match operation plan trace_id")
+    if report["styleboard_id"] != plan["styleboard_id"]:
+        fail("UE NDC runtime C++ toolchain inventory styleboard_id does not match operation plan styleboard_id")
+
+    linked_s44 = report["source_reports"]["s44_ndc_runtime_cpp_helper_build"]
+    _check_linked_summary_values(
+        "S44",
+        linked_s44,
+        s44_report["summary"],
+        [
+            ("evidence_level", "highest_evidence_level"),
+            ("build_attempted", "build_attempted"),
+            ("build_succeeded", "build_succeeded"),
+            ("build_exit_code", "build_exit_code"),
+            ("ubt_invoked", "ubt_invoked"),
+            ("toolchain_blocker_detected", "toolchain_blocker_detected"),
+            ("banned_msvc_range_detected", "banned_msvc_range_detected"),
+            ("helper_compile_reached", "helper_compile_reached"),
+            ("compiled_helper_available", "compiled_helper_available"),
+            ("python_function_available", "python_function_available"),
+            ("runtime_data_channel_receipt", "runtime_data_channel_receipt"),
+            ("visible_niagara", "visible_niagara"),
+            ("final_toon_quality_verified", "final_toon_quality_verified"),
+            ("primary_diagnostic", "primary_diagnostic"),
+        ],
+    )
+    build_scan = s44_report["build_gate"]["toolchain_scan"]
+    if linked_s44.get("required_toolchain_hint") != s44_report["build_gate"]["required_toolchain_hint"]:
+        fail("UE NDC runtime C++ toolchain inventory S44 required toolchain hint is stale")
+    if linked_s44.get("installed_msvc_versions") != build_scan["installed_msvc_versions"]:
+        fail("UE NDC runtime C++ toolchain inventory S44 installed MSVC inventory is stale")
+    if linked_s44.get("clang_cl_found") != build_scan["clang_cl_found"]:
+        fail("UE NDC runtime C++ toolchain inventory S44 clang-cl inventory is stale")
+
+    _legacy_check_ue_ndc_runtime_cpp_toolchain_inventory_report_data_duplicate(report)
+    summary = report["summary"]
+    print(
+        "UE NDC RUNTIME C++ TOOLCHAIN INVENTORY PROBE "
+        f"evidence={summary['highest_evidence_level']} "
+        f"installed_msvc={summary['installed_msvc_version_count']} "
+        f"banned_msvc={summary['banned_msvc_version_count']} "
+        f"supported={summary['supported_msvc_version_found']} "
+        f"build_attempted={summary['build_attempted']}"
+    )
+
+
+def _check_ndc_runtime_cpp_toolchain_inventory_s44_source(report: dict) -> dict:
+    sources = report.get("source_reports", {})
+    s44 = sources.get("s44_ndc_runtime_cpp_helper_build")
+    if not isinstance(s44, dict):
+        fail("UE NDC runtime C++ toolchain inventory missing S44 helper build source report")
+    if s44.get("exists") is not True:
+        fail("UE NDC runtime C++ toolchain inventory S44 helper build source is missing")
+    if s44.get("evidence_level") != "ndc_runtime_cpp_helper_buildplugin_toolchain_blocked":
+        fail("UE NDC runtime C++ toolchain inventory S44 evidence level is unsupported")
+    if s44.get("build_attempted") is not True:
+        fail("UE NDC runtime C++ toolchain inventory S44 should record a build attempt")
+    if s44.get("build_succeeded") is not False:
+        fail("UE NDC runtime C++ toolchain inventory S44 overclaims build success")
+    if not isinstance(s44.get("build_exit_code"), int) or s44["build_exit_code"] == 0:
+        fail("UE NDC runtime C++ toolchain inventory S44 build exit code should be nonzero")
+    if s44.get("ubt_invoked") is not True:
+        fail("UE NDC runtime C++ toolchain inventory S44 should have invoked UBT")
+    if s44.get("toolchain_blocker_detected") is not True:
+        fail("UE NDC runtime C++ toolchain inventory S44 toolchain blocker is missing")
+    if s44.get("banned_msvc_range_detected") is not True:
+        fail("UE NDC runtime C++ toolchain inventory S44 banned MSVC blocker is missing")
+    if "14.50" not in str(s44.get("required_toolchain_hint", "")):
+        fail("UE NDC runtime C++ toolchain inventory S44 required toolchain hint is missing")
+    installed = s44.get("installed_msvc_versions", [])
+    if not isinstance(installed, list) or not any("14.43.34808" in str(version) for version in installed):
+        fail("UE NDC runtime C++ toolchain inventory S44 installed scan is missing banned MSVC 14.43.34808")
+    if s44.get("clang_cl_found") is not False:
+        fail("UE NDC runtime C++ toolchain inventory S44 should not report clang-cl while blocked")
+    for key, message in [
+        ("helper_compile_reached", "helper compilation"),
+        ("compiled_helper_available", "compiled helper"),
+        ("python_function_available", "Python exposure"),
+        ("runtime_data_channel_receipt", "receipt"),
+        ("visible_niagara", "visible Niagara"),
+        ("final_toon_quality_verified", "final toon quality"),
+    ]:
+        if s44.get(key) is not False:
+            fail(f"UE NDC runtime C++ toolchain inventory S44 overclaims {message}")
+    if not s44.get("primary_diagnostic"):
+        fail("UE NDC runtime C++ toolchain inventory S44 diagnostic is missing")
+    return s44
+
+
+def check_ue_ndc_runtime_cpp_toolchain_inventory_report_data(report: dict) -> None:
+    if report.get("mode") != "ndc_runtime_cpp_toolchain_inventory":
+        fail(
+            "UE NDC runtime C++ toolchain inventory mode is unexpected: "
+            f"{report.get('mode')}"
+        )
+    if report.get("inside_unreal") is not False:
+        fail("UE NDC runtime C++ toolchain inventory should be generated outside Unreal")
+    if not report.get("engine_version"):
+        fail("UE NDC runtime C++ toolchain inventory engine_version is missing")
+
+    _check_ndc_runtime_cpp_toolchain_inventory_s44_source(report)
+    target = report.get("target", {})
+    if target.get("primitive_id") != "ndc_toon_impact_v1":
+        fail("UE NDC runtime C++ toolchain inventory target primitive mismatch")
+    if target.get("operation_id") != "op_ndc_impact":
+        fail("UE NDC runtime C++ toolchain inventory target operation mismatch")
+    if target.get("shot_id") != "shot_020":
+        fail("UE NDC runtime C++ toolchain inventory target shot mismatch")
+    if target.get("channel_name") != "NDC_ToonImpact":
+        fail("UE NDC runtime C++ toolchain inventory target channel mismatch")
+    if target.get("channel_asset_path") != "/Game/Amara/Toon/FX/Niagara/NDC_ToonImpact":
+        fail("UE NDC runtime C++ toolchain inventory target channel asset path mismatch")
+    payload_count = int(target.get("payload_count", 0))
+    expected_event_count = int(target.get("expected_event_count", 0))
+    if payload_count <= 0 or expected_event_count <= 0:
+        fail("UE NDC runtime C++ toolchain inventory target payload counts are invalid")
+    if payload_count != expected_event_count:
+        fail("UE NDC runtime C++ toolchain inventory target payload count mismatch")
+
+    inventory = report.get("toolchain_inventory", {})
+    if inventory.get("contract_version") != "toon-ndc-runtime-cpp-toolchain-inventory-v1":
+        fail("UE NDC runtime C++ toolchain inventory contract version mismatch")
+    if inventory.get("implementation_surface") != "local_toolchain_inventory_no_build":
+        fail("UE NDC runtime C++ toolchain inventory implementation surface mismatch")
+    if inventory.get("source_build_gate") != "ue_ndc_runtime_cpp_helper_build.latest.json":
+        fail("UE NDC runtime C++ toolchain inventory source build gate mismatch")
+    vswhere_paths = inventory.get("vswhere_paths", [])
+    if not isinstance(vswhere_paths, list) or not vswhere_paths:
+        fail("UE NDC runtime C++ toolchain inventory vswhere paths are missing")
+    installed_versions = inventory.get("installed_msvc_versions", [])
+    if not isinstance(installed_versions, list) or not installed_versions:
+        fail("UE NDC runtime C++ toolchain inventory installed MSVC versions are missing")
+    if inventory.get("installed_msvc_version_count") != len(installed_versions):
+        fail("UE NDC runtime C++ toolchain inventory installed MSVC count mismatch")
+    banned_versions = inventory.get("banned_msvc_versions", [])
+    if not isinstance(banned_versions, list) or not banned_versions:
+        fail("UE NDC runtime C++ toolchain inventory banned MSVC versions are missing")
+    if inventory.get("banned_msvc_version_count") != len(banned_versions):
+        fail("UE NDC runtime C++ toolchain inventory banned MSVC count mismatch")
+    if not any("14.43.34808" in str(version) for version in banned_versions):
+        fail("UE NDC runtime C++ toolchain inventory banned MSVC 14.43.34808 is missing")
+    if inventory.get("banned_msvc_range") != "14.40.0-14.43.99999":
+        fail("UE NDC runtime C++ toolchain inventory banned MSVC range mismatch")
+    if inventory.get("banned_msvc_range_detected") is not True:
+        fail("UE NDC runtime C++ toolchain inventory banned MSVC range should be detected")
+    supported_versions = inventory.get("supported_msvc_versions", [])
+    if supported_versions != []:
+        fail("UE NDC runtime C++ toolchain inventory overclaims supported MSVC versions")
+    if inventory.get("supported_msvc_version_found") is not False:
+        fail("UE NDC runtime C++ toolchain inventory overclaims supported MSVC availability")
+    if inventory.get("required_toolchain_hint") != "14.50.35717":
+        fail("UE NDC runtime C++ toolchain inventory required toolchain hint mismatch")
+    if inventory.get("clang_cl_found") is not False:
+        fail("UE NDC runtime C++ toolchain inventory overclaims clang-cl availability")
+    for key, message in [
+        ("build_attempted", "build attempt"),
+        ("build_succeeded", "build success"),
+        ("helper_compile_reached", "helper compilation"),
+        ("compiled_helper_available", "compiled helper"),
+        ("python_function_available", "Python exposure"),
+    ]:
+        if inventory.get(key) is not False:
+            fail(f"UE NDC runtime C++ toolchain inventory overclaims {message}")
+    if not inventory.get("primary_blocker"):
+        fail("UE NDC runtime C++ toolchain inventory primary blocker is missing")
+
+    if report.get("payload_write_records") != []:
+        fail("UE NDC runtime C++ toolchain inventory must not contain payload write records")
+
+    summary = report.get("summary", {})
+    if summary.get("highest_evidence_level") != "ndc_runtime_cpp_toolchain_inventory_toolchain_blocked":
+        fail("UE NDC runtime C++ toolchain inventory evidence level mismatch")
+    if summary.get("source_gate_count") != 1:
+        fail("UE NDC runtime C++ toolchain inventory source gate count mismatch")
+    if summary.get("payload_count") != payload_count:
+        fail("UE NDC runtime C++ toolchain inventory summary payload count mismatch")
+    if summary.get("expected_event_count") != expected_event_count:
+        fail("UE NDC runtime C++ toolchain inventory summary expected event count mismatch")
+    for key in [
+        "installed_msvc_version_count",
+        "banned_msvc_version_count",
+        "supported_msvc_version_found",
+        "required_toolchain_hint",
+        "clang_cl_found",
+        "banned_msvc_range_detected",
+    ]:
+        if summary.get(key) != inventory.get(key):
+            fail(f"UE NDC runtime C++ toolchain inventory summary {key} mismatch")
+    if summary.get("toolchain_blocker_detected") is not True:
+        fail("UE NDC runtime C++ toolchain inventory should detect the toolchain blocker")
+    for key, message in [
+        ("build_attempted", "build attempt"),
+        ("build_succeeded", "build success"),
+        ("helper_compile_reached", "helper compilation"),
+        ("compiled_helper_available", "compiled helper"),
+        ("python_function_available", "Python exposure"),
+        ("runtime_payload_write_attempted", "payload write"),
+        ("runtime_writer_created", "writer allocation"),
+        ("runtime_payload_write_succeeded", "payload write success"),
+        ("runtime_data_channel_receipt", "receipt"),
+        ("impact_frame_rendered", "impact frame"),
+        ("mrg_aov_output", "MRG AOV"),
+        ("visible_niagara", "visible Niagara"),
+        ("final_toon_quality_verified", "final toon quality"),
+    ]:
+        if summary.get(key) is not False:
+            fail(f"UE NDC runtime C++ toolchain inventory overclaims {message}")
+    if summary.get("frames_rendered") != 0:
+        fail("UE NDC runtime C++ toolchain inventory should not render frames")
+    if summary.get("new_frames_rendered") != 0:
+        fail("UE NDC runtime C++ toolchain inventory should not render new frames")
+    if not summary.get("primary_diagnostic"):
+        fail("UE NDC runtime C++ toolchain inventory primary diagnostic is missing")
+    boundary = summary.get("boundary", "")
+    for term in [
+        "NDC runtime C++ toolchain inventory",
+        "no BuildPlugin retry",
+        "does not prove",
+        "helper compilation",
+        "compiled helper availability",
+        "Python exposure",
+        "writer allocation",
+        "payload write success",
+        "runtime Data Channel receipt",
+        "impact frame render",
+        "visible Niagara",
+        "MRG AOV",
+        "final toon quality",
+    ]:
+        if term not in boundary:
+            fail(f"UE NDC runtime C++ toolchain inventory boundary missing {term}")
+    remaining_gates = " ".join(report.get("remaining_gates", []))
+    for term in ["MSVC 14.50", "S44 RunUAT BuildPlugin", "ProbeNdcRawChannelWriterRouteJson", "positive Count"]:
+        if term not in remaining_gates:
+            fail(f"UE NDC runtime C++ toolchain inventory remaining gate missing {term}")
+
+
+def check_ue_ndc_runtime_cpp_toolchain_inventory_report() -> None:
+    plan = load_json("fixtures/operation_plan.three_shot_vfx.sample.json")
+    s44_report = load_json("ue_ndc_runtime_cpp_helper_build.latest.json")
+    report = load_json("ue_ndc_runtime_cpp_toolchain_inventory.latest.json")
+    if report["plan_trace_id"] != plan["trace_id"]:
+        fail("UE NDC runtime C++ toolchain inventory plan_trace_id does not match operation plan trace_id")
+    if report["styleboard_id"] != plan["styleboard_id"]:
+        fail("UE NDC runtime C++ toolchain inventory styleboard_id does not match operation plan styleboard_id")
+
+    linked_s44 = report["source_reports"]["s44_ndc_runtime_cpp_helper_build"]
+    s44_summary = s44_report["summary"]
+    s44_build = s44_report["build_gate"]
+    s44_scan = s44_build["toolchain_scan"]
+    for source_key, expected in [
+        ("evidence_level", s44_summary["highest_evidence_level"]),
+        ("build_attempted", s44_summary["build_attempted"]),
+        ("build_succeeded", s44_summary["build_succeeded"]),
+        ("build_exit_code", s44_summary["build_exit_code"]),
+        ("ubt_invoked", s44_summary["ubt_invoked"]),
+        ("toolchain_blocker_detected", s44_summary["toolchain_blocker_detected"]),
+        ("banned_msvc_range_detected", s44_summary["banned_msvc_range_detected"]),
+        ("required_toolchain_hint", s44_build["required_toolchain_hint"]),
+        ("installed_msvc_versions", s44_scan["installed_msvc_versions"]),
+        ("clang_cl_found", s44_scan["clang_cl_found"]),
+        ("helper_compile_reached", s44_summary["helper_compile_reached"]),
+        ("compiled_helper_available", s44_summary["compiled_helper_available"]),
+        ("python_function_available", s44_summary["python_function_available"]),
+        ("runtime_data_channel_receipt", s44_summary["runtime_data_channel_receipt"]),
+        ("visible_niagara", s44_summary["visible_niagara"]),
+        ("final_toon_quality_verified", s44_summary["final_toon_quality_verified"]),
+        ("primary_diagnostic", s44_summary["primary_diagnostic"]),
+    ]:
+        if linked_s44.get(source_key) != expected:
+            fail(f"UE NDC runtime C++ toolchain inventory S44 source {source_key} is stale")
+
+    check_ue_ndc_runtime_cpp_toolchain_inventory_report_data(report)
+    summary = report["summary"]
+    print(
+        "UE NDC RUNTIME C++ TOOLCHAIN INVENTORY "
+        f"evidence={summary['highest_evidence_level']} "
+        f"banned_msvc={summary['banned_msvc_version_count']} "
+        f"supported={summary['supported_msvc_version_found']}"
+    )
+
+
+def _check_ndc_runtime_cpp_helper_build_retry_precondition_s58_source(report: dict) -> tuple[dict, dict]:
+    sources = report.get("source_reports", {})
+    s58 = sources.get("s58_ndc_runtime_cpp_toolchain_inventory")
+    if not isinstance(s58, dict):
+        fail("UE NDC runtime C++ helper build retry precondition missing S58 toolchain inventory source report")
+    if s58.get("exists") is not True:
+        fail("UE NDC runtime C++ helper build retry precondition S58 source report missing")
+    if s58.get("evidence_level") != "ndc_runtime_cpp_toolchain_inventory_toolchain_blocked":
+        fail("UE NDC runtime C++ helper build retry precondition S58 evidence level is unsupported")
+    path = _resolve_reported_file_path(str(s58.get("path", "")))
+    if path is None:
+        fail("UE NDC runtime C++ helper build retry precondition S58 source file is missing")
+    sha256 = s58.get("sha256")
+    if not isinstance(sha256, str) or not SHA256_PATTERN.fullmatch(sha256):
+        fail("UE NDC runtime C++ helper build retry precondition S58 source hash is invalid")
+    if hashlib.sha256(path.read_bytes()).hexdigest() != sha256:
+        fail("UE NDC runtime C++ helper build retry precondition S58 source hash is stale")
+    if int(s58.get("size_bytes", 0)) != path.stat().st_size:
+        fail("UE NDC runtime C++ helper build retry precondition S58 source size is stale")
+    s58_report = json.loads(path.read_text(encoding="utf-8"))
+    check_ue_ndc_runtime_cpp_toolchain_inventory_report_data(s58_report)
+    s58_summary = s58_report["summary"]
+    for source_key, expected in [
+        ("source_gate_count", s58_summary["source_gate_count"]),
+        ("payload_count", s58_summary["payload_count"]),
+        ("expected_event_count", s58_summary["expected_event_count"]),
+        ("installed_msvc_version_count", s58_summary["installed_msvc_version_count"]),
+        ("banned_msvc_version_count", s58_summary["banned_msvc_version_count"]),
+        ("supported_msvc_version_found", s58_summary["supported_msvc_version_found"]),
+        ("required_toolchain_hint", s58_summary["required_toolchain_hint"]),
+        ("clang_cl_found", s58_summary["clang_cl_found"]),
+        ("toolchain_blocker_detected", s58_summary["toolchain_blocker_detected"]),
+        ("banned_msvc_range_detected", s58_summary["banned_msvc_range_detected"]),
+        ("build_attempted", s58_summary["build_attempted"]),
+        ("build_succeeded", s58_summary["build_succeeded"]),
+        ("helper_compile_reached", s58_summary["helper_compile_reached"]),
+        ("compiled_helper_available", s58_summary["compiled_helper_available"]),
+        ("python_function_available", s58_summary["python_function_available"]),
+        ("runtime_payload_write_attempted", s58_summary["runtime_payload_write_attempted"]),
+        ("runtime_writer_created", s58_summary["runtime_writer_created"]),
+        ("runtime_payload_write_succeeded", s58_summary["runtime_payload_write_succeeded"]),
+        ("runtime_data_channel_receipt", s58_summary["runtime_data_channel_receipt"]),
+        ("frames_rendered", s58_summary["frames_rendered"]),
+        ("new_frames_rendered", s58_summary["new_frames_rendered"]),
+        ("impact_frame_rendered", s58_summary["impact_frame_rendered"]),
+        ("mrg_aov_output", s58_summary["mrg_aov_output"]),
+        ("visible_niagara", s58_summary["visible_niagara"]),
+        ("final_toon_quality_verified", s58_summary["final_toon_quality_verified"]),
+        ("primary_diagnostic", s58_summary["primary_diagnostic"]),
+    ]:
+        if s58.get(source_key) != expected:
+            fail(f"UE NDC runtime C++ helper build retry precondition S58 source {source_key} is stale")
+    for key, message in [
+        ("build_attempted", "build attempt"),
+        ("build_succeeded", "build success"),
+        ("helper_compile_reached", "helper compilation"),
+        ("compiled_helper_available", "compiled helper"),
+        ("python_function_available", "Python exposure"),
+        ("runtime_payload_write_attempted", "payload write"),
+        ("runtime_writer_created", "writer allocation"),
+        ("runtime_payload_write_succeeded", "payload write success"),
+        ("runtime_data_channel_receipt", "receipt"),
+        ("impact_frame_rendered", "impact frame"),
+        ("mrg_aov_output", "MRG AOV"),
+        ("visible_niagara", "visible Niagara"),
+        ("final_toon_quality_verified", "final toon quality"),
+    ]:
+        if s58.get(key) is not False:
+            fail(f"UE NDC runtime C++ helper build retry precondition S58 source overclaims {message}")
+    return s58, s58_report
+
+
+def _check_ndc_runtime_cpp_helper_build_retry_precondition_rows(report: dict) -> list[dict]:
+    rows = report.get("build_retry_precondition_rows", [])
+    if not isinstance(rows, list) or len(rows) != 2:
+        fail("UE NDC runtime C++ helper build retry precondition row count mismatch")
+    expected = {
+        "s76_supported_msvc_toolchain_precondition": {
+            "toolchain_route": "supported_msvc",
+            "required_precondition": "non_banned_supported_msvc_toolchain_available",
+            "required_toolchain_hint": "14.50.35717",
+            "precondition_status": "blocked_missing_supported_msvc_toolchain",
+        },
+        "s76_clang_cl_toolchain_precondition": {
+            "toolchain_route": "clang_cl",
+            "required_precondition": "clang_cl_available",
+            "required_toolchain_hint": "clang-cl",
+            "precondition_status": "blocked_missing_clang_cl_toolchain",
+        },
+    }
+    seen: set[str] = set()
+    for row in rows:
+        precondition_id = row.get("build_retry_precondition_id")
+        spec = expected.get(str(precondition_id))
+        if not isinstance(spec, dict):
+            fail("UE NDC runtime C++ helper build retry precondition row has unsupported precondition id")
+        seen.add(str(precondition_id))
+        if row.get("source_gate_id") != "S58_ndc_runtime_cpp_toolchain_inventory":
+            fail("UE NDC runtime C++ helper build retry precondition row source gate mismatch")
+        for key, expected_value in spec.items():
+            if row.get(key) != expected_value:
+                fail(f"UE NDC runtime C++ helper build retry precondition row {key} mismatch")
+        if row.get("build_retry_allowed") is not False:
+            fail("UE NDC runtime C++ helper build retry precondition row overclaims retry allowed")
+        if row.get("candidate_found") is not False:
+            fail("UE NDC runtime C++ helper build retry precondition row overclaims retry allowed candidate")
+        if row.get("candidate_paths") != []:
+            fail("UE NDC runtime C++ helper build retry precondition row overclaims retry allowed candidate")
+        if row.get("build_retry_blocked") is not True:
+            fail("UE NDC runtime C++ helper build retry precondition row must remain retry blocked")
+        if row.get("build_retry_attempted") is not False:
+            fail("UE NDC runtime C++ helper build retry precondition row overclaims retry attempt")
+        if row.get("blocking") is not True:
+            fail("UE NDC runtime C++ helper build retry precondition row must be blocking")
+    if seen != set(expected):
+        fail("UE NDC runtime C++ helper build retry precondition required row missing")
+    return rows
+
+
+def check_ue_ndc_runtime_cpp_helper_build_retry_precondition_report_data(report: dict) -> None:
+    if report.get("mode") != "ndc_runtime_cpp_helper_build_retry_precondition":
+        fail(
+            "UE NDC runtime C++ helper build retry precondition mode is unexpected: "
+            f"{report.get('mode')}"
+        )
+    if report.get("inside_unreal") is not False:
+        fail("UE NDC runtime C++ helper build retry precondition should be generated outside Unreal")
+    if not report.get("engine_version"):
+        fail("UE NDC runtime C++ helper build retry precondition engine_version is missing")
+
+    _, s58_report = _check_ndc_runtime_cpp_helper_build_retry_precondition_s58_source(report)
+    rows = _check_ndc_runtime_cpp_helper_build_retry_precondition_rows(report)
+    s58_summary = s58_report["summary"]
+    s58_inventory = s58_report["toolchain_inventory"]
+
+    target = report.get("target", {})
+    for key, expected in [
+        ("primitive_id", "ndc_toon_impact_v1"),
+        ("operation_id", "op_ndc_impact"),
+        ("shot_id", "shot_020"),
+        ("channel_name", "NDC_ToonImpact"),
+        ("channel_asset_path", "/Game/Amara/Toon/FX/Niagara/NDC_ToonImpact"),
+    ]:
+        if target.get(key) != expected:
+            fail(f"UE NDC runtime C++ helper build retry precondition target {key} mismatch")
+    payload_count = int(target.get("payload_count", 0))
+    expected_event_count = int(target.get("expected_event_count", 0))
+    if payload_count <= 0 or expected_event_count <= 0:
+        fail("UE NDC runtime C++ helper build retry precondition target payload counts are invalid")
+    if payload_count != expected_event_count:
+        fail("UE NDC runtime C++ helper build retry precondition target payload count mismatch")
+
+    precondition = report.get("build_retry_precondition", {})
+    if precondition.get("contract_version") != "toon-ndc-runtime-cpp-helper-build-retry-precondition-v1":
+        fail("UE NDC runtime C++ helper build retry precondition contract version mismatch")
+    if precondition.get("implementation_surface") != "local_toolchain_retry_precondition_no_build":
+        fail("UE NDC runtime C++ helper build retry precondition implementation surface mismatch")
+    if precondition.get("source_inventory_gate") != "ue_ndc_runtime_cpp_toolchain_inventory.latest.json":
+        fail("UE NDC runtime C++ helper build retry precondition source inventory gate mismatch")
+    if precondition.get("required_precondition") != "supported_cpp_toolchain_available":
+        fail("UE NDC runtime C++ helper build retry precondition required precondition mismatch")
+    if precondition.get("precondition_status") != "build_retry_blocked_no_supported_cpp_toolchain":
+        fail("UE NDC runtime C++ helper build retry precondition status mismatch")
+    for key in [
+        "installed_msvc_versions",
+        "installed_msvc_version_count",
+        "banned_msvc_versions",
+        "banned_msvc_version_count",
+        "banned_msvc_range",
+        "banned_msvc_range_detected",
+        "supported_msvc_versions",
+        "supported_msvc_version_found",
+        "required_toolchain_hint",
+        "clang_cl_found",
+    ]:
+        if precondition.get(key) != s58_inventory.get(key):
+            fail(f"UE NDC runtime C++ helper build retry precondition {key} mismatch")
+    if precondition.get("toolchain_blocker_detected") != s58_summary.get("toolchain_blocker_detected"):
+        fail("UE NDC runtime C++ helper build retry precondition toolchain_blocker_detected mismatch")
+    if precondition.get("build_retry_precondition_row_count") != len(rows):
+        fail("UE NDC runtime C++ helper build retry precondition row count mismatch")
+    for key, expected in [
+        ("build_retry_allowed_count", 0),
+        ("build_retry_blocked_count", len(rows)),
+        ("build_retry_attempted_count", 0),
+    ]:
+        if precondition.get(key) != expected:
+            fail(f"UE NDC runtime C++ helper build retry precondition {key} mismatch")
+    for key, message in [
+        ("build_retry_allowed", "retry allowed"),
+        ("build_retry_attempted", "retry attempt"),
+        ("build_attempted", "build attempt"),
+        ("build_succeeded", "build success"),
+        ("helper_compile_reached", "helper compilation"),
+        ("compiled_helper_available", "compiled helper"),
+        ("python_function_available", "Python exposure"),
+        ("runtime_writer_created", "writer allocation"),
+        ("runtime_data_channel_receipt", "receipt"),
+    ]:
+        if precondition.get(key) is not False:
+            fail(f"UE NDC runtime C++ helper build retry precondition overclaims {message}")
+    if precondition.get("build_retry_blocked") is not True:
+        fail("UE NDC runtime C++ helper build retry precondition must remain retry blocked")
+    if precondition.get("primary_blocker") != "build_retry_preconditions_failed_no_supported_cpp_toolchain":
+        fail("UE NDC runtime C++ helper build retry precondition primary blocker mismatch")
+
+    validation = report.get("validation", {})
+    for key in [
+        "source_s58_current",
+        "source_s58_hash_verified",
+        "toolchain_inventory_rechecked",
+        "build_retry_preconditions_rechecked",
+        "build_retry_precondition_rows_present",
+        "toolchain_blocker_detected",
+        "build_retry_blocked",
+    ]:
+        if validation.get(key) is not True:
+            fail(f"UE NDC runtime C++ helper build retry precondition validation failed: {key}")
+    for key, expected in [
+        ("build_retry_precondition_row_count", len(rows)),
+        ("build_retry_allowed_count", 0),
+        ("build_retry_blocked_count", len(rows)),
+        ("build_retry_attempted_count", 0),
+        ("supported_msvc_version_found", False),
+        ("clang_cl_found", False),
+    ]:
+        if validation.get(key) != expected:
+            fail(f"UE NDC runtime C++ helper build retry precondition validation {key} mismatch")
+    for key, message in [
+        ("build_retry_allowed", "retry allowed"),
+        ("build_retry_attempted", "retry attempt"),
+        ("build_attempted", "build attempt"),
+        ("build_succeeded", "build success"),
+        ("helper_compile_reached", "helper compilation"),
+        ("compiled_helper_available", "compiled helper"),
+        ("python_function_available", "Python exposure"),
+        ("runtime_writer_created", "writer allocation"),
+        ("runtime_data_channel_receipt", "receipt"),
+        ("visible_niagara", "visible Niagara"),
+        ("final_toon_quality_verified", "final toon quality"),
+    ]:
+        if validation.get(key) is not False:
+            fail(f"UE NDC runtime C++ helper build retry precondition overclaims {message}")
+
+    summary = report.get("summary", {})
+    if summary.get("highest_evidence_level") != "ndc_runtime_cpp_helper_build_retry_precondition_toolchain_blocked":
+        fail("UE NDC runtime C++ helper build retry precondition evidence level mismatch")
+    if summary.get("source_gate_count") != 1:
+        fail("UE NDC runtime C++ helper build retry precondition source gate count mismatch")
+    if summary.get("upstream_source_gate_count") != s58_summary["source_gate_count"]:
+        fail("UE NDC runtime C++ helper build retry precondition upstream source gate count mismatch")
+    for key in [
+        "payload_count",
+        "expected_event_count",
+        "installed_msvc_version_count",
+        "banned_msvc_version_count",
+        "supported_msvc_version_found",
+        "required_toolchain_hint",
+        "clang_cl_found",
+        "toolchain_blocker_detected",
+        "banned_msvc_range_detected",
+    ]:
+        if summary.get(key) != s58_summary.get(key):
+            fail(f"UE NDC runtime C++ helper build retry precondition summary {key} mismatch")
+    for key, expected in [
+        ("build_retry_precondition_row_count", len(rows)),
+        ("build_retry_allowed_count", 0),
+        ("build_retry_blocked_count", len(rows)),
+        ("build_retry_attempted_count", 0),
+        ("frames_rendered", 0),
+        ("new_frames_rendered", 0),
+    ]:
+        if summary.get(key) != expected:
+            fail(f"UE NDC runtime C++ helper build retry precondition summary {key} mismatch")
+    for key, message in [
+        ("build_retry_allowed", "retry allowed"),
+        ("build_retry_attempted", "retry attempt"),
+        ("build_attempted", "build attempt"),
+        ("build_succeeded", "build success"),
+        ("helper_compile_reached", "helper compilation"),
+        ("compiled_helper_available", "compiled helper"),
+        ("python_function_available", "Python exposure"),
+        ("runtime_payload_write_attempted", "payload write"),
+        ("runtime_writer_created", "writer allocation"),
+        ("runtime_payload_write_succeeded", "payload write success"),
+        ("runtime_data_channel_receipt", "receipt"),
+        ("impact_frame_rendered", "impact frame"),
+        ("mrg_aov_output", "MRG AOV"),
+        ("visible_niagara", "visible Niagara"),
+        ("final_toon_quality_verified", "final toon quality"),
+    ]:
+        if summary.get(key) is not False:
+            fail(f"UE NDC runtime C++ helper build retry precondition overclaims {message}")
+    if summary.get("build_retry_blocked") is not True:
+        fail("UE NDC runtime C++ helper build retry precondition must remain retry blocked")
+    if summary.get("primary_blocker") != "build_retry_preconditions_failed_no_supported_cpp_toolchain":
+        fail("UE NDC runtime C++ helper build retry precondition primary blocker mismatch")
+    boundary = summary.get("boundary", "")
+    for term in [
+        "S76 NDC runtime C++ helper build retry precondition",
+        "S58",
+        "BuildPlugin retry remains blocked",
+        "MSVC 14.50.35717",
+        "clang-cl",
+        "does not prove",
+        "BuildPlugin retry",
+        "helper compilation",
+        "compiled helper availability",
+        "Python exposure",
+        "writer allocation",
+        "payload write success",
+        "runtime Data Channel receipt",
+        "impact frame render",
+        "visible Niagara",
+        "MRG AOV",
+        "production compositing quality",
+        "final toon quality",
+    ]:
+        if term not in boundary:
+            fail(f"UE NDC runtime C++ helper build retry precondition boundary missing {term}")
+    remaining_gates = " ".join(report.get("remaining_gates", []))
+    for term in ["MSVC 14.50", "S44 RunUAT BuildPlugin", "ProbeNdcRawChannelWriterRouteJson", "positive Count"]:
+        if term not in remaining_gates:
+            fail(f"UE NDC runtime C++ helper build retry precondition remaining gate missing {term}")
+
+
+def check_ue_ndc_runtime_cpp_helper_build_retry_precondition_report() -> None:
+    plan = load_json("fixtures/operation_plan.three_shot_vfx.sample.json")
+    s58_report = load_json("ue_ndc_runtime_cpp_toolchain_inventory.latest.json")
+    report = load_json("ue_ndc_runtime_cpp_helper_build_retry_precondition.latest.json")
+    if report["plan_trace_id"] != plan["trace_id"]:
+        fail("UE NDC runtime C++ helper build retry precondition plan_trace_id does not match operation plan trace_id")
+    if report["styleboard_id"] != plan["styleboard_id"]:
+        fail("UE NDC runtime C++ helper build retry precondition styleboard_id does not match operation plan styleboard_id")
+
+    linked_s58 = report["source_reports"]["s58_ndc_runtime_cpp_toolchain_inventory"]
+    s58_path = ROOT / "ue_ndc_runtime_cpp_toolchain_inventory.latest.json"
+    if linked_s58.get("sha256") != hashlib.sha256(s58_path.read_bytes()).hexdigest():
+        fail("UE NDC runtime C++ helper build retry precondition S58 source hash is stale")
+    if linked_s58.get("size_bytes") != s58_path.stat().st_size:
+        fail("UE NDC runtime C++ helper build retry precondition S58 source size is stale")
+    s58_summary = s58_report["summary"]
+    for source_key, expected in [
+        ("evidence_level", s58_summary["highest_evidence_level"]),
+        ("source_gate_count", s58_summary["source_gate_count"]),
+        ("payload_count", s58_summary["payload_count"]),
+        ("expected_event_count", s58_summary["expected_event_count"]),
+        ("installed_msvc_version_count", s58_summary["installed_msvc_version_count"]),
+        ("banned_msvc_version_count", s58_summary["banned_msvc_version_count"]),
+        ("supported_msvc_version_found", s58_summary["supported_msvc_version_found"]),
+        ("required_toolchain_hint", s58_summary["required_toolchain_hint"]),
+        ("clang_cl_found", s58_summary["clang_cl_found"]),
+        ("toolchain_blocker_detected", s58_summary["toolchain_blocker_detected"]),
+        ("banned_msvc_range_detected", s58_summary["banned_msvc_range_detected"]),
+        ("build_attempted", s58_summary["build_attempted"]),
+        ("build_succeeded", s58_summary["build_succeeded"]),
+        ("helper_compile_reached", s58_summary["helper_compile_reached"]),
+        ("compiled_helper_available", s58_summary["compiled_helper_available"]),
+        ("python_function_available", s58_summary["python_function_available"]),
+        ("runtime_payload_write_attempted", s58_summary["runtime_payload_write_attempted"]),
+        ("runtime_writer_created", s58_summary["runtime_writer_created"]),
+        ("runtime_payload_write_succeeded", s58_summary["runtime_payload_write_succeeded"]),
+        ("runtime_data_channel_receipt", s58_summary["runtime_data_channel_receipt"]),
+        ("frames_rendered", s58_summary["frames_rendered"]),
+        ("new_frames_rendered", s58_summary["new_frames_rendered"]),
+        ("impact_frame_rendered", s58_summary["impact_frame_rendered"]),
+        ("mrg_aov_output", s58_summary["mrg_aov_output"]),
+        ("visible_niagara", s58_summary["visible_niagara"]),
+        ("final_toon_quality_verified", s58_summary["final_toon_quality_verified"]),
+        ("primary_diagnostic", s58_summary["primary_diagnostic"]),
+    ]:
+        if linked_s58.get(source_key) != expected:
+            fail(f"UE NDC runtime C++ helper build retry precondition S58 source {source_key} is stale")
+
+    check_ue_ndc_runtime_cpp_helper_build_retry_precondition_report_data(report)
+    summary = report["summary"]
+    print(
+        "UE NDC RUNTIME C++ HELPER BUILD RETRY PRECONDITION "
+        f"evidence={summary['highest_evidence_level']} "
+        f"rows={summary['build_retry_precondition_row_count']} "
+        f"retry_allowed={summary['build_retry_allowed']}"
+    )
+
+
 def check_ue_ndc_toon_impact_bridge_report() -> None:
     plan = load_json("fixtures/operation_plan.three_shot_vfx.sample.json")
     primitive = load_json("fixtures/ndc_toon_impact_v1.json")
@@ -4928,7 +19457,50 @@ def main() -> int:
     check_ue_flipbook_atlas_runtime_playback_mrq_report()
     check_ue_flipbook_atlas_sequencer_parameter_mrq_report()
     check_ue_flipbook_atlas_render_budget_report()
+    check_ue_flipbook_atlas_layer_aov_mrq_report()
+    check_ue_flipbook_atlas_mrg_callback_manifest_report()
+    check_ue_mrg_callback_execution_probe_report()
+    check_ue_mrg_queue_execution_probe_report()
+    check_ue_mrg_beauty_debug_output_probe_report()
+    check_ue_mrg_single_graph_multilayer_aov_probe_report()
+    check_ue_mrg_single_graph_multilayer_execution_probe_report()
+    check_ue_mrg_production_compositing_semantics_report()
+    check_ue_mrg_reference_composite_output_report()
+    check_ue_mrg_reference_composite_review_packet_report()
+    check_ue_mrg_reference_composite_quality_criteria_report()
+    check_ue_mrg_reference_composite_human_review_manifest_report()
+    check_ue_mrg_reference_composite_human_review_request_package_report()
+    check_ue_mrg_reference_composite_human_review_result_intake_package_report()
+    check_ue_mrg_reference_composite_human_review_result_validation_blocker_report()
+    check_ue_mrg_ue_internal_compositing_validation_blocker_report()
+    check_ue_mrg_ue_internal_composite_executor_source_report()
+    check_ue_mrg_ue_internal_composite_live_preflight_report()
+    check_ue_mrg_ue_internal_composite_graph_report()
+    check_ue_mrg_ue_internal_composite_execution_report()
+    check_ue_mrg_ue_internal_composite_production_validation_blocker_report()
+    check_ue_mrg_ue_internal_composite_production_validation_request_package_report()
+    check_ue_mrg_ue_internal_composite_production_validation_result_intake_package_report()
+    check_ue_mrg_ue_internal_composite_production_validation_result_validation_blocker_report()
+    check_ue_mrg_ue_internal_composite_quality_release_blocker_report()
+    check_ue_mrg_ue_internal_composite_dual_result_completion_handoff_report()
+    check_ue_mrg_ue_internal_composite_completed_result_artifact_contract_report()
+    check_ue_mrg_ue_internal_composite_completed_result_artifact_validation_blocker_report()
+    check_ue_mrg_ue_internal_composite_completed_result_artifact_submission_preflight_report()
+    check_ue_mrg_ue_internal_composite_completed_result_artifact_content_contract_report()
+    check_ue_mrg_ue_internal_composite_completed_result_artifact_content_validation_blocker_report()
+    check_ue_mrg_ue_internal_composite_completed_result_artifact_content_validation_retry_precondition_report()
     check_ue_ndc_toon_impact_bridge_report()
+    check_ue_ndc_impact_frame_reuse_manifest_report()
+    check_ue_ndc_runtime_write_receipt_probe_report()
+    check_ue_ndc_runtime_context_diagnostics_report()
+    check_ue_ndc_runtime_layout_reference_probe_report()
+    check_ue_ndc_runtime_asset_internals_probe_report()
+    check_ue_ndc_runtime_handler_context_probe_report()
+    check_ue_ndc_runtime_source_route_map_report()
+    check_ue_ndc_runtime_cpp_helper_source_report()
+    check_ue_ndc_runtime_cpp_helper_build_report()
+    check_ue_ndc_runtime_cpp_toolchain_inventory_report()
+    check_ue_ndc_runtime_cpp_helper_build_retry_precondition_report()
     check_ue_fbx_cache_sequence_ingest_report()
     ids = source_ids()
     check_claim_evidence_ids(ids)

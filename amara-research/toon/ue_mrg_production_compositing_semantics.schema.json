@@ -1,0 +1,215 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://amara.local/schemas/ue_mrg_production_compositing_semantics.schema.json",
+  "title": "UE Toon MRG Production Compositing Semantics Probe",
+  "type": "object",
+  "additionalProperties": true,
+  "required": [
+    "generated_at",
+    "inside_unreal",
+    "mode",
+    "plan_trace_id",
+    "styleboard_id",
+    "target_primitive_ids",
+    "source_reports",
+    "compositing_contract",
+    "layer_semantics",
+    "acceptance_checks",
+    "summary",
+    "remaining_gates"
+  ],
+  "properties": {
+    "generated_at": { "type": "string", "minLength": 1 },
+    "inside_unreal": { "const": false },
+    "mode": { "const": "mrg_production_compositing_semantics_probe" },
+    "plan_trace_id": { "type": "string", "minLength": 1 },
+    "styleboard_id": { "type": "string", "minLength": 1 },
+    "target_primitive_ids": {
+      "type": "array",
+      "minItems": 2,
+      "maxItems": 2,
+      "items": {
+        "enum": ["fx_manga_focus_burst_v1", "fx_sword_slash_arc_v1"]
+      }
+    },
+    "source_reports": {
+      "type": "object",
+      "required": ["s49_mrg_single_graph_multilayer_execution_probe"],
+      "properties": {
+        "s49_mrg_single_graph_multilayer_execution_probe": { "type": "object" }
+      }
+    },
+    "compositing_contract": {
+      "type": "object",
+      "required": [
+        "contract_version",
+        "source_gate_id",
+        "source_graph_config_asset_path",
+        "strategy_id",
+        "layer_order",
+        "frame_range",
+        "composite_output_rendered",
+        "composite_image_written",
+        "quality_reviewed"
+      ],
+      "properties": {
+        "contract_version": { "const": "toon-mrg-production-compositing-semantics-v1" },
+        "source_gate_id": { "const": "S49_mrg_single_graph_multilayer_execution_probe" },
+        "source_graph_config_asset_path": { "const": "/Game/Amara/Toon/Render/MRG_S48_SingleGraphMultilayerAOVProbe" },
+        "strategy_id": { "const": "s50_beauty_debug_reference_composite_v1" },
+        "layer_order": {
+          "type": "array",
+          "minItems": 2,
+          "maxItems": 2,
+          "items": { "enum": ["beauty", "debug"] }
+        },
+        "frame_range": {
+          "type": "object",
+          "required": ["start", "end"],
+          "properties": {
+            "start": { "type": "integer", "minimum": 0 },
+            "end": { "type": "integer", "minimum": 0 }
+          }
+        },
+        "composite_output_rendered": { "const": false },
+        "composite_image_written": { "const": false },
+        "quality_reviewed": { "const": false }
+      }
+    },
+    "layer_semantics": {
+      "type": "array",
+      "minItems": 2,
+      "maxItems": 2,
+      "items": { "$ref": "#/$defs/layer_semantics" }
+    },
+    "acceptance_checks": {
+      "type": "object",
+      "required": [
+        "source_s49_current",
+        "single_graph_callback_receipt_present",
+        "both_layer_roles_present",
+        "layer_role_contract_declared",
+        "frame_coverage_declared",
+        "no_new_render",
+        "no_data_channel_overclaim",
+        "no_visible_niagara_overclaim",
+        "no_final_quality_overclaim"
+      ],
+      "properties": {
+        "source_s49_current": { "const": true },
+        "single_graph_callback_receipt_present": { "const": true },
+        "both_layer_roles_present": { "const": true },
+        "layer_role_contract_declared": { "const": true },
+        "frame_coverage_declared": { "const": true },
+        "no_new_render": { "const": true },
+        "no_data_channel_overclaim": { "const": true },
+        "no_visible_niagara_overclaim": { "const": true },
+        "no_final_quality_overclaim": { "const": true }
+      }
+    },
+    "summary": {
+      "type": "object",
+      "required": [
+        "highest_evidence_level",
+        "source_gate_count",
+        "layer_semantics_count",
+        "layer_isolation_contract",
+        "composite_strategy_declared",
+        "production_aov_compositing_semantics",
+        "multi_layer_production_aov_compositing",
+        "composite_output_rendered",
+        "composite_image_written",
+        "quality_reviewed",
+        "frames_rendered",
+        "new_frames_rendered",
+        "output_hash_count",
+        "beauty_layer_output_hash_count",
+        "debug_layer_output_hash_count",
+        "runtime_data_channel_receipt",
+        "visible_niagara",
+        "final_toon_quality_verified",
+        "primary_blocker",
+        "boundary"
+      ],
+      "properties": {
+        "highest_evidence_level": { "const": "mrg_production_compositing_semantics_manifest" },
+        "source_gate_count": { "const": 1 },
+        "layer_semantics_count": { "const": 2 },
+        "layer_isolation_contract": { "const": true },
+        "composite_strategy_declared": { "const": true },
+        "production_aov_compositing_semantics": { "const": true },
+        "multi_layer_production_aov_compositing": { "const": false },
+        "composite_output_rendered": { "const": false },
+        "composite_image_written": { "const": false },
+        "quality_reviewed": { "const": false },
+        "frames_rendered": { "type": "integer", "minimum": 0 },
+        "new_frames_rendered": { "const": 0 },
+        "output_hash_count": { "type": "integer", "minimum": 0 },
+        "beauty_layer_output_hash_count": { "type": "integer", "minimum": 0 },
+        "debug_layer_output_hash_count": { "type": "integer", "minimum": 0 },
+        "runtime_data_channel_receipt": { "const": false },
+        "visible_niagara": { "const": false },
+        "final_toon_quality_verified": { "const": false },
+        "primary_blocker": { "type": ["string", "null"] },
+        "boundary": { "type": "string", "minLength": 1 }
+      }
+    },
+    "remaining_gates": {
+      "type": "array",
+      "minItems": 1,
+      "items": { "type": "string", "minLength": 1 }
+    }
+  },
+  "$defs": {
+    "layer_semantics": {
+      "type": "object",
+      "required": [
+        "layer_role",
+        "aov_role",
+        "render_layer_name",
+        "output_branch_name",
+        "compositing_role",
+        "intended_blend_mode",
+        "source_output_count",
+        "source_frame_numbers",
+        "source_hashes",
+        "source_paths",
+        "isolation_criteria"
+      ],
+      "properties": {
+        "layer_role": { "enum": ["beauty", "debug"] },
+        "aov_role": { "enum": ["beauty", "debug"] },
+        "render_layer_name": { "type": "string", "minLength": 1 },
+        "output_branch_name": { "type": "string", "minLength": 1 },
+        "compositing_role": { "type": "string", "minLength": 1 },
+        "intended_blend_mode": { "type": "string", "minLength": 1 },
+        "source_output_count": { "type": "integer", "minimum": 1 },
+        "source_frame_numbers": {
+          "type": "array",
+          "items": { "type": "integer", "minimum": 0 }
+        },
+        "source_hashes": {
+          "type": "array",
+          "items": { "type": "string", "pattern": "^[a-f0-9]{64}$" }
+        },
+        "source_paths": {
+          "type": "array",
+          "items": { "type": "string", "minLength": 1 }
+        },
+        "isolation_criteria": {
+          "type": "array",
+          "minItems": 1,
+          "items": {
+            "type": "object",
+            "required": ["criterion", "status", "evidence"],
+            "properties": {
+              "criterion": { "type": "string", "minLength": 1 },
+              "status": { "enum": ["passed", "blocked"] },
+              "evidence": { "type": "string", "minLength": 1 }
+            }
+          }
+        }
+      }
+    }
+  }
+}

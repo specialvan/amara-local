@@ -1,0 +1,166 @@
+{
+  "generated_at": "2026-06-08T13:09:06+00:00",
+  "inside_unreal": false,
+  "mode": "mrg_production_compositing_semantics_probe",
+  "plan_trace_id": "toonfx-20260606-three-shot",
+  "styleboard_id": "toon_xuanhuan_v1",
+  "target_primitive_ids": [
+    "fx_manga_focus_burst_v1",
+    "fx_sword_slash_arc_v1"
+  ],
+  "source_reports": {
+    "s49_mrg_single_graph_multilayer_execution_probe": {
+      "exists": true,
+      "path": "D:/workspace/ue5-niagara/amara-research/toon/ue_mrg_single_graph_multilayer_execution_probe.latest.json",
+      "evidence_level": "mrg_single_graph_multilayer_callback_receipt_output_hashes",
+      "single_graph_config": true,
+      "job_count": 1,
+      "callback_record_count": 4,
+      "frames_rendered": 4,
+      "new_frames_rendered": 4,
+      "output_hash_count": 4,
+      "unique_output_hash_count": 1,
+      "beauty_layer_output_hash_count": 2,
+      "debug_layer_output_hash_count": 2,
+      "single_graph_multilayer_aov_output": true,
+      "mrg_aov_output": true,
+      "multi_layer_production_aov_compositing": false,
+      "runtime_data_channel_receipt": false,
+      "visible_niagara": false,
+      "final_toon_quality_verified": false
+    }
+  },
+  "compositing_contract": {
+    "contract_version": "toon-mrg-production-compositing-semantics-v1",
+    "source_gate_id": "S49_mrg_single_graph_multilayer_execution_probe",
+    "source_graph_config_asset_path": "/Game/Amara/Toon/Render/MRG_S48_SingleGraphMultilayerAOVProbe",
+    "strategy_id": "s50_beauty_debug_reference_composite_v1",
+    "layer_order": [
+      "beauty",
+      "debug"
+    ],
+    "frame_range": {
+      "start": 0,
+      "end": 2
+    },
+    "composite_output_rendered": false,
+    "composite_image_written": false,
+    "quality_reviewed": false
+  },
+  "layer_semantics": [
+    {
+      "layer_role": "beauty",
+      "aov_role": "beauty",
+      "render_layer_name": "s48_beauty",
+      "output_branch_name": "s48_beauty_layer",
+      "compositing_role": "primary_color",
+      "intended_blend_mode": "normal",
+      "source_output_count": 2,
+      "source_frame_numbers": [
+        0,
+        1
+      ],
+      "source_hashes": [
+        "91cd4265e8a021ce032c98ec73a2301f771eef857201733f5907a6f96b9b5851",
+        "91cd4265e8a021ce032c98ec73a2301f771eef857201733f5907a6f96b9b5851"
+      ],
+      "source_paths": [
+        "D:/workspace/ue5-niagara/amara-research/outputs/toon/mrq/s49/LS_S34_BeautyLayerMRQProbe.s48_beauty.0000.png",
+        "D:/workspace/ue5-niagara/amara-research/outputs/toon/mrq/s49/LS_S34_BeautyLayerMRQProbe.s48_beauty.0001.png"
+      ],
+      "isolation_criteria": [
+        {
+          "criterion": "render_layer_name_matches_branch",
+          "status": "passed",
+          "evidence": "s48_beauty"
+        },
+        {
+          "criterion": "output_path_contains_layer_token",
+          "status": "passed",
+          "evidence": "s48_beauty"
+        },
+        {
+          "criterion": "single_graph_callback_receipt_present",
+          "status": "passed",
+          "evidence": "D:/workspace/ue5-niagara/amara-research/outputs/toon/mrq/s49/s49_movie_graph_callback_events.json"
+        }
+      ]
+    },
+    {
+      "layer_role": "debug",
+      "aov_role": "debug",
+      "render_layer_name": "s48_debug",
+      "output_branch_name": "s48_debug_layer",
+      "compositing_role": "diagnostic_matte",
+      "intended_blend_mode": "debug_overlay_reference_only",
+      "source_output_count": 2,
+      "source_frame_numbers": [
+        0,
+        1
+      ],
+      "source_hashes": [
+        "91cd4265e8a021ce032c98ec73a2301f771eef857201733f5907a6f96b9b5851",
+        "91cd4265e8a021ce032c98ec73a2301f771eef857201733f5907a6f96b9b5851"
+      ],
+      "source_paths": [
+        "D:/workspace/ue5-niagara/amara-research/outputs/toon/mrq/s49/LS_S34_BeautyLayerMRQProbe.s48_debug.0000.png",
+        "D:/workspace/ue5-niagara/amara-research/outputs/toon/mrq/s49/LS_S34_BeautyLayerMRQProbe.s48_debug.0001.png"
+      ],
+      "isolation_criteria": [
+        {
+          "criterion": "render_layer_name_matches_branch",
+          "status": "passed",
+          "evidence": "s48_debug"
+        },
+        {
+          "criterion": "output_path_contains_layer_token",
+          "status": "passed",
+          "evidence": "s48_debug"
+        },
+        {
+          "criterion": "single_graph_callback_receipt_present",
+          "status": "passed",
+          "evidence": "D:/workspace/ue5-niagara/amara-research/outputs/toon/mrq/s49/s49_movie_graph_callback_events.json"
+        }
+      ]
+    }
+  ],
+  "acceptance_checks": {
+    "source_s49_current": true,
+    "single_graph_callback_receipt_present": true,
+    "both_layer_roles_present": true,
+    "layer_role_contract_declared": true,
+    "frame_coverage_declared": true,
+    "no_new_render": true,
+    "no_data_channel_overclaim": true,
+    "no_visible_niagara_overclaim": true,
+    "no_final_quality_overclaim": true
+  },
+  "summary": {
+    "highest_evidence_level": "mrg_production_compositing_semantics_manifest",
+    "source_gate_count": 1,
+    "layer_semantics_count": 2,
+    "layer_isolation_contract": true,
+    "composite_strategy_declared": true,
+    "production_aov_compositing_semantics": true,
+    "multi_layer_production_aov_compositing": false,
+    "composite_output_rendered": false,
+    "composite_image_written": false,
+    "quality_reviewed": false,
+    "frames_rendered": 4,
+    "new_frames_rendered": 0,
+    "output_hash_count": 4,
+    "beauty_layer_output_hash_count": 2,
+    "debug_layer_output_hash_count": 2,
+    "runtime_data_channel_receipt": false,
+    "visible_niagara": false,
+    "final_toon_quality_verified": false,
+    "primary_blocker": null,
+    "boundary": "Production compositing semantics manifest over S49 branch, callback receipt, and output-hash evidence only; it does not prove rendered composite output, production compositing quality, runtime Data Channel receipt, visible Niagara, or final toon quality."
+  },
+  "remaining_gates": [
+    "Render and validate a real composite output image.",
+    "Repeat with runtime Data Channel receipt.",
+    "Repeat with visible project-owned Niagara."
+  ]
+}

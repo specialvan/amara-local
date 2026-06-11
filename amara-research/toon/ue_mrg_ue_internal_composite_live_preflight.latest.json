@@ -1,0 +1,206 @@
+{
+  "generated_at": "2026-06-09T08:10:42+00:00",
+  "inside_unreal": false,
+  "mode": "mrg_ue_internal_composite_live_preflight_probe",
+  "plan_trace_id": "toonfx-20260606-three-shot",
+  "styleboard_id": "toon_xuanhuan_v1",
+  "target_primitive_ids": [
+    "fx_manga_focus_burst_v1",
+    "fx_sword_slash_arc_v1"
+  ],
+  "source_reports": {
+    "s60_mrg_ue_internal_composite_executor_source": {
+      "exists": true,
+      "path": "D:/workspace/ue5-niagara/amara-research/toon/ue_mrg_ue_internal_composite_executor_source.latest.json",
+      "sha256": "947905c47c5b88180f691a1c94c5f93d5f986034474d2d1e3adbeaa88deb36dc",
+      "evidence_level": "mrg_ue_internal_composite_executor_source_ready_unexecuted",
+      "source_gate_count": 1,
+      "source_route_ready": true,
+      "executor_source_available": true,
+      "executor_registered": true,
+      "unreal_editor_cmd_available": false,
+      "execution_attempted": false,
+      "render_requested": false,
+      "ue_internal_composite_output_available": false,
+      "ue_internal_compositing_validation_passed": false,
+      "production_compositing_quality_validated": false,
+      "runtime_data_channel_receipt": false,
+      "visible_niagara": false,
+      "final_toon_quality_verified": false,
+      "frames_rendered": 0,
+      "new_frames_rendered": 0
+    }
+  },
+  "live_preflight_contract": {
+    "contract_version": "toon-mrg-ue-internal-composite-live-preflight-v1",
+    "source_gate_ids": [
+      "S60_mrg_ue_internal_composite_executor_source"
+    ],
+    "preflight_surface": "outside_unreal_filesystem_editor_binary_and_content_asset_presence",
+    "execution_policy": "no_unreal_process_started",
+    "executor_alias": "s60",
+    "executor_class": "AmaraToonS60UEInternalCompositeExecutor",
+    "map": "/Game/Amara/Toon/Preview/LV_FlipbookAtlasBeautyLayerMRQProbe",
+    "sequence": "/Game/Amara/Toon/Sequencer/LS_S34_BeautyLayerMRQProbe.LS_S34_BeautyLayerMRQProbe",
+    "source_graph_asset_path": "/Game/Amara/Toon/Render/MRG_S48_SingleGraphMultilayerAOVProbe",
+    "target_composite_graph_asset_path": "/Game/Amara/Toon/Render/MRG_S60_UEInternalCompositeProbe",
+    "required_target_graph_filename": "MRG_S60_UEInternalCompositeProbe.uasset",
+    "candidate_command": "G:/SteamLibrary/UE_5.8/Engine/Binaries/Win64/UnrealEditor-Cmd.exe D:/workspace/ue5-niagara/amara-research/UE58McpProbe/UE58McpProbe.uproject /Game/Amara/Toon/Preview/LV_FlipbookAtlasBeautyLayerMRQProbe -game -MoviePipelineLocalExecutorClass=/Script/MovieRenderPipelineCore.MoviePipelinePythonHostExecutor -AmaraToonExecutor=s60 -windowed -resx=640 -resy=360 -unattended -nop4 -nosplash -stdout -FullStdOutLogOutput"
+  },
+  "editor_discovery": {
+    "unreal_editor_cmd_on_path": false,
+    "unreal_editor_cmd_path": null,
+    "unreal_editor_on_path": false,
+    "unreal_editor_path": null,
+    "absolute_editor_cmd_candidate": {
+      "path": "G:/SteamLibrary/UE_5.8/Engine/Binaries/Win64/UnrealEditor-Cmd.exe",
+      "exists": true,
+      "is_file": true,
+      "size_bytes": 512440,
+      "last_modified_utc": "2026-06-03T09:20:20+00:00",
+      "sha256": "15a81bfc98055072e84bdc6519d5892ae2fc9dd4c3b0ee4880de8f3c15487e08"
+    },
+    "selected_unreal_editor_cmd": {
+      "path": "G:/SteamLibrary/UE_5.8/Engine/Binaries/Win64/UnrealEditor-Cmd.exe",
+      "exists": true,
+      "is_file": true,
+      "size_bytes": 512440,
+      "last_modified_utc": "2026-06-03T09:20:20+00:00",
+      "sha256": "15a81bfc98055072e84bdc6519d5892ae2fc9dd4c3b0ee4880de8f3c15487e08"
+    },
+    "absolute_editor_cmd_available": true
+  },
+  "project_files": {
+    "ue_project": {
+      "path": "D:/workspace/ue5-niagara/amara-research/UE58McpProbe/UE58McpProbe.uproject",
+      "exists": true,
+      "engine_association": "5.8",
+      "sha256": "e283e19cc2fd3f004aa44b43a1b964e3e17b9b469a66f06925241320cea3bb52"
+    },
+    "render_directory": {
+      "path": "D:/workspace/ue5-niagara/amara-research/UE58McpProbe/Content/Amara/Toon/Render",
+      "exists": true
+    },
+    "render_asset_inventory": [
+      {
+        "name": "MRG_S45_CallbackExecutionProbe.uasset",
+        "path": "D:/workspace/ue5-niagara/amara-research/UE58McpProbe/Content/Amara/Toon/Render/MRG_S45_CallbackExecutionProbe.uasset",
+        "size_bytes": 18851,
+        "sha256": "d406a91f15b7f6d6258e7544bb143b81905ff9d5d72aa7d61df14b6c7c681b8e"
+      },
+      {
+        "name": "MRG_S48_SingleGraphMultilayerAOVProbe.uasset",
+        "path": "D:/workspace/ue5-niagara/amara-research/UE58McpProbe/Content/Amara/Toon/Render/MRG_S48_SingleGraphMultilayerAOVProbe.uasset",
+        "size_bytes": 23762,
+        "sha256": "732b3ce07d0cc1096039ebce9f1fe47db8131be0ed125719ab88c04fe67afa1b"
+      },
+      {
+        "name": "MRG_S60_UEInternalCompositeProbe.uasset",
+        "path": "D:/workspace/ue5-niagara/amara-research/UE58McpProbe/Content/Amara/Toon/Render/MRG_S60_UEInternalCompositeProbe.uasset",
+        "size_bytes": 18934,
+        "sha256": "6ef02914cac48f529746dc20c538e0a3a477d36f18b269518190a421e73315c6"
+      }
+    ],
+    "graph_assets": {
+      "source_graph": {
+        "path": "D:/workspace/ue5-niagara/amara-research/UE58McpProbe/Content/Amara/Toon/Render/MRG_S48_SingleGraphMultilayerAOVProbe.uasset",
+        "exists": true,
+        "is_file": true,
+        "size_bytes": 23762,
+        "last_modified_utc": "2026-06-08T03:06:29+00:00",
+        "sha256": "732b3ce07d0cc1096039ebce9f1fe47db8131be0ed125719ab88c04fe67afa1b",
+        "asset_path": "/Game/Amara/Toon/Render/MRG_S48_SingleGraphMultilayerAOVProbe",
+        "role": "source_multilayer_graph",
+        "filesystem_surface": "content_uasset_file"
+      },
+      "target_composite_graph": {
+        "path": "D:/workspace/ue5-niagara/amara-research/UE58McpProbe/Content/Amara/Toon/Render/MRG_S60_UEInternalCompositeProbe.uasset",
+        "exists": true,
+        "is_file": true,
+        "size_bytes": 18934,
+        "last_modified_utc": "2026-06-08T23:09:33+00:00",
+        "sha256": "6ef02914cac48f529746dc20c538e0a3a477d36f18b269518190a421e73315c6",
+        "asset_path": "/Game/Amara/Toon/Render/MRG_S60_UEInternalCompositeProbe",
+        "role": "target_ue_internal_composite_graph",
+        "filesystem_surface": "content_uasset_file"
+      }
+    }
+  },
+  "validation": {
+    "source_s60_current": true,
+    "absolute_unreal_editor_cmd_available": true,
+    "unreal_editor_cmd_on_path": false,
+    "ue_project_exists": true,
+    "engine_association_is_5_8": true,
+    "render_directory_exists": true,
+    "source_graph_asset_file_exists": true,
+    "target_composite_graph_asset_file_exists": true,
+    "live_execution_preflight_passed": true,
+    "execution_attempted": false,
+    "render_requested": false,
+    "ue_internal_composite_output_available": false,
+    "ue_internal_compositing_validation_passed": false,
+    "multi_layer_production_aov_compositing": false,
+    "production_compositing_quality_validated": false,
+    "quality_reviewed": false,
+    "production_quality_approved": false,
+    "runtime_data_channel_receipt": false,
+    "visible_niagara": false,
+    "final_toon_quality_verified": false
+  },
+  "blocker_rows": [
+    {
+      "blocker_id": "missing_s60_ue_internal_composite_graph_asset",
+      "status": "not_blocking",
+      "blocked": false,
+      "evidence": "Expected target graph file exists: D:/workspace/ue5-niagara/amara-research/UE58McpProbe/Content/Amara/Toon/Render/MRG_S60_UEInternalCompositeProbe.uasset"
+    },
+    {
+      "blocker_id": "s61_execution_not_attempted",
+      "status": "blocked_not_executed",
+      "blocked": true,
+      "evidence": "S61 is an outside-Unreal preflight and did not start UnrealEditor-Cmd."
+    },
+    {
+      "blocker_id": "upstream_s60_unexecuted",
+      "status": "blocked_upstream_s60_unexecuted",
+      "blocked": true,
+      "evidence": "S60 records execution_attempted=false and render_requested=false."
+    }
+  ],
+  "summary": {
+    "highest_evidence_level": "mrg_ue_internal_composite_live_preflight_ready_unexecuted",
+    "source_gate_count": 1,
+    "absolute_unreal_editor_cmd_available": true,
+    "unreal_editor_cmd_on_path": false,
+    "ue_project_available": true,
+    "engine_association": "5.8",
+    "render_directory_available": true,
+    "existing_render_graph_asset_count": 3,
+    "source_graph_asset_file_exists": true,
+    "target_composite_graph_asset_file_exists": true,
+    "live_execution_preflight_passed": true,
+    "execution_attempted": false,
+    "render_requested": false,
+    "ue_internal_composite_output_available": false,
+    "ue_internal_compositing_validation_passed": false,
+    "multi_layer_production_aov_compositing": false,
+    "production_compositing_quality_validated": false,
+    "quality_reviewed": false,
+    "production_quality_approved": false,
+    "runtime_data_channel_receipt": false,
+    "visible_niagara": false,
+    "final_toon_quality_verified": false,
+    "frames_rendered": 0,
+    "new_frames_rendered": 0,
+    "primary_blocker": "s61_execution_not_attempted",
+    "boundary": "S61 proves only outside-Unreal live-execution preflight for the S60 UE-internal Movie Graph composite route: an absolute UnrealEditor-Cmd candidate exists and the target MRG_S60_UEInternalCompositeProbe uasset exists. It does not start Unreal, request render, write UE-internal composite output, record a human review result, validate production compositing quality, prove runtime Data Channel receipt, prove visible Niagara, or verify final toon quality."
+  },
+  "remaining_gates": [
+    "Run the selected absolute UnrealEditor-Cmd command with -AmaraToonExecutor=s60 after MRG_S60_UEInternalCompositeProbe.uasset exists and require UE-internal output hashes.",
+    "Run the selected absolute UnrealEditor-Cmd command with -AmaraToonExecutor=s60 only after the graph asset exists.",
+    "Require UE-internal composite output hashes before any compositing validation claim.",
+    "Bind UE-internal composite output to completed human review results before production approval.",
+    "Repeat with runtime Data Channel receipt and visible Niagara before final toon quality claims."
+  ]
+}

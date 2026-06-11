@@ -1,0 +1,155 @@
+{
+  "generated_at": "2026-06-08T21:30:36+00:00",
+  "inside_unreal": false,
+  "mode": "mrg_ue_internal_compositing_validation_blocker_probe",
+  "plan_trace_id": "toonfx-20260606-three-shot",
+  "styleboard_id": "toon_xuanhuan_v1",
+  "target_primitive_ids": [
+    "fx_manga_focus_burst_v1",
+    "fx_sword_slash_arc_v1"
+  ],
+  "source_reports": {
+    "s50_mrg_production_compositing_semantics": {
+      "exists": true,
+      "path": "D:/workspace/ue5-niagara/amara-research/toon/ue_mrg_production_compositing_semantics.latest.json",
+      "evidence_level": "mrg_production_compositing_semantics_manifest",
+      "source_gate_count": 1,
+      "layer_semantics_count": 2,
+      "production_aov_compositing_semantics": true,
+      "multi_layer_production_aov_compositing": false,
+      "composite_output_rendered": false,
+      "composite_image_written": false,
+      "quality_reviewed": false,
+      "frames_rendered": 4,
+      "output_hash_count": 4,
+      "runtime_data_channel_receipt": false,
+      "visible_niagara": false,
+      "final_toon_quality_verified": false
+    },
+    "s51_mrg_reference_composite_output": {
+      "exists": true,
+      "path": "D:/workspace/ue5-niagara/amara-research/toon/ue_mrg_reference_composite_output.latest.json",
+      "evidence_level": "mrg_reference_composite_output_png_hashes",
+      "source_gate_count": 1,
+      "composite_output_count": 2,
+      "composite_output_rendered": true,
+      "composite_image_written": true,
+      "output_hash_count": 2,
+      "unique_output_hash_count": 2,
+      "source_layer_count": 2,
+      "source_frames_consumed": 4,
+      "frames_rendered": 2,
+      "new_frames_rendered": 2,
+      "quality_reviewed": false,
+      "multi_layer_production_aov_compositing": false,
+      "runtime_data_channel_receipt": false,
+      "visible_niagara": false,
+      "final_toon_quality_verified": false
+    },
+    "s57_mrg_reference_composite_human_review_result_validation_blocker": {
+      "exists": true,
+      "path": "D:/workspace/ue5-niagara/amara-research/toon/ue_mrg_reference_composite_human_review_result_validation_blocker.latest.json",
+      "evidence_level": "mrg_reference_composite_human_review_result_validation_blocker",
+      "source_gate_count": 1,
+      "review_packet_count": 1,
+      "frames_review_ready": 2,
+      "review_criterion_count": 5,
+      "blocking_criterion_count": 5,
+      "result_intake_row_count": 5,
+      "completed_result_row_count": 0,
+      "blocking_incomplete_row_count": 5,
+      "result_validation_blocker_recorded": true,
+      "review_result_recorded": false,
+      "human_review_performed": false,
+      "quality_reviewed": false,
+      "production_quality_approved": false,
+      "multi_layer_production_aov_compositing": false,
+      "runtime_data_channel_receipt": false,
+      "visible_niagara": false,
+      "final_toon_quality_verified": false
+    }
+  },
+  "ue_internal_compositing_validation_contract": {
+    "contract_version": "toon-mrg-ue-internal-compositing-validation-blocker-v1",
+    "source_gate_ids": [
+      "S50_mrg_production_compositing_semantics",
+      "S51_mrg_reference_composite_output",
+      "S57_mrg_reference_composite_human_review_result_validation_blocker"
+    ],
+    "required_validation_surface": "ue_internal_movie_render_graph_composite_output",
+    "observed_composite_surface": "outside_unreal_reference_composite",
+    "validation_status": "blocked_missing_ue_internal_composite_and_human_review_result",
+    "requires_ue_internal_render": true,
+    "requires_completed_human_review_result": true,
+    "ue_internal_composite_output_available": false,
+    "outside_unreal_reference_only": true,
+    "production_compositing_quality_validated": false
+  },
+  "blocker_rows": [
+    {
+      "blocker_id": "missing_ue_internal_composite_output",
+      "source_gate_id": "S51_mrg_reference_composite_output",
+      "status": "blocked_missing_ue_internal_output",
+      "blocked": true,
+      "evidence": "S51 composite outputs were generated outside Unreal only."
+    },
+    {
+      "blocker_id": "outside_unreal_reference_only",
+      "source_gate_id": "S51_mrg_reference_composite_output",
+      "status": "blocked_reference_composite_only",
+      "blocked": true,
+      "evidence": "S51 is a deterministic reference composite and is not UE-internal production compositing."
+    },
+    {
+      "blocker_id": "blank_human_review_result",
+      "source_gate_id": "S57_mrg_reference_composite_human_review_result_validation_blocker",
+      "status": "blocked_blank_human_review_result",
+      "blocked": true,
+      "evidence": "S57 records zero completed human-review result rows."
+    }
+  ],
+  "validation": {
+    "source_s50_current": true,
+    "source_s51_current": true,
+    "source_s57_current": true,
+    "s51_composite_hashes_verified": true,
+    "s51_outside_unreal_reference_only": true,
+    "s57_blank_human_review_result_blocker_present": true,
+    "ue_internal_composite_output_available": false,
+    "ue_internal_compositing_validation_passed": false,
+    "multi_layer_production_aov_compositing": false,
+    "production_compositing_quality_validated": false,
+    "quality_reviewed": false,
+    "production_quality_approved": false,
+    "runtime_data_channel_receipt": false,
+    "visible_niagara": false,
+    "final_toon_quality_verified": false
+  },
+  "summary": {
+    "highest_evidence_level": "mrg_ue_internal_compositing_validation_blocker",
+    "source_gate_count": 3,
+    "source_composite_count": 2,
+    "review_blocker_count": 5,
+    "blocker_count": 3,
+    "ue_internal_composite_output_available": false,
+    "outside_unreal_reference_composite_only": true,
+    "ue_internal_compositing_validation_passed": false,
+    "multi_layer_production_aov_compositing": false,
+    "production_compositing_quality_validated": false,
+    "quality_reviewed": false,
+    "production_quality_approved": false,
+    "runtime_data_channel_receipt": false,
+    "visible_niagara": false,
+    "final_toon_quality_verified": false,
+    "frames_rendered": 0,
+    "new_frames_rendered": 0,
+    "primary_blocker": "missing_ue_internal_composite_output",
+    "boundary": "UE-internal production compositing validation blocker over S50/S51/S57; S51 remains an outside-Unreal reference composite and S57 remains a blank human review result blocker, so this does not prove human review result, production compositing quality, runtime Data Channel receipt, visible Niagara, or final toon quality."
+  },
+  "remaining_gates": [
+    "Render a UE-internal Movie Render Graph composite output that consumes the beauty/debug layers in Unreal.",
+    "Validate UE-internal composite output hashes against the S50/S51 strategy.",
+    "Record a completed human art-direction review result before production quality approval.",
+    "Repeat with runtime Data Channel receipt and visible Niagara."
+  ]
+}

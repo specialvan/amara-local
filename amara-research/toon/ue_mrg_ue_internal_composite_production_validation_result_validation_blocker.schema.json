@@ -1,0 +1,233 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://amara.local/schemas/ue_mrg_ue_internal_composite_production_validation_result_validation_blocker.schema.json",
+  "title": "UE Toon MRG UE-Internal Composite Production Validation Result Validation Blocker Probe",
+  "type": "object",
+  "additionalProperties": true,
+  "required": [
+    "generated_at",
+    "inside_unreal",
+    "mode",
+    "plan_trace_id",
+    "styleboard_id",
+    "target_primitive_ids",
+    "source_reports",
+    "source_result_intake_outputs",
+    "production_validation_result_validation_contract",
+    "result_validation_rows",
+    "validation",
+    "summary",
+    "remaining_gates"
+  ],
+  "properties": {
+    "generated_at": { "type": "string", "minLength": 1 },
+    "inside_unreal": { "const": false },
+    "mode": { "const": "mrg_ue_internal_composite_production_validation_result_validation_blocker_probe" },
+    "plan_trace_id": { "type": "string", "minLength": 1 },
+    "styleboard_id": { "type": "string", "minLength": 1 },
+    "target_primitive_ids": {
+      "type": "array",
+      "minItems": 2,
+      "maxItems": 2,
+      "items": {
+        "enum": ["fx_manga_focus_burst_v1", "fx_sword_slash_arc_v1"]
+      }
+    },
+    "source_reports": {
+      "type": "object",
+      "required": [
+        "s66_mrg_ue_internal_composite_production_validation_result_intake_package"
+      ],
+      "properties": {
+        "s66_mrg_ue_internal_composite_production_validation_result_intake_package": { "type": "object" }
+      }
+    },
+    "source_result_intake_outputs": {
+      "type": "array",
+      "minItems": 1,
+      "maxItems": 1,
+      "items": { "$ref": "#/$defs/source_result_intake_output" }
+    },
+    "production_validation_result_validation_contract": {
+      "type": "object",
+      "required": [
+        "contract_version",
+        "source_gate_id",
+        "validation_status",
+        "validation_actor_type",
+        "requires_completed_result_artifact",
+        "blank_template_detected",
+        "validation_decision",
+        "production_compositing_validation_recorded",
+        "production_compositing_quality_validated",
+        "quality_reviewed",
+        "production_quality_approved"
+      ],
+      "properties": {
+        "contract_version": { "const": "toon-mrg-ue-internal-composite-production-validation-result-validation-blocker-v1" },
+        "source_gate_id": { "const": "S66_mrg_ue_internal_composite_production_validation_result_intake_package" },
+        "validation_status": { "const": "blocked_blank_or_incomplete_production_compositing_validation_result" },
+        "validation_actor_type": { "const": "production_compositing_validator" },
+        "requires_completed_result_artifact": { "const": true },
+        "blank_template_detected": { "const": true },
+        "validation_decision": { "const": "pending" },
+        "production_compositing_validation_recorded": { "const": false },
+        "production_compositing_quality_validated": { "const": false },
+        "quality_reviewed": { "const": false },
+        "production_quality_approved": { "const": false }
+      }
+    },
+    "result_validation_rows": {
+      "type": "array",
+      "minItems": 4,
+      "items": { "$ref": "#/$defs/result_validation_row" }
+    },
+    "validation": {
+      "type": "object",
+      "required": [
+        "source_s66_current",
+        "source_result_intake_template_hash_verified",
+        "all_required_rows_present",
+        "completed_result_row_count",
+        "blocking_incomplete_row_count",
+        "ue_internal_composite_output_available",
+        "production_compositing_validation_recorded",
+        "production_compositing_quality_validated",
+        "quality_reviewed",
+        "production_quality_approved",
+        "runtime_data_channel_receipt",
+        "visible_niagara",
+        "final_toon_quality_verified"
+      ],
+      "properties": {
+        "source_s66_current": { "const": true },
+        "source_result_intake_template_hash_verified": { "const": true },
+        "all_required_rows_present": { "const": true },
+        "completed_result_row_count": { "const": 0 },
+        "blocking_incomplete_row_count": { "type": "integer", "minimum": 4 },
+        "ue_internal_composite_output_available": { "const": true },
+        "production_compositing_validation_recorded": { "const": false },
+        "production_compositing_quality_validated": { "const": false },
+        "quality_reviewed": { "const": false },
+        "production_quality_approved": { "const": false },
+        "runtime_data_channel_receipt": { "const": false },
+        "visible_niagara": { "const": false },
+        "final_toon_quality_verified": { "const": false }
+      }
+    },
+    "summary": {
+      "type": "object",
+      "required": [
+        "highest_evidence_level",
+        "source_gate_count",
+        "upstream_source_gate_count",
+        "inherited_source_gate_count",
+        "source_output_hash_count",
+        "validation_request_package_count",
+        "requested_validation_slot_count",
+        "result_intake_row_count",
+        "completed_result_row_count",
+        "blocking_incomplete_row_count",
+        "result_validation_blocker_recorded",
+        "validation_decision",
+        "ue_internal_composite_output_available",
+        "production_compositing_validation_recorded",
+        "production_compositing_quality_validated",
+        "quality_reviewed",
+        "production_quality_approved",
+        "runtime_data_channel_receipt",
+        "visible_niagara",
+        "final_toon_quality_verified",
+        "frames_rendered",
+        "new_frames_rendered",
+        "output_hash_count",
+        "primary_blocker",
+        "boundary"
+      ],
+      "properties": {
+        "highest_evidence_level": { "const": "mrg_ue_internal_composite_production_validation_result_validation_blocker" },
+        "source_gate_count": { "const": 1 },
+        "upstream_source_gate_count": { "const": 1 },
+        "inherited_source_gate_count": { "const": 2 },
+        "source_output_hash_count": { "type": "integer", "minimum": 1 },
+        "validation_request_package_count": { "type": "integer", "minimum": 1 },
+        "requested_validation_slot_count": { "type": "integer", "minimum": 4 },
+        "result_intake_row_count": { "type": "integer", "minimum": 4 },
+        "completed_result_row_count": { "const": 0 },
+        "blocking_incomplete_row_count": { "type": "integer", "minimum": 4 },
+        "result_validation_blocker_recorded": { "const": true },
+        "validation_decision": { "const": "pending" },
+        "ue_internal_composite_output_available": { "const": true },
+        "production_compositing_validation_recorded": { "const": false },
+        "production_compositing_quality_validated": { "const": false },
+        "quality_reviewed": { "const": false },
+        "production_quality_approved": { "const": false },
+        "runtime_data_channel_receipt": { "const": false },
+        "visible_niagara": { "const": false },
+        "final_toon_quality_verified": { "const": false },
+        "frames_rendered": { "type": "integer", "minimum": 1 },
+        "new_frames_rendered": { "const": 0 },
+        "output_hash_count": { "type": "integer", "minimum": 1 },
+        "primary_blocker": { "const": "blank_production_compositing_validation_result_intake" },
+        "boundary": { "type": "string", "minLength": 1 }
+      }
+    },
+    "remaining_gates": {
+      "type": "array",
+      "minItems": 1,
+      "items": { "type": "string", "minLength": 1 }
+    }
+  },
+  "$defs": {
+    "source_result_intake_output": {
+      "type": "object",
+      "required": [
+        "path",
+        "size_bytes",
+        "sha256",
+        "package_role",
+        "source_request_package_path",
+        "source_request_package_sha256",
+        "validation_slot_ids",
+        "intake_status",
+        "completed_result_artifact"
+      ],
+      "properties": {
+        "path": { "type": "string", "minLength": 1 },
+        "size_bytes": { "type": "integer", "minimum": 1 },
+        "sha256": { "type": "string", "pattern": "^[0-9a-f]{64}$" },
+        "package_role": { "const": "production_compositing_validation_result_intake_markdown" },
+        "source_request_package_path": { "type": "string", "minLength": 1 },
+        "source_request_package_sha256": { "type": "string", "pattern": "^[0-9a-f]{64}$" },
+        "validation_slot_ids": {
+          "type": "array",
+          "minItems": 4,
+          "items": { "type": "string", "minLength": 1 }
+        },
+        "intake_status": { "const": "ready_to_record_production_compositing_validation_result" },
+        "completed_result_artifact": { "const": false }
+      }
+    },
+    "result_validation_row": {
+      "type": "object",
+      "required": [
+        "slot_id",
+        "blocking",
+        "source_validation_status",
+        "validator_result_present",
+        "validator_notes_present",
+        "validator_initials_present",
+        "row_validation_status"
+      ],
+      "properties": {
+        "slot_id": { "type": "string", "minLength": 1 },
+        "blocking": { "const": true },
+        "source_validation_status": { "const": "pending_production_compositing_validation" },
+        "validator_result_present": { "const": false },
+        "validator_notes_present": { "const": false },
+        "validator_initials_present": { "const": false },
+        "row_validation_status": { "const": "blocked_blank_result" }
+      }
+    }
+  }
+}

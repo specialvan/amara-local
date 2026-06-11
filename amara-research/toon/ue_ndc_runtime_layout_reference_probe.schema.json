@@ -1,0 +1,251 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://amara.local/schemas/ue_ndc_runtime_layout_reference_probe.schema.json",
+  "title": "UE Toon NDC Runtime Layout Reference Probe",
+  "type": "object",
+  "additionalProperties": true,
+  "required": [
+    "generated_at",
+    "inside_unreal",
+    "engine_version",
+    "project",
+    "mode",
+    "plan_trace_id",
+    "styleboard_id",
+    "source_reports",
+    "target",
+    "reference_probe",
+    "payload_write_records",
+    "summary",
+    "remaining_gates"
+  ],
+  "properties": {
+    "generated_at": { "type": "string", "minLength": 1 },
+    "inside_unreal": { "const": true },
+    "engine_version": { "type": "string", "minLength": 1 },
+    "project": {
+      "type": "object",
+      "required": ["project_dir", "project_content_dir", "project_saved_dir"],
+      "properties": {
+        "project_dir": { "type": "string", "minLength": 1 },
+        "project_content_dir": { "type": "string", "minLength": 1 },
+        "project_saved_dir": { "type": "string", "minLength": 1 }
+      }
+    },
+    "mode": { "const": "ndc_runtime_layout_reference_probe" },
+    "plan_trace_id": { "type": "string", "minLength": 1 },
+    "styleboard_id": { "type": "string", "minLength": 1 },
+    "source_reports": {
+      "type": "object",
+      "required": [
+        "s18_ndc_toon_impact_bridge",
+        "s37_ndc_runtime_write_receipt_probe",
+        "s38_ndc_runtime_context_diagnostics"
+      ],
+      "properties": {
+        "s18_ndc_toon_impact_bridge": { "type": "object" },
+        "s37_ndc_runtime_write_receipt_probe": { "type": "object" },
+        "s38_ndc_runtime_context_diagnostics": { "type": "object" }
+      }
+    },
+    "target": {
+      "type": "object",
+      "required": [
+        "primitive_id",
+        "operation_id",
+        "shot_id",
+        "target_sequence",
+        "channel_name",
+        "channel_asset_path",
+        "payload_count",
+        "expected_event_count"
+      ],
+      "properties": {
+        "primitive_id": { "const": "ndc_toon_impact_v1" },
+        "operation_id": { "const": "op_ndc_impact" },
+        "shot_id": { "const": "shot_020" },
+        "target_sequence": { "type": "string", "minLength": 1 },
+        "channel_name": { "const": "NDC_ToonImpact" },
+        "channel_asset_path": { "const": "/Game/Amara/Toon/FX/Niagara/NDC_ToonImpact" },
+        "payload_count": { "type": "integer", "minimum": 1 },
+        "expected_event_count": { "type": "integer", "minimum": 1 }
+      }
+    },
+    "reference_probe": {
+      "type": "object",
+      "required": [
+        "contract_version",
+        "implementation_surface",
+        "channel_name",
+        "channel_asset_path",
+        "channel_asset_exists",
+        "search_parameters_created",
+        "access_context_created",
+        "data_channel_reference_created",
+        "reference_attempts",
+        "search_parameter_attempts",
+        "asset_property_reads",
+        "layout_reference_configured",
+        "writer_creation_attempted",
+        "runtime_writer_created",
+        "runtime_payload_write_attempted",
+        "runtime_payload_write_succeeded",
+        "runtime_read_attempted",
+        "runtime_data_channel_receipt",
+        "impact_frame_rendered",
+        "call_attempts",
+        "blockers"
+      ],
+      "properties": {
+        "contract_version": { "const": "toon-ndc-runtime-layout-reference-probe-v1" },
+        "implementation_surface": { "const": "unreal_python_ndc_reference_context_assignment" },
+        "channel_name": { "const": "NDC_ToonImpact" },
+        "channel_asset_path": { "const": "/Game/Amara/Toon/FX/Niagara/NDC_ToonImpact" },
+        "channel_asset_exists": { "const": true },
+        "channel_asset_class": { "type": ["string", "null"] },
+        "search_parameters_created": { "type": "boolean" },
+        "access_context_created": { "type": "boolean" },
+        "data_channel_reference_created": { "type": "boolean" },
+        "reference_attempts": {
+          "type": "array",
+          "minItems": 1,
+          "items": { "$ref": "#/$defs/attempt" }
+        },
+        "search_parameter_attempts": {
+          "type": "array",
+          "minItems": 1,
+          "items": { "$ref": "#/$defs/attempt" }
+        },
+        "asset_property_reads": {
+          "type": "array",
+          "minItems": 1,
+          "items": { "$ref": "#/$defs/property_read" }
+        },
+        "layout_reference_configured": { "type": "boolean" },
+        "writer_creation_attempted": { "type": "boolean" },
+        "writer_count_requested": { "type": ["integer", "null"], "minimum": 0 },
+        "runtime_writer_created": { "type": "boolean" },
+        "runtime_writer_num": { "type": ["integer", "null"], "minimum": 0 },
+        "runtime_payload_write_attempted": { "const": false },
+        "runtime_payload_write_succeeded": { "const": false },
+        "runtime_read_attempted": { "const": false },
+        "runtime_data_channel_read_count": { "type": "null" },
+        "runtime_data_channel_receipt": { "const": false },
+        "impact_frame_rendered": { "const": false },
+        "call_attempts": {
+          "type": "array",
+          "items": { "$ref": "#/$defs/call_attempt" }
+        },
+        "blockers": {
+          "type": "array",
+          "items": { "type": "string", "minLength": 1 }
+        }
+      }
+    },
+    "payload_write_records": {
+      "type": "array",
+      "maxItems": 0
+    },
+    "summary": {
+      "type": "object",
+      "required": [
+        "highest_evidence_level",
+        "source_gate_count",
+        "payload_count",
+        "expected_event_count",
+        "reference_attempt_count",
+        "search_parameter_attempt_count",
+        "asset_property_read_count",
+        "layout_reference_configured",
+        "writer_creation_attempted",
+        "writer_count_requested",
+        "runtime_writer_created",
+        "runtime_payload_write_attempted",
+        "runtime_payload_write_succeeded",
+        "runtime_read_attempted",
+        "runtime_data_channel_read_count",
+        "runtime_data_channel_receipt",
+        "frames_rendered",
+        "new_frames_rendered",
+        "impact_frame_rendered",
+        "mrg_aov_output",
+        "visible_niagara",
+        "final_toon_quality_verified",
+        "primary_diagnostic",
+        "boundary"
+      ],
+      "properties": {
+        "highest_evidence_level": {
+          "enum": [
+            "ndc_runtime_layout_reference_probe_blocked",
+            "ndc_runtime_layout_reference_configured_no_writer",
+            "ndc_runtime_layout_reference_writer_created_no_payload"
+          ]
+        },
+        "source_gate_count": { "const": 3 },
+        "payload_count": { "type": "integer", "minimum": 1 },
+        "expected_event_count": { "type": "integer", "minimum": 1 },
+        "reference_attempt_count": { "type": "integer", "minimum": 1 },
+        "search_parameter_attempt_count": { "type": "integer", "minimum": 1 },
+        "asset_property_read_count": { "type": "integer", "minimum": 1 },
+        "layout_reference_configured": { "type": "boolean" },
+        "writer_creation_attempted": { "type": "boolean" },
+        "writer_count_requested": { "type": ["integer", "null"], "minimum": 0 },
+        "runtime_writer_created": { "type": "boolean" },
+        "runtime_payload_write_attempted": { "const": false },
+        "runtime_payload_write_succeeded": { "const": false },
+        "runtime_read_attempted": { "const": false },
+        "runtime_data_channel_read_count": { "type": "null" },
+        "runtime_data_channel_receipt": { "const": false },
+        "frames_rendered": { "const": 0 },
+        "new_frames_rendered": { "const": 0 },
+        "impact_frame_rendered": { "const": false },
+        "mrg_aov_output": { "const": false },
+        "visible_niagara": { "const": false },
+        "final_toon_quality_verified": { "const": false },
+        "primary_diagnostic": { "type": "string", "minLength": 1 },
+        "boundary": { "type": "string", "minLength": 1 }
+      }
+    },
+    "remaining_gates": {
+      "type": "array",
+      "minItems": 1,
+      "items": { "type": "string", "minLength": 1 }
+    }
+  },
+  "$defs": {
+    "attempt": {
+      "type": "object",
+      "required": ["attempt_id", "target_object", "property", "operation", "status", "value"],
+      "properties": {
+        "attempt_id": { "type": "string", "minLength": 1 },
+        "target_object": { "type": "string", "minLength": 1 },
+        "property": { "type": "string", "minLength": 1 },
+        "operation": { "type": "string", "minLength": 1 },
+        "status": { "enum": ["succeeded", "failed", "blocked", "skipped"] },
+        "value": {},
+        "error": { "type": ["string", "null"] }
+      }
+    },
+    "property_read": {
+      "type": "object",
+      "required": ["property", "status", "value"],
+      "properties": {
+        "property": { "type": "string", "minLength": 1 },
+        "status": { "enum": ["found", "missing", "failed"] },
+        "value": {},
+        "error": { "type": ["string", "null"] }
+      }
+    },
+    "call_attempt": {
+      "type": "object",
+      "required": ["call", "status", "result"],
+      "properties": {
+        "call": { "type": "string", "minLength": 1 },
+        "status": { "enum": ["succeeded", "failed", "blocked", "skipped"] },
+        "result": {},
+        "error": { "type": ["string", "null"] }
+      }
+    }
+  }
+}

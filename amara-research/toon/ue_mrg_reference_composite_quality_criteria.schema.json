@@ -1,0 +1,148 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://amara.local/schemas/ue_mrg_reference_composite_quality_criteria.schema.json",
+  "title": "UE Toon MRG Reference Composite Quality Criteria Probe",
+  "type": "object",
+  "additionalProperties": true,
+  "required": [
+    "generated_at",
+    "inside_unreal",
+    "mode",
+    "plan_trace_id",
+    "styleboard_id",
+    "target_primitive_ids",
+    "source_reports",
+    "quality_criteria_contract",
+    "review_criteria",
+    "validation",
+    "summary",
+    "remaining_gates"
+  ],
+  "properties": {
+    "generated_at": { "type": "string", "minLength": 1 },
+    "inside_unreal": { "const": false },
+    "mode": { "const": "mrg_reference_composite_quality_criteria_probe" },
+    "plan_trace_id": { "type": "string", "minLength": 1 },
+    "styleboard_id": { "type": "string", "minLength": 1 },
+    "target_primitive_ids": {
+      "type": "array",
+      "minItems": 2,
+      "maxItems": 2,
+      "items": {
+        "enum": ["fx_manga_focus_burst_v1", "fx_sword_slash_arc_v1"]
+      }
+    },
+    "source_reports": {
+      "type": "object",
+      "required": ["s52_mrg_reference_composite_review_packet"],
+      "properties": {
+        "s52_mrg_reference_composite_review_packet": { "type": "object" }
+      }
+    },
+    "quality_criteria_contract": {
+      "type": "object",
+      "required": [
+        "contract_version",
+        "source_gate_id",
+        "review_status",
+        "automated_quality_decision",
+        "quality_reviewed",
+        "production_quality_approved"
+      ],
+      "properties": {
+        "contract_version": { "const": "toon-mrg-reference-composite-quality-criteria-v1" },
+        "source_gate_id": { "const": "S52_mrg_reference_composite_review_packet" },
+        "review_status": { "const": "criteria_ready_awaiting_human_review" },
+        "automated_quality_decision": { "const": false },
+        "quality_reviewed": { "const": false },
+        "production_quality_approved": { "const": false }
+      }
+    },
+    "review_criteria": {
+      "type": "array",
+      "minItems": 5,
+      "items": { "$ref": "#/$defs/review_criterion" }
+    },
+    "validation": {
+      "type": "object",
+      "required": [
+        "source_s52_current",
+        "review_packet_bound",
+        "criteria_declared",
+        "automated_quality_decision",
+        "quality_reviewed",
+        "production_quality_approved",
+        "runtime_data_channel_receipt",
+        "visible_niagara",
+        "final_toon_quality_verified"
+      ],
+      "properties": {
+        "source_s52_current": { "const": true },
+        "review_packet_bound": { "const": true },
+        "criteria_declared": { "const": true },
+        "automated_quality_decision": { "const": false },
+        "quality_reviewed": { "const": false },
+        "production_quality_approved": { "const": false },
+        "runtime_data_channel_receipt": { "const": false },
+        "visible_niagara": { "const": false },
+        "final_toon_quality_verified": { "const": false }
+      }
+    },
+    "summary": {
+      "type": "object",
+      "required": [
+        "highest_evidence_level",
+        "source_gate_count",
+        "review_packet_count",
+        "frames_review_ready",
+        "review_criterion_count",
+        "blocking_criterion_count",
+        "criteria_declared",
+        "automated_quality_decision",
+        "quality_reviewed",
+        "production_quality_approved",
+        "multi_layer_production_aov_compositing",
+        "runtime_data_channel_receipt",
+        "visible_niagara",
+        "final_toon_quality_verified",
+        "primary_blocker",
+        "boundary"
+      ],
+      "properties": {
+        "highest_evidence_level": { "const": "mrg_reference_composite_quality_criteria_manifest" },
+        "source_gate_count": { "const": 1 },
+        "review_packet_count": { "type": "integer", "minimum": 1 },
+        "frames_review_ready": { "type": "integer", "minimum": 1 },
+        "review_criterion_count": { "type": "integer", "minimum": 5 },
+        "blocking_criterion_count": { "type": "integer", "minimum": 5 },
+        "criteria_declared": { "const": true },
+        "automated_quality_decision": { "const": false },
+        "quality_reviewed": { "const": false },
+        "production_quality_approved": { "const": false },
+        "multi_layer_production_aov_compositing": { "const": false },
+        "runtime_data_channel_receipt": { "const": false },
+        "visible_niagara": { "const": false },
+        "final_toon_quality_verified": { "const": false },
+        "primary_blocker": { "const": "awaiting_human_art_direction_review" },
+        "boundary": { "type": "string", "minLength": 1 }
+      }
+    },
+    "remaining_gates": {
+      "type": "array",
+      "minItems": 1,
+      "items": { "type": "string", "minLength": 1 }
+    }
+  },
+  "$defs": {
+    "review_criterion": {
+      "type": "object",
+      "required": ["criterion_id", "label", "blocking", "pass_condition"],
+      "properties": {
+        "criterion_id": { "type": "string", "minLength": 1 },
+        "label": { "type": "string", "minLength": 1 },
+        "blocking": { "type": "boolean" },
+        "pass_condition": { "type": "string", "minLength": 1 }
+      }
+    }
+  }
+}

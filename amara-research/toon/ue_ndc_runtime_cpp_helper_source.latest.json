@@ -1,0 +1,177 @@
+{
+  "generated_at": "2026-06-07T23:15:42+00:00",
+  "inside_unreal": false,
+  "engine_version": "5.8.0-53629095+++UE5+Release-5.8",
+  "mode": "ndc_runtime_cpp_helper_source",
+  "plan_trace_id": "toonfx-20260606-three-shot",
+  "styleboard_id": "toon_xuanhuan_v1",
+  "source_reports": {
+    "s42_ndc_runtime_source_route_map": {
+      "exists": true,
+      "path": "D:/workspace/ue5-niagara/amara-research/toon/ue_ndc_runtime_source_route_map.latest.json",
+      "evidence_level": "ndc_runtime_source_route_map_cpp_helper_candidate",
+      "payload_count": 20,
+      "expected_event_count": 20,
+      "recommended_route_id": "cpp_raw_channel_create_writer",
+      "required_source_file_count": 4,
+      "route_candidate_count": 4,
+      "raw_channel_create_writer_detected": true,
+      "asset_get_route_detected": true,
+      "pcg_sample_detected": true,
+      "runtime_payload_write_attempted": false,
+      "runtime_writer_created": false,
+      "runtime_payload_write_succeeded": false,
+      "runtime_data_channel_receipt": false,
+      "frames_rendered": 0,
+      "impact_frame_rendered": false,
+      "primary_diagnostic": "S42 found a UE 5.8 source-backed C++ raw-channel writer route through DataChannelAsset->Get and CreateDataChannelWriter."
+    },
+    "s11_niagara_project_system_wrapper": {
+      "exists": true,
+      "path": "D:/workspace/ue5-niagara/amara-research/toon/ue_niagara_project_system_wrapper.latest.json",
+      "evidence_level": "wrapper_build_blocked",
+      "plugin_name": "AmaraToonNiagaraAuthoring",
+      "module_name": "AmaraToonNiagaraAuthoring",
+      "python_class_available": false,
+      "python_function_available": false,
+      "primary_blocker": "UnrealBuildTool rejected the installed MSVC 14.43.34808 toolchain; UE 5.8 requires a non-banned C++ toolchain such as MSVC 14.50.35717 or a usable clang-cl setup before the S11 editor wrapper can compile."
+    }
+  },
+  "target": {
+    "primitive_id": "ndc_toon_impact_v1",
+    "operation_id": "op_ndc_impact",
+    "shot_id": "shot_020",
+    "target_sequence": "/Game/Amara/Toon/Sequencer/LS_Shot_020_Impact",
+    "channel_name": "NDC_ToonImpact",
+    "channel_asset_path": "/Game/Amara/Toon/FX/Niagara/NDC_ToonImpact",
+    "payload_count": 20,
+    "expected_event_count": 20
+  },
+  "helper_source": {
+    "contract_version": "toon-ndc-runtime-cpp-helper-source-v1",
+    "implementation_surface": "project_plugin_static_cpp_helper_source",
+    "plugin_name": "AmaraToonNiagaraAuthoring",
+    "module_name": "AmaraToonNiagaraAuthoring",
+    "plugin_enabled_in_project": false,
+    "helper_function_name": "ProbeNdcRawChannelWriterRouteJson",
+    "recommended_route_id": "cpp_raw_channel_create_writer",
+    "helper_source_files": [
+      {
+        "source_id": "plugin_header",
+        "path": "UE58McpProbe/Plugins/AmaraToonNiagaraAuthoring/Source/AmaraToonNiagaraAuthoring/Public/AmaraToonNiagaraAuthoringBPLibrary.h",
+        "absolute_path": "D:/workspace/ue5-niagara/amara-research/UE58McpProbe/Plugins/AmaraToonNiagaraAuthoring/Source/AmaraToonNiagaraAuthoring/Public/AmaraToonNiagaraAuthoringBPLibrary.h",
+        "exists": true,
+        "sha256": "8657f71427b45a5ff8034f04de1a00c63f813f955e054a695b31bde739f5797a",
+        "role": "public_header",
+        "symbols": [
+          "UNiagaraDataChannelAsset",
+          "ProbeNdcRawChannelWriterRouteJson",
+          "WorldContext"
+        ],
+        "line_numbers": [
+          8,
+          25,
+          26,
+          27,
+          28
+        ],
+        "match_count": 6
+      },
+      {
+        "source_id": "plugin_cpp",
+        "path": "UE58McpProbe/Plugins/AmaraToonNiagaraAuthoring/Source/AmaraToonNiagaraAuthoring/Private/AmaraToonNiagaraAuthoringBPLibrary.cpp",
+        "absolute_path": "D:/workspace/ue5-niagara/amara-research/UE58McpProbe/Plugins/AmaraToonNiagaraAuthoring/Source/AmaraToonNiagaraAuthoring/Private/AmaraToonNiagaraAuthoringBPLibrary.cpp",
+        "exists": true,
+        "sha256": "cc8522750ce9321a52f3dd613eb2d3047ae7714862ac013d96fb7799ec826b40",
+        "role": "private_cpp",
+        "symbols": [
+          "NiagaraDataChannelAsset.h",
+          "NiagaraDataChannelFunctionLibrary.h",
+          "NiagaraDataChannelAccessor.h",
+          "Channel->Get()",
+          "UNiagaraDataChannelLibrary::CreateDataChannelWriter",
+          "Count <= 0",
+          "runtime_payload_write_attempted",
+          "runtime_data_channel_receipt"
+        ],
+        "line_numbers": [
+          5,
+          6,
+          7,
+          134,
+          136,
+          139,
+          162,
+          169
+        ],
+        "match_count": 8
+      },
+      {
+        "source_id": "plugin_build_cs",
+        "path": "UE58McpProbe/Plugins/AmaraToonNiagaraAuthoring/Source/AmaraToonNiagaraAuthoring/AmaraToonNiagaraAuthoring.Build.cs",
+        "absolute_path": "D:/workspace/ue5-niagara/amara-research/UE58McpProbe/Plugins/AmaraToonNiagaraAuthoring/Source/AmaraToonNiagaraAuthoring/AmaraToonNiagaraAuthoring.Build.cs",
+        "exists": true,
+        "sha256": "7fefa80027503d762e2589eec2a6966dd4214ddb19c7af8b7cc5fd1258598c5a",
+        "role": "module_build_rules",
+        "symbols": [
+          "Niagara",
+          "Json",
+          "JsonUtilities"
+        ],
+        "line_numbers": [
+          3,
+          5,
+          15,
+          23,
+          24,
+          25
+        ],
+        "match_count": 7
+      }
+    ],
+    "required_symbol_count": 14,
+    "required_symbols_detected": true,
+    "raw_asset_get_call_detected": true,
+    "create_writer_call_detected": true,
+    "positive_count_guard_detected": true,
+    "json_result_contract_detected": true,
+    "compiled_helper_available": false,
+    "python_function_available": false,
+    "toolchain_blocker_inherited": true,
+    "toolchain_blocker": "UnrealBuildTool rejected the installed MSVC 14.43.34808 toolchain; UE 5.8 requires a non-banned C++ toolchain such as MSVC 14.50.35717 or a usable clang-cl setup before the S11 editor wrapper can compile."
+  },
+  "payload_write_records": [],
+  "summary": {
+    "highest_evidence_level": "ndc_runtime_cpp_helper_source_authored_toolchain_blocked",
+    "source_gate_count": 2,
+    "payload_count": 20,
+    "expected_event_count": 20,
+    "helper_source_file_count": 3,
+    "required_symbol_count": 14,
+    "required_symbols_detected": true,
+    "recommended_route_id": "cpp_raw_channel_create_writer",
+    "helper_function_name": "ProbeNdcRawChannelWriterRouteJson",
+    "raw_asset_get_call_detected": true,
+    "create_writer_call_detected": true,
+    "positive_count_guard_detected": true,
+    "compiled_helper_available": false,
+    "python_function_available": false,
+    "runtime_payload_write_attempted": false,
+    "runtime_writer_created": false,
+    "runtime_payload_write_succeeded": false,
+    "runtime_data_channel_receipt": false,
+    "frames_rendered": 0,
+    "new_frames_rendered": 0,
+    "impact_frame_rendered": false,
+    "mrg_aov_output": false,
+    "visible_niagara": false,
+    "final_toon_quality_verified": false,
+    "primary_diagnostic": "S43 authored a project plugin C++ helper source contract for the S42 raw-channel route, but the local toolchain blocker still prevents compile/runtime verification.",
+    "boundary": "NDC runtime C++ helper source only; authored source evidence does not prove compiled helper availability, Python exposure, writer allocation, payload write success, runtime Data Channel receipt, impact frame render, visible Niagara, MRG AOV output, production compositing quality, or final toon quality."
+  },
+  "remaining_gates": [
+    "Install a UE 5.8-supported C++ toolchain and enable/build AmaraToonNiagaraAuthoring.",
+    "Expose ProbeNdcRawChannelWriterRouteJson to Unreal Python or Blueprint.",
+    "Use a positive Count runtime gate before claiming writer allocation or receipt."
+  ]
+}

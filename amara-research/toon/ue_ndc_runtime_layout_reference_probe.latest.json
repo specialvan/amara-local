@@ -1,0 +1,602 @@
+{
+  "generated_at": "2026-06-07T21:35:00+00:00",
+  "inside_unreal": true,
+  "engine_version": "5.8.0-53629095+++UE5+Release-5.8",
+  "project": {
+    "project_dir": "D:/workspace/ue5-niagara/amara-research/UE58McpProbe/",
+    "project_content_dir": "D:/workspace/ue5-niagara/amara-research/UE58McpProbe/Content/",
+    "project_saved_dir": "D:/workspace/ue5-niagara/amara-research/UE58McpProbe/Saved/"
+  },
+  "mode": "ndc_runtime_layout_reference_probe",
+  "plan_trace_id": "toonfx-20260606-three-shot",
+  "styleboard_id": "toon_xuanhuan_v1",
+  "source_reports": {
+    "s18_ndc_toon_impact_bridge": {
+      "exists": true,
+      "path": "D:/workspace/ue5-niagara/amara-research/toon/ue_ndc_toon_impact_bridge.latest.json",
+      "evidence_level": "ndc_listener_asset_written",
+      "primitive_id": "ndc_toon_impact_v1",
+      "operation_id": "op_ndc_impact",
+      "shot_id": "shot_020",
+      "target_sequence": "/Game/Amara/Toon/Sequencer/LS_Shot_020_Impact",
+      "payload_count": 20,
+      "expected_event_count": 20,
+      "frame_range": {
+        "start": 96,
+        "end": 102
+      },
+      "channel_name": "NDC_ToonImpact",
+      "payloads": [
+        {
+          "payload_id": "ndc_toon_impact_v1_hit_000",
+          "event_index": 0,
+          "frame": 96,
+          "position": {
+            "x": 18.0,
+            "y": 0.0,
+            "z": 120.0
+          },
+          "normal": {
+            "x": 0.0,
+            "y": 0.0,
+            "z": 1.0
+          },
+          "hit_class": "heavy",
+          "palette": "cyan_gold",
+          "intensity": 1.0,
+          "source_operation_id": "op_ndc_impact"
+        },
+        {
+          "payload_id": "ndc_toon_impact_v1_hit_001",
+          "event_index": 1,
+          "frame": 96,
+          "position": {
+            "x": 20.923,
+            "y": 6.798,
+            "z": 122.5
+          },
+          "normal": {
+            "x": 0.0,
+            "y": 0.0,
+            "z": 1.0
+          },
+          "hit_class": "heavy",
+          "palette": "cyan_gold",
+          "intensity": 1.15,
+          "source_operation_id": "op_ndc_impact"
+        },
+        {
+          "payload_id": "ndc_toon_impact_v1_hit_002",
+          "event_index": 2,
+          "frame": 96,
+          "position": {
+            "x": 21.034,
+            "y": 15.282,
+            "z": 125.0
+          },
+          "normal": {
+            "x": 0.0,
+            "y": 0.0,
+            "z": 1.0
+          },
+          "hit_class": "heavy",
+          "palette": "cyan_gold",
+          "intensity": 1.3,
+          "source_operation_id": "op_ndc_impact"
+        },
+        {
+          "payload_id": "ndc_toon_impact_v1_hit_003",
+          "event_index": 3,
+          "frame": 96,
+          "position": {
+            "x": 10.58,
+            "y": 14.562,
+            "z": 127.5
+          },
+          "normal": {
+            "x": 0.0,
+            "y": 0.0,
+            "z": 1.0
+          },
+          "hit_class": "heavy",
+          "palette": "cyan_gold",
+          "intensity": 1.45,
+          "source_operation_id": "op_ndc_impact"
+        },
+        {
+          "payload_id": "ndc_toon_impact_v1_hit_004",
+          "event_index": 4,
+          "frame": 97,
+          "position": {
+            "x": 6.798,
+            "y": 20.923,
+            "z": 130.0
+          },
+          "normal": {
+            "x": 0.0,
+            "y": 0.0,
+            "z": 1.0
+          },
+          "hit_class": "heavy",
+          "palette": "cyan_gold",
+          "intensity": 1.0,
+          "source_operation_id": "op_ndc_impact"
+        },
+        {
+          "payload_id": "ndc_toon_impact_v1_hit_005",
+          "event_index": 5,
+          "frame": 97,
+          "position": {
+            "x": 0.0,
+            "y": 26.0,
+            "z": 120.0
+          },
+          "normal": {
+            "x": 0.0,
+            "y": 0.0,
+            "z": 1.0
+          },
+          "hit_class": "heavy",
+          "palette": "cyan_gold",
+          "intensity": 1.15,
+          "source_operation_id": "op_ndc_impact"
+        },
+        {
+          "payload_id": "ndc_toon_impact_v1_hit_006",
+          "event_index": 6,
+          "frame": 97,
+          "position": {
+            "x": -5.562,
+            "y": 17.119,
+            "z": 122.5
+          },
+          "normal": {
+            "x": 0.0,
+            "y": 0.0,
+            "z": 1.0
+          },
+          "hit_class": "heavy",
+          "palette": "cyan_gold",
+          "intensity": 1.3,
+          "source_operation_id": "op_ndc_impact"
+        },
+        {
+          "payload_id": "ndc_toon_impact_v1_hit_007",
+          "event_index": 7,
+          "frame": 98,
+          "position": {
+            "x": -12.931,
+            "y": 17.798,
+            "z": 125.0
+          },
+          "normal": {
+            "x": 0.0,
+            "y": 0.0,
+            "z": 1.0
+          },
+          "hit_class": "heavy",
+          "palette": "cyan_gold",
+          "intensity": 1.45,
+          "source_operation_id": "op_ndc_impact"
+        },
+        {
+          "payload_id": "ndc_toon_impact_v1_hit_008",
+          "event_index": 8,
+          "frame": 98,
+          "position": {
+            "x": -21.034,
+            "y": 15.282,
+            "z": 127.5
+          },
+          "normal": {
+            "x": 0.0,
+            "y": 0.0,
+            "z": 1.0
+          },
+          "hit_class": "heavy",
+          "palette": "cyan_gold",
+          "intensity": 1.0,
+          "source_operation_id": "op_ndc_impact"
+        },
+        {
+          "payload_id": "ndc_toon_impact_v1_hit_009",
+          "event_index": 9,
+          "frame": 98,
+          "position": {
+            "x": -17.119,
+            "y": 5.562,
+            "z": 130.0
+          },
+          "normal": {
+            "x": 0.0,
+            "y": 0.0,
+            "z": 1.0
+          },
+          "hit_class": "heavy",
+          "palette": "cyan_gold",
+          "intensity": 1.15,
+          "source_operation_id": "op_ndc_impact"
+        },
+        {
+          "payload_id": "ndc_toon_impact_v1_hit_010",
+          "event_index": 10,
+          "frame": 99,
+          "position": {
+            "x": -22.0,
+            "y": 0.0,
+            "z": 120.0
+          },
+          "normal": {
+            "x": 0.0,
+            "y": 0.0,
+            "z": 1.0
+          },
+          "hit_class": "heavy",
+          "palette": "cyan_gold",
+          "intensity": 1.3,
+          "source_operation_id": "op_ndc_impact"
+        },
+        {
+          "payload_id": "ndc_toon_impact_v1_hit_011",
+          "event_index": 11,
+          "frame": 99,
+          "position": {
+            "x": -24.727,
+            "y": -8.034,
+            "z": 122.5
+          },
+          "normal": {
+            "x": 0.0,
+            "y": 0.0,
+            "z": 1.0
+          },
+          "hit_class": "heavy",
+          "palette": "cyan_gold",
+          "intensity": 1.45,
+          "source_operation_id": "op_ndc_impact"
+        },
+        {
+          "payload_id": "ndc_toon_impact_v1_hit_012",
+          "event_index": 12,
+          "frame": 99,
+          "position": {
+            "x": -14.562,
+            "y": -10.58,
+            "z": 125.0
+          },
+          "normal": {
+            "x": 0.0,
+            "y": 0.0,
+            "z": 1.0
+          },
+          "hit_class": "heavy",
+          "palette": "cyan_gold",
+          "intensity": 1.0,
+          "source_operation_id": "op_ndc_impact"
+        },
+        {
+          "payload_id": "ndc_toon_impact_v1_hit_013",
+          "event_index": 13,
+          "frame": 99,
+          "position": {
+            "x": -12.931,
+            "y": -17.798,
+            "z": 127.5
+          },
+          "normal": {
+            "x": 0.0,
+            "y": 0.0,
+            "z": 1.0
+          },
+          "hit_class": "heavy",
+          "palette": "cyan_gold",
+          "intensity": 1.15,
+          "source_operation_id": "op_ndc_impact"
+        },
+        {
+          "payload_id": "ndc_toon_impact_v1_hit_014",
+          "event_index": 14,
+          "frame": 100,
+          "position": {
+            "x": -8.034,
+            "y": -24.727,
+            "z": 130.0
+          },
+          "normal": {
+            "x": 0.0,
+            "y": 0.0,
+            "z": 1.0
+          },
+          "hit_class": "heavy",
+          "palette": "cyan_gold",
+          "intensity": 1.3,
+          "source_operation_id": "op_ndc_impact"
+        },
+        {
+          "payload_id": "ndc_toon_impact_v1_hit_015",
+          "event_index": 15,
+          "frame": 100,
+          "position": {
+            "x": -0.0,
+            "y": -18.0,
+            "z": 120.0
+          },
+          "normal": {
+            "x": 0.0,
+            "y": 0.0,
+            "z": 1.0
+          },
+          "hit_class": "heavy",
+          "palette": "cyan_gold",
+          "intensity": 1.45,
+          "source_operation_id": "op_ndc_impact"
+        },
+        {
+          "payload_id": "ndc_toon_impact_v1_hit_016",
+          "event_index": 16,
+          "frame": 100,
+          "position": {
+            "x": 6.798,
+            "y": -20.923,
+            "z": 122.5
+          },
+          "normal": {
+            "x": 0.0,
+            "y": 0.0,
+            "z": 1.0
+          },
+          "hit_class": "heavy",
+          "palette": "cyan_gold",
+          "intensity": 1.0,
+          "source_operation_id": "op_ndc_impact"
+        },
+        {
+          "payload_id": "ndc_toon_impact_v1_hit_017",
+          "event_index": 17,
+          "frame": 101,
+          "position": {
+            "x": 15.282,
+            "y": -21.034,
+            "z": 125.0
+          },
+          "normal": {
+            "x": 0.0,
+            "y": 0.0,
+            "z": 1.0
+          },
+          "hit_class": "heavy",
+          "palette": "cyan_gold",
+          "intensity": 1.15,
+          "source_operation_id": "op_ndc_impact"
+        },
+        {
+          "payload_id": "ndc_toon_impact_v1_hit_018",
+          "event_index": 18,
+          "frame": 101,
+          "position": {
+            "x": 14.562,
+            "y": -10.58,
+            "z": 127.5
+          },
+          "normal": {
+            "x": 0.0,
+            "y": 0.0,
+            "z": 1.0
+          },
+          "hit_class": "heavy",
+          "palette": "cyan_gold",
+          "intensity": 1.3,
+          "source_operation_id": "op_ndc_impact"
+        },
+        {
+          "payload_id": "ndc_toon_impact_v1_hit_019",
+          "event_index": 19,
+          "frame": 101,
+          "position": {
+            "x": 20.923,
+            "y": -6.798,
+            "z": 130.0
+          },
+          "normal": {
+            "x": 0.0,
+            "y": 0.0,
+            "z": 1.0
+          },
+          "hit_class": "heavy",
+          "palette": "cyan_gold",
+          "intensity": 1.45,
+          "source_operation_id": "op_ndc_impact"
+        }
+      ],
+      "listener_asset_exists": true,
+      "binding_manifest_written": true,
+      "frames_rendered": 0,
+      "runtime_data_channel_receipt": false,
+      "visible_niagara": false,
+      "final_toon_quality_verified": false
+    },
+    "s37_ndc_runtime_write_receipt_probe": {
+      "exists": true,
+      "path": "D:/workspace/ue5-niagara/amara-research/toon/ue_ndc_runtime_write_receipt_probe.latest.json",
+      "evidence_level": "ndc_runtime_write_read_surface_blocked",
+      "payload_count": 20,
+      "expected_event_count": 20,
+      "channel_asset_exists": true,
+      "runtime_payload_write_attempted": true,
+      "runtime_writer_created": false,
+      "runtime_payload_write_succeeded": false,
+      "runtime_read_attempted": true,
+      "runtime_data_channel_read_count": 0,
+      "runtime_data_channel_receipt": false,
+      "frames_rendered": 0,
+      "impact_frame_rendered": false,
+      "primary_blocker": "unreal.NiagaraDataChannelLibrary.write_to_niagara_data_channel: returned None"
+    },
+    "s38_ndc_runtime_context_diagnostics": {
+      "exists": true,
+      "path": "D:/workspace/ue5-niagara/amara-research/toon/ue_ndc_runtime_context_diagnostics.latest.json",
+      "evidence_level": "ndc_runtime_context_diagnostics_no_receipt",
+      "payload_count": 20,
+      "expected_event_count": 20,
+      "method_diagnostic_count": 6,
+      "struct_diagnostic_count": 3,
+      "asset_property_probe_count": 12,
+      "layout_signal_count": 0,
+      "runtime_payload_write_attempted": false,
+      "runtime_writer_created": false,
+      "runtime_payload_write_succeeded": false,
+      "runtime_data_channel_receipt": false,
+      "frames_rendered": 0,
+      "impact_frame_rendered": false,
+      "primary_diagnostic": "S38 found callable NDC methods and context structs, but no positive asset layout signal or receipt proof."
+    }
+  },
+  "target": {
+    "primitive_id": "ndc_toon_impact_v1",
+    "operation_id": "op_ndc_impact",
+    "shot_id": "shot_020",
+    "target_sequence": "/Game/Amara/Toon/Sequencer/LS_Shot_020_Impact",
+    "channel_name": "NDC_ToonImpact",
+    "channel_asset_path": "/Game/Amara/Toon/FX/Niagara/NDC_ToonImpact",
+    "payload_count": 20,
+    "expected_event_count": 20
+  },
+  "reference_probe": {
+    "contract_version": "toon-ndc-runtime-layout-reference-probe-v1",
+    "implementation_surface": "unreal_python_ndc_reference_context_assignment",
+    "channel_name": "NDC_ToonImpact",
+    "channel_asset_path": "/Game/Amara/Toon/FX/Niagara/NDC_ToonImpact",
+    "channel_asset_exists": true,
+    "channel_asset_class": "NiagaraDataChannelAsset",
+    "search_parameters_created": true,
+    "access_context_created": true,
+    "data_channel_reference_created": true,
+    "reference_attempts": [
+      {
+        "attempt_id": "reference_data_channel",
+        "target_object": "NiagaraDataChannelReference",
+        "property": "data_channel",
+        "operation": "set_editor_property",
+        "status": "succeeded",
+        "value": {
+          "type": "NiagaraDataChannelAsset",
+          "path": "/Game/Amara/Toon/FX/Niagara/NDC_ToonImpact.NDC_ToonImpact"
+        },
+        "error": null
+      },
+      {
+        "attempt_id": "reference_custom_access_context",
+        "target_object": "NiagaraDataChannelReference",
+        "property": "custom_access_context",
+        "operation": "set_editor_property",
+        "status": "succeeded",
+        "value": true,
+        "error": null
+      },
+      {
+        "attempt_id": "reference_access_context",
+        "target_object": "NiagaraDataChannelReference",
+        "property": "access_context",
+        "operation": "set_editor_property",
+        "status": "succeeded",
+        "value": {
+          "type": "NDCAccessContextInst",
+          "path": null
+        },
+        "error": null
+      }
+    ],
+    "search_parameter_attempts": [
+      {
+        "attempt_id": "search_location",
+        "target_object": "NiagaraDataChannelSearchParameters",
+        "property": "location",
+        "operation": "set_editor_property",
+        "status": "succeeded",
+        "value": {
+          "x": 0.0,
+          "y": 0.0,
+          "z": 120.0
+        },
+        "error": null
+      },
+      {
+        "attempt_id": "search_override_location",
+        "target_object": "NiagaraDataChannelSearchParameters",
+        "property": "override_location",
+        "operation": "set_editor_property",
+        "status": "succeeded",
+        "value": true,
+        "error": null
+      }
+    ],
+    "asset_property_reads": [
+      {
+        "property": "data_channel",
+        "status": "found",
+        "value": null,
+        "error": null
+      }
+    ],
+    "layout_reference_configured": true,
+    "writer_creation_attempted": true,
+    "writer_count_requested": 0,
+    "runtime_writer_created": false,
+    "runtime_writer_num": null,
+    "runtime_payload_write_attempted": false,
+    "runtime_payload_write_succeeded": false,
+    "runtime_read_attempted": false,
+    "runtime_data_channel_read_count": null,
+    "runtime_data_channel_receipt": false,
+    "impact_frame_rendered": false,
+    "call_attempts": [
+      {
+        "call": "UnrealEditorSubsystem.get_editor_world",
+        "status": "succeeded",
+        "result": "World",
+        "error": null
+      },
+      {
+        "call": "unreal.NiagaraDataChannelLibrary.write_to_niagara_data_channel",
+        "status": "failed",
+        "result": null,
+        "error": "returned None"
+      }
+    ],
+    "blockers": [
+      "unreal.NiagaraDataChannelLibrary.write_to_niagara_data_channel: returned None"
+    ]
+  },
+  "payload_write_records": [],
+  "summary": {
+    "highest_evidence_level": "ndc_runtime_layout_reference_configured_no_writer",
+    "source_gate_count": 3,
+    "payload_count": 20,
+    "expected_event_count": 20,
+    "reference_attempt_count": 3,
+    "search_parameter_attempt_count": 2,
+    "asset_property_read_count": 1,
+    "layout_reference_configured": true,
+    "writer_creation_attempted": true,
+    "writer_count_requested": 0,
+    "runtime_writer_created": false,
+    "runtime_payload_write_attempted": false,
+    "runtime_payload_write_succeeded": false,
+    "runtime_read_attempted": false,
+    "runtime_data_channel_read_count": null,
+    "runtime_data_channel_receipt": false,
+    "frames_rendered": 0,
+    "new_frames_rendered": 0,
+    "impact_frame_rendered": false,
+    "mrg_aov_output": false,
+    "visible_niagara": false,
+    "final_toon_quality_verified": false,
+    "primary_diagnostic": "S39 configured NDC reference/search inputs but zero-count writer allocation still returned None.",
+    "boundary": "NDC runtime layout/reference probe only; it records reference and search context assignment attempts plus optional zero-count writer allocation. It does not prove runtime Data Channel receipt, payload write success, impact frame render, visible Niagara, MRG AOV output, production compositing quality, or final toon quality."
+  },
+  "remaining_gates": [
+    "Find why configured reference/search context does or does not allocate a writer.",
+    "Attempt payload writes only after a non-null writer allocation is proven.",
+    "Prove runtime Data Channel receipt with positive read-count or payload validation before rendering impact frames."
+  ]
+}

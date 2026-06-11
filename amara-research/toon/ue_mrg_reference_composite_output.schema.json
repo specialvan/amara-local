@@ -1,0 +1,207 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://amara.local/schemas/ue_mrg_reference_composite_output.schema.json",
+  "title": "UE Toon MRG Reference Composite Output Probe",
+  "type": "object",
+  "additionalProperties": true,
+  "required": [
+    "generated_at",
+    "inside_unreal",
+    "mode",
+    "plan_trace_id",
+    "styleboard_id",
+    "target_primitive_ids",
+    "source_reports",
+    "composite_contract",
+    "composite_outputs",
+    "validation",
+    "summary",
+    "remaining_gates"
+  ],
+  "properties": {
+    "generated_at": { "type": "string", "minLength": 1 },
+    "inside_unreal": { "const": false },
+    "mode": { "const": "mrg_reference_composite_output_probe" },
+    "plan_trace_id": { "type": "string", "minLength": 1 },
+    "styleboard_id": { "type": "string", "minLength": 1 },
+    "target_primitive_ids": {
+      "type": "array",
+      "minItems": 2,
+      "maxItems": 2,
+      "items": {
+        "enum": ["fx_manga_focus_burst_v1", "fx_sword_slash_arc_v1"]
+      }
+    },
+    "source_reports": {
+      "type": "object",
+      "required": ["s50_mrg_production_compositing_semantics"],
+      "properties": {
+        "s50_mrg_production_compositing_semantics": { "type": "object" }
+      }
+    },
+    "composite_contract": {
+      "type": "object",
+      "required": [
+        "contract_version",
+        "source_gate_id",
+        "composite_method",
+        "layer_order",
+        "frame_range",
+        "output_root",
+        "quality_reviewed"
+      ],
+      "properties": {
+        "contract_version": { "const": "toon-mrg-reference-composite-output-v1" },
+        "source_gate_id": { "const": "S50_mrg_production_compositing_semantics" },
+        "composite_method": { "const": "normal_beauty_debug_reference_overlay" },
+        "layer_order": {
+          "type": "array",
+          "minItems": 2,
+          "maxItems": 2,
+          "prefixItems": [
+            { "const": "beauty" },
+            { "const": "debug" }
+          ]
+        },
+        "frame_range": {
+          "type": "object",
+          "required": ["start", "end"],
+          "properties": {
+            "start": { "type": "integer", "minimum": 0 },
+            "end": { "type": "integer", "minimum": 0 }
+          }
+        },
+        "output_root": { "type": "string", "minLength": 1 },
+        "quality_reviewed": { "const": false }
+      }
+    },
+    "composite_outputs": {
+      "type": "array",
+      "minItems": 1,
+      "items": { "$ref": "#/$defs/composite_output" }
+    },
+    "validation": {
+      "type": "object",
+      "required": [
+        "source_s50_current",
+        "composite_image_written",
+        "composite_output_rendered",
+        "output_hashes_verified",
+        "source_layers_bound",
+        "quality_reviewed",
+        "runtime_data_channel_receipt",
+        "visible_niagara",
+        "final_toon_quality_verified"
+      ],
+      "properties": {
+        "source_s50_current": { "const": true },
+        "composite_image_written": { "const": true },
+        "composite_output_rendered": { "const": true },
+        "output_hashes_verified": { "const": true },
+        "source_layers_bound": { "const": true },
+        "quality_reviewed": { "const": false },
+        "runtime_data_channel_receipt": { "const": false },
+        "visible_niagara": { "const": false },
+        "final_toon_quality_verified": { "const": false }
+      }
+    },
+    "summary": {
+      "type": "object",
+      "required": [
+        "highest_evidence_level",
+        "source_gate_count",
+        "composite_output_count",
+        "composite_output_rendered",
+        "composite_image_written",
+        "output_hash_count",
+        "unique_output_hash_count",
+        "source_layer_count",
+        "source_frames_consumed",
+        "frames_rendered",
+        "new_frames_rendered",
+        "quality_reviewed",
+        "multi_layer_production_aov_compositing",
+        "runtime_data_channel_receipt",
+        "visible_niagara",
+        "final_toon_quality_verified",
+        "primary_blocker",
+        "boundary"
+      ],
+      "properties": {
+        "highest_evidence_level": { "const": "mrg_reference_composite_output_png_hashes" },
+        "source_gate_count": { "const": 1 },
+        "composite_output_count": { "type": "integer", "minimum": 1 },
+        "composite_output_rendered": { "const": true },
+        "composite_image_written": { "const": true },
+        "output_hash_count": { "type": "integer", "minimum": 1 },
+        "unique_output_hash_count": { "type": "integer", "minimum": 1 },
+        "source_layer_count": { "const": 2 },
+        "source_frames_consumed": { "type": "integer", "minimum": 2 },
+        "frames_rendered": { "type": "integer", "minimum": 1 },
+        "new_frames_rendered": { "type": "integer", "minimum": 1 },
+        "quality_reviewed": { "const": false },
+        "multi_layer_production_aov_compositing": { "const": false },
+        "runtime_data_channel_receipt": { "const": false },
+        "visible_niagara": { "const": false },
+        "final_toon_quality_verified": { "const": false },
+        "primary_blocker": { "type": ["string", "null"] },
+        "boundary": { "type": "string", "minLength": 1 }
+      }
+    },
+    "remaining_gates": {
+      "type": "array",
+      "minItems": 1,
+      "items": { "type": "string", "minLength": 1 }
+    }
+  },
+  "$defs": {
+    "composite_output": {
+      "type": "object",
+      "required": [
+        "path",
+        "size_bytes",
+        "sha256",
+        "image_metadata",
+        "frame_number",
+        "source_beauty_path",
+        "source_debug_path",
+        "source_beauty_sha256",
+        "source_debug_sha256",
+        "composite_method",
+        "source_layers"
+      ],
+      "properties": {
+        "path": { "type": "string", "minLength": 1 },
+        "size_bytes": { "type": "integer", "minimum": 1 },
+        "sha256": { "type": "string", "pattern": "^[a-f0-9]{64}$" },
+        "image_metadata": {
+          "type": "object",
+          "required": ["format", "width", "height", "pixel_count", "non_black_pixels", "unique_color_count"],
+          "properties": {
+            "format": { "const": "png" },
+            "width": { "type": "integer", "minimum": 1 },
+            "height": { "type": "integer", "minimum": 1 },
+            "pixel_count": { "type": "integer", "minimum": 1 },
+            "non_black_pixels": { "type": "integer", "minimum": 1 },
+            "unique_color_count": { "type": "integer", "minimum": 1 }
+          }
+        },
+        "frame_number": { "type": "integer", "minimum": 0 },
+        "source_beauty_path": { "type": "string", "minLength": 1 },
+        "source_debug_path": { "type": "string", "minLength": 1 },
+        "source_beauty_sha256": { "type": "string", "pattern": "^[a-f0-9]{64}$" },
+        "source_debug_sha256": { "type": "string", "pattern": "^[a-f0-9]{64}$" },
+        "composite_method": { "const": "normal_beauty_debug_reference_overlay" },
+        "source_layers": {
+          "type": "array",
+          "minItems": 2,
+          "maxItems": 2,
+          "prefixItems": [
+            { "const": "beauty" },
+            { "const": "debug" }
+          ]
+        }
+      }
+    }
+  }
+}

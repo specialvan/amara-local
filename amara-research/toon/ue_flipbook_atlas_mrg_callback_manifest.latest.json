@@ -1,0 +1,194 @@
+{
+  "generated_at": "2026-06-07T19:47:38+00:00",
+  "inside_unreal": false,
+  "mode": "flipbook_atlas_mrg_callback_manifest_probe",
+  "plan_trace_id": "toonfx-20260606-three-shot",
+  "styleboard_id": "toon_xuanhuan_v1",
+  "target_primitive_ids": [
+    "fx_manga_focus_burst_v1",
+    "fx_sword_slash_arc_v1"
+  ],
+  "source_reports": {
+    "s12_mrg_manifest_probe": {
+      "exists": true,
+      "path": "D:/workspace/ue5-niagara/amara-research/toon/ue_mrg_manifest_probe.latest.json",
+      "evidence_level": "mrg_callback_surface_detected",
+      "mrg_callback_surface_detected": true,
+      "movie_pipeline_queue_detected": true,
+      "render_job_created": false,
+      "frames_rendered": 0
+    },
+    "s34_flipbook_atlas_layer_aov_mrq": {
+      "exists": true,
+      "path": "D:/workspace/ue5-niagara/amara-research/toon/ue_flipbook_atlas_layer_aov_mrq.latest.json",
+      "evidence_level": "flipbook_atlas_true_mrq_layer_outputs",
+      "layer_count": 2,
+      "frames_rendered": 4,
+      "mrq_frames_rendered": 4,
+      "mrq_job_count": 2,
+      "output_hash_count": 4,
+      "unique_output_hash_count": 3,
+      "output_total_bytes": 418665,
+      "true_mrq_layer_output": true,
+      "render_layer_aov_output": true,
+      "mrg_aov_output": false,
+      "runtime_data_channel_receipt": false,
+      "visible_niagara": false,
+      "final_toon_quality_verified": false,
+      "render_budget": {
+        "gate_id": "S34_flipbook_atlas_layer_aov_render_budget_manifest",
+        "status": "within_advisory_budget",
+        "measured": true,
+        "started_at": "2026-06-07T19:21:02+00:00",
+        "finished_at": "2026-06-07T19:21:03+00:00",
+        "elapsed_seconds": 1.099,
+        "layer_count": 2,
+        "frame_count": 4,
+        "mrq_job_count": 2,
+        "output_file_count": 4,
+        "output_hash_count": 4,
+        "unique_output_hash_count": 3,
+        "output_total_bytes": 418665,
+        "average_seconds_per_frame": 0.275,
+        "advisory_thresholds": {
+          "max_seconds_per_frame": 120.0,
+          "max_bytes_per_frame": 5000000
+        },
+        "budget_verdict": "4 layer frame(s) rendered in 1.099s (0.275s/frame), 418665 output bytes."
+      }
+    }
+  },
+  "callback_manifest": {
+    "contract_version": "toon-mrg-aov-callback-manifest-v1",
+    "requested_surface": "MovieGraphScriptBase",
+    "implementation_surface": "MoviePipelinePythonHostExecutor_fallback",
+    "mrg_callback_surface_detected": true,
+    "movie_graph_callback_executed": false,
+    "mrq_executor_callback_manifest": true,
+    "layer_count": 2,
+    "frame_count": 4,
+    "aov_roles": [
+      "beauty",
+      "debug"
+    ],
+    "manifest_path": "D:/workspace/ue5-niagara/amara-research/outputs/toon/mrq/s35/s35_mrg_callback_manifest.json"
+  },
+  "callback_records": [
+    {
+      "event_type": "layer_job_finished",
+      "callback_source": "MoviePipelinePythonHostExecutor.on_movie_pipeline_finished",
+      "layer_role": "beauty",
+      "aov_role": "beauty",
+      "sequence": "/Game/Amara/Toon/Sequencer/LS_S34_BeautyLayerMRQProbe.LS_S34_BeautyLayerMRQProbe",
+      "frame_count": 2,
+      "output_hashes": [
+        "24d494cefb48c6854d2abfc38afcf93a2cce648fe6f185c97d4fde1706e29aca",
+        "0e502e565295f0acf8366bb8f27b21beac15675109cabaf2730603ef828cb2f4"
+      ],
+      "output_paths": [
+        "D:/workspace/ue5-niagara/amara-research/outputs/toon/mrq/s34/s34_beauty_LS_S34_BeautyLayerMRQProbe_0000.png",
+        "D:/workspace/ue5-niagara/amara-research/outputs/toon/mrq/s34/s34_beauty_LS_S34_BeautyLayerMRQProbe_0001.png"
+      ],
+      "source_report_key": "s34_flipbook_atlas_layer_aov_mrq"
+    },
+    {
+      "event_type": "layer_job_finished",
+      "callback_source": "MoviePipelinePythonHostExecutor.on_movie_pipeline_finished",
+      "layer_role": "debug",
+      "aov_role": "debug",
+      "sequence": "/Game/Amara/Toon/Sequencer/LS_S34_DebugLayerMRQProbe.LS_S34_DebugLayerMRQProbe",
+      "frame_count": 2,
+      "output_hashes": [
+        "4baf7d75ad38055d9633021bcccc85b96fbe16a105606a0357cc3124365a7c60",
+        "4baf7d75ad38055d9633021bcccc85b96fbe16a105606a0357cc3124365a7c60"
+      ],
+      "output_paths": [
+        "D:/workspace/ue5-niagara/amara-research/outputs/toon/mrq/s34/s34_debug_LS_S34_DebugLayerMRQProbe_0000.png",
+        "D:/workspace/ue5-niagara/amara-research/outputs/toon/mrq/s34/s34_debug_LS_S34_DebugLayerMRQProbe_0001.png"
+      ],
+      "source_report_key": "s34_flipbook_atlas_layer_aov_mrq"
+    }
+  ],
+  "output_records": [
+    {
+      "source_report_key": "s34_flipbook_atlas_layer_aov_mrq",
+      "layer_role": "beauty",
+      "aov_role": "beauty",
+      "path": "D:/workspace/ue5-niagara/amara-research/outputs/toon/mrq/s34/s34_beauty_LS_S34_BeautyLayerMRQProbe_0000.png",
+      "sha256": "24d494cefb48c6854d2abfc38afcf93a2cce648fe6f185c97d4fde1706e29aca",
+      "size_bytes": 105471,
+      "frame_number": 0,
+      "visible_color_regions": [
+        "cyan_focus",
+        "magenta_slash"
+      ]
+    },
+    {
+      "source_report_key": "s34_flipbook_atlas_layer_aov_mrq",
+      "layer_role": "beauty",
+      "aov_role": "beauty",
+      "path": "D:/workspace/ue5-niagara/amara-research/outputs/toon/mrq/s34/s34_beauty_LS_S34_BeautyLayerMRQProbe_0001.png",
+      "sha256": "0e502e565295f0acf8366bb8f27b21beac15675109cabaf2730603ef828cb2f4",
+      "size_bytes": 105396,
+      "frame_number": 1,
+      "visible_color_regions": [
+        "cyan_focus",
+        "magenta_slash"
+      ]
+    },
+    {
+      "source_report_key": "s34_flipbook_atlas_layer_aov_mrq",
+      "layer_role": "debug",
+      "aov_role": "debug",
+      "path": "D:/workspace/ue5-niagara/amara-research/outputs/toon/mrq/s34/s34_debug_LS_S34_DebugLayerMRQProbe_0000.png",
+      "sha256": "4baf7d75ad38055d9633021bcccc85b96fbe16a105606a0357cc3124365a7c60",
+      "size_bytes": 103899,
+      "frame_number": 0,
+      "visible_color_regions": [
+        "cyan_focus",
+        "magenta_slash"
+      ]
+    },
+    {
+      "source_report_key": "s34_flipbook_atlas_layer_aov_mrq",
+      "layer_role": "debug",
+      "aov_role": "debug",
+      "path": "D:/workspace/ue5-niagara/amara-research/outputs/toon/mrq/s34/s34_debug_LS_S34_DebugLayerMRQProbe_0001.png",
+      "sha256": "4baf7d75ad38055d9633021bcccc85b96fbe16a105606a0357cc3124365a7c60",
+      "size_bytes": 103899,
+      "frame_number": 1,
+      "visible_color_regions": [
+        "cyan_focus",
+        "magenta_slash"
+      ]
+    }
+  ],
+  "summary": {
+    "highest_evidence_level": "mrq_executor_callback_manifest_over_mrq_layers",
+    "source_gate_count": 2,
+    "callback_record_count": 2,
+    "layer_count": 2,
+    "frames_rendered": 4,
+    "mrq_frames_rendered": 4,
+    "mrq_job_count": 2,
+    "output_hash_count": 4,
+    "unique_output_hash_count": 3,
+    "output_total_bytes": 418665,
+    "new_frames_rendered": 0,
+    "mrg_callback_surface_detected": true,
+    "mrq_executor_callback_manifest": true,
+    "movie_graph_callback_executed": false,
+    "render_layer_aov_output": true,
+    "mrg_aov_output": false,
+    "runtime_data_channel_receipt": false,
+    "visible_niagara": false,
+    "final_toon_quality_verified": false,
+    "boundary": "MRQ executor callback manifest over S34 UE/MRQ layer outputs only; it does not prove Movie Render Graph callback execution, MRG AOV output, runtime Data Channel receipt, visible Niagara, production compositing quality, or final toon quality.",
+    "primary_blocker": null
+  },
+  "remaining_gates": [
+    "Execute a true Movie Render Graph script callback or graph preset for the same layer records.",
+    "Repeat the callback manifest with runtime Data Channel impact-frame evidence.",
+    "Repeat the callback manifest with project-owned visible Niagara after S11/S15 unblock."
+  ]
+}

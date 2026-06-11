@@ -1,0 +1,129 @@
+{
+  "generated_at": "2026-06-08T13:48:42+00:00",
+  "inside_unreal": false,
+  "mode": "mrg_reference_composite_output_probe",
+  "plan_trace_id": "toonfx-20260606-three-shot",
+  "styleboard_id": "toon_xuanhuan_v1",
+  "target_primitive_ids": [
+    "fx_manga_focus_burst_v1",
+    "fx_sword_slash_arc_v1"
+  ],
+  "source_reports": {
+    "s50_mrg_production_compositing_semantics": {
+      "exists": true,
+      "path": "D:/workspace/ue5-niagara/amara-research/toon/ue_mrg_production_compositing_semantics.latest.json",
+      "evidence_level": "mrg_production_compositing_semantics_manifest",
+      "source_gate_count": 1,
+      "layer_semantics_count": 2,
+      "production_aov_compositing_semantics": true,
+      "multi_layer_production_aov_compositing": false,
+      "composite_output_rendered": false,
+      "composite_image_written": false,
+      "quality_reviewed": false,
+      "frames_rendered": 4,
+      "output_hash_count": 4,
+      "runtime_data_channel_receipt": false,
+      "visible_niagara": false,
+      "final_toon_quality_verified": false
+    }
+  },
+  "composite_contract": {
+    "contract_version": "toon-mrg-reference-composite-output-v1",
+    "source_gate_id": "S50_mrg_production_compositing_semantics",
+    "composite_method": "normal_beauty_debug_reference_overlay",
+    "layer_order": [
+      "beauty",
+      "debug"
+    ],
+    "frame_range": {
+      "start": 0,
+      "end": 2
+    },
+    "output_root": "D:/workspace/ue5-niagara/amara-research/outputs/toon/mrq/s51",
+    "quality_reviewed": false
+  },
+  "composite_outputs": [
+    {
+      "path": "D:/workspace/ue5-niagara/amara-research/outputs/toon/mrq/s51/s51_reference_composite_0000.png",
+      "size_bytes": 2595,
+      "sha256": "86da46b7cf42f5c927fa96183eff6d931f14b2d1501bbbd0d9d80d274be7a333",
+      "image_metadata": {
+        "format": "png",
+        "width": 640,
+        "height": 360,
+        "pixel_count": 230400,
+        "non_black_pixels": 1795,
+        "unique_color_count": 80
+      },
+      "frame_number": 0,
+      "source_beauty_path": "D:/workspace/ue5-niagara/amara-research/outputs/toon/mrq/s49/LS_S34_BeautyLayerMRQProbe.s48_beauty.0000.png",
+      "source_debug_path": "D:/workspace/ue5-niagara/amara-research/outputs/toon/mrq/s49/LS_S34_BeautyLayerMRQProbe.s48_debug.0000.png",
+      "source_beauty_sha256": "91cd4265e8a021ce032c98ec73a2301f771eef857201733f5907a6f96b9b5851",
+      "source_debug_sha256": "91cd4265e8a021ce032c98ec73a2301f771eef857201733f5907a6f96b9b5851",
+      "composite_method": "normal_beauty_debug_reference_overlay",
+      "source_layers": [
+        "beauty",
+        "debug"
+      ]
+    },
+    {
+      "path": "D:/workspace/ue5-niagara/amara-research/outputs/toon/mrq/s51/s51_reference_composite_0001.png",
+      "size_bytes": 2608,
+      "sha256": "6fd7230b7716ae285b838d19c944c0e5a83475bbd889bcd90e3167d153fc1eef",
+      "image_metadata": {
+        "format": "png",
+        "width": 640,
+        "height": 360,
+        "pixel_count": 230400,
+        "non_black_pixels": 1774,
+        "unique_color_count": 80
+      },
+      "frame_number": 1,
+      "source_beauty_path": "D:/workspace/ue5-niagara/amara-research/outputs/toon/mrq/s49/LS_S34_BeautyLayerMRQProbe.s48_beauty.0001.png",
+      "source_debug_path": "D:/workspace/ue5-niagara/amara-research/outputs/toon/mrq/s49/LS_S34_BeautyLayerMRQProbe.s48_debug.0001.png",
+      "source_beauty_sha256": "91cd4265e8a021ce032c98ec73a2301f771eef857201733f5907a6f96b9b5851",
+      "source_debug_sha256": "91cd4265e8a021ce032c98ec73a2301f771eef857201733f5907a6f96b9b5851",
+      "composite_method": "normal_beauty_debug_reference_overlay",
+      "source_layers": [
+        "beauty",
+        "debug"
+      ]
+    }
+  ],
+  "validation": {
+    "source_s50_current": true,
+    "composite_image_written": true,
+    "composite_output_rendered": true,
+    "output_hashes_verified": true,
+    "source_layers_bound": true,
+    "quality_reviewed": false,
+    "runtime_data_channel_receipt": false,
+    "visible_niagara": false,
+    "final_toon_quality_verified": false
+  },
+  "summary": {
+    "highest_evidence_level": "mrg_reference_composite_output_png_hashes",
+    "source_gate_count": 1,
+    "composite_output_count": 2,
+    "composite_output_rendered": true,
+    "composite_image_written": true,
+    "output_hash_count": 2,
+    "unique_output_hash_count": 2,
+    "source_layer_count": 2,
+    "source_frames_consumed": 4,
+    "frames_rendered": 2,
+    "new_frames_rendered": 2,
+    "quality_reviewed": false,
+    "multi_layer_production_aov_compositing": false,
+    "runtime_data_channel_receipt": false,
+    "visible_niagara": false,
+    "final_toon_quality_verified": false,
+    "primary_blocker": null,
+    "boundary": "Reference composite output PNG/hash validation over S50 semantics and S49 layer images only; it does not prove production compositing quality, runtime Data Channel receipt, visible Niagara, or final toon quality."
+  },
+  "remaining_gates": [
+    "Review production compositing quality with art-direction criteria.",
+    "Repeat with runtime Data Channel receipt.",
+    "Repeat with visible project-owned Niagara."
+  ]
+}

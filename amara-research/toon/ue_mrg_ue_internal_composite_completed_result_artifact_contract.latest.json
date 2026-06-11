@@ -1,0 +1,184 @@
+{
+  "generated_at": "2026-06-09T11:51:15+00:00",
+  "inside_unreal": false,
+  "mode": "mrg_ue_internal_composite_completed_result_artifact_contract_probe",
+  "plan_trace_id": "toonfx-20260606-three-shot",
+  "styleboard_id": "toon_xuanhuan_v1",
+  "target_primitive_ids": [
+    "fx_manga_focus_burst_v1",
+    "fx_sword_slash_arc_v1"
+  ],
+  "source_reports": {
+    "s69_mrg_ue_internal_composite_dual_result_completion_handoff": {
+      "exists": true,
+      "path": "D:/workspace/ue5-niagara/amara-research/toon/ue_mrg_ue_internal_composite_dual_result_completion_handoff.latest.json",
+      "evidence_level": "mrg_ue_internal_composite_dual_result_completion_handoff",
+      "source_gate_count": 3,
+      "intake_artifact_count": 2,
+      "human_review_required_row_count": 5,
+      "production_validation_required_row_count": 4,
+      "completion_requirement_count": 9,
+      "manual_completion_handoff_recorded": true,
+      "quality_release_blocked": true,
+      "completed_human_review_result": false,
+      "completed_production_compositing_validation_result": false,
+      "validation_decision": "pending",
+      "ue_internal_composite_output_available": true,
+      "human_review_result_recorded": false,
+      "production_compositing_validation_recorded": false,
+      "production_compositing_quality_validated": false,
+      "quality_reviewed": false,
+      "production_quality_approved": false,
+      "runtime_data_channel_receipt": false,
+      "visible_niagara": false,
+      "final_toon_quality_verified": false,
+      "frames_rendered": 2,
+      "new_frames_rendered": 0,
+      "output_hash_count": 2,
+      "primary_blocker": "awaiting_manual_completion_of_human_review_and_production_validation_results"
+    }
+  },
+  "completed_result_artifact_contract": {
+    "contract_version": "toon-mrg-ue-internal-composite-completed-result-artifact-contract-v1",
+    "source_gate_id": "S69_mrg_ue_internal_composite_dual_result_completion_handoff",
+    "contract_status": "ready_to_validate_future_completed_result_artifacts",
+    "requires_completed_human_review_result": true,
+    "requires_completed_production_compositing_validation_result": true,
+    "completed_human_review_result": false,
+    "completed_production_compositing_validation_result": false,
+    "quality_release_blocked": true,
+    "validation_decision": "pending",
+    "production_quality_approved": false
+  },
+  "artifact_contracts": [
+    {
+      "artifact_contract_id": "s56_completed_human_review_result_artifact",
+      "source_gate_id": "S69_mrg_ue_internal_composite_dual_result_completion_handoff",
+      "source_intake_artifact_id": "s56_human_review_result_intake",
+      "actor_type": "human_art_direction_reviewer",
+      "artifact_role": "completed_human_review_result_artifact",
+      "source_intake_path": "D:/workspace/ue5-niagara/amara-research/outputs/toon/mrq/s56/s56_reference_composite_human_review_result_intake.md",
+      "source_intake_sha256": "5d6e5b90e0b5b489c6f8b05601580a1e11ae64e4e1ca611f96dce85ed0c4972c",
+      "source_intake_size_bytes": 1470,
+      "expected_row_count": 5,
+      "expected_row_ids": [
+        "layer_alignment",
+        "toon_style_adherence",
+        "readability",
+        "artifact_control",
+        "shot_continuity"
+      ],
+      "required_top_level_fields": [
+        "reviewer_name",
+        "reviewer_role",
+        "review_date",
+        "reviewer_signature",
+        "overall_decision"
+      ],
+      "required_row_fields": [
+        "source_row_id",
+        "selected_result",
+        "reviewer_notes",
+        "reviewer_initials"
+      ],
+      "allowed_results": [
+        "pass",
+        "revise",
+        "fail"
+      ],
+      "completed_artifact_present": false,
+      "validation_status": "awaiting_completed_human_review_result_artifact"
+    },
+    {
+      "artifact_contract_id": "s66_completed_production_validation_result_artifact",
+      "source_gate_id": "S69_mrg_ue_internal_composite_dual_result_completion_handoff",
+      "source_intake_artifact_id": "s66_production_compositing_validation_result_intake",
+      "actor_type": "production_compositing_validator",
+      "artifact_role": "completed_production_compositing_validation_result_artifact",
+      "source_intake_path": "D:/workspace/ue5-niagara/amara-research/outputs/toon/mrq/s66/s66_ue_internal_composite_production_validation_result_intake.md",
+      "source_intake_sha256": "176ab8dd386bd88c3dccf0e2f87bb36865d12485f81d339bf34769c68fb6bba6",
+      "source_intake_size_bytes": 1521,
+      "expected_row_count": 4,
+      "expected_row_ids": [
+        "output_hash_inspection",
+        "layer_composite_integrity",
+        "artifact_readability_review",
+        "frame_continuity_review"
+      ],
+      "required_top_level_fields": [
+        "validator_name",
+        "validator_role",
+        "validation_date",
+        "validator_signature",
+        "overall_decision"
+      ],
+      "required_row_fields": [
+        "source_row_id",
+        "validator_result",
+        "validator_notes",
+        "validator_initials"
+      ],
+      "allowed_results": [
+        "pass",
+        "revise",
+        "fail"
+      ],
+      "completed_artifact_present": false,
+      "validation_status": "awaiting_completed_production_validation_result_artifact"
+    }
+  ],
+  "validation": {
+    "source_s69_current": true,
+    "source_intake_artifact_hashes_verified": true,
+    "artifact_contracts_present": true,
+    "ready_to_validate_completed_artifacts": true,
+    "completed_result_artifact_count": 0,
+    "completed_human_review_result": false,
+    "completed_production_compositing_validation_result": false,
+    "quality_release_blocked": true,
+    "ue_internal_composite_output_available": true,
+    "human_review_result_recorded": false,
+    "production_compositing_validation_recorded": false,
+    "production_compositing_quality_validated": false,
+    "quality_reviewed": false,
+    "production_quality_approved": false,
+    "runtime_data_channel_receipt": false,
+    "visible_niagara": false,
+    "final_toon_quality_verified": false
+  },
+  "summary": {
+    "highest_evidence_level": "mrg_ue_internal_composite_completed_result_artifact_contract",
+    "source_gate_count": 1,
+    "upstream_source_gate_count": 3,
+    "intake_artifact_count": 2,
+    "artifact_contract_count": 2,
+    "human_review_required_row_count": 5,
+    "production_validation_required_row_count": 4,
+    "completion_requirement_count": 9,
+    "completed_result_artifact_count": 0,
+    "ready_to_validate_completed_artifacts": true,
+    "quality_release_blocked": true,
+    "completed_human_review_result": false,
+    "completed_production_compositing_validation_result": false,
+    "validation_decision": "pending",
+    "ue_internal_composite_output_available": true,
+    "human_review_result_recorded": false,
+    "production_compositing_validation_recorded": false,
+    "production_compositing_quality_validated": false,
+    "quality_reviewed": false,
+    "production_quality_approved": false,
+    "runtime_data_channel_receipt": false,
+    "visible_niagara": false,
+    "final_toon_quality_verified": false,
+    "frames_rendered": 2,
+    "new_frames_rendered": 0,
+    "output_hash_count": 2,
+    "primary_blocker": "awaiting_completed_result_artifact_submission",
+    "boundary": "S70 completed-result artifact contract over S69 only; it defines the expected completed human review and production validation artifact shapes but does not prove completed human review, production compositing validation, production quality approval, runtime Data Channel receipt, visible Niagara, or final toon quality."
+  },
+  "remaining_gates": [
+    "Submit a completed S56 human review result artifact matching the S70 contract.",
+    "Submit a completed S66 production validation result artifact matching the S70 contract.",
+    "Validate both completed artifacts before retrying quality release."
+  ]
+}
