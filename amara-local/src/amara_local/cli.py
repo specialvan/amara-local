@@ -4,6 +4,7 @@ from __future__ import annotations
 
 import argparse
 import json
+import sys
 from pathlib import Path
 from typing import Any
 
@@ -36,7 +37,8 @@ from amara_local.backends.risk_registry import (
 from amara_local.backends.router import get_backend
 from amara_local.backends.vibeue import DEFAULT_ENDPOINT as VIBEUE_ENDPOINT
 from amara_local.backends.vibeue import build_vibeue_preflight_inventory
-from amara_local.config import MCP_URL
+from amara_local.config import ACTIVE_UE_VERSION_LABEL, MCP_URL
+from amara_local.config import is_active_ue_version, is_frozen_backup_ue_version
 from amara_local.context.gdep import (
     blocked_gdep_context_evidence,
     build_gdep_context_evidence,
@@ -101,6 +103,11 @@ def main(argv: list[str] | None = None) -> int:
         return 0
 
     if args.command == "backend" and args.backend_command == "inventory":
+        if args.backend == "official_ue58_mcp":
+            error = _active_ue58_inventory_target_error(args.ue_version)
+            if error:
+                print(error, file=sys.stderr)
+                return 2
         summary = _backend_inventory(args)
         print(json.dumps(summary, ensure_ascii=False, indent=2))
         return 0
@@ -662,6 +669,7 @@ def _catalog_index(args: argparse.Namespace) -> dict[str, Any]:
 
 def _backend_inventory(args: argparse.Namespace) -> dict[str, Any]:
     if args.backend == "official_ue58_mcp":
+        _assert_active_ue58_inventory_target(args.ue_version)
         if args.community_protocol_probe_fixture:
             raise ValueError(
                 "--community-protocol-probe-fixture is only supported for "
@@ -719,6 +727,26 @@ def _backend_inventory(args: argparse.Namespace) -> dict[str, Any]:
     }
 
 
+def _assert_active_ue58_inventory_target(ue_version: str) -> None:
+    error = _active_ue58_inventory_target_error(ue_version)
+    if error:
+        raise ValueError(error)
+
+
+def _active_ue58_inventory_target_error(ue_version: str) -> str | None:
+    if is_active_ue_version(ue_version):
+        return None
+    if is_frozen_backup_ue_version(ue_version):
+        return (
+            "UE5.7 is frozen backup/reference only; active plugin development "
+            f"targets {ACTIVE_UE_VERSION_LABEL}."
+        )
+    return (
+        f"unsupported active UE version for official_ue58_mcp: {ue_version}. "
+        f"Active plugin development targets {ACTIVE_UE_VERSION_LABEL}."
+    )
+
+
 def _backend_risk_register(args: argparse.Namespace) -> dict[str, Any]:
     register = build_backend_risk_register(
         captured_at=args.captured_at,
@@ -748,7 +776,7 @@ def _community_protocol_probe_fixture(
     payload = dict(payload)
     manifest_path_text = str(payload.get("manifest_path") or "")
     manifest_path = Path(manifest_path_text)
-    if manifest_path_text and not manifest_path.is_absolute():
+    if manifest_path_text.strip() and not manifest_path.is_absolute():
         payload["manifest_path"] = str(fixture.parent / manifest_path)
 
     def read_only_probe(endpoint: str) -> dict[str, Any]:
@@ -980,7 +1008,7 @@ def _backend_preview(
     plan: dict[str, Any],
 ) -> dict[str, Any] | None:
     backend_name = getattr(args, "backend", "")
-    if not backend_name or getattr(args, "execute", False):
+    if not backend_name:
         return None
 
     backend = get_backend(
@@ -989,8 +1017,19 @@ def _backend_preview(
         client_factory=MCPClient,
     )
     calls = []
+    errors = []
     for operation in plan.get("operations") or []:
-        for backend_call in backend.compile(operation):
+        try:
+            backend_calls = backend.compile(operation)
+        except ValueError as exc:
+            errors.append(
+                {
+                    "kind": str(operation.get("kind", "")),
+                    "error": str(exc),
+                }
+            )
+            continue
+        for backend_call in backend_calls:
             calls.append(
                 {
                     "kind": operation.get("kind", ""),
@@ -999,11 +1038,14 @@ def _backend_preview(
                     "safety_class": backend_call.safety_class.value,
                 }
             )
-    return {
+    preview = {
         "backend_id": backend.backend_id,
         "mode": "dry_run_compile",
         "calls": calls,
     }
+    if errors:
+        preview["errors"] = errors
+    return preview
 
 
 def _read_json(path: Path) -> dict[str, Any]:

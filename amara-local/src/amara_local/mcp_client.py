@@ -4,9 +4,12 @@ from __future__ import annotations
 
 import json
 import http.client
+import re
 import urllib.parse
 from collections.abc import Iterable, Iterator
 from typing import Any
+
+from amara_local.config import ACTOR_PREFIX, WRITE_SCOPE
 
 
 PROTOCOL_VERSION = "2025-11-25"
@@ -31,6 +34,95 @@ READ_ONLY_INVENTORY_TOOLSETS = [
     "ToolsetRegistry.EditorAppToolset",
     "SlateInspectorToolset.SlateInspectorToolset",
 ]
+
+UE58_MCP_ADAPTATION_TOOLSETS = [
+    "PCGToolset.PCGToolset",
+    "toolset_registry.toolsets.core.scene.SceneTools",
+    "toolset_registry.toolsets.core.object.ObjectTools",
+    "toolset_registry.toolsets.core.asset.AssetTools",
+    "ToolsetRegistry.EditorAppToolset",
+    "ProgrammaticToolset.ProgrammaticToolset",
+    "NiagaraToolsets.NiagaraToolset_System",
+    "NiagaraToolsets.NiagaraToolset_Component",
+    "GASToolsets.GASToolset",
+    "StateTreeToolset.StateTreeToolset",
+]
+
+OBJECT_TOOLS_PREFIX = "toolset_registry.toolsets.core.object.ObjectTools"
+PCG_TOOLSET_PREFIX = "PCGToolset.PCGToolset"
+PROGRAMMATIC_TOOLSET_PREFIX = "ProgrammaticToolset.ProgrammaticToolset"
+GAME_PATH_PATTERN = re.compile(r"/Game/[A-Za-z0-9_./:\-]+")
+SCENE_ITERATION_PROGRAMMATIC_ALLOWED_OPS = frozenset(
+    {
+        "ensure_folders",
+        "set_actor_transform",
+        "set_actor_transforms",
+        "set_camera",
+        "set_camera_cut",
+        "set_light",
+        "set_lighting",
+        "set_lights",
+        "set_material_override",
+        "set_material_overrides",
+        "set_post_process",
+        "tag_actor",
+        "tag_actors",
+    }
+)
+SCENE_ITERATION_PROGRAMMATIC_ALLOWED_FIELDS = {
+    "ensure_folders": frozenset({"op", "paths"}),
+    "set_actor_transform": frozenset({"op", "target", "actor", "ref", "transform"}),
+    "set_actor_transforms": frozenset({"op", "items", "transforms"}),
+    "set_camera": frozenset(
+        {
+            "op",
+            "target",
+            "camera",
+            "ref",
+            "transform",
+            "lens",
+            "focal_length",
+            "focus_distance",
+            "aperture",
+        }
+    ),
+    "set_camera_cut": frozenset(
+        {
+            "op",
+            "camera",
+            "target",
+            "sequence",
+            "start_frame",
+            "end_frame",
+            "start_time",
+            "end_time",
+            "duration_seconds",
+        }
+    ),
+    "set_light": frozenset(
+        {
+            "op",
+            "target",
+            "light",
+            "ref",
+            "kind",
+            "transform",
+            "intensity",
+            "color",
+            "temperature",
+            "visible",
+        }
+    ),
+    "set_lighting": frozenset({"op", "settings", "lights"}),
+    "set_lights": frozenset({"op", "lights"}),
+    "set_material_override": frozenset(
+        {"op", "target", "actor", "material", "slot", "slot_name"}
+    ),
+    "set_material_overrides": frozenset({"op", "items", "overrides"}),
+    "set_post_process": frozenset({"op", "target", "values"}),
+    "tag_actor": frozenset({"op", "target", "tags"}),
+    "tag_actors": frozenset({"op", "targets", "tags"}),
+}
 
 
 class MCPConnectionError(RuntimeError):
@@ -120,6 +212,119 @@ class MCPClient:
         result = response_payload.get("result", response_payload)
         tools = result.get("tools") if isinstance(result, dict) else None
         return tools if isinstance(tools, list) else []
+
+    def list_toolsets(self) -> list[dict[str, Any]]:
+        """Return the live UE5.8 ToolsetRegistry inventory when exposed."""
+
+        return _normalize_toolset_records(
+            _return_value(self._call_tool_value("list_toolsets", {}))
+        )
+
+    def describe_toolset(self, toolset_name: str) -> Any:
+        """Return a read-only ToolsetRegistry description for one toolset."""
+
+        return _return_value(
+            self._call_tool_value(
+                "describe_toolset",
+                {"toolset_name": toolset_name},
+            )
+        )
+
+    def spawn_pcg_graph_instance(
+        self,
+        graph_ref: dict[str, Any],
+        *,
+        name: str,
+        transform: dict[str, Any],
+        json_params: str | None = None,
+    ) -> Any:
+        """Spawn a PCG graph instance using a Package.AssetName graph ref."""
+
+        _assert_pcg_graph_ref_uses_package_asset_name(graph_ref)
+        assert_pcg_spawn_name_is_policy_safe(
+            name,
+            "spawn_pcg_graph_instance arguments.name",
+        )
+        assert_pcg_transform_vectors_are_policy_safe(
+            transform,
+            "spawn_pcg_graph_instance arguments.transform",
+        )
+        arguments = {
+            "graph": graph_ref,
+            "name": name,
+            "transform": transform,
+        }
+        if json_params is not None:
+            assert_pcg_json_params_is_policy_safe(json_params, "json_params")
+            arguments["jsonParams"] = json_params
+        return _return_value(
+            self._call_tool_value(
+                f"{PCG_TOOLSET_PREFIX}.SpawnGraphInstance",
+                arguments,
+            )
+        )
+
+    def execute_pcg_graph_instance(self, pcg_volume_ref: dict[str, Any]) -> Any:
+        """Execute a spawned PCG graph instance with UE reflection arg names."""
+
+        assert_pcg_volume_ref_is_policy_safe(
+            pcg_volume_ref,
+            "execute_pcg_graph_instance arguments.pCGVolume",
+        )
+        return _return_value(
+            self._call_tool_value(
+                f"{PCG_TOOLSET_PREFIX}.ExecuteGraphInstance",
+                {"pCGVolume": pcg_volume_ref},
+            )
+        )
+
+    def list_object_properties(self, object_ref: dict[str, Any]) -> list[dict[str, Any]]:
+        """Return exact UE reflection JSON property names for an object ref."""
+
+        return _normalize_property_records(
+            _return_value(
+                self._call_tool_value(
+                    f"{OBJECT_TOOLS_PREFIX}.list_properties",
+                    {"object": object_ref},
+                )
+            )
+        )
+
+    def set_object_properties_checked(
+        self,
+        object_ref: dict[str, Any],
+        properties: dict[str, Any],
+    ) -> Any:
+        """Set object properties only after exact-name discovery."""
+
+        if not isinstance(properties, dict):
+            raise ValueError("ObjectTools.set_properties properties must be a dict")
+
+        discovered_properties = self.list_object_properties(object_ref)
+        discovered_names = _property_names(discovered_properties)
+        unknown_names = [
+            name
+            for name in properties
+            if not isinstance(name, str) or name not in discovered_names
+        ]
+        if unknown_names:
+            discovered_text = ", ".join(discovered_names) or "<none>"
+            unknown_text = ", ".join(str(name) for name in unknown_names)
+            raise ValueError(
+                "Unknown UE reflection property names for "
+                f"ObjectTools.set_properties: {unknown_text}. "
+                f"Discovered exact names: {discovered_text}"
+            )
+
+        return _return_value(
+            self._call_tool_value(
+                f"{OBJECT_TOOLS_PREFIX}.set_properties",
+                {
+                    "object": object_ref,
+                    "properties": properties,
+                },
+            )
+        )
 
     def load_toolset(self, toolset_name: str) -> dict[str, Any]:
         return self.call_tool(
@@ -438,7 +643,479 @@ def _raise_json_rpc_error(payload: dict[str, Any]) -> None:
         message = error.get("message", json.dumps(error, ensure_ascii=False))
     else:
         message = str(error)
+    if _looks_like_stale_session_error(message):
+        message = (
+            f"{message}. MCP session may have expired; re-run initialize and "
+            "notifications/initialized before retrying."
+        )
     raise MCPConnectionError(f"MCP JSON-RPC error: {message}")
+
+
+def _looks_like_stale_session_error(message: Any) -> bool:
+    normalized = str(message).lower()
+    return "session" in normalized and any(
+        token in normalized for token in ("invalid", "expired", "unknown", "missing")
+    )
+
+
+def _normalize_toolset_records(value: Any) -> list[dict[str, Any]]:
+    if not isinstance(value, list):
+        return []
+
+    records: list[dict[str, Any]] = []
+    for item in value:
+        if isinstance(item, str):
+            records.append({"name": item})
+            continue
+        if not isinstance(item, dict):
+            continue
+
+        record = dict(item)
+        name = record.get("name") or record.get("toolset") or record.get("toolset_name")
+        if isinstance(name, str) and name.strip():
+            record["name"] = name
+            records.append(record)
+    return records
+
+
+def _normalize_property_records(value: Any) -> list[dict[str, Any]]:
+    if not isinstance(value, list):
+        return []
+
+    records: list[dict[str, Any]] = []
+    for item in value:
+        if isinstance(item, str):
+            name = item.strip()
+            if name:
+                records.append({"name": name})
+            continue
+        if not isinstance(item, dict):
+            continue
+
+        record = dict(item)
+        name = (
+            record.get("name")
+            or record.get("propertyName")
+            or record.get("property_name")
+            or record.get("jsonName")
+            or record.get("json_name")
+        )
+        if isinstance(name, str) and name.strip():
+            record["name"] = name.strip()
+            records.append(record)
+    return records
+
+
+def _property_names(records: list[dict[str, Any]]) -> list[str]:
+    names: list[str] = []
+    for record in records:
+        name = record.get("name")
+        if isinstance(name, str) and name and name not in names:
+            names.append(name)
+    return names
+
+
+def assert_pcg_graph_ref_uses_package_asset_name(graph_ref: dict[str, Any]) -> None:
+    _assert_pcg_graph_ref_uses_package_asset_name(graph_ref)
+
+
+def assert_pcg_spawn_name_is_policy_safe(name: Any, label: str) -> None:
+    if not isinstance(name, str) or not name.strip():
+        raise ValueError(f"{label} must be a string")
+    if not name.startswith(ACTOR_PREFIX):
+        raise ValueError(f"{label} must start with {ACTOR_PREFIX}")
+
+
+def assert_pcg_transform_vectors_are_policy_safe(
+    transform: Any,
+    label: str,
+) -> None:
+    if not isinstance(transform, dict):
+        raise ValueError(f"{label} must be a dict")
+    for key in ("location", "rotation", "scale"):
+        if not _is_number_triplet(transform.get(key)):
+            raise ValueError(f"{label}.{key} must contain exactly 3 numbers")
+
+
+def assert_pcg_volume_ref_is_policy_safe(pcg_volume_ref: Any, label: str) -> None:
+    if not isinstance(pcg_volume_ref, dict):
+        raise ValueError(f"{label} must be a dict")
+    ref_path = pcg_volume_ref.get("refPath")
+    if not isinstance(ref_path, str) or not ref_path.strip():
+        raise ValueError(f"{label}.refPath must be a string")
+    if not ref_path.startswith(WRITE_SCOPE):
+        raise ValueError(f"{label}.refPath must stay under {WRITE_SCOPE}")
+    actor_name = _actor_name_from_ref_path(ref_path)
+    if not actor_name.startswith(ACTOR_PREFIX):
+        raise ValueError(f"{label} actor must start with {ACTOR_PREFIX}")
+
+
+def assert_pcg_json_params_is_policy_safe(json_params: Any, label: str) -> None:
+    errors = pcg_json_params_policy_errors(json_params, label)
+    if errors:
+        raise ValueError(errors[0])
+
+
+def pcg_json_params_policy_errors(json_params: Any, label: str) -> list[str]:
+    if not isinstance(json_params, str):
+        return [f"{label} must be a string"]
+    if not json_params.strip():
+        return []
+    try:
+        parsed = json.loads(json_params)
+    except json.JSONDecodeError:
+        return [f"{label} must be a JSON object string"]
+    if not isinstance(parsed, dict):
+        return [f"{label} must be a JSON object string"]
+    return _pcg_json_params_path_errors(parsed, label)
+
+
+def _pcg_json_params_path_errors(value: Any, label: str) -> list[str]:
+    errors: list[str] = []
+    if isinstance(value, str):
+        for path in GAME_PATH_PATTERN.findall(value):
+            if not path.startswith(WRITE_SCOPE):
+                errors.append(f"{label} path must stay under {WRITE_SCOPE}")
+        return errors
+    if isinstance(value, dict):
+        for key, item in value.items():
+            errors.extend(_pcg_json_params_path_errors(key, label))
+            errors.extend(_pcg_json_params_path_errors(item, label))
+        return errors
+    if isinstance(value, (list, tuple)):
+        for item in value:
+            errors.extend(_pcg_json_params_path_errors(item, label))
+    return errors
+
+
+def assert_programmatic_toolset_payload_is_strict_dict_compatible(
+    tool_name: str,
+    arguments: dict[str, Any],
+) -> None:
+    if not _is_programmatic_toolset_tool(tool_name):
+        return
+    if not isinstance(arguments, dict):
+        raise ValueError("ProgrammaticToolset arguments must be a dict")
+    if not _has_programmatic_batch_payload(arguments):
+        raise ValueError(
+            "ProgrammaticToolset arguments must include a non-empty "
+            "script/code/operations payload"
+        )
+    if _contains_dict_get_call(arguments):
+        raise ValueError(
+            "ProgrammaticToolset strict dict payloads may reject "
+            "dict.get(key, default); validate required keys and use "
+            "explicit dict[key] access instead"
+        )
+
+
+def scene_iteration_programmatic_operation_policy_errors(
+    operations: Any,
+    *,
+    check_game_paths: bool = True,
+) -> list[str]:
+    if not isinstance(operations, list):
+        return []
+    errors: list[str] = []
+    for index, operation in enumerate(operations):
+        label = f"scene_iteration.programmatic_batch.operations[{index}]"
+        if not isinstance(operation, dict):
+            errors.append(f"{label} must be a dict")
+            continue
+        op_name = operation.get("op")
+        if not isinstance(op_name, str) or not op_name.strip():
+            errors.append(f"{label}.op must be a non-empty string")
+            continue
+        if op_name not in SCENE_ITERATION_PROGRAMMATIC_ALLOWED_OPS:
+            errors.append(
+                f"{label}.op is not supported for fast scene iteration"
+            )
+            continue
+        errors.extend(
+            _scene_iteration_programmatic_payload_errors(
+                operation,
+                op_name,
+                label,
+                check_game_paths=check_game_paths,
+            )
+        )
+    return errors
+
+
+def scene_iteration_programmatic_context_policy_errors(
+    arguments: dict[str, Any],
+) -> list[str]:
+    operations = arguments.get("operations")
+    if not isinstance(operations, list) or not operations:
+        return []
+    context = arguments.get("context")
+    if not isinstance(context, dict):
+        return ["Programmatic scene-iteration context must be a dict"]
+    if context.get("write_scope") != WRITE_SCOPE:
+        return [
+            f"Programmatic scene-iteration context.write_scope must be {WRITE_SCOPE}"
+        ]
+    return []
+
+
+def _scene_iteration_programmatic_payload_errors(
+    operation: dict[str, Any],
+    op_name: str,
+    label: str,
+    *,
+    check_game_paths: bool,
+) -> list[str]:
+    errors: list[str] = []
+    allowed_fields = SCENE_ITERATION_PROGRAMMATIC_ALLOWED_FIELDS[op_name]
+    for field in sorted(operation):
+        if field not in allowed_fields:
+            errors.append(f"{label} has unsupported field: {field}")
+
+    if op_name == "ensure_folders":
+        errors.extend(_ensure_folders_payload_errors(operation, label))
+    elif op_name == "set_post_process":
+        errors.extend(_post_process_payload_errors(operation, label))
+    else:
+        errors.extend(_common_programmatic_payload_errors(operation, label))
+
+    if check_game_paths:
+        errors.extend(_programmatic_game_path_scope_errors(operation, label))
+    return errors
+
+
+def _ensure_folders_payload_errors(
+    operation: dict[str, Any],
+    label: str,
+) -> list[str]:
+    paths = operation.get("paths")
+    if not isinstance(paths, list) or not paths:
+        return [f"{label}.paths must be a non-empty list"]
+    errors: list[str] = []
+    for index, path in enumerate(paths):
+        path_label = f"{label}.paths[{index}]"
+        if not isinstance(path, str) or not path.strip():
+            errors.append(f"{path_label} must be a non-empty string")
+        elif not path.startswith(WRITE_SCOPE):
+            errors.append(f"{path_label} must stay under {WRITE_SCOPE}")
+    return errors
+
+
+def _post_process_payload_errors(
+    operation: dict[str, Any],
+    label: str,
+) -> list[str]:
+    errors = _common_programmatic_payload_errors(operation, label)
+    values = operation.get("values")
+    if "values" not in operation:
+        return errors
+    if not isinstance(values, dict) or not values:
+        errors.append(f"{label}.values must be a non-empty dict")
+        return errors
+    for key, value in values.items():
+        if not isinstance(key, str) or not key.strip():
+            errors.append(f"{label}.values keys must be non-empty strings")
+            continue
+        if not _is_programmatic_scalar(value):
+            errors.append(f"{label}.values.{key} must be a scalar value")
+    return errors
+
+
+def _common_programmatic_payload_errors(
+    operation: dict[str, Any],
+    label: str,
+) -> list[str]:
+    errors: list[str] = []
+    handled_fields = {
+        "op",
+        "paths",
+        "target",
+        "actor",
+        "camera",
+        "sequence",
+        "material",
+        "ref",
+        "targets",
+        "tags",
+        "transform",
+        "items",
+        "transforms",
+        "overrides",
+        "lights",
+        "settings",
+        "lens",
+        "values",
+    }
+    for field in ("target", "actor", "camera", "sequence", "material", "ref"):
+        if field in operation:
+            errors.extend(_ref_like_errors(operation.get(field), f"{label}.{field}"))
+    for field in ("targets", "tags"):
+        if field in operation:
+            errors.extend(_non_empty_string_list_errors(operation.get(field), f"{label}.{field}"))
+    if "transform" in operation:
+        errors.extend(_transform_payload_errors(operation.get("transform"), f"{label}.transform"))
+    for field in ("items", "transforms", "overrides", "lights"):
+        if field in operation:
+            errors.extend(_safe_payload_list_errors(operation.get(field), f"{label}.{field}"))
+    for field in ("settings", "lens"):
+        if field in operation:
+            errors.extend(_safe_payload_dict_errors(operation.get(field), f"{label}.{field}"))
+    for field, value in operation.items():
+        if field not in handled_fields:
+            errors.extend(_safe_payload_errors(value, f"{label}.{field}"))
+    return errors
+
+
+def _ref_like_errors(value: Any, label: str) -> list[str]:
+    if isinstance(value, str) and value.strip():
+        return []
+    if isinstance(value, dict):
+        ref_path = value.get("refPath")
+        if isinstance(ref_path, str) and ref_path.strip():
+            return []
+    return [f"{label} must be a non-empty string or refPath object"]
+
+
+def _non_empty_string_list_errors(value: Any, label: str) -> list[str]:
+    if not isinstance(value, list) or not value:
+        return [f"{label} must be a non-empty list"]
+    errors: list[str] = []
+    for index, item in enumerate(value):
+        item_label = f"{label}[{index}]"
+        if not isinstance(item, str) or not item.strip():
+            errors.append(f"{item_label} must be a non-empty string")
+    return errors
+
+
+def _transform_payload_errors(value: Any, label: str) -> list[str]:
+    if not isinstance(value, dict):
+        return [f"{label} must be a dict"]
+    errors: list[str] = []
+    for field in ("location", "rotation", "scale"):
+        if field in value and not _is_number_triplet(value.get(field)):
+            errors.append(f"{label}.{field} must contain exactly 3 numbers")
+    errors.extend(_safe_payload_dict_errors(value, label))
+    return errors
+
+
+def _safe_payload_list_errors(value: Any, label: str) -> list[str]:
+    if not isinstance(value, list) or not value:
+        return [f"{label} must be a non-empty list"]
+    errors: list[str] = []
+    for index, item in enumerate(value):
+        errors.extend(_safe_payload_errors(item, f"{label}[{index}]"))
+    return errors
+
+
+def _safe_payload_dict_errors(value: Any, label: str) -> list[str]:
+    if not isinstance(value, dict):
+        return [f"{label} must be a dict"]
+    return _safe_payload_errors(value, label)
+
+
+def _safe_payload_errors(value: Any, label: str) -> list[str]:
+    if _is_programmatic_scalar(value):
+        return []
+    if isinstance(value, list):
+        errors: list[str] = []
+        for index, item in enumerate(value):
+            errors.extend(_safe_payload_errors(item, f"{label}[{index}]"))
+        return errors
+    if isinstance(value, dict):
+        errors = []
+        for key, item in value.items():
+            if not isinstance(key, str) or not key.strip():
+                errors.append(f"{label} keys must be non-empty strings")
+                continue
+            if key not in {"location", "rotation", "scale"} and key in {
+                "script",
+                "code",
+                "command",
+                "python",
+                "eval",
+                "expression",
+            }:
+                errors.append(f"{label} has unsupported field: {key}")
+                continue
+            errors.extend(_safe_payload_errors(item, f"{label}.{key}"))
+        return errors
+    return [f"{label} must be a scalar, list, or dict value"]
+
+
+def _programmatic_game_path_scope_errors(value: Any, label: str) -> list[str]:
+    errors: list[str] = []
+    if isinstance(value, str):
+        for path in GAME_PATH_PATTERN.findall(value):
+            if not path.startswith(WRITE_SCOPE):
+                errors.append(f"{label} path must stay under {WRITE_SCOPE}: {path}")
+        return errors
+    if isinstance(value, dict):
+        for item in value.values():
+            errors.extend(_programmatic_game_path_scope_errors(item, label))
+        return errors
+    if isinstance(value, (list, tuple)):
+        for item in value:
+            errors.extend(_programmatic_game_path_scope_errors(item, label))
+    return errors
+
+
+def _is_programmatic_scalar(value: Any) -> bool:
+    return isinstance(value, (str, int, float, bool))
+
+
+def _is_number_triplet(value: Any) -> bool:
+    return (
+        isinstance(value, list)
+        and len(value) == 3
+        and all(
+            isinstance(item, (int, float)) and not isinstance(item, bool)
+            for item in value
+        )
+    )
+
+
+def _assert_pcg_graph_ref_uses_package_asset_name(graph_ref: dict[str, Any]) -> None:
+    ref_path = graph_ref.get("refPath") if isinstance(graph_ref, dict) else None
+    if not isinstance(ref_path, str) or not ref_path.strip():
+        raise ValueError(
+            "PCG graph ref must include refPath using Package.AssetName"
+        )
+    asset_name = ref_path.rstrip("/").rsplit("/", 1)[-1]
+    if "." not in asset_name:
+        raise ValueError(
+            "PCG graph refs must use Package.AssetName, for example "
+            "/PCG/.../SimpleForest.SimpleForest"
+        )
+
+
+def _actor_name_from_ref_path(ref_path: str) -> str:
+    actor_name = ref_path
+    for separator in ("/", ":", "."):
+        actor_name = actor_name.rsplit(separator, 1)[-1]
+    return actor_name
+
+
+def _is_programmatic_toolset_tool(tool_name: str) -> bool:
+    return tool_name.startswith(f"{PROGRAMMATIC_TOOLSET_PREFIX}.")
+
+
+def _has_programmatic_batch_payload(arguments: dict[str, Any]) -> bool:
+    for key in ("script", "code"):
+        value = arguments.get(key)
+        if isinstance(value, str) and value.strip():
+            return True
+    operations = arguments.get("operations")
+    return isinstance(operations, list) and len(operations) > 0
+
+
+def _contains_dict_get_call(value: Any) -> bool:
+    if isinstance(value, str):
+        normalized = "".join(value.split())
+        return ".get(" in normalized
+    if isinstance(value, dict):
+        return any(_contains_dict_get_call(item) for item in value.values())
+    if isinstance(value, (list, tuple)):
+        return any(_contains_dict_get_call(item) for item in value)
+    return False
 
 
 def _parse_tool_text_value(result: dict[str, Any]) -> Any:

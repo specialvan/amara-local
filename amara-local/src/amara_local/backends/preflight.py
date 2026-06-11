@@ -11,11 +11,26 @@ import socket
 from typing import Any
 import urllib.parse
 
-from amara_local.backends.types import ToolSafetyClass
+from amara_local.backends.types import ToolSafetyClass, classify_tool
 
 
 TcpProbe = Callable[[str], dict[str, Any]]
-ReadOnlyProtocolProbe = Callable[[str], dict[str, Any]]
+ReadOnlyProtocolProbe = Callable[[str], Any]
+FEATURE_FLAG_KEYS = (
+    "assets",
+    "actors",
+    "sequencer",
+    "niagara",
+    "blueprints",
+    "materials",
+    "control_rig",
+    "slate_or_ui",
+    "screenshots",
+    "logs",
+    "pie",
+    "source_or_api_index",
+    "project_impact_analysis",
+)
 
 
 def probe_tcp_endpoint(endpoint: str, timeout_seconds: float = 0.25) -> dict[str, Any]:
@@ -237,22 +252,7 @@ def _zero_safety_counts() -> dict[str, int]:
 
 
 def _feature_flags(overrides: dict[str, bool]) -> dict[str, bool]:
-    keys = [
-        "assets",
-        "actors",
-        "sequencer",
-        "niagara",
-        "blueprints",
-        "materials",
-        "control_rig",
-        "slate_or_ui",
-        "screenshots",
-        "logs",
-        "pie",
-        "source_or_api_index",
-        "project_impact_analysis",
-    ]
-    return {key: bool(overrides.get(key, False)) for key in keys}
+    return {key: bool(overrides.get(key, False)) for key in FEATURE_FLAG_KEYS}
 
 
 def _run_read_only_protocol_probe(
@@ -264,6 +264,16 @@ def _run_read_only_protocol_probe(
         payload = read_only_probe(endpoint)
     except Exception as exc:  # noqa: BLE001 - converted to blocker evidence.
         payload = {"status": "read_only_failed", "error": str(exc)}
+    if not isinstance(payload, dict):
+        error = "read-only protocol probe payload must be an object"
+        return {
+            "payload": {
+                "status": "read_only_failed",
+                "error": error,
+                "payload_type": type(payload).__name__,
+            },
+            "blockers": [f"{backend_id} {error}"],
+        }
 
     blockers = _protocol_probe_blockers(backend_id, payload)
     return {
@@ -277,27 +287,43 @@ def _protocol_probe_blockers(
     payload: dict[str, Any],
 ) -> list[str]:
     blockers: list[str] = []
-    if payload.get("status") != "read_only_passed":
+    status = payload.get("status")
+    if "status" in payload and not isinstance(status, str):
+        blockers.append(
+            f"{backend_id} read-only protocol probe status field must be a string"
+        )
+    elif "status" in payload and isinstance(status, str) and not status.strip():
+        blockers.append(
+            f"{backend_id} read-only protocol probe "
+            "status field must be a non-empty string"
+        )
+    elif status != "read_only_passed":
         blockers.append(
             f"{backend_id} read-only protocol probe did not pass: "
-            f"{payload.get('status') or '<missing>'}"
+            f"{status or '<missing>'}"
         )
     operations = payload.get("read_only_operations")
-    if not isinstance(operations, list) or not operations:
+    if "read_only_operations" in payload and not isinstance(operations, list):
+        blockers.append(
+            f"{backend_id} read-only protocol probe "
+            "read_only_operations field must be a list"
+        )
+    elif not isinstance(operations, list) or not operations:
         blockers.append(
             f"{backend_id} read-only protocol probe did not record read-only operations"
         )
     else:
-        for operation in operations:
-            safety_class = str(
-                operation.get("safety_class") if isinstance(operation, dict) else ""
+        for index, operation in enumerate(operations):
+            blocker = _read_only_operation_blocker(
+                backend_id,
+                "read-only protocol probe",
+                operation,
+                operation_field="read_only_operations",
+                index=index,
             )
-            name = str(operation.get("name") if isinstance(operation, dict) else "")
-            if safety_class != ToolSafetyClass.READ_ONLY.value:
-                blockers.append(
-                    f"{backend_id} read-only protocol probe included unsafe operation "
-                    f"{name or '<unknown>'}: {safety_class or '<missing>'}"
-                )
+            if blocker:
+                blockers.append(blocker)
+    tool_shape_blockers = _protocol_tool_shape_blockers(backend_id, payload)
     if _community_safety_counts({"payload": payload}).get(
         ToolSafetyClass.UNKNOWN.value,
         0,
@@ -305,7 +331,98 @@ def _protocol_probe_blockers(
         blockers.append(
             f"{backend_id} read-only protocol probe has unknown safety classifications"
         )
+    if _community_safety_counts({"payload": payload}).get(
+        ToolSafetyClass.READ_ONLY.value,
+        0,
+    ) < 1 and not tool_shape_blockers:
+        blockers.append(
+            f"{backend_id} read-only protocol probe did not record a read-only tool inventory"
+        )
+    blockers.extend(_observed_feature_shape_blockers(backend_id, payload))
+    blockers.extend(tool_shape_blockers)
+    blockers.extend(_tool_safety_declaration_blockers(backend_id, payload))
     blockers.extend(_protocol_manifest_blockers(backend_id, payload))
+    return blockers
+
+
+def _observed_feature_shape_blockers(
+    backend_id: str,
+    payload: dict[str, Any],
+) -> list[str]:
+    if "observed_features" not in payload:
+        return []
+    observed_features = payload.get("observed_features")
+    if not isinstance(observed_features, dict):
+        return [
+            f"{backend_id} read-only protocol probe "
+            "observed_features field must be an object"
+        ]
+    blockers: list[str] = []
+    for key in FEATURE_FLAG_KEYS:
+        if key in observed_features and not isinstance(observed_features.get(key), bool):
+            blockers.append(
+                f"{backend_id} read-only protocol probe "
+                f"observed_features.{key} field must be a boolean"
+            )
+    return blockers
+
+
+def _protocol_tool_shape_blockers(
+    backend_id: str,
+    payload: dict[str, Any],
+) -> list[str]:
+    tools = payload.get("tools")
+    if "tools" in payload and not isinstance(tools, list):
+        return [f"{backend_id} read-only protocol probe tools field must be a list"]
+    if not isinstance(tools, list):
+        return []
+    blockers: list[str] = []
+    for index, tool in enumerate(tools):
+        if not isinstance(tool, dict):
+            blockers.append(
+                f"{backend_id} read-only protocol probe "
+                f"tools[{index}] field must be an object"
+            )
+            continue
+        if not isinstance(tool.get("name"), str):
+            blockers.append(
+                f"{backend_id} read-only protocol probe "
+                f"tools[{index}].name field must be a string"
+            )
+        elif not tool.get("name", "").strip():
+            blockers.append(
+                f"{backend_id} read-only protocol probe "
+                f"tools[{index}].name field must be a non-empty string"
+            )
+        if not isinstance(tool.get("safety_class"), str):
+            blockers.append(
+                f"{backend_id} read-only protocol probe "
+                f"tools[{index}].safety_class field must be a string"
+            )
+        elif not tool.get("safety_class", "").strip():
+            blockers.append(
+                f"{backend_id} read-only protocol probe "
+                f"tools[{index}].safety_class field must be a non-empty string"
+            )
+    return blockers
+
+
+def _tool_safety_declaration_blockers(
+    backend_id: str,
+    payload: dict[str, Any],
+) -> list[str]:
+    blockers: list[str] = []
+    for tool in _protocol_tools(payload):
+        declared = str(tool.get("safety_class") or "")
+        name = str(tool.get("name") or "")
+        tool_name = name or "<unknown>"
+        classified = classify_tool(tool_name)
+        if declared != classified.value:
+            blockers.append(
+                f"{backend_id} read-only protocol probe tool {tool_name} "
+                f"declared {declared or '<missing>'} but classifier returned "
+                f"{classified.value}"
+            )
     return blockers
 
 
@@ -313,7 +430,19 @@ def _protocol_manifest_blockers(
     backend_id: str,
     payload: dict[str, Any],
 ) -> list[str]:
-    manifest_path_text = str(payload.get("manifest_path") or "")
+    manifest_path_value = payload.get("manifest_path")
+    if "manifest_path" in payload and not isinstance(manifest_path_value, str):
+        return [
+            f"{backend_id} read-only protocol probe "
+            "manifest_path field must be a string"
+        ]
+    if "manifest_path" in payload and isinstance(manifest_path_value, str):
+        if not manifest_path_value.strip():
+            return [
+                f"{backend_id} read-only protocol probe "
+                "manifest_path field must be a non-empty string"
+            ]
+    manifest_path_text = str(manifest_path_value or "")
     if not manifest_path_text:
         return [
             f"{backend_id} read-only protocol probe manifest_path is required"
@@ -323,6 +452,10 @@ def _protocol_manifest_blockers(
     if not manifest_path.exists():
         return [
             f"{backend_id} read-only protocol probe manifest is missing: {manifest_path_text}"
+        ]
+    if not manifest_path.is_file():
+        return [
+            f"{backend_id} read-only protocol probe manifest must be a file: {manifest_path}"
         ]
 
     try:
@@ -337,18 +470,146 @@ def _protocol_manifest_blockers(
             f"{backend_id} read-only protocol probe manifest must be a JSON object"
         ]
 
+    gaps = _read_only_manifest_status_blockers(
+        backend_id,
+        "read-only protocol probe manifest",
+        manifest,
+    )
     operations = manifest.get("read_only_operations")
+    operation_field = "read_only_operations"
+    if "read_only_operations" in manifest and not isinstance(operations, list):
+        gaps.append(
+            f"{backend_id} read-only protocol probe manifest "
+            "read_only_operations field must be a list"
+        )
+        return gaps
     if not isinstance(operations, list):
         operations = manifest.get("operations")
-    if not isinstance(operations, list) or not any(
-        isinstance(operation, dict)
-        and str(operation.get("safety_class") or "") == ToolSafetyClass.READ_ONLY.value
-        for operation in operations
-    ):
-        return [
+        operation_field = "operations"
+    if not isinstance(operations, list):
+        gaps.append(
             f"{backend_id} read-only protocol probe manifest did not record read-only operations"
-        ]
-    return []
+        )
+        return gaps
+    operation_blockers = [
+        blocker
+        for index, operation in enumerate(operations)
+        if (
+            blocker := _read_only_operation_blocker(
+                backend_id,
+                "read-only protocol probe manifest",
+                operation,
+                operation_field=operation_field,
+                index=index,
+            )
+        )
+    ]
+    if operation_blockers:
+        gaps.extend(operation_blockers)
+        return gaps
+    if not operations:
+        gaps.append(
+            f"{backend_id} read-only protocol probe manifest did not record read-only operations"
+        )
+    return gaps
+
+
+def _read_only_manifest_status_blockers(
+    backend_id: str,
+    context: str,
+    manifest: dict[str, Any],
+) -> list[str]:
+    blockers: list[str] = []
+    status = manifest.get("status")
+    if "status" in manifest and not isinstance(status, str):
+        blockers.append(f"{backend_id} {context} status field must be a string")
+    elif "status" in manifest and isinstance(status, str) and not status.strip():
+        blockers.append(
+            f"{backend_id} {context} status field must be a non-empty string"
+        )
+    elif status != "read_only_passed":
+        blockers.append(f"{backend_id} {context} status is {status or '<missing>'}")
+    manifest_blockers = manifest.get("blockers")
+    if "blockers" in manifest and not isinstance(manifest_blockers, list):
+        blockers.append(f"{backend_id} {context} blockers field must be a list")
+    elif isinstance(manifest_blockers, list) and manifest_blockers:
+        blocker_text_items: list[str] = []
+        for index, blocker in enumerate(manifest_blockers):
+            if not isinstance(blocker, str):
+                blockers.append(
+                    f"{backend_id} {context} blockers[{index}] "
+                    "field must be a string"
+                )
+                blocker_text_items.append(str(blocker))
+            elif not blocker.strip():
+                blockers.append(
+                    f"{backend_id} {context} blockers[{index}] "
+                    "field must be a non-empty string"
+                )
+            else:
+                blocker_text_items.append(blocker)
+        if blocker_text_items:
+            blocker_text = " | ".join(blocker_text_items)
+            blockers.append(
+                f"{backend_id} {context} contains blockers: {blocker_text}"
+            )
+    return blockers
+
+
+def _read_only_operation_blocker(
+    backend_id: str,
+    context: str,
+    operation: Any,
+    *,
+    operation_field: str | None = None,
+    index: int | None = None,
+) -> str:
+    if operation_field is not None and index is not None:
+        if not isinstance(operation, dict):
+            return (
+                f"{backend_id} {context} "
+                f"{operation_field}[{index}] field must be an object"
+            )
+        name_value = operation.get("name")
+        if not isinstance(name_value, str):
+            return (
+                f"{backend_id} {context} "
+                f"{operation_field}[{index}].name field must be a string"
+            )
+        if not name_value.strip():
+            return (
+                f"{backend_id} {context} "
+                f"{operation_field}[{index}].name field must be a non-empty string"
+            )
+        safety_class_value = operation.get("safety_class")
+        if not isinstance(safety_class_value, str):
+            return (
+                f"{backend_id} {context} "
+                f"{operation_field}[{index}].safety_class field must be a string"
+            )
+        if not safety_class_value.strip():
+            return (
+                f"{backend_id} {context} "
+                f"{operation_field}[{index}].safety_class field must be a non-empty string"
+            )
+    safety_class = str(
+        operation.get("safety_class") if isinstance(operation, dict) else ""
+    )
+    name = str(operation.get("name") if isinstance(operation, dict) else "")
+    operation_name = name or "<unknown>"
+    if safety_class != ToolSafetyClass.READ_ONLY.value:
+        return (
+            f"{backend_id} {context} included unsafe operation "
+            f"{operation_name}: {safety_class or '<missing>'}"
+        )
+
+    classified = classify_tool(operation_name)
+    if classified != ToolSafetyClass.READ_ONLY:
+        return (
+            f"{backend_id} {context} operation {operation_name} declared read_only "
+            f"but classifier returned {classified.value}"
+        )
+    return ""
 
 
 def _community_counts(
@@ -380,9 +641,8 @@ def _community_safety_counts(
     if protocol_probe is None:
         return counts
     for tool in _protocol_tools(protocol_probe["payload"]):
-        safety_class = str(tool.get("safety_class") or ToolSafetyClass.UNKNOWN.value)
-        if safety_class not in counts:
-            safety_class = ToolSafetyClass.UNKNOWN.value
+        tool_name = str(tool.get("name") or "")
+        safety_class = classify_tool(tool_name).value
         counts[safety_class] += 1
     return counts
 
@@ -406,7 +666,19 @@ def _community_operation_mapping(
 
 def _protocol_tools(payload: dict[str, Any]) -> list[dict[str, Any]]:
     tools = payload.get("tools")
-    return [tool for tool in tools if isinstance(tool, dict)] if isinstance(tools, list) else []
+    if not isinstance(tools, list):
+        return []
+    return [
+        tool
+        for tool in tools
+        if (
+            isinstance(tool, dict)
+            and isinstance(tool.get("name"), str)
+            and bool(tool.get("name", "").strip())
+            and isinstance(tool.get("safety_class"), str)
+            and bool(tool.get("safety_class", "").strip())
+        )
+    ]
 
 
 def _protocol_operations(payload: dict[str, Any]) -> list[dict[str, Any]]:

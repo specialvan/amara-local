@@ -69,6 +69,8 @@ def classify_tool(tool_name: str) -> ToolSafetyClass:
 def _is_escape_hatch(tool_name: str) -> bool:
     if _is_generic_ui_automation(tool_name):
         return True
+    if tool_name.startswith("programmatictoolset.programmatictoolset."):
+        return True
     return any(
         token in tool_name
         for token in (
@@ -127,6 +129,8 @@ def _is_scene_write(tool_name: str) -> bool:
             "set_display_rate",
             "set_playback_range",
             "set_work_range",
+            "objecttools.set_properties",
+            "executegraphinstance",
         )
     ):
         return True
@@ -151,6 +155,7 @@ def _is_read_only(tool_name: str) -> bool:
             "get",
             "list",
             "read",
+            "search",
             "capture",
             "screenshot",
             "image",

@@ -1,5 +1,11 @@
 # amara-local · Opus Research（Amara 本地平替评审包）
 
+## Current UE Version Decision
+
+Active `amara-local` plugin development targets UE5.8 and the official `official_ue58_mcp` backend. UE5.7 references in this research package are retained only as historical Amara/third-party context and frozen backup material; they are not active implementation targets.
+
+UE5.8 MCP interface adaptation notes from the Claude handoff are in [ue58-mcp-adaptation-notes.md](ue58-mcp-adaptation-notes.md). Treat toolset counts as live `list_toolsets` evidence, not a hard-coded 18/21-toolset claim.
+
 更新时间：2026-06-05
 评审人：Opus
 来源需求：用户找到 UE5.7 的 Amara（01C）AI agent 插件——文本提示生成完整 3D 交互世界、所有内容可编辑、甚至为 3D 角色绑定骨骼并制作动画。由于 Amara v2 处于排队内测无法获取权限，用户计划让 Codex 开发**本地平替插件**，并由 Gemini 做了初步功能拆解。本包是 Opus 对该拆解方案的深度评审，以及给 Codex 的修正版开发任务书。

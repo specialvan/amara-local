@@ -8,13 +8,34 @@ import platform
 import urllib.parse
 from typing import Any
 
+from amara_local.config import ACTIVE_UE_VERSION_LABEL, ACTOR_PREFIX, WRITE_SCOPE
+from amara_local.config import is_active_ue_version, is_frozen_backup_ue_version
 from amara_local.mcp_client import READ_ONLY_INVENTORY_TOOLSETS
+from amara_local.mcp_client import UE58_MCP_ADAPTATION_TOOLSETS
 from amara_local.mcp_client import MCPClient
+from amara_local.mcp_client import PCG_TOOLSET_PREFIX
+from amara_local.mcp_client import assert_pcg_graph_ref_uses_package_asset_name
+from amara_local.mcp_client import assert_pcg_json_params_is_policy_safe
+from amara_local.mcp_client import (
+    assert_programmatic_toolset_payload_is_strict_dict_compatible,
+    scene_iteration_programmatic_context_policy_errors,
+    scene_iteration_programmatic_operation_policy_errors,
+)
+from amara_local.safety import assert_write_scope
 from amara_local.backends.types import BackendCall, ToolSafetyClass, classify_tool
 
 
 BACKEND_ID = "official_ue58_mcp"
 SCHEMA_VERSION = "1.1"
+NIAGARA_SYSTEM_PREFIX = "NiagaraToolsets.NiagaraToolset_System"
+NIAGARA_CREATE_SYSTEM_TOOL = f"{NIAGARA_SYSTEM_PREFIX}.CreateNiagaraSystem"
+NIAGARA_SET_SYSTEM_DATA_TOOL = f"{NIAGARA_SYSTEM_PREFIX}.SetSystemData"
+SEQUENCER_PREFIX = "animation_toolset.toolsets.sequencer.SequencerTools"
+SEQUENCER_CREATE_SEQUENCE_TOOL = f"{SEQUENCER_PREFIX}.create_level_sequence"
+SEQUENCER_OPEN_SEQUENCE_TOOL = f"{SEQUENCER_PREFIX}.open_sequence"
+SEQUENCER_SET_DISPLAY_RATE_TOOL = f"{SEQUENCER_PREFIX}.set_display_rate"
+SEQUENCER_SET_PLAYBACK_RANGE_TOOL = f"{SEQUENCER_PREFIX}.set_playback_range"
+SEQUENCER_SET_WORK_RANGE_TOOL = f"{SEQUENCER_PREFIX}.set_work_range"
 
 
 class OfficialUE58Backend:
@@ -53,23 +74,111 @@ class OfficialUE58Backend:
         return classify_tool(tool_name)
 
     def compile(self, operation: dict[str, Any]) -> list[BackendCall]:
-        tool = operation.get("tool")
         arguments = operation.get("arguments")
+        kind = operation.get("kind")
+        if kind == "spawn_pcg_graph_instance":
+            return [_compile_pcg_spawn_graph_instance(arguments)]
+        if kind == "execute_pcg_graph_instance":
+            return [_compile_pcg_execute_graph_instance(arguments)]
+        if kind == "create_niagara_system":
+            return [
+                _compile_niagara_create_system(
+                    arguments,
+                    write_path=operation.get("write_path"),
+                )
+            ]
+        if kind in {"set_ink_impact_params", "set_niagara_system_data"}:
+            return [
+                _compile_niagara_set_system_data(
+                    arguments,
+                    write_path=operation.get("write_path"),
+                )
+            ]
+        if kind == "create_push_in_sequence":
+            return [
+                _compile_sequencer_create_sequence(
+                    arguments,
+                    write_path=operation.get("write_path"),
+                )
+            ]
+        sequencer_tool = _sequencer_tool_for_kind(kind)
+        if sequencer_tool is not None:
+            return [
+                _compile_sequencer_sequence_operation(
+                    sequencer_tool,
+                    arguments,
+                    write_path=operation.get("write_path"),
+                )
+            ]
+
+        tool = operation.get("tool")
         if not isinstance(tool, str) or not tool:
             raise ValueError("operation must include a backend tool")
         if not isinstance(arguments, dict):
             raise ValueError("operation arguments must be a dict")
+        if tool == f"{PCG_TOOLSET_PREFIX}.SpawnGraphInstance":
+            return [_compile_pcg_spawn_graph_instance(arguments)]
+        if tool == f"{PCG_TOOLSET_PREFIX}.ExecuteGraphInstance":
+            return [_compile_pcg_execute_graph_instance(arguments)]
+        if tool == NIAGARA_CREATE_SYSTEM_TOOL:
+            return [
+                _compile_niagara_create_system(
+                    arguments,
+                    write_path=operation.get("write_path"),
+                )
+            ]
+        if tool == NIAGARA_SET_SYSTEM_DATA_TOOL:
+            return [
+                _compile_niagara_set_system_data(
+                    arguments,
+                    write_path=operation.get("write_path"),
+                )
+            ]
+        if tool == SEQUENCER_CREATE_SEQUENCE_TOOL:
+            return [
+                _compile_sequencer_create_sequence(
+                    arguments,
+                    write_path=operation.get("write_path"),
+                )
+            ]
+        if tool in {
+            SEQUENCER_OPEN_SEQUENCE_TOOL,
+            SEQUENCER_SET_DISPLAY_RATE_TOOL,
+            SEQUENCER_SET_PLAYBACK_RANGE_TOOL,
+            SEQUENCER_SET_WORK_RANGE_TOOL,
+        }:
+            return [
+                _compile_sequencer_sequence_operation(
+                    tool,
+                    arguments,
+                    write_path=operation.get("write_path"),
+                )
+            ]
+        if tool == "ProgrammaticToolset.ProgrammaticToolset.Execute":
+            return [_compile_programmatic_toolset(arguments)]
         return [BackendCall(tool=tool, arguments=arguments)]
 
     def call(self, backend_call: BackendCall) -> dict[str, Any]:
         if self._client is None:
             raise RuntimeError("backend has not been initialized")
+        if backend_call.safety_class == ToolSafetyClass.ESCAPE_HATCH:
+            raise ValueError(
+                f"escape_hatch tool '{backend_call.tool}' cannot execute "
+                "automatically through official_ue58_mcp"
+            )
         return self._client.call_tool(backend_call.tool, backend_call.arguments)
 
     def load_recommended_toolsets(self) -> list[dict[str, Any]]:
         if self._client is None:
             raise RuntimeError("backend has not been initialized")
-        return self._client.load_recommended_toolsets()
+        return self._client.load_recommended_toolsets(UE58_MCP_ADAPTATION_TOOLSETS)
+
+    def list_tools(self) -> list[dict[str, Any]]:
+        if self._client is None:
+            raise RuntimeError("backend has not been initialized")
+        if not hasattr(self._client, "list_tools"):
+            return []
+        return self._client.list_tools()
 
     def call_tool(
         self,
@@ -84,6 +193,310 @@ class OfficialUE58Backend:
         if self._client is None:
             raise RuntimeError("backend has not been initialized")
         return self._client
+
+
+def _compile_pcg_spawn_graph_instance(arguments: Any) -> BackendCall:
+    if not isinstance(arguments, dict):
+        raise ValueError("operation arguments must be a dict")
+
+    graph_ref = arguments.get("graph")
+    assert_pcg_graph_ref_uses_package_asset_name(graph_ref)
+    name = arguments.get("name")
+    if not isinstance(name, str) or not name.strip():
+        raise ValueError("spawn_pcg_graph_instance arguments.name must be a string")
+    if not name.startswith(ACTOR_PREFIX):
+        raise ValueError(
+            "spawn_pcg_graph_instance arguments.name "
+            f"must start with {ACTOR_PREFIX}"
+        )
+    transform = arguments.get("transform")
+    if not isinstance(transform, dict):
+        raise ValueError("spawn_pcg_graph_instance arguments.transform must be a dict")
+    _assert_pcg_transform_vectors(
+        transform,
+        "spawn_pcg_graph_instance arguments.transform",
+    )
+    json_params = arguments.get("jsonParams")
+    if "jsonParams" in arguments:
+        assert_pcg_json_params_is_policy_safe(
+            json_params,
+            "spawn_pcg_graph_instance arguments.jsonParams",
+        )
+
+    compiled_arguments = {
+        "graph": graph_ref,
+        "name": name,
+        "transform": transform,
+    }
+    if isinstance(json_params, str):
+        compiled_arguments["jsonParams"] = json_params
+
+    return BackendCall(
+        tool=f"{PCG_TOOLSET_PREFIX}.SpawnGraphInstance",
+        arguments=compiled_arguments,
+    )
+
+
+def _assert_pcg_transform_vectors(transform: dict[str, Any], label: str) -> None:
+    for key in ("location", "rotation", "scale"):
+        if not _is_number_triplet(transform.get(key)):
+            raise ValueError(f"{label}.{key} must contain exactly 3 numbers")
+
+
+def _is_number_triplet(value: Any) -> bool:
+    return (
+        isinstance(value, list)
+        and len(value) == 3
+        and all(
+            isinstance(item, (int, float)) and not isinstance(item, bool)
+            for item in value
+        )
+    )
+
+
+def _compile_programmatic_toolset(arguments: Any) -> BackendCall:
+    if not isinstance(arguments, dict):
+        raise ValueError("operation arguments must be a dict")
+    assert_programmatic_toolset_payload_is_strict_dict_compatible(
+        "ProgrammaticToolset.ProgrammaticToolset.Execute",
+        arguments,
+    )
+    operation_errors = scene_iteration_programmatic_operation_policy_errors(
+        arguments.get("operations")
+    )
+    if operation_errors:
+        raise ValueError(operation_errors[0])
+    context_errors = scene_iteration_programmatic_context_policy_errors(arguments)
+    if context_errors:
+        raise ValueError(context_errors[0])
+    return BackendCall(
+        tool="ProgrammaticToolset.ProgrammaticToolset.Execute",
+        arguments=arguments,
+    )
+
+
+def _compile_pcg_execute_graph_instance(arguments: Any) -> BackendCall:
+    if not isinstance(arguments, dict):
+        raise ValueError("operation arguments must be a dict")
+
+    pcg_volume_ref = arguments.get("pCGVolume")
+    if not isinstance(pcg_volume_ref, dict):
+        raise ValueError(
+            "execute_pcg_graph_instance arguments.pCGVolume must be a dict"
+        )
+    ref_path = pcg_volume_ref.get("refPath")
+    if not isinstance(ref_path, str) or not ref_path.strip():
+        raise ValueError(
+            "execute_pcg_graph_instance arguments.pCGVolume.refPath must be a string"
+        )
+    if not ref_path.startswith(WRITE_SCOPE):
+        raise ValueError(
+            "execute_pcg_graph_instance arguments.pCGVolume.refPath "
+            f"must stay under {WRITE_SCOPE}"
+        )
+    actor_name = _actor_name_from_ref_path(ref_path)
+    if not actor_name.startswith(ACTOR_PREFIX):
+        raise ValueError(
+            "execute_pcg_graph_instance arguments.pCGVolume actor "
+            f"must start with {ACTOR_PREFIX}"
+        )
+
+    return BackendCall(
+        tool=f"{PCG_TOOLSET_PREFIX}.ExecuteGraphInstance",
+        arguments={"pCGVolume": pcg_volume_ref},
+    )
+
+
+def _actor_name_from_ref_path(ref_path: str) -> str:
+    actor_name = ref_path
+    for separator in ("/", ":", "."):
+        actor_name = actor_name.rsplit(separator, 1)[-1]
+    return actor_name
+
+
+def _compile_niagara_create_system(arguments: Any, *, write_path: Any) -> BackendCall:
+    if not isinstance(arguments, dict):
+        raise ValueError("operation arguments must be a dict")
+
+    target_path = arguments.get("target_path")
+    if target_path is None:
+        target_path = write_path
+    if isinstance(target_path, str) and target_path.strip():
+        assert_write_scope(target_path)
+        asset_path, asset_name = _split_asset_target_path(target_path)
+    else:
+        asset_path = arguments.get("assetPath")
+        asset_name = arguments.get("assetName")
+        if not isinstance(asset_path, str) or not asset_path.strip():
+            raise ValueError("create_niagara_system arguments.assetPath is required")
+        if not isinstance(asset_name, str) or not asset_name.strip():
+            raise ValueError("create_niagara_system arguments.assetName is required")
+        target_path = f"{asset_path.rstrip('/')}/{asset_name}"
+        assert_write_scope(target_path)
+
+    template_system = arguments.get("template_system")
+    if template_system is None:
+        template_system = arguments.get("templateSystem")
+    _assert_ref_path_dict(template_system, "template_system")
+
+    return BackendCall(
+        tool=NIAGARA_CREATE_SYSTEM_TOOL,
+        arguments={
+            "assetName": asset_name,
+            "assetPath": asset_path,
+            "templateSystem": template_system,
+        },
+    )
+
+
+def _compile_niagara_set_system_data(arguments: Any, *, write_path: Any) -> BackendCall:
+    if not isinstance(arguments, dict):
+        raise ValueError("operation arguments must be a dict")
+
+    system_ref = arguments.get("system")
+    system_ref_path = _assert_ref_path_dict(system_ref, "system")
+    assert_write_scope(system_ref_path)
+    if isinstance(write_path, str) and write_path.strip():
+        assert_write_scope(write_path)
+        if write_path != system_ref_path:
+            raise ValueError(
+                "set_niagara_system_data write_path must match system.refPath"
+            )
+
+    system_data = arguments.get("systemData")
+    if system_data is None:
+        system_data = arguments.get("system_data")
+    if not isinstance(system_data, dict):
+        raise ValueError("set_niagara_system_data arguments.systemData must be a dict")
+
+    return BackendCall(
+        tool=NIAGARA_SET_SYSTEM_DATA_TOOL,
+        arguments={
+            "system": system_ref,
+            "systemData": system_data,
+        },
+    )
+
+
+def _split_asset_target_path(target_path: str) -> tuple[str, str]:
+    path = target_path.rstrip("/")
+    if "/" not in path:
+        raise ValueError(f"Invalid target path: {target_path}")
+    asset_path, asset_name = path.rsplit("/", 1)
+    if not asset_path or not asset_name:
+        raise ValueError(f"Invalid target path: {target_path}")
+    return asset_path, asset_name
+
+
+def _assert_ref_path_dict(value: Any, field_name: str) -> str:
+    ref_path = value.get("refPath") if isinstance(value, dict) else None
+    if not isinstance(ref_path, str) or not ref_path.strip():
+        raise ValueError(f"{field_name} must include a refPath string")
+    return ref_path
+
+
+def _compile_sequencer_create_sequence(
+    arguments: Any,
+    *,
+    write_path: Any,
+) -> BackendCall:
+    if not isinstance(arguments, dict):
+        raise ValueError("operation arguments must be a dict")
+
+    target_path = arguments.get("target_path")
+    if target_path is None:
+        target_path = write_path
+    if isinstance(target_path, str) and target_path.strip():
+        assert_write_scope(target_path)
+        package_path, asset_name = _split_asset_target_path(target_path)
+    else:
+        package_path = arguments.get("package_path")
+        asset_name = arguments.get("asset_name")
+        if not isinstance(package_path, str) or not package_path.strip():
+            raise ValueError(
+                "create_push_in_sequence arguments.package_path is required"
+            )
+        if not isinstance(asset_name, str) or not asset_name.strip():
+            raise ValueError(
+                "create_push_in_sequence arguments.asset_name is required"
+            )
+        assert_write_scope(f"{package_path.rstrip('/')}/{asset_name}")
+
+    return BackendCall(
+        tool=SEQUENCER_CREATE_SEQUENCE_TOOL,
+        arguments={
+            "package_path": package_path,
+            "asset_name": asset_name,
+        },
+    )
+
+
+def _compile_sequencer_sequence_operation(
+    tool: str,
+    arguments: Any,
+    *,
+    write_path: Any,
+) -> BackendCall:
+    if not isinstance(arguments, dict):
+        raise ValueError("operation arguments must be a dict")
+
+    sequence_ref = arguments.get("sequence")
+    sequence_ref_path = _assert_ref_path_dict(sequence_ref, "sequence")
+    assert_write_scope(sequence_ref_path)
+    if isinstance(write_path, str) and write_path.strip():
+        assert_write_scope(write_path)
+        if write_path != sequence_ref_path:
+            raise ValueError(
+                "sequencer push-in write_path must match sequence.refPath"
+            )
+
+    compiled_args: dict[str, Any] = {"sequence": sequence_ref}
+    if tool == SEQUENCER_SET_DISPLAY_RATE_TOOL:
+        compiled_args.update(
+            {
+                "numerator": _required_int(arguments, "numerator"),
+                "denominator": _required_int(arguments, "denominator"),
+            }
+        )
+    elif tool == SEQUENCER_SET_PLAYBACK_RANGE_TOOL:
+        compiled_args.update(
+            {
+                "start_frame": _required_int(arguments, "start_frame"),
+                "end_frame": _required_int(arguments, "end_frame"),
+            }
+        )
+    elif tool == SEQUENCER_SET_WORK_RANGE_TOOL:
+        compiled_args.update(
+            {
+                "start_seconds": _required_number(arguments, "start_seconds"),
+                "end_seconds": _required_number(arguments, "end_seconds"),
+            }
+        )
+
+    return BackendCall(tool=tool, arguments=compiled_args)
+
+
+def _sequencer_tool_for_kind(kind: Any) -> str | None:
+    return {
+        "open_push_in_sequence": SEQUENCER_OPEN_SEQUENCE_TOOL,
+        "set_push_in_display_rate": SEQUENCER_SET_DISPLAY_RATE_TOOL,
+        "set_push_in_playback_range": SEQUENCER_SET_PLAYBACK_RANGE_TOOL,
+        "set_push_in_work_range": SEQUENCER_SET_WORK_RANGE_TOOL,
+    }.get(kind)
+
+
+def _required_int(arguments: dict[str, Any], name: str) -> int:
+    value = arguments.get(name)
+    if not isinstance(value, int) or isinstance(value, bool):
+        raise ValueError(f"{name} must be an integer")
+    return value
+
+
+def _required_number(arguments: dict[str, Any], name: str) -> float:
+    value = arguments.get(name)
+    if not isinstance(value, int | float) or isinstance(value, bool):
+        raise ValueError(f"{name} must be numeric")
+    return float(value)
 
 
 def build_official_backend_inventory(
@@ -103,6 +516,8 @@ def build_official_backend_inventory(
 ) -> tuple[dict[str, Any], dict[str, Any]]:
     """Build a read-only inventory for the default official UE5.8 MCP backend."""
 
+    _assert_active_ue58_target(ue_version)
+
     captured_at = captured_at or datetime.now(UTC).replace(microsecond=0).isoformat()
     host_os = host_os or platform.system()
     selected_toolsets = list(toolsets or READ_ONLY_INVENTORY_TOOLSETS)
@@ -116,6 +531,7 @@ def build_official_backend_inventory(
         asset_limit=asset_limit,
         include_editor_image=include_editor_image,
     )
+    discovered_toolsets = list(mcp_client.list_toolsets())
     tools = list(mcp_client.list_tools())
     tool_safety_counts = _tool_safety_counts(tools)
     escape_hatches = _escape_hatches_from_tools(tools)
@@ -127,6 +543,9 @@ def build_official_backend_inventory(
         "session_id": getattr(mcp_client, "session_id", None),
         "initialize_result": initialize_result,
         "loaded_toolsets": loaded_toolsets,
+        "toolset_count": len(discovered_toolsets),
+        "toolsets": discovered_toolsets,
+        "ue58_mcp_adaptation": _ue58_mcp_adaptation_notes(discovered_toolsets),
         "tool_count": len(tools),
         "tools": tools,
         "read_only_inventory": read_only_inventory,
@@ -198,6 +617,53 @@ def build_official_backend_inventory(
     }
     inventory["tool_safety_counts"] = tool_safety_counts
     return inventory, probe
+
+
+def _ue58_mcp_adaptation_notes(toolsets: list[dict[str, Any]]) -> dict[str, Any]:
+    discovered_names = {
+        name
+        for toolset in toolsets
+        if isinstance(name := toolset.get("name"), str) and name
+    }
+    return {
+        "do_not_compile_ue": True,
+        "mcp_plugin": "Enable ModelContextProtocol in the .uproject and start the MCP server from the editor/runtime context.",
+        "startup_commands": [
+            "ModelContextProtocol.StartServer",
+            "ModelContextProtocol.GenerateClientConfig ClaudeCode",
+        ],
+        "endpoint_rule": "Use configured endpoint discovery; UE5.8 examples may expose http://127.0.0.1:8000/mcp while amara_local defaults to http://127.0.0.1:8586/mcp.",
+        "handshake_rule": "initialize returns Mcp-Session-Id, then send notifications/initialized before tools/list or tools/call.",
+        "session_rule": "Mcp-Session-Id is invalid after editor restart and may expire after inactivity; reinitialize before retrying.",
+        "toolset_count_is_live_discovery": True,
+        "important_toolsets": UE58_MCP_ADAPTATION_TOOLSETS,
+        "observed_important_toolsets": sorted(
+            discovered_names.intersection(UE58_MCP_ADAPTATION_TOOLSETS)
+        ),
+        "missing_important_toolsets": sorted(
+            set(UE58_MCP_ADAPTATION_TOOLSETS).difference(discovered_names)
+        ),
+        "pcg_graph_path_rule": "PCG graph refs must use Package.AssetName, for example /PCG/.../SimpleForest.SimpleForest.",
+        "object_property_name_rule": "ObjectTools JSON property names follow UE reflection mappings; call list_properties before set_properties and copy exact names.",
+        "render_state_rule": "set_properties can update UPROPERTY data without refreshing render state; prefer creation-time initialization for visual material overrides until a render-dirty path is proven.",
+        "programmatic_toolset_rule": "ProgrammaticToolset strict dict payloads may reject dict.get(key, default); generated scripts should use explicit key access after validation.",
+        "batching_rule": "Use ProgrammaticToolset or explicit batch operations for repeated editor edits instead of hundreds of individual call_tool requests.",
+        "screenshot_rule": "Screenshots can be stale when the workstation is locked; corroborate visual checks with logs or data when capture freshness is uncertain.",
+    }
+
+
+def _assert_active_ue58_target(ue_version: str) -> None:
+    if is_active_ue_version(ue_version):
+        return
+    if is_frozen_backup_ue_version(ue_version):
+        raise ValueError(
+            "UE5.7 is frozen backup/reference only; active plugin development "
+            f"targets {ACTIVE_UE_VERSION_LABEL}."
+        )
+    raise ValueError(
+        f"unsupported active UE version for official_ue58_mcp: {ue_version}. "
+        f"Active plugin development targets {ACTIVE_UE_VERSION_LABEL}."
+    )
 
 
 def _transport_from_url(url: str) -> dict[str, Any]:
@@ -316,6 +782,8 @@ def _escape_hatch_label(tool_name: str) -> str:
     normalized = tool_name.lower()
     if "execute_python" in normalized:
         return "execute_python"
+    if "programmatictoolset" in normalized:
+        return "programmatic_toolset"
     if "slateinspectortoolset" in normalized:
         return "slate_ui_automation"
     if "console" in normalized:

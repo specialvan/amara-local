@@ -6,8 +6,24 @@ import tomllib
 
 import pytest
 
+from amara_local.backends.official_ue58 import OfficialUE58Backend
 from amara_local.backends.types import classify_tool
+from amara_local.mcp_client import UE58_MCP_ADAPTATION_TOOLSETS
+from amara_local.orchestrate.planner import build_operation_plan
 import amara_local.cli as cli_module
+
+
+def complete_tool_safety_counts(**overrides):
+    counts = {
+        "read_only": 10,
+        "scene_write": 4,
+        "asset_write": 3,
+        "destructive": 1,
+        "escape_hatch": 1,
+        "unknown": 0,
+    }
+    counts.update(overrides)
+    return counts
 
 
 def write_plan_with_technique_provenance(path):
@@ -67,6 +83,58 @@ def make_shot_spec_file(tmp_path, **overrides):
     return shot_spec_path
 
 
+def make_scene_iteration():
+    return {
+        "mode": "fast_beautification",
+        "programmatic_batch": {
+            "operations": [
+                {
+                    "op": "ensure_folders",
+                    "paths": [
+                        "/Game/AI_Drafts/Sequences/",
+                        "/Game/AI_Drafts/Niagara/",
+                        "/Game/AI_Drafts/Reports/",
+                    ],
+                },
+                {
+                    "op": "set_post_process",
+                    "target": "global",
+                    "values": {"bloom": 0.35, "vignette": 0.2},
+                },
+            ],
+        },
+        "pcg": {
+            "graph": {
+                "refPath": (
+                    "/PCG/SampleContent/SimpleForest/PCGGraphs/"
+                    "SimpleForest.SimpleForest"
+                ),
+            },
+            "name": "AI_Draft_SHOT_AI_INK_IMPACT_001_Forest",
+            "transform": {
+                "location": [0.0, 0.0, 0.0],
+                "rotation": [0.0, 0.0, 0.0],
+                "scale": [1.0, 1.0, 1.0],
+            },
+            "volume_ref": {
+                "refPath": (
+                    "/Game/AI_Drafts/Maps/LV_SHOT_AI_INK_IMPACT_001:"
+                    "PersistentLevel.AI_Draft_SHOT_AI_INK_IMPACT_001_Forest"
+                ),
+            },
+        },
+    }
+
+
+def make_pcg_scene_iteration():
+    scene_iteration = make_scene_iteration()
+    return {
+        "mode": scene_iteration["mode"],
+        "include_standard_chain": False,
+        "pcg": scene_iteration["pcg"],
+    }
+
+
 def make_plan_file(tmp_path):
     plan = {
         "plan_type": "amara_local.operation_plan",
@@ -99,36 +167,53 @@ def make_plan_file(tmp_path):
 
 
 def official_backend_parity_report():
-    create_folder_tool = "toolset_registry.toolsets.core.asset.AssetTools.create_folder"
+    plan = build_operation_plan(
+        {
+            "shot_id": "SHOT_AI_INK_IMPACT_001",
+            "duration_seconds": 5,
+            "host_level": "/Game/Levels/MetaHumanSample",
+            "write_scope": "/Game/AI_Drafts/",
+            "source_assets": ["/Game/Props/SM_InkShard"],
+            "technique_refs": ["fx.ink_burst@tutorial_03#12:40"],
+            "placements": [
+                {
+                    "asset_query": "ink shard",
+                    "relation": "line",
+                    "target": "hero",
+                    "spacing_cm": 120.0,
+                    "snap": "floor",
+                }
+            ],
+            "camera": {"type": "push_in", "focal_mm": 50, "look_at": "hero"},
+            "fx": {
+                "template": "niagara.ink_impact",
+                "params": {"intensity": 0.8, "burst": 180},
+            },
+            "requires_human_review": ["composition"],
+        },
+        placement_positions=[(100.0, 200.0, 0.0)],
+    )
+    backend = OfficialUE58Backend(mcp_url="http://127.0.0.1:8586/mcp")
+    calls = [
+        {
+            "kind": operation["kind"],
+            "tool": backend_call.tool,
+            "arguments": backend_call.arguments,
+            "safety_class": backend_call.safety_class.value,
+        }
+        for operation in plan["operations"]
+        for backend_call in backend.compile(operation)
+    ]
     return {
         "status": "dry_run",
         "execute": False,
-        "planned_writes": [
-            {
-                "path": "/Game/AI_Drafts/Sequences/",
-                "asserted_scope": True,
-            }
-        ],
-        "operations": [
-            {
-                "kind": "ensure_folder",
-                "tool": create_folder_tool,
-                "arguments": {"path": "/Game/AI_Drafts/Sequences/"},
-                "write_path": "/Game/AI_Drafts/Sequences/",
-            }
-        ],
+        "planned_writes": list(plan["writes"]),
+        "operations": list(plan["operations"]),
         "blockers": [],
         "backend_preview": {
             "backend_id": "official_ue58_mcp",
             "mode": "dry_run_compile",
-            "calls": [
-                {
-                    "kind": "ensure_folder",
-                    "tool": create_folder_tool,
-                    "arguments": {"path": "/Game/AI_Drafts/Sequences/"},
-                    "safety_class": "asset_write",
-                }
-            ],
+            "calls": calls,
         },
     }
 
@@ -1522,7 +1607,7 @@ def test_acceptance_v2_readiness_command_writes_gate_summary(tmp_path, capsys):
                     "escape_hatches": ["execute_python"],
                 },
                 "probe": {"status": "read_only_passed", "blockers": []},
-                "tool_safety_counts": {"unknown": 0},
+                "tool_safety_counts": complete_tool_safety_counts(),
             }
         ),
         encoding="utf-8",
@@ -1641,7 +1726,7 @@ def test_acceptance_v2_readiness_command_marks_invalid_risk_register_not_ready(
                     "escape_hatches": ["execute_python"],
                 },
                 "probe": {"status": "read_only_passed", "blockers": []},
-                "tool_safety_counts": {"unknown": 0},
+                "tool_safety_counts": complete_tool_safety_counts(),
             }
         ),
         encoding="utf-8",
@@ -1700,7 +1785,7 @@ def test_acceptance_v2_readiness_command_blocks_builtin_risk_only_backend(
                     "escape_hatches": ["execute_python"],
                 },
                 "probe": {"status": "read_only_passed", "blockers": []},
-                "tool_safety_counts": {"unknown": 0},
+                "tool_safety_counts": complete_tool_safety_counts(),
             }
         ),
         encoding="utf-8",
@@ -1758,7 +1843,7 @@ def test_acceptance_v2_readiness_command_reports_context_policy_gap(
                     "escape_hatches": ["execute_python"],
                 },
                 "probe": {"status": "read_only_passed", "blockers": []},
-                "tool_safety_counts": {"unknown": 0},
+                "tool_safety_counts": complete_tool_safety_counts(),
             }
         ),
         encoding="utf-8",
@@ -1833,7 +1918,7 @@ def test_acceptance_v2_readiness_command_reports_blocked_context_policy_gap(
                     "escape_hatches": ["execute_python"],
                 },
                 "probe": {"status": "read_only_passed", "blockers": []},
-                "tool_safety_counts": {"unknown": 0},
+                "tool_safety_counts": complete_tool_safety_counts(),
             }
         ),
         encoding="utf-8",
@@ -1904,7 +1989,7 @@ def test_acceptance_v2_readiness_command_reports_skill_pack_policy_gap(
                     "escape_hatches": ["execute_python"],
                 },
                 "probe": {"status": "read_only_passed", "blockers": []},
-                "tool_safety_counts": {"unknown": 0},
+                "tool_safety_counts": complete_tool_safety_counts(),
             }
         ),
         encoding="utf-8",
@@ -1991,7 +2076,7 @@ def test_acceptance_v2_readiness_command_reports_unlinked_skill_pack_gap(
                     "escape_hatches": ["execute_python"],
                 },
                 "probe": {"status": "read_only_passed", "blockers": []},
-                "tool_safety_counts": {"unknown": 0},
+                "tool_safety_counts": complete_tool_safety_counts(),
             }
         ),
         encoding="utf-8",
@@ -2076,7 +2161,7 @@ def test_acceptance_v2_readiness_command_reports_context_ref_policy_gap(
                     "escape_hatches": ["execute_python"],
                 },
                 "probe": {"status": "read_only_passed", "blockers": []},
-                "tool_safety_counts": {"unknown": 0},
+                "tool_safety_counts": complete_tool_safety_counts(),
             }
         ),
         encoding="utf-8",
@@ -2169,7 +2254,7 @@ def test_acceptance_v2_readiness_command_reports_context_ref_path_mismatch(
                     "escape_hatches": ["execute_python"],
                 },
                 "probe": {"status": "read_only_passed", "blockers": []},
-                "tool_safety_counts": {"unknown": 0},
+                "tool_safety_counts": complete_tool_safety_counts(),
             }
         ),
         encoding="utf-8",
@@ -2278,7 +2363,7 @@ def test_acceptance_v2_readiness_command_can_discover_outputs_evidence(
                     "escape_hatches": ["execute_python"],
                 },
                 "probe": {"status": "read_only_passed", "blockers": []},
-                "tool_safety_counts": {"unknown": 0},
+                "tool_safety_counts": complete_tool_safety_counts(),
             }
         ),
         encoding="utf-8",
@@ -2400,7 +2485,7 @@ def test_acceptance_v2_readiness_can_filter_to_enabled_backend(
                     "escape_hatches": ["execute_python"],
                 },
                 "probe": {"status": "read_only_passed", "blockers": []},
-                "tool_safety_counts": {"unknown": 0},
+                "tool_safety_counts": complete_tool_safety_counts(),
             }
         ),
         encoding="utf-8",
@@ -2467,7 +2552,7 @@ def test_acceptance_v2_readiness_reports_missing_enabled_backend_inventory(
                     "escape_hatches": ["execute_python"],
                 },
                 "probe": {"status": "read_only_passed", "blockers": []},
-                "tool_safety_counts": {"unknown": 0},
+                "tool_safety_counts": complete_tool_safety_counts(),
             }
         ),
         encoding="utf-8",
@@ -2523,7 +2608,7 @@ def test_acceptance_v2_readiness_can_fail_process_when_not_ready(
                     "escape_hatches": ["execute_python"],
                 },
                 "probe": {"status": "read_only_passed", "blockers": []},
-                "tool_safety_counts": {"unknown": 0},
+                "tool_safety_counts": complete_tool_safety_counts(),
             }
         ),
         encoding="utf-8",
@@ -2577,7 +2662,7 @@ def test_acceptance_v2_readiness_writes_summary_output_before_ci_failure(
                     "escape_hatches": ["execute_python"],
                 },
                 "probe": {"status": "read_only_passed", "blockers": []},
-                "tool_safety_counts": {"unknown": 0},
+                "tool_safety_counts": complete_tool_safety_counts(),
             }
         ),
         encoding="utf-8",
@@ -2638,7 +2723,7 @@ def test_acceptance_v2_readiness_surfaces_enabled_backend_probe_blockers(
                     "escape_hatches": ["execute_python"],
                 },
                 "probe": {"status": "read_only_passed", "blockers": []},
-                "tool_safety_counts": {"unknown": 0},
+                "tool_safety_counts": complete_tool_safety_counts(),
             }
         ),
         encoding="utf-8",
@@ -2656,7 +2741,7 @@ def test_acceptance_v2_readiness_surfaces_enabled_backend_probe_blockers(
                     "status": "blocked",
                     "blockers": ["vibeue endpoint unreachable: 127.0.0.1:8088"],
                 },
-                "tool_safety_counts": {"unknown": 0},
+                "tool_safety_counts": complete_tool_safety_counts(),
             }
         ),
         encoding="utf-8",
@@ -2716,7 +2801,7 @@ def test_acceptance_v2_readiness_accepts_r3_planner_and_context_evidence(
                     "escape_hatches": ["execute_python"],
                 },
                 "probe": {"status": "read_only_passed", "blockers": []},
-                "tool_safety_counts": {"unknown": 0},
+                "tool_safety_counts": complete_tool_safety_counts(),
             }
         ),
         encoding="utf-8",
@@ -2724,10 +2809,11 @@ def test_acceptance_v2_readiness_accepts_r3_planner_and_context_evidence(
     write_official_backend_parity_report(parity_path)
     write_escape_hatch_report(escape_path)
     plan_path.write_text(
-        json.dumps(
-            {
-                "technique_refs": ["fx.ink_burst@tutorial_03#00:12:40"],
-                "skill_packs": [
+            json.dumps(
+                {
+                    "plan_type": "amara_local.operation_plan",
+                    "technique_refs": ["fx.ink_burst@tutorial_03#00:12:40"],
+                    "skill_packs": [
                     {
                         "pack_id": "study.video.Ink_Burst.abc123",
                         "card_id": "video/Ink_Burst/abc123",
@@ -2752,10 +2838,11 @@ def test_acceptance_v2_readiness_accepts_r3_planner_and_context_evidence(
         encoding="utf-8",
     )
     context_path.write_text(
-        json.dumps(
-            {
-                "source_id": "unreal_api_mcp",
-                "status": "available",
+            json.dumps(
+                {
+                    "evidence_type": "amara_local.context_evidence",
+                    "source_id": "unreal_api_mcp",
+                    "status": "available",
                 "operation_plan_dependency": False,
                 "execute_path": False,
                 "blockers": [],
@@ -2876,6 +2963,62 @@ def test_shot_plan_writes_operation_plan_from_shot_spec(tmp_path, capsys):
             "location": {"x": 10.0, "y": 20.0, "z": 0.0},
         }
     ]
+
+
+def test_shot_plan_writes_scene_iteration_programmatic_and_pcg_plan(
+    tmp_path,
+    capsys,
+):
+    scene_iteration = make_scene_iteration()
+    shot_spec_path = make_shot_spec_file(
+        tmp_path,
+        scene_iteration=scene_iteration,
+    )
+    plan_path = tmp_path / "scene_iteration_plan.json"
+
+    exit_code = cli_module.main(
+        [
+            "shot",
+            "plan",
+            "--shot-spec",
+            str(shot_spec_path),
+            "--output",
+            str(plan_path),
+            "--anchor",
+            "10,20,30",
+            "--seed",
+            "99",
+        ]
+    )
+
+    written_plan = json.loads(plan_path.read_text(encoding="utf-8"))
+    stdout_plan = json.loads(capsys.readouterr().out)
+
+    assert exit_code == 0
+    assert stdout_plan == written_plan
+    assert written_plan["scene_iteration"] == scene_iteration
+    assert [operation["kind"] for operation in written_plan["operations"][:3]] == [
+        "batch_scene_iteration_programmatic",
+        "spawn_pcg_graph_instance",
+        "execute_pcg_graph_instance",
+    ]
+    assert written_plan["operations"][0]["tool"] == (
+        "ProgrammaticToolset.ProgrammaticToolset.Execute"
+    )
+    assert written_plan["operations"][0]["requires_review"] is True
+    assert written_plan["operations"][1]["tool"] == (
+        "PCGToolset.PCGToolset.SpawnGraphInstance"
+    )
+    assert written_plan["operations"][2] == {
+        "kind": "execute_pcg_graph_instance",
+        "tool": "PCGToolset.PCGToolset.ExecuteGraphInstance",
+        "arguments": {"pCGVolume": scene_iteration["pcg"]["volume_ref"]},
+        "write_path": "/Game/AI_Drafts/",
+    }
+    assert (
+        "toolset_registry.toolsets.core.asset.AssetTools.create_folder"
+        not in {operation.get("tool") for operation in written_plan["operations"]}
+    )
 
 
 def test_shot_plan_can_inject_technique_refs_from_kb_query(
@@ -3089,6 +3232,7 @@ class FakeMCPClient:
         self.initialized = False
         self.sent_initialized = False
         self.calls = []
+        self.loaded_toolset_names = []
         FakeMCPClient.instances.append(self)
 
     def initialize(self):
@@ -3103,10 +3247,23 @@ class FakeMCPClient:
         if toolsets is not None:
             call["toolsets"] = list(toolsets)
         self.calls.append(call)
-        return [{"toolset": "recommended", "result": {"returnValue": True}}]
+        selected_toolsets = list(toolsets) if toolsets is not None else ["recommended"]
+        self.loaded_toolset_names.extend(selected_toolsets)
+        return [
+            {"toolset": toolset, "result": {"returnValue": True}}
+            for toolset in selected_toolsets
+        ]
 
     def call_tool(self, name, arguments):
         self.calls.append({"name": name, "arguments": arguments})
+        if name == "ToolsetRegistry.EditorAppToolset.CaptureEditorImage":
+            return {
+                "mimeType": "image/png",
+                "data": (
+                    "iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAQAAAC1HAwCAAAAC0lEQVR42mP8"
+                    "/x8AAwMCAO+/p9sAAAAASUVORK5CYII="
+                ),
+            }
         return {"returnValue": True}
 
     @property
@@ -3115,11 +3272,43 @@ class FakeMCPClient:
 
     def list_tools(self):
         self.calls.append({"name": "list_tools", "arguments": {}})
+        tool_names = [
+            "toolset_registry.toolsets.core.asset.AssetTools.find_assets",
+            "toolset_registry.toolsets.core.asset.AssetTools.create_folder",
+            "toolset_registry.toolsets.core.asset.AssetTools.delete",
+            "toolset_registry.toolsets.core.scene.SceneTools.delete_actor",
+            "NiagaraToolsets.NiagaraToolset_System.GetSystemSchema",
+            "NiagaraToolsets.NiagaraToolset_System.CreateNiagaraSystem",
+            "NiagaraToolsets.NiagaraToolset_System.GetSystemTopology",
+            "NiagaraToolsets.NiagaraToolset_System.SetSystemData",
+            "NiagaraToolsets.NiagaraToolset_System.GetSystemCompileState",
+            (
+                "animation_toolset.toolsets.sequencer."
+                "SequencerTools.create_level_sequence"
+            ),
+            "animation_toolset.toolsets.sequencer.SequencerTools.open_sequence",
+            "animation_toolset.toolsets.sequencer.SequencerTools.set_display_rate",
+            "animation_toolset.toolsets.sequencer.SequencerTools.set_playback_range",
+            "animation_toolset.toolsets.sequencer.SequencerTools.set_work_range",
+            "ToolsetRegistry.EditorAppToolset.CaptureEditorImage",
+        ]
+        if "PCGToolset.PCGToolset" in self.loaded_toolset_names:
+            tool_names.extend(
+                [
+                    "PCGToolset.PCGToolset.SpawnGraphInstance",
+                    "PCGToolset.PCGToolset.ExecuteGraphInstance",
+                ]
+            )
         return [
-            {
-                "name": "toolset_registry.toolsets.core.asset.AssetTools.find_assets",
-                "inputSchema": {"type": "object"},
-            }
+            {"name": name, "inputSchema": _fake_input_schema(name)}
+            for name in tool_names
+        ]
+
+    def list_toolsets(self):
+        self.calls.append({"name": "list_toolsets", "arguments": {}})
+        return [
+            {"name": "PCGToolset.PCGToolset"},
+            {"name": "ToolsetRegistry.EditorAppToolset"},
         ]
 
     def collect_read_only_inventory(self, **kwargs):
@@ -3132,6 +3321,52 @@ class FakeMCPClient:
             "selected_actors": [],
             "editor_image": None,
         }
+
+
+def _fake_input_schema(tool_name):
+    if tool_name == "PCGToolset.PCGToolset.SpawnGraphInstance":
+        number_array_schema = {
+            "type": "array",
+            "items": {"type": "number"},
+        }
+        return {
+            "type": "object",
+            "required": ["graph", "name", "transform"],
+            "additionalProperties": False,
+            "properties": {
+                "graph": _fake_ref_schema(),
+                "name": {"type": "string"},
+                "transform": {
+                    "type": "object",
+                    "required": ["location", "rotation", "scale"],
+                    "additionalProperties": False,
+                    "properties": {
+                        "location": number_array_schema,
+                        "rotation": number_array_schema,
+                        "scale": number_array_schema,
+                    },
+                },
+            },
+        }
+    if tool_name == "PCGToolset.PCGToolset.ExecuteGraphInstance":
+        return {
+            "type": "object",
+            "required": ["pCGVolume"],
+            "additionalProperties": False,
+            "properties": {
+                "pCGVolume": _fake_ref_schema(),
+            },
+        }
+    return {"type": "object"}
+
+
+def _fake_ref_schema():
+    return {
+        "type": "object",
+        "required": ["refPath"],
+        "additionalProperties": False,
+        "properties": {"refPath": {"type": "string"}},
+    }
 
 
 def test_backend_inventory_command_writes_official_read_only_probe(
@@ -3177,17 +3412,58 @@ def test_backend_inventory_command_writes_official_read_only_probe(
         "inventory_path": str(output_path),
         "probe_path": str(probe_path),
         "probe_status": "read_only_passed",
-        "mcp_tools": 1,
+        "mcp_tools": 15,
         "evidence_grade": "E3_READ_ONLY_PROBE",
     }
     assert inventory["backend_id"] == "official_ue58_mcp"
     assert inventory["probe"]["read_only_probe_path"] == str(probe_path)
     assert probe["read_only_inventory"]["assets"]["count"] == 1
+    assert probe["toolset_count"] == 2
+    assert probe["ue58_mcp_adaptation"]["toolset_count_is_live_discovery"] is True
     assert [call["name"] for call in client.calls] == [
         "load_toolset",
         "collect_read_only_inventory",
+        "list_toolsets",
         "list_tools",
     ]
+
+
+def test_backend_inventory_command_rejects_ue57_as_active_development_target(
+    tmp_path,
+    monkeypatch,
+    capsys,
+):
+    FakeMCPClient.instances = []
+    monkeypatch.setattr(cli_module, "MCPClient", FakeMCPClient)
+    output_path = tmp_path / "mcp-backends" / "official_ue58_mcp" / "inventory.json"
+    probe_path = tmp_path / "mcp-backends" / "official_ue58_mcp" / "read_only_probe.json"
+
+    exit_code = cli_module.main(
+        [
+            "backend",
+            "inventory",
+            "--backend",
+            "official_ue58_mcp",
+            "--output",
+            str(output_path),
+            "--probe-output",
+            str(probe_path),
+            "--mcp-url",
+            "http://127.0.0.1:8586/mcp",
+            "--uproject",
+            "D:/backup/AmaraUE57.uproject",
+            "--ue-version",
+            "5.7",
+            "--project-is-copy",
+        ]
+    )
+
+    output = capsys.readouterr()
+    assert exit_code == 2
+    assert "UE5.7 is frozen backup/reference only" in output.err
+    assert FakeMCPClient.instances == []
+    assert not output_path.exists()
+    assert not probe_path.exists()
 
 
 def test_backend_inventory_command_writes_vibeue_blocked_preflight(
@@ -3502,6 +3778,86 @@ def test_backend_inventory_command_resolves_probe_fixture_relative_manifest(
     assert probe["protocol_probe"]["manifest_path"] == str(manifest_path)
 
 
+def test_backend_inventory_command_blocks_blank_probe_fixture_manifest_path(
+    tmp_path,
+    monkeypatch,
+    capsys,
+):
+    def fake_probe(endpoint):
+        return {
+            "endpoint": endpoint,
+            "host": "127.0.0.1",
+            "port": 8088,
+            "bind_scope": "loopback",
+            "reachable": True,
+            "error": "",
+        }
+
+    monkeypatch.setattr(cli_module, "probe_tcp_endpoint", fake_probe)
+    fixture_path = tmp_path / "vibeue_protocol_probe_fixture.json"
+    fixture_path.write_text(
+        json.dumps(
+            {
+                "status": "read_only_passed",
+                "tools": [
+                    {"name": "manage_asset.search", "safety_class": "read_only"},
+                ],
+                "read_only_operations": [
+                    {
+                        "name": "manage_asset.search",
+                        "safety_class": "read_only",
+                        "result_summary": "1 asset",
+                    },
+                ],
+                "observed_features": {
+                    "assets": True,
+                },
+                "manifest_path": "   ",
+            }
+        ),
+        encoding="utf-8",
+    )
+    output_path = tmp_path / "mcp-backends" / "vibeue" / "inventory.json"
+    probe_path = tmp_path / "mcp-backends" / "vibeue" / "read_only_probe.json"
+
+    exit_code = cli_module.main(
+        [
+            "backend",
+            "inventory",
+            "--backend",
+            "vibeue",
+            "--output",
+            str(output_path),
+            "--probe-output",
+            str(probe_path),
+            "--mcp-url",
+            "http://127.0.0.1:8088/mcp",
+            "--uproject",
+            "D:/copy/AmaraReview.uproject",
+            "--ue-version",
+            "5.8",
+            "--project-is-copy",
+            "--captured-at",
+            "2026-06-06T12:00:00Z",
+            "--community-protocol-probe-fixture",
+            str(fixture_path),
+        ]
+    )
+
+    summary = json.loads(capsys.readouterr().out)
+    inventory = json.loads(output_path.read_text(encoding="utf-8"))
+    probe = json.loads(probe_path.read_text(encoding="utf-8"))
+
+    assert exit_code == 0
+    assert summary["probe_status"] == "blocked"
+    assert summary["evidence_grade"] == "E0_UNVERIFIED"
+    assert inventory["probe"]["blockers"] == [
+        "vibeue read-only protocol probe "
+        "manifest_path field must be a non-empty string"
+    ]
+    assert probe["protocol_probe"]["manifest_path"] == "   "
+
+
 def test_backend_inventory_command_blocks_unsafe_protocol_probe_fixture(
     tmp_path,
     monkeypatch,
@@ -3574,6 +3930,7 @@ def test_backend_inventory_command_blocks_unsafe_protocol_probe_fixture(
     assert inventory["probe"]["blockers"] == [
         "vibeue read-only protocol probe included unsafe operation "
         "manage_asset.delete: destructive",
+        "vibeue read-only protocol probe did not record a read-only tool inventory",
         "vibeue read-only protocol probe manifest_path is required",
     ]
     assert probe["protocol_probe"]["status"] == "read_only_passed"
@@ -3664,6 +4021,196 @@ def test_shot_apply_dry_run_can_compile_official_backend_preview(
     }
 
 
+def test_shot_apply_dry_run_compiles_full_vp_plan_official_backend_preview(
+    tmp_path,
+    monkeypatch,
+    capsys,
+):
+    shot_spec_path = make_shot_spec_file(tmp_path)
+    plan_path = tmp_path / "vp_plan.json"
+
+    assert (
+        cli_module.main(
+            [
+                "shot",
+                "plan",
+                "--shot-spec",
+                str(shot_spec_path),
+                "--output",
+                str(plan_path),
+                "--anchor",
+                "100,200,0",
+            ]
+        )
+        == 0
+    )
+    capsys.readouterr()
+
+    def fail_if_connected(url):
+        raise AssertionError(f"unexpected MCP connection to {url}")
+
+    monkeypatch.setattr(cli_module, "MCPClient", fail_if_connected)
+
+    exit_code = cli_module.main(
+        [
+            "shot",
+            "apply",
+            "--plan",
+            str(plan_path),
+            "--output-root",
+            str(tmp_path / "outputs"),
+            "--trace-id",
+            "trace-cli-vp-backend-dry",
+            "--backend",
+            "official_ue58_mcp",
+            "--mcp-url",
+            "http://127.0.0.1:8586/mcp",
+        ]
+    )
+
+    report = json.loads(capsys.readouterr().out)
+    calls = report["backend_preview"]["calls"]
+
+    assert exit_code == 0
+    assert report["status"] == "dry_run"
+    assert report["backend_preview"]["backend_id"] == "official_ue58_mcp"
+    assert report["backend_preview"]["mode"] == "dry_run_compile"
+    assert len(calls) == len(report["operations"]) == 14
+    assert {call["safety_class"] for call in calls}.issubset(
+        {"read_only", "asset_write", "scene_write"}
+    )
+    assert calls[4] == {
+        "kind": "create_niagara_system",
+        "tool": "NiagaraToolsets.NiagaraToolset_System.CreateNiagaraSystem",
+        "arguments": {
+            "assetName": "NS_SHOT_AI_INK_IMPACT_001",
+            "assetPath": "/Game/AI_Drafts/Niagara",
+            "templateSystem": {
+                "refPath": (
+                    "/Niagara/DefaultAssets/Templates/Systems/"
+                    "FountainLightweight"
+                )
+            },
+        },
+        "safety_class": "asset_write",
+    }
+    assert calls[6]["kind"] == "set_ink_impact_params"
+    assert calls[6]["tool"] == "NiagaraToolsets.NiagaraToolset_System.SetSystemData"
+    assert calls[8] == {
+        "kind": "create_push_in_sequence",
+        "tool": (
+            "animation_toolset.toolsets.sequencer."
+            "SequencerTools.create_level_sequence"
+        ),
+        "arguments": {
+            "package_path": "/Game/AI_Drafts/Sequences",
+            "asset_name": "LS_SHOT_AI_INK_IMPACT_001",
+        },
+        "safety_class": "scene_write",
+    }
+    assert calls[11]["tool"] == (
+        "animation_toolset.toolsets.sequencer."
+        "SequencerTools.set_playback_range"
+    )
+    assert calls[-1] == {
+        "kind": "capture_editor_screenshot",
+        "tool": "ToolsetRegistry.EditorAppToolset.CaptureEditorImage",
+        "arguments": {},
+        "safety_class": "read_only",
+    }
+
+
+def test_shot_apply_dry_run_compiles_scene_iteration_official_backend_preview(
+    tmp_path,
+    monkeypatch,
+    capsys,
+):
+    scene_iteration = make_scene_iteration()
+    shot_spec_path = make_shot_spec_file(
+        tmp_path,
+        scene_iteration=scene_iteration,
+    )
+    plan_path = tmp_path / "scene_iteration_plan.json"
+
+    assert (
+        cli_module.main(
+            [
+                "shot",
+                "plan",
+                "--shot-spec",
+                str(shot_spec_path),
+                "--output",
+                str(plan_path),
+                "--anchor",
+                "100,200,0",
+            ]
+        )
+        == 0
+    )
+    capsys.readouterr()
+
+    def fail_if_connected(url):
+        raise AssertionError(f"unexpected MCP connection to {url}")
+
+    monkeypatch.setattr(cli_module, "MCPClient", fail_if_connected)
+
+    exit_code = cli_module.main(
+        [
+            "shot",
+            "apply",
+            "--plan",
+            str(plan_path),
+            "--output-root",
+            str(tmp_path / "outputs"),
+            "--trace-id",
+            "trace-cli-scene-iteration-backend-dry",
+            "--backend",
+            "official_ue58_mcp",
+            "--mcp-url",
+            "http://127.0.0.1:8586/mcp",
+        ]
+    )
+
+    report = json.loads(capsys.readouterr().out)
+    calls = report["backend_preview"]["calls"]
+
+    assert exit_code == 0
+    assert report["status"] == "dry_run"
+    assert report["backend_preview"]["backend_id"] == "official_ue58_mcp"
+    assert report["backend_preview"]["mode"] == "dry_run_compile"
+    assert calls[:3] == [
+        {
+            "kind": "batch_scene_iteration_programmatic",
+            "tool": "ProgrammaticToolset.ProgrammaticToolset.Execute",
+            "arguments": {
+                "operations": scene_iteration["programmatic_batch"]["operations"],
+                "context": {
+                    "shot_id": "SHOT_AI_INK_IMPACT_001",
+                    "write_scope": "/Game/AI_Drafts/",
+                    "mode": "fast_beautification",
+                },
+            },
+            "safety_class": "escape_hatch",
+        },
+        {
+            "kind": "spawn_pcg_graph_instance",
+            "tool": "PCGToolset.PCGToolset.SpawnGraphInstance",
+            "arguments": {
+                "graph": scene_iteration["pcg"]["graph"],
+                "name": scene_iteration["pcg"]["name"],
+                "transform": scene_iteration["pcg"]["transform"],
+            },
+            "safety_class": "scene_write",
+        },
+        {
+            "kind": "execute_pcg_graph_instance",
+            "tool": "PCGToolset.PCGToolset.ExecuteGraphInstance",
+            "arguments": {"pCGVolume": scene_iteration["pcg"]["volume_ref"]},
+            "safety_class": "scene_write",
+        },
+    ]
+
+
 def test_shot_apply_execute_initializes_mcp_client(
     tmp_path,
     monkeypatch,
@@ -3700,6 +4247,7 @@ def test_shot_apply_execute_initializes_mcp_client(
             "name": "load_toolset",
             "arguments": {"toolset_name": "recommended"},
         },
+        {"name": "list_tools", "arguments": {}},
         {
             "name": "toolset_registry.toolsets.core.asset.AssetTools.create_folder",
             "arguments": {"path": "/Game/AI_Drafts/Sequences/"},
@@ -3752,19 +4300,405 @@ def test_shot_apply_execute_can_use_official_backend_router(
         {
             "name": "load_toolset",
             "arguments": {"toolset_name": "recommended"},
+            "toolsets": UE58_MCP_ADAPTATION_TOOLSETS,
         },
+        {"name": "list_tools", "arguments": {}},
         {
             "name": "toolset_registry.toolsets.core.asset.AssetTools.create_folder",
             "arguments": {"path": "/Game/AI_Drafts/Sequences/"},
         }
     ]
+    assert [
+        tool_call["args"]["toolset_name"]
+        for tool_call in report["tool_calls"][: len(UE58_MCP_ADAPTATION_TOOLSETS)]
+    ] == UE58_MCP_ADAPTATION_TOOLSETS
     assert report["tool_calls"][0] == {
         "tool": "load_toolset",
-        "args": {"toolset_name": "recommended"},
+        "args": {"toolset_name": "PCGToolset.PCGToolset"},
         "result": {"returnValue": True},
         "error": None,
     }
     assert report["status"] == "executed"
+
+
+def test_shot_apply_execute_full_vp_plan_uses_official_backend_router(
+    tmp_path,
+    monkeypatch,
+    capsys,
+):
+    FakeMCPClient.instances = []
+    shot_spec_path = make_shot_spec_file(tmp_path)
+    plan_path = tmp_path / "vp_execute_plan.json"
+    monkeypatch.setattr(cli_module, "MCPClient", FakeMCPClient)
+
+    assert (
+        cli_module.main(
+            [
+                "shot",
+                "plan",
+                "--shot-spec",
+                str(shot_spec_path),
+                "--output",
+                str(plan_path),
+                "--anchor",
+                "100,200,0",
+            ]
+        )
+        == 0
+    )
+    capsys.readouterr()
+
+    exit_code = cli_module.main(
+        [
+            "shot",
+            "apply",
+            "--plan",
+            str(plan_path),
+            "--output-root",
+            str(tmp_path / "outputs"),
+            "--trace-id",
+            "trace-cli-vp-backend-execute",
+            "--execute",
+            "--backend",
+            "official_ue58_mcp",
+            "--mcp-url",
+            "http://127.0.0.1:8586/mcp",
+        ]
+    )
+
+    report = json.loads(capsys.readouterr().out)
+    client = FakeMCPClient.instances[0]
+
+    assert exit_code == 0
+    assert report["status"] == "executed"
+    assert report["mcp_tool_preflight"]["status"] == "passed"
+    assert report["mcp_tool_preflight"]["checked"] is True
+    assert report["mcp_tool_preflight"]["available_tool_count"] == 17
+    assert "PCGToolset.PCGToolset.SpawnGraphInstance" in (
+        report["mcp_tool_preflight"]["available_tools"]
+    )
+    assert "PCGToolset.PCGToolset.ExecuteGraphInstance" in (
+        report["mcp_tool_preflight"]["available_tools"]
+    )
+    assert report["mcp_tool_preflight"]["missing_tools"] == []
+    assert report["mcp_tool_preflight"]["schema_errors"] == []
+    assert report["mcp_tool_preflight"]["schema_unchecked_tools"] == []
+    assert report["mcp_tool_preflight"]["schema_checked_tool_count"] == len(
+        report["mcp_tool_preflight"]["required_tools"]
+    )
+    assert len(report["mcp_tool_preflight"]["schema_fingerprints"]) == len(
+        report["mcp_tool_preflight"]["required_tools"]
+    )
+    assert len(report["mcp_tool_preflight"]["required_tools"]) >= 10
+    for required_tool in (
+        "NiagaraToolsets.NiagaraToolset_System.CreateNiagaraSystem",
+        "NiagaraToolsets.NiagaraToolset_System.SetSystemData",
+        (
+            "animation_toolset.toolsets.sequencer."
+            "SequencerTools.create_level_sequence"
+        ),
+        "ToolsetRegistry.EditorAppToolset.CaptureEditorImage",
+    ):
+        assert required_tool in report["mcp_tool_preflight"]["required_tools"]
+        assert required_tool in {
+            item["tool"]
+            for item in report["mcp_tool_preflight"]["schema_fingerprints"]
+        }
+    assert len(report["tool_calls"]) == len(UE58_MCP_ADAPTATION_TOOLSETS) + 14
+    assert [
+        tool_call["args"]["toolset_name"]
+        for tool_call in report["tool_calls"][: len(UE58_MCP_ADAPTATION_TOOLSETS)]
+    ] == UE58_MCP_ADAPTATION_TOOLSETS
+    assert len(client.calls) == 16
+    assert client.calls[1] == {"name": "list_tools", "arguments": {}}
+    assert client.calls[6] == {
+        "name": "NiagaraToolsets.NiagaraToolset_System.CreateNiagaraSystem",
+        "arguments": {
+            "assetName": "NS_SHOT_AI_INK_IMPACT_001",
+            "assetPath": "/Game/AI_Drafts/Niagara",
+            "templateSystem": {
+                "refPath": (
+                    "/Niagara/DefaultAssets/Templates/Systems/"
+                    "FountainLightweight"
+                )
+            },
+        },
+    }
+    assert client.calls[8]["name"] == (
+        "NiagaraToolsets.NiagaraToolset_System.SetSystemData"
+    )
+    assert client.calls[10] == {
+        "name": (
+            "animation_toolset.toolsets.sequencer."
+            "SequencerTools.create_level_sequence"
+        ),
+        "arguments": {
+            "package_path": "/Game/AI_Drafts/Sequences",
+            "asset_name": "LS_SHOT_AI_INK_IMPACT_001",
+        },
+    }
+    assert client.calls[13] == {
+        "name": (
+            "animation_toolset.toolsets.sequencer."
+            "SequencerTools.set_playback_range"
+        ),
+        "arguments": {
+            "sequence": {
+                "refPath": (
+                    "/Game/AI_Drafts/Sequences/"
+                    "LS_SHOT_AI_INK_IMPACT_001"
+                )
+            },
+            "start_frame": 0,
+            "end_frame": 120,
+        },
+    }
+    assert client.calls[-1] == {
+        "name": "ToolsetRegistry.EditorAppToolset.CaptureEditorImage",
+        "arguments": {},
+    }
+    assert report["screenshots"]
+
+    trace_root = tmp_path / "outputs" / "trace-cli-vp-backend-execute"
+    manifest_path = trace_root / "manifest.json"
+    assert manifest_path.exists()
+    assert report["manifest_path"] == str(manifest_path)
+
+    manifest = json.loads(manifest_path.read_text(encoding="utf-8"))
+    assert report["manifest"] == manifest
+    assert manifest["mode"] == "execute"
+    assert manifest["trace_id"] == "trace-cli-vp-backend-execute"
+    assert manifest["shot_id"] == "SHOT_AI_INK_IMPACT_001"
+    assert manifest["tool_calls"] == report["tool_calls"]
+    assert manifest["screenshots"] == report["screenshots"]
+    assert manifest["blockers"] == []
+    assert manifest["rollback"]["assets"] == [
+        "/Game/AI_Drafts/Sequences/LS_SHOT_AI_INK_IMPACT_001",
+        "/Game/AI_Drafts/Niagara/NS_SHOT_AI_INK_IMPACT_001",
+        "/Game/AI_Drafts/Reports/SHOT_AI_INK_IMPACT_001",
+    ]
+
+    screenshot_path = Path(report["screenshots"][0])
+    assert screenshot_path.exists()
+    assert screenshot_path.read_bytes().startswith(b"\x89PNG")
+
+
+def test_shot_apply_execute_pcg_only_scene_iteration_uses_official_backend_router(
+    tmp_path,
+    monkeypatch,
+    capsys,
+):
+    FakeMCPClient.instances = []
+    scene_iteration = make_pcg_scene_iteration()
+    shot_spec_path = make_shot_spec_file(
+        tmp_path,
+        scene_iteration=scene_iteration,
+    )
+    plan_path = tmp_path / "pcg_scene_iteration_execute_plan.json"
+    monkeypatch.setattr(cli_module, "MCPClient", FakeMCPClient)
+
+    assert (
+        cli_module.main(
+            [
+                "shot",
+                "plan",
+                "--shot-spec",
+                str(shot_spec_path),
+                "--output",
+                str(plan_path),
+                "--anchor",
+                "100,200,0",
+            ]
+        )
+        == 0
+    )
+    capsys.readouterr()
+
+    exit_code = cli_module.main(
+        [
+            "shot",
+            "apply",
+            "--plan",
+            str(plan_path),
+            "--output-root",
+            str(tmp_path / "outputs"),
+            "--trace-id",
+            "trace-cli-pcg-scene-iteration-execute",
+            "--execute",
+            "--backend",
+            "official_ue58_mcp",
+            "--mcp-url",
+            "http://127.0.0.1:8586/mcp",
+        ]
+    )
+
+    report = json.loads(capsys.readouterr().out)
+    client = FakeMCPClient.instances[0]
+
+    assert exit_code == 0
+    assert report["status"] == "executed"
+    assert report["blockers"] == []
+    assert report["backend_preview"]["calls"][:2] == [
+        {
+            "kind": "spawn_pcg_graph_instance",
+            "tool": "PCGToolset.PCGToolset.SpawnGraphInstance",
+            "arguments": {
+                "graph": scene_iteration["pcg"]["graph"],
+                "name": scene_iteration["pcg"]["name"],
+                "transform": scene_iteration["pcg"]["transform"],
+            },
+            "safety_class": "scene_write",
+        },
+        {
+            "kind": "execute_pcg_graph_instance",
+            "tool": "PCGToolset.PCGToolset.ExecuteGraphInstance",
+            "arguments": {"pCGVolume": scene_iteration["pcg"]["volume_ref"]},
+            "safety_class": "scene_write",
+        },
+    ]
+    assert [
+        tool_call["args"]["toolset_name"]
+        for tool_call in report["tool_calls"][: len(UE58_MCP_ADAPTATION_TOOLSETS)]
+    ] == UE58_MCP_ADAPTATION_TOOLSETS
+    assert "PCGToolset.PCGToolset.SpawnGraphInstance" in (
+        report["mcp_tool_preflight"]["required_tools"]
+    )
+    assert "PCGToolset.PCGToolset.ExecuteGraphInstance" in (
+        report["mcp_tool_preflight"]["required_tools"]
+    )
+    schema_fingerprints = {
+        item["tool"]: item
+        for item in report["mcp_tool_preflight"]["schema_fingerprints"]
+    }
+    assert schema_fingerprints[
+        "PCGToolset.PCGToolset.SpawnGraphInstance"
+    ]["required_keys"] == ["graph", "name", "transform"]
+    assert schema_fingerprints[
+        "PCGToolset.PCGToolset.SpawnGraphInstance"
+    ]["property_keys"] == ["graph", "name", "transform"]
+    assert schema_fingerprints[
+        "PCGToolset.PCGToolset.SpawnGraphInstance"
+    ]["additional_properties"] is False
+    assert schema_fingerprints[
+        "PCGToolset.PCGToolset.ExecuteGraphInstance"
+    ]["required_keys"] == ["pCGVolume"]
+    assert schema_fingerprints[
+        "PCGToolset.PCGToolset.ExecuteGraphInstance"
+    ]["property_keys"] == ["pCGVolume"]
+    assert schema_fingerprints[
+        "PCGToolset.PCGToolset.ExecuteGraphInstance"
+    ]["additional_properties"] is False
+    assert client.calls[0]["toolsets"] == UE58_MCP_ADAPTATION_TOOLSETS
+    assert client.calls[1] == {"name": "list_tools", "arguments": {}}
+    assert client.calls[2:4] == [
+        {
+            "name": "PCGToolset.PCGToolset.SpawnGraphInstance",
+            "arguments": {
+                "graph": scene_iteration["pcg"]["graph"],
+                "name": scene_iteration["pcg"]["name"],
+                "transform": scene_iteration["pcg"]["transform"],
+            },
+        },
+        {
+            "name": "PCGToolset.PCGToolset.ExecuteGraphInstance",
+            "arguments": {"pCGVolume": scene_iteration["pcg"]["volume_ref"]},
+        },
+    ]
+    assert client.calls[4] == {
+        "name": "ToolsetRegistry.EditorAppToolset.CaptureEditorImage",
+        "arguments": {},
+    }
+    assert len(client.calls) == 5
+    assert len(report["tool_calls"]) == len(UE58_MCP_ADAPTATION_TOOLSETS) + 3
+    assert not any(
+        operation["tool"]
+        == "toolset_registry.toolsets.core.asset.AssetTools.create_folder"
+        for operation in report["operations"]
+    )
+    assert not any(
+        operation["kind"].startswith(("inspect_niagara", "create_niagara"))
+        or operation["kind"].endswith("_sequence")
+        or "push_in" in operation["kind"]
+        for operation in report["operations"]
+    )
+
+
+def test_shot_apply_execute_blocks_pcg_execute_argument_schema_drift(
+    tmp_path,
+    monkeypatch,
+    capsys,
+):
+    FakeMCPClient.instances = []
+    scene_iteration = make_pcg_scene_iteration()
+    shot_spec_path = make_shot_spec_file(
+        tmp_path,
+        scene_iteration=scene_iteration,
+    )
+    plan_path = tmp_path / "pcg_schema_drift_plan.json"
+    monkeypatch.setattr(cli_module, "MCPClient", FakeMCPClient)
+
+    assert (
+        cli_module.main(
+            [
+                "shot",
+                "plan",
+                "--shot-spec",
+                str(shot_spec_path),
+                "--output",
+                str(plan_path),
+                "--anchor",
+                "100,200,0",
+            ]
+        )
+        == 0
+    )
+    capsys.readouterr()
+    plan = json.loads(plan_path.read_text(encoding="utf-8"))
+    for operation in plan["operations"]:
+        if operation["kind"] == "execute_pcg_graph_instance":
+            operation["arguments"] = {
+                "pcg_volume": scene_iteration["pcg"]["volume_ref"]
+            }
+    plan_path.write_text(json.dumps(plan), encoding="utf-8")
+
+    exit_code = cli_module.main(
+        [
+            "shot",
+            "apply",
+            "--plan",
+            str(plan_path),
+            "--output-root",
+            str(tmp_path / "outputs"),
+            "--trace-id",
+            "trace-cli-pcg-schema-drift",
+            "--execute",
+            "--backend",
+            "official_ue58_mcp",
+            "--mcp-url",
+            "http://127.0.0.1:8586/mcp",
+        ]
+    )
+
+    report = json.loads(capsys.readouterr().out)
+    client = FakeMCPClient.instances[0]
+
+    assert exit_code == 0
+    assert report["status"] == "blocked"
+    assert report["backend_preview"]["errors"] == [
+        {
+            "kind": "execute_pcg_graph_instance",
+            "error": "execute_pcg_graph_instance "
+            "arguments.pCGVolume must be a dict",
+        }
+    ]
+    assert client.calls == []
+    assert report["mcp_tool_preflight"]["status"] == "skipped"
+    assert report["mcp_tool_preflight"]["reason"] == (
+        "execute blocked before tools/list preflight"
+    )
+    assert report["blockers"] == [
+        "scene_iteration.pcg execute operation requires pCGVolume"
+    ]
 
 
 def test_shot_rollback_defaults_to_dry_run_and_does_not_connect_mcp(
@@ -3843,6 +4777,7 @@ def test_shot_rollback_execute_initializes_mcp_client_and_deletes_assets(
             "name": "load_toolset",
             "arguments": {"toolset_name": "recommended"},
         },
+        {"name": "list_tools", "arguments": {}},
         {
             "name": "toolset_registry.toolsets.core.asset.AssetTools.delete",
             "arguments": {
@@ -3889,7 +4824,9 @@ def test_shot_rollback_execute_can_use_official_backend_router(
         {
             "name": "load_toolset",
             "arguments": {"toolset_name": "recommended"},
+            "toolsets": UE58_MCP_ADAPTATION_TOOLSETS,
         },
+        {"name": "list_tools", "arguments": {}},
         {
             "name": "toolset_registry.toolsets.core.asset.AssetTools.delete",
             "arguments": {

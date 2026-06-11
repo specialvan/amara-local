@@ -185,6 +185,7 @@
               "filesystem",
               "project_settings",
               "raw_cpp",
+              "programmatic_toolset",
               "slate_ui_automation",
               "unknown"
             ]

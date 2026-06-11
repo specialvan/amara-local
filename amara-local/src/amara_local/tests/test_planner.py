@@ -1,5 +1,6 @@
 import pytest
 
+from amara_local.backends.official_ue58 import OfficialUE58Backend
 from amara_local.orchestrate.planner import build_operation_plan
 
 
@@ -152,6 +153,89 @@ def test_build_operation_plan_returns_safe_dry_run_plan():
     }
 
 
+def test_build_operation_plan_compiles_full_vp_chain_for_official_ue58_backend():
+    plan = build_operation_plan(
+        make_shot_spec(),
+        placement_positions=[(100.0, 200.0, 0.0)],
+    )
+    backend = OfficialUE58Backend(mcp_url="http://127.0.0.1:8586/mcp")
+
+    preview_calls = [
+        {
+            "kind": operation["kind"],
+            "tool": backend_call.tool,
+            "arguments": backend_call.arguments,
+            "safety_class": backend_call.safety_class.value,
+        }
+        for operation in plan["operations"]
+        for backend_call in backend.compile(operation)
+    ]
+
+    assert [call["kind"] for call in preview_calls] == [
+        operation["kind"] for operation in plan["operations"]
+    ]
+    assert {call["safety_class"] for call in preview_calls}.issubset(
+        {"read_only", "asset_write", "scene_write"}
+    )
+    assert preview_calls[4] == {
+        "kind": "create_niagara_system",
+        "tool": "NiagaraToolsets.NiagaraToolset_System.CreateNiagaraSystem",
+        "arguments": {
+            "assetName": "NS_SHOT_AI_INK_IMPACT_001",
+            "assetPath": "/Game/AI_Drafts/Niagara",
+            "templateSystem": {
+                "refPath": (
+                    "/Niagara/DefaultAssets/Templates/Systems/"
+                    "FountainLightweight"
+                )
+            },
+        },
+        "safety_class": "asset_write",
+    }
+    assert preview_calls[6] == {
+        "kind": "set_ink_impact_params",
+        "tool": "NiagaraToolsets.NiagaraToolset_System.SetSystemData",
+        "arguments": plan["operations"][6]["arguments"],
+        "safety_class": "asset_write",
+    }
+    assert preview_calls[8] == {
+        "kind": "create_push_in_sequence",
+        "tool": (
+            "animation_toolset.toolsets.sequencer."
+            "SequencerTools.create_level_sequence"
+        ),
+        "arguments": {
+            "package_path": "/Game/AI_Drafts/Sequences",
+            "asset_name": "LS_SHOT_AI_INK_IMPACT_001",
+        },
+        "safety_class": "scene_write",
+    }
+    assert preview_calls[11] == {
+        "kind": "set_push_in_playback_range",
+        "tool": (
+            "animation_toolset.toolsets.sequencer."
+            "SequencerTools.set_playback_range"
+        ),
+        "arguments": {
+            "sequence": {
+                "refPath": (
+                    "/Game/AI_Drafts/Sequences/"
+                    "LS_SHOT_AI_INK_IMPACT_001"
+                )
+            },
+            "start_frame": 0,
+            "end_frame": 120,
+        },
+        "safety_class": "scene_write",
+    }
+    assert preview_calls[-1] == {
+        "kind": "capture_editor_screenshot",
+        "tool": "ToolsetRegistry.EditorAppToolset.CaptureEditorImage",
+        "arguments": {},
+        "safety_class": "read_only",
+    }
+
+
 def test_build_operation_plan_promotes_skill_pack_technique_refs():
     skill_packs = [
         {
@@ -179,6 +263,586 @@ def test_build_operation_plan_promotes_skill_pack_technique_refs():
         "fx.ink_burst@tutorial_03#12:40",
         "camera.push_in@tutorial_02#00:03:10",
     ]
+
+
+def test_build_operation_plan_preserves_asset_primitives_for_execute_gate():
+    asset_primitives = [
+        {
+            "primitive_id": "focus_burst_proxy",
+            "capabilities": ["toon_npr_material", "mrq_preview_render"],
+            "ue_asset_path": "/Game/AI_Drafts/FX/M_FocusBurstProxy",
+            "preview_level": "/Game/AI_Drafts/Maps/LV_FocusBurstPreview",
+            "mrq_preset": "/Game/AI_Drafts/MRQ/MRQ_ToonPreview",
+            "acceptance_image": "outputs/toon/mrq/s63/frame_0000.png",
+            "source": {"origin": "project_owned"},
+        }
+    ]
+
+    plan = build_operation_plan(
+        make_shot_spec(asset_primitives=asset_primitives),
+        placement_positions=[(100.0, 200.0, 0.0)],
+    )
+
+    assert plan["asset_primitives"] == asset_primitives
+
+
+def test_build_operation_plan_routes_scene_iteration_through_programmatic_and_pcg():
+    pcg_actor_ref = (
+        "/Game/AI_Drafts/Maps/LV_SHOT_AI_INK_IMPACT_001:"
+        "PersistentLevel.AI_Draft_SHOT_AI_INK_IMPACT_001_Forest"
+    )
+    scene_iteration = {
+        "mode": "fast_beautification",
+        "pcg": {
+            "graph": {
+                "refPath": (
+                    "/PCG/SampleContent/SimpleForest/PCGGraphs/"
+                    "SimpleForest.SimpleForest"
+                )
+            },
+            "name": "AI_Draft_SHOT_AI_INK_IMPACT_001_Forest",
+            "transform": {
+                "location": [0.0, 0.0, 0.0],
+                "rotation": [0.0, 0.0, 0.0],
+                "scale": [1.0, 1.0, 1.0],
+            },
+            "volume_ref": {"refPath": pcg_actor_ref},
+        },
+        "programmatic_batch": {
+            "operations": [
+                {
+                    "op": "ensure_folders",
+                    "paths": [
+                        "/Game/AI_Drafts/Sequences/",
+                        "/Game/AI_Drafts/Niagara/",
+                        "/Game/AI_Drafts/Reports/",
+                    ],
+                },
+                {
+                    "op": "set_post_process",
+                    "target": "global",
+                    "values": {"bloom": 0.35, "vignette": 0.2},
+                },
+            ]
+        },
+    }
+
+    plan = build_operation_plan(
+        make_shot_spec(scene_iteration=scene_iteration),
+        placement_positions=[(100.0, 200.0, 0.0)],
+    )
+
+    assert plan["scene_iteration"] == scene_iteration
+    assert [operation["kind"] for operation in plan["operations"][:3]] == [
+        "batch_scene_iteration_programmatic",
+        "spawn_pcg_graph_instance",
+        "execute_pcg_graph_instance",
+    ]
+    assert plan["operations"][0] == {
+        "kind": "batch_scene_iteration_programmatic",
+        "tool": "ProgrammaticToolset.ProgrammaticToolset.Execute",
+        "arguments": {
+            "operations": scene_iteration["programmatic_batch"]["operations"],
+            "context": {
+                "shot_id": "SHOT_AI_INK_IMPACT_001",
+                "write_scope": "/Game/AI_Drafts/",
+                "mode": "fast_beautification",
+            },
+        },
+        "write_path": "/Game/AI_Drafts/",
+        "requires_review": True,
+    }
+    assert plan["operations"][1] == {
+        "kind": "spawn_pcg_graph_instance",
+        "tool": "PCGToolset.PCGToolset.SpawnGraphInstance",
+            "arguments": {
+                "graph": scene_iteration["pcg"]["graph"],
+                "name": "AI_Draft_SHOT_AI_INK_IMPACT_001_Forest",
+                "transform": scene_iteration["pcg"]["transform"],
+            },
+            "write_path": "/Game/AI_Drafts/",
+    }
+    assert plan["operations"][2] == {
+        "kind": "execute_pcg_graph_instance",
+        "tool": "PCGToolset.PCGToolset.ExecuteGraphInstance",
+        "arguments": {
+            "pCGVolume": scene_iteration["pcg"]["volume_ref"],
+        },
+        "write_path": "/Game/AI_Drafts/",
+    }
+    assert (
+        "toolset_registry.toolsets.core.asset.AssetTools.create_folder"
+        not in {operation.get("tool") for operation in plan["operations"]}
+    )
+    assert plan["rollback"]["new_actors"] == [{"refPath": pcg_actor_ref}]
+    assert "programmatic_scene_iteration_review" in plan["requires_human_review"]
+
+
+def test_build_operation_plan_can_skip_standard_chain_for_fast_scene_iteration():
+    pcg_actor_ref = (
+        "/Game/AI_Drafts/Maps/LV_SHOT_AI_INK_IMPACT_001:"
+        "PersistentLevel.AI_Draft_SHOT_AI_INK_IMPACT_001_Forest"
+    )
+    scene_iteration = {
+        "mode": "fast_beautification",
+        "include_standard_chain": False,
+        "pcg": {
+            "graph": {
+                "refPath": (
+                    "/PCG/SampleContent/SimpleForest/PCGGraphs/"
+                    "SimpleForest.SimpleForest"
+                )
+            },
+            "name": "AI_Draft_SHOT_AI_INK_IMPACT_001_Forest",
+            "transform": {
+                "location": [0.0, 0.0, 0.0],
+                "rotation": [0.0, 0.0, 0.0],
+                "scale": [1.0, 1.0, 1.0],
+            },
+            "volume_ref": {"refPath": pcg_actor_ref},
+        },
+    }
+
+    plan = build_operation_plan(
+        make_shot_spec(scene_iteration=scene_iteration),
+        placement_positions=[(100.0, 200.0, 0.0)],
+    )
+
+    assert [operation["kind"] for operation in plan["operations"]] == [
+        "spawn_pcg_graph_instance",
+        "execute_pcg_graph_instance",
+        "capture_editor_screenshot",
+    ]
+    assert plan["writes"] == [
+        {"path": "/Game/AI_Drafts/", "asserted_scope": True},
+    ]
+    assert plan["rollback"] == {
+        "new_actors": [{"refPath": pcg_actor_ref}],
+        "assets": [],
+        "transform_snapshots": [],
+    }
+
+
+def test_build_operation_plan_routes_scene_iteration_pcg_json_params_to_spawn():
+    pcg_actor_ref = (
+        "/Game/AI_Drafts/Maps/LV_SHOT_AI_INK_IMPACT_001:"
+        "PersistentLevel.AI_Draft_SHOT_AI_INK_IMPACT_001_Forest"
+    )
+    scene_iteration = {
+        "mode": "fast_beautification",
+        "include_standard_chain": False,
+        "pcg": {
+            "graph": {
+                "refPath": (
+                    "/PCG/SampleContent/SimpleForest/PCGGraphs/"
+                    "SimpleForest.SimpleForest"
+                )
+            },
+            "name": "AI_Draft_SHOT_AI_INK_IMPACT_001_Forest",
+            "transform": {
+                "location": [0.0, 0.0, 0.0],
+                "rotation": [0.0, 0.0, 0.0],
+                "scale": [1.0, 1.0, 1.0],
+            },
+            "json_params": "{\"density\":0.35,\"seed\":11}",
+            "volume_ref": {"refPath": pcg_actor_ref},
+        },
+    }
+
+    plan = build_operation_plan(
+        make_shot_spec(scene_iteration=scene_iteration),
+        placement_positions=[(100.0, 200.0, 0.0)],
+    )
+
+    assert plan["operations"][0]["arguments"]["jsonParams"] == (
+        scene_iteration["pcg"]["json_params"]
+    )
+
+
+def test_build_operation_plan_rejects_scene_iteration_pcg_json_params_not_string():
+    pcg_actor_ref = (
+        "/Game/AI_Drafts/Maps/LV_SHOT_AI_INK_IMPACT_001:"
+        "PersistentLevel.AI_Draft_SHOT_AI_INK_IMPACT_001_Forest"
+    )
+    scene_iteration = {
+        "include_standard_chain": False,
+        "pcg": {
+            "graph": {
+                "refPath": (
+                    "/PCG/SampleContent/SimpleForest/PCGGraphs/"
+                    "SimpleForest.SimpleForest"
+                )
+            },
+            "name": "AI_Draft_SHOT_AI_INK_IMPACT_001_Forest",
+            "transform": {
+                "location": [0.0, 0.0, 0.0],
+                "rotation": [0.0, 0.0, 0.0],
+                "scale": [1.0, 1.0, 1.0],
+            },
+            "json_params": {"density": 0.35},
+            "volume_ref": {"refPath": pcg_actor_ref},
+        },
+    }
+
+    with pytest.raises(
+        ValueError,
+        match="scene_iteration.pcg.json_params must be a string",
+    ):
+        build_operation_plan(
+            make_shot_spec(scene_iteration=scene_iteration),
+            placement_positions=[(100.0, 200.0, 0.0)],
+        )
+
+
+def test_build_operation_plan_rejects_scene_iteration_pcg_json_params_not_json_object():
+    pcg_actor_ref = (
+        "/Game/AI_Drafts/Maps/LV_SHOT_AI_INK_IMPACT_001:"
+        "PersistentLevel.AI_Draft_SHOT_AI_INK_IMPACT_001_Forest"
+    )
+    scene_iteration = {
+        "include_standard_chain": False,
+        "pcg": {
+            "graph": {
+                "refPath": (
+                    "/PCG/SampleContent/SimpleForest/PCGGraphs/"
+                    "SimpleForest.SimpleForest"
+                )
+            },
+            "name": "AI_Draft_SHOT_AI_INK_IMPACT_001_Forest",
+            "transform": {
+                "location": [0.0, 0.0, 0.0],
+                "rotation": [0.0, 0.0, 0.0],
+                "scale": [1.0, 1.0, 1.0],
+            },
+            "json_params": "[\"not-object\"]",
+            "volume_ref": {"refPath": pcg_actor_ref},
+        },
+    }
+
+    with pytest.raises(
+        ValueError,
+        match="scene_iteration.pcg.json_params must be a JSON object string",
+    ):
+        build_operation_plan(
+            make_shot_spec(scene_iteration=scene_iteration),
+            placement_positions=[(100.0, 200.0, 0.0)],
+        )
+
+
+def test_build_operation_plan_rejects_scene_iteration_pcg_json_params_outside_scope():
+    pcg_actor_ref = (
+        "/Game/AI_Drafts/Maps/LV_SHOT_AI_INK_IMPACT_001:"
+        "PersistentLevel.AI_Draft_SHOT_AI_INK_IMPACT_001_Forest"
+    )
+    scene_iteration = {
+        "include_standard_chain": False,
+        "pcg": {
+            "graph": {
+                "refPath": (
+                    "/PCG/SampleContent/SimpleForest/PCGGraphs/"
+                    "SimpleForest.SimpleForest"
+                )
+            },
+            "name": "AI_Draft_SHOT_AI_INK_IMPACT_001_Forest",
+            "transform": {
+                "location": [0.0, 0.0, 0.0],
+                "rotation": [0.0, 0.0, 0.0],
+                "scale": [1.0, 1.0, 1.0],
+            },
+            "json_params": "{\"mesh\":\"/Game/Production/Meshes/SM_Tree\"}",
+            "volume_ref": {"refPath": pcg_actor_ref},
+        },
+    }
+
+    with pytest.raises(
+        ValueError,
+        match=(
+            "scene_iteration.pcg.json_params path must stay under "
+            "/Game/AI_Drafts/"
+        ),
+    ):
+        build_operation_plan(
+            make_shot_spec(scene_iteration=scene_iteration),
+            placement_positions=[(100.0, 200.0, 0.0)],
+        )
+
+
+def test_build_operation_plan_rejects_scene_iteration_pcg_non_draft_volume_ref():
+    scene_iteration = {
+        "pcg": {
+            "graph": {
+                "refPath": (
+                    "/PCG/SampleContent/SimpleForest/PCGGraphs/"
+                    "SimpleForest.SimpleForest"
+                )
+            },
+            "name": "SHOT_AI_INK_IMPACT_001_Forest",
+            "transform": {
+                "location": [0.0, 0.0, 0.0],
+                "rotation": [0.0, 0.0, 0.0],
+                "scale": [1.0, 1.0, 1.0],
+            },
+            "volume_ref": {
+                "refPath": (
+                    "/Game/AI_Drafts/Maps/LV_SHOT_AI_INK_IMPACT_001:"
+                    "PersistentLevel.SHOT_AI_INK_IMPACT_001_Forest"
+                )
+            },
+        },
+    }
+
+    with pytest.raises(
+        ValueError,
+        match="scene_iteration.pcg.volume_ref actor must start with AI_Draft_",
+    ):
+        build_operation_plan(
+            make_shot_spec(scene_iteration=scene_iteration),
+            placement_positions=[(100.0, 200.0, 0.0)],
+        )
+
+
+def test_build_operation_plan_rejects_scene_iteration_pcg_volume_name_mismatch():
+    scene_iteration = {
+        "pcg": {
+            "graph": {
+                "refPath": (
+                    "/PCG/SampleContent/SimpleForest/PCGGraphs/"
+                    "SimpleForest.SimpleForest"
+                )
+            },
+            "name": "AI_Draft_SHOT_AI_INK_IMPACT_001_Forest",
+            "transform": {
+                "location": [0.0, 0.0, 0.0],
+                "rotation": [0.0, 0.0, 0.0],
+                "scale": [1.0, 1.0, 1.0],
+            },
+            "volume_ref": {
+                "refPath": (
+                    "/Game/AI_Drafts/Maps/LV_SHOT_AI_INK_IMPACT_001:"
+                    "PersistentLevel.AI_Draft_Other_Forest"
+                )
+            },
+        },
+    }
+
+    with pytest.raises(
+        ValueError,
+        match="scene_iteration.pcg.volume_ref actor must match pcg.name",
+    ):
+        build_operation_plan(
+            make_shot_spec(scene_iteration=scene_iteration),
+            placement_positions=[(100.0, 200.0, 0.0)],
+        )
+
+
+def test_build_operation_plan_rejects_scene_iteration_pcg_graph_without_package_asset():
+    scene_iteration = {
+        "pcg": {
+            "graph": {
+                "refPath": "/PCG/SampleContent/SimpleForest/PCGGraphs/SimpleForest"
+            },
+            "name": "BadForest",
+            "transform": {"location": [0.0, 0.0, 0.0]},
+        }
+    }
+
+    with pytest.raises(ValueError, match="Package.AssetName"):
+        build_operation_plan(
+            make_shot_spec(scene_iteration=scene_iteration),
+            placement_positions=[(100.0, 200.0, 0.0)],
+        )
+
+
+def test_build_operation_plan_rejects_scene_iteration_pcg_bad_transform_vector():
+    scene_iteration = {
+        "pcg": {
+            "graph": {
+                "refPath": (
+                    "/PCG/SampleContent/SimpleForest/PCGGraphs/"
+                    "SimpleForest.SimpleForest"
+                )
+            },
+            "name": "AI_Draft_SHOT_AI_INK_IMPACT_001_Forest",
+            "transform": {
+                "location": [0.0, 0.0],
+                "rotation": [0.0, 0.0, 0.0],
+                "scale": [1.0, 1.0, 1.0],
+            },
+        }
+    }
+
+    with pytest.raises(
+        ValueError,
+        match="scene_iteration.pcg.transform.location must contain exactly 3 numbers",
+    ):
+        build_operation_plan(
+            make_shot_spec(scene_iteration=scene_iteration),
+            placement_positions=[(100.0, 200.0, 0.0)],
+        )
+
+
+def test_build_operation_plan_rejects_scene_iteration_pcg_name_without_draft_prefix():
+    scene_iteration = {
+        "pcg": {
+            "graph": {
+                "refPath": (
+                    "/PCG/SampleContent/SimpleForest/PCGGraphs/"
+                    "SimpleForest.SimpleForest"
+                )
+            },
+            "name": "SHOT_AI_INK_IMPACT_001_Forest",
+            "transform": {
+                "location": [0.0, 0.0, 0.0],
+                "rotation": [0.0, 0.0, 0.0],
+                "scale": [1.0, 1.0, 1.0],
+            },
+        }
+    }
+
+    with pytest.raises(
+        ValueError,
+        match="scene_iteration.pcg.name must start with AI_Draft_",
+    ):
+        build_operation_plan(
+            make_shot_spec(scene_iteration=scene_iteration),
+            placement_positions=[(100.0, 200.0, 0.0)],
+        )
+
+
+def test_build_operation_plan_rejects_scene_iteration_pcg_without_volume_ref():
+    scene_iteration = {
+        "pcg": {
+            "graph": {
+                "refPath": (
+                    "/PCG/SampleContent/SimpleForest/PCGGraphs/"
+                    "SimpleForest.SimpleForest"
+                )
+            },
+            "name": "AI_Draft_SHOT_AI_INK_IMPACT_001_Forest",
+            "transform": {
+                "location": [0.0, 0.0, 0.0],
+                "rotation": [0.0, 0.0, 0.0],
+                "scale": [1.0, 1.0, 1.0],
+            },
+        }
+    }
+
+    with pytest.raises(
+        ValueError,
+        match="scene_iteration.pcg.volume_ref is required",
+    ):
+        build_operation_plan(
+            make_shot_spec(scene_iteration=scene_iteration),
+            placement_positions=[(100.0, 200.0, 0.0)],
+        )
+
+
+def test_build_operation_plan_rejects_scene_iteration_pcg_legacy_volume_alias():
+    pcg_actor_ref = (
+        "/Game/AI_Drafts/Maps/LV_SHOT_AI_INK_IMPACT_001:"
+        "PersistentLevel.AI_Draft_SHOT_AI_INK_IMPACT_001_Forest"
+    )
+    scene_iteration = {
+        "pcg": {
+            "graph": {
+                "refPath": (
+                    "/PCG/SampleContent/SimpleForest/PCGGraphs/"
+                    "SimpleForest.SimpleForest"
+                )
+            },
+            "name": "AI_Draft_SHOT_AI_INK_IMPACT_001_Forest",
+            "transform": {
+                "location": [0.0, 0.0, 0.0],
+                "rotation": [0.0, 0.0, 0.0],
+                "scale": [1.0, 1.0, 1.0],
+            },
+            "pcg_volume": {"refPath": pcg_actor_ref},
+        }
+    }
+
+    with pytest.raises(
+        ValueError,
+        match="scene_iteration.pcg.volume_ref is required",
+    ):
+        build_operation_plan(
+            make_shot_spec(scene_iteration=scene_iteration),
+            placement_positions=[(100.0, 200.0, 0.0)],
+        )
+
+
+def test_build_operation_plan_rejects_scene_iteration_programmatic_path_outside_scope():
+    scene_iteration = {
+        "programmatic_batch": {
+            "operations": [
+                {"op": "set_post_process", "target": "/Game/Production/LV_Main"}
+            ]
+        }
+    }
+
+    with pytest.raises(ValueError, match="/Game/AI_Drafts/"):
+        build_operation_plan(
+            make_shot_spec(scene_iteration=scene_iteration),
+            placement_positions=[(100.0, 200.0, 0.0)],
+        )
+
+
+def test_build_operation_plan_rejects_scene_iteration_programmatic_bad_ensure_folders_payload():
+    scene_iteration = {
+        "programmatic_batch": {
+            "operations": [
+                {
+                    "op": "ensure_folders",
+                    "paths": ["/Game/AI_Drafts/Maps/"],
+                    "script": "delete everything",
+                }
+            ]
+        }
+    }
+
+    with pytest.raises(
+        ValueError,
+        match=(
+            "scene_iteration.programmatic_batch.operations\\[0\\] has "
+            "unsupported field: script"
+        ),
+    ):
+        build_operation_plan(
+            make_shot_spec(scene_iteration=scene_iteration),
+            placement_positions=[(100.0, 200.0, 0.0)],
+        )
+
+
+def test_build_operation_plan_rejects_scene_iteration_programmatic_destructive_op():
+    scene_iteration = {
+        "programmatic_batch": {
+            "operations": [
+                {
+                    "op": "delete_actor",
+                    "target": "/Game/AI_Drafts/Maps/LV_Test:Actor.OldTree",
+                }
+            ]
+        }
+    }
+
+    with pytest.raises(
+        ValueError,
+        match=(
+            "scene_iteration.programmatic_batch.operations\\[0\\].op "
+            "is not supported for fast scene iteration"
+        ),
+    ):
+        build_operation_plan(
+            make_shot_spec(scene_iteration=scene_iteration),
+            placement_positions=[(100.0, 200.0, 0.0)],
+        )
+
+
+def test_build_operation_plan_rejects_empty_scene_iteration_route():
+    with pytest.raises(ValueError, match="programmatic_batch or pcg"):
+        build_operation_plan(
+            make_shot_spec(scene_iteration={"mode": "fast_beautification"}),
+            placement_positions=[(100.0, 200.0, 0.0)],
+        )
 
 
 def test_build_operation_plan_rejects_absolute_position_in_shot_spec():

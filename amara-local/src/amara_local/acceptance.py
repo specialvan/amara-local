@@ -9,12 +9,19 @@ import re
 from pathlib import Path
 from typing import Any, Iterable
 
+from amara_local.assets.primitives import asset_primitive_execute_blockers
 from amara_local.backends.risk_registry import (
     DEFAULT_RISK_ONLY_BACKEND_IDS,
     risk_only_backend_ids,
     validate_backend_risk_register,
 )
-from amara_local.backends.types import classify_tool
+from amara_local.backends.types import ToolSafetyClass, classify_tool
+from amara_local.config import ACTOR_PREFIX, WRITE_SCOPE
+from amara_local.mcp_client import (
+    assert_programmatic_toolset_payload_is_strict_dict_compatible,
+    pcg_json_params_policy_errors,
+    scene_iteration_programmatic_operation_policy_errors,
+)
 from amara_local.orchestrate.planner import build_operation_plan
 from amara_local.orchestrate.solver import compute_placement
 from amara_local.safety import assert_plan_safe
@@ -24,6 +31,33 @@ PASS = "pass"
 PARTIAL = "partial"
 MISSING = "missing"
 NOT_PASSED = "not_passed"
+BACKEND_ID_PATTERN_TEXT = r"^[a-z0-9_\-]+$"
+BACKEND_ID_PATTERN = re.compile(BACKEND_ID_PATTERN_TEXT)
+TOOL_SAFETY_COUNT_KEYS = tuple(safety_class.value for safety_class in ToolSafetyClass)
+SAFETY_SUPPORT_BOOLEAN_KEYS = (
+    "supports_dry_run",
+    "supports_rollback",
+    "supports_write_scope_guard",
+    "supports_source_control_status",
+)
+ALLOWED_ESCAPE_HATCHES = {
+    "execute_python",
+    "console",
+    "filesystem",
+    "project_settings",
+    "raw_cpp",
+    "slate_ui_automation",
+    "unknown",
+}
+G10_JSON_SCHEMA_TYPES = {
+    "array",
+    "boolean",
+    "integer",
+    "null",
+    "number",
+    "object",
+    "string",
+}
 
 
 def build_acceptance_pack(
@@ -169,6 +203,9 @@ def build_v2_readiness_pack(
         "passed_gates": sum(1 for gate in gates if gate["status"] == PASS),
         "total_gates": len(gates),
     }
+    r3_evidence = evidence["r3"]
+    if r3_evidence.get("planner_evidence") or r3_evidence.get("context_evidence"):
+        summary["r3_evidence"] = dict(r3_evidence.get("summary") or {})
     if policy_gaps:
         summary["policy_gaps"] = policy_gaps
     pack = {
@@ -1381,8 +1418,12 @@ def _v2_evidence(
     context_evidence_paths: Iterable[str | Path] | None,
     risk_register_paths: Iterable[str | Path] | None,
 ) -> dict[str, Any]:
+    enabled_backend_id_gaps: list[str] = []
+    enabled_backend_values = list(enabled_backend_ids or [])
     enabled_ids = _dedupe_strings(
-        str(value) for value in (enabled_backend_ids or []) if str(value)
+        value
+        for index, value in enumerate(enabled_backend_values)
+        if _enabled_backend_id_valid(value, index, enabled_backend_id_gaps)
     )
     inventory_paths = _dedupe_paths(
         Path(path) for path in (backend_inventory_paths or [])
@@ -1411,7 +1452,7 @@ def _v2_evidence(
     ]
     for inventory in inventories:
         _apply_risk_only_metadata(inventory, risk_only_ids)
-    if enabled_ids:
+    if enabled_backend_values:
         for inventory in inventories:
             inventory["enabled"] = inventory.get("backend_id") in enabled_ids
         inventoried_backend_ids = {
@@ -1440,6 +1481,7 @@ def _v2_evidence(
     ]
     return {
         "enabled_backend_ids": enabled_ids,
+        "enabled_backend_id_gaps": enabled_backend_id_gaps,
         "backend_inventories": inventories,
         "backend_parity_report": _report_evidence(backend_parity_report_path),
         "escape_hatch_report": _report_evidence(escape_hatch_report_path),
@@ -1455,26 +1497,235 @@ def _v2_evidence(
     }
 
 
+def _enabled_backend_id_valid(
+    value: Any,
+    index: int,
+    gaps: list[str],
+) -> bool:
+    if not isinstance(value, str):
+        gaps.append(f"enabled_backend_ids[{index}] field must be a string")
+        return False
+    if not value.strip():
+        gaps.append(f"enabled_backend_ids[{index}] field must be a non-empty string")
+        return False
+    if not BACKEND_ID_PATTERN.fullmatch(value):
+        gaps.append(
+            f"enabled_backend_ids[{index}] field must match backend id pattern "
+            f"{BACKEND_ID_PATTERN_TEXT}"
+        )
+        return False
+    return True
+
+
 def _backend_inventory_evidence(path: str | Path) -> dict[str, Any]:
     evidence = _json_path_evidence(path)
     payload = evidence.pop("payload", {})
-    probe = payload.get("probe") if isinstance(payload.get("probe"), dict) else {}
-    safety = payload.get("safety") if isinstance(payload.get("safety"), dict) else {}
-    counts = (
-        payload.get("tool_safety_counts")
-        if isinstance(payload.get("tool_safety_counts"), dict)
-        else {}
-    )
+    backend_inventory_gaps: list[str] = []
+    if not isinstance(payload, dict):
+        backend_inventory_gaps.append(
+            "<unknown> backend inventory payload must be an object"
+        )
+        payload = {}
+    backend_id_value = payload.get("backend_id")
+    if isinstance(backend_id_value, str):
+        if backend_id_value.strip():
+            backend_id = backend_id_value
+            if not BACKEND_ID_PATTERN.fullmatch(backend_id):
+                backend_inventory_gaps.append(
+                    f"{backend_id} backend_id field must match backend id pattern "
+                    f"{BACKEND_ID_PATTERN_TEXT}"
+                )
+        else:
+            backend_id = ""
+            if "backend_id" in payload:
+                backend_inventory_gaps.append(
+                    "<unknown> backend_id field must be a non-empty string"
+                )
+    else:
+        backend_id = ""
+        if "backend_id" in payload:
+            backend_inventory_gaps.append("<unknown> backend_id field must be a string")
+    backend_label = backend_id or "<unknown>"
+    evidence_grade_value = payload.get("evidence_grade")
+    if isinstance(evidence_grade_value, str):
+        if evidence_grade_value.strip():
+            evidence_grade = evidence_grade_value
+        else:
+            evidence_grade = ""
+            if "evidence_grade" in payload:
+                backend_inventory_gaps.append(
+                    f"{backend_label} evidence_grade field must be a non-empty string"
+                )
+    else:
+        evidence_grade = ""
+        if "evidence_grade" in payload:
+            backend_inventory_gaps.append(
+                f"{backend_label} evidence_grade field must be a string"
+            )
+    probe_value = payload.get("probe")
+    probe_gaps: list[str] = []
+    if "probe" in payload and not isinstance(probe_value, dict):
+        probe_gaps.append(f"{backend_label} probe field must be an object")
+        probe: dict[str, Any] = {}
+    elif isinstance(probe_value, dict):
+        probe = probe_value
+    else:
+        probe = {}
+    probe_status_value = probe.get("status")
+    if isinstance(probe_status_value, str):
+        if probe_status_value.strip():
+            probe_status = probe_status_value
+        else:
+            probe_status = ""
+            if "status" in probe:
+                probe_gaps.append(
+                    f"{backend_label} probe.status field must be a non-empty string"
+                )
+    else:
+        probe_status = ""
+        if "status" in probe:
+            probe_gaps.append(
+                f"{backend_label} probe.status field must be a string"
+            )
+    probe_manifest_path_value = probe.get("manifest_path")
+    if isinstance(probe_manifest_path_value, str):
+        if probe_manifest_path_value.strip():
+            probe_manifest_path = probe_manifest_path_value
+        else:
+            probe_manifest_path = ""
+            if "manifest_path" in probe:
+                probe_gaps.append(
+                    f"{backend_label} probe.manifest_path field must be a non-empty string"
+                )
+    else:
+        probe_manifest_path = ""
+        if "manifest_path" in probe:
+            probe_gaps.append(
+                f"{backend_label} probe.manifest_path field must be a string"
+            )
+    safety_value = payload.get("safety")
+    safety_gaps: list[str] = []
+    if "safety" in payload and not isinstance(safety_value, dict):
+        safety_gaps.append(f"{backend_label} safety field must be an object")
+        safety: dict[str, Any] = {}
+    elif isinstance(safety_value, dict):
+        safety = safety_value
+    else:
+        safety = {}
+    classifies_read_write_value = safety.get("classifies_read_write")
+    if isinstance(classifies_read_write_value, bool):
+        classifies_read_write = classifies_read_write_value
+    else:
+        classifies_read_write = False
+        if "classifies_read_write" in safety:
+            safety_gaps.append(
+                f"{backend_label} safety.classifies_read_write field must be a boolean"
+            )
+    for field in SAFETY_SUPPORT_BOOLEAN_KEYS:
+        value = safety.get(field)
+        if field in safety and not isinstance(value, bool):
+            safety_gaps.append(
+                f"{backend_label} safety.{field} field must be a boolean"
+            )
+    counts_value = payload.get("tool_safety_counts")
+    tool_safety_count_gaps: list[str] = []
+    if "tool_safety_counts" in payload and not isinstance(counts_value, dict):
+        tool_safety_count_gaps.append(
+            f"{backend_label} tool_safety_counts field must be an object"
+        )
+        counts: dict[str, Any] = {}
+    elif isinstance(counts_value, dict):
+        counts = counts_value
+        supported_count_keys = set(TOOL_SAFETY_COUNT_KEYS)
+        for key in TOOL_SAFETY_COUNT_KEYS:
+            if key not in counts:
+                tool_safety_count_gaps.append(
+                    f"{backend_label} tool_safety_counts.{key} is required"
+                )
+        for key in sorted(counts):
+            if key not in supported_count_keys:
+                tool_safety_count_gaps.append(
+                    f"{backend_label} tool_safety_counts.{key} "
+                    "is not a supported safety class"
+                )
+    else:
+        tool_safety_count_gaps.append(
+            f"{backend_label} tool_safety_counts field is required"
+        )
+        counts = {}
+    probe_blockers_value = probe.get("blockers")
+    probe_blocker_gaps: list[str] = []
+    if "blockers" in probe and not isinstance(probe_blockers_value, list):
+        probe_blocker_gaps.append(
+            f"{backend_label} probe.blockers field must be a list"
+        )
+        probe_blockers: list[Any] = []
+    elif isinstance(probe_blockers_value, list):
+        probe_blockers = []
+        for index, value in enumerate(probe_blockers_value):
+            if not isinstance(value, str):
+                probe_blocker_gaps.append(
+                    f"{backend_label} probe.blockers[{index}] "
+                    "field must be a string"
+                )
+            elif not value.strip():
+                probe_blocker_gaps.append(
+                    f"{backend_label} probe.blockers[{index}] "
+                    "field must be a non-empty string"
+                )
+            else:
+                probe_blockers.append(value)
+    else:
+        probe_blockers = []
+    escape_hatches_value = safety.get("escape_hatches")
+    if "escape_hatches" in safety and not isinstance(escape_hatches_value, list):
+        safety_gaps.append(
+            f"{backend_label} safety.escape_hatches field must be a list"
+        )
+        escape_hatches: list[Any] = []
+    elif isinstance(escape_hatches_value, list):
+        escape_hatches = escape_hatches_value
+        for index, value in enumerate(escape_hatches_value):
+            if not isinstance(value, str):
+                safety_gaps.append(
+                    f"{backend_label} safety.escape_hatches[{index}] "
+                    "field must be a string"
+                )
+            elif not value.strip():
+                safety_gaps.append(
+                    f"{backend_label} safety.escape_hatches[{index}] "
+                    "field must be a non-empty string"
+                )
+            elif value not in ALLOWED_ESCAPE_HATCHES:
+                safety_gaps.append(
+                    f"{backend_label} safety.escape_hatches[{index}] "
+                    f"has unsupported value: {value}"
+                )
+    else:
+        escape_hatches = []
+    tool_safety_counts = {
+        key: _tool_safety_count(counts, key, backend_id)
+        for key in TOOL_SAFETY_COUNT_KEYS
+    }
+    unknown_safety_count = tool_safety_counts[ToolSafetyClass.UNKNOWN.value][0]
+    read_only_safety_count = tool_safety_counts[ToolSafetyClass.READ_ONLY.value][0]
     evidence.update(
         {
-            "backend_id": str(payload.get("backend_id") or ""),
-            "evidence_grade": str(payload.get("evidence_grade") or ""),
-            "probe_status": str(probe.get("status") or ""),
-            "probe_blockers": list(probe.get("blockers") or []),
-            "probe_manifest_path": str(probe.get("manifest_path") or ""),
-            "classifies_read_write": safety.get("classifies_read_write") is True,
-            "escape_hatches": list(safety.get("escape_hatches") or []),
-            "unknown_safety_count": int(counts.get("unknown", 0) or 0),
+            "backend_id": backend_id,
+            "backend_inventory_gaps": backend_inventory_gaps,
+            "evidence_grade": evidence_grade,
+            "probe_status": probe_status,
+            "probe_blockers": probe_blockers,
+            "probe_gaps": probe_gaps,
+            "probe_blocker_gaps": probe_blocker_gaps,
+            "probe_manifest_path": probe_manifest_path,
+            "classifies_read_write": classifies_read_write,
+            "escape_hatches": escape_hatches,
+            "safety_gaps": safety_gaps,
+            "unknown_safety_count": unknown_safety_count,
+            "read_only_safety_count": read_only_safety_count,
+            "tool_safety_count_gaps": tool_safety_count_gaps
+            + [gap for _count, gap in tool_safety_counts.values() if gap],
             "risk_only": False,
         }
     )
@@ -1491,17 +1742,46 @@ def _missing_enabled_backend_inventory_evidence(
         "path": f"<missing:{backend_id}>",
         "exists": False,
         "backend_id": backend_id,
+        "backend_inventory_gaps": [],
         "evidence_grade": "",
         "probe_status": "",
         "probe_blockers": [],
+        "probe_gaps": [],
+        "probe_blocker_gaps": [],
         "probe_manifest_path": "",
         "probe_manifest_gaps": [],
         "classifies_read_write": False,
         "escape_hatches": [],
+        "safety_gaps": [],
         "unknown_safety_count": 0,
+        "read_only_safety_count": 0,
+        "tool_safety_count_gaps": [],
         "enabled": True,
         "risk_only": risk_only,
     }
+
+
+def _tool_safety_count(
+    counts: dict[str, Any],
+    key: str,
+    backend_id: str,
+) -> tuple[int, str]:
+    if key not in counts:
+        return 0, ""
+    backend_label = backend_id or "<unknown>"
+    value = counts[key]
+    if value is None or value == "":
+        return 0, f"{backend_label} tool_safety_counts.{key} must be an integer"
+    if isinstance(value, bool) or not isinstance(value, int):
+        return 0, f"{backend_label} tool_safety_counts.{key} must be an integer"
+    count = value
+    if count < 0:
+        return (
+            0,
+            f"{backend_label} tool_safety_counts.{key} "
+            "must be a non-negative integer",
+        )
+    return count, ""
 
 
 def _apply_risk_only_metadata(
@@ -1517,9 +1797,10 @@ def _risk_register_evidence(path: str | Path) -> dict[str, Any]:
     if not isinstance(payload, dict):
         payload = {}
     gaps = validate_backend_risk_register(payload) if evidence.get("exists") else []
+    trusted_risk_only_ids = [] if gaps else risk_only_backend_ids(payload)
     evidence.update(
         {
-            "risk_only_backend_ids": risk_only_backend_ids(payload),
+            "risk_only_backend_ids": trusted_risk_only_ids,
             "validation_gaps": gaps,
         }
     )
@@ -1546,6 +1827,11 @@ def _community_probe_manifest_gaps(evidence: dict[str, Any]) -> list[str]:
     backend_id = str(evidence.get("backend_id") or "<unknown>")
     if backend_id == "official_ue58_mcp":
         return []
+    if any(
+        isinstance(gap, str) and "probe.manifest_path field" in gap
+        for gap in (evidence.get("probe_gaps") or [])
+    ):
+        return []
     if (
         evidence.get("evidence_grade") != "E3_READ_ONLY_PROBE"
         or evidence.get("probe_status") != "read_only_passed"
@@ -1561,6 +1847,10 @@ def _community_probe_manifest_gaps(evidence: dict[str, Any]) -> list[str]:
         return [
             f"{backend_id} read-only probe manifest artifact is missing: {manifest_path_text}"
         ]
+    if not manifest_path.is_file():
+        return [
+            f"{backend_id} read-only probe manifest artifact must be a file: {manifest_path}"
+        ]
 
     payload = _load_json(manifest_path)
     if not isinstance(payload, dict):
@@ -1568,18 +1858,146 @@ def _community_probe_manifest_gaps(evidence: dict[str, Any]) -> list[str]:
             f"{backend_id} read-only probe manifest artifact is not readable JSON"
         ]
 
+    gaps = _community_manifest_status_gaps(backend_id, payload)
     operations = payload.get("read_only_operations")
+    operation_field = "read_only_operations"
+    if "read_only_operations" in payload and not isinstance(operations, list):
+        gaps.append(
+            f"{backend_id} read-only probe manifest artifact "
+            "read_only_operations field must be a list"
+        )
+        return gaps
     if not isinstance(operations, list):
         operations = payload.get("operations")
-    if not isinstance(operations, list) or not any(
-        isinstance(operation, dict)
-        and str(operation.get("safety_class") or "") == "read_only"
-        for operation in operations
-    ):
-        return [
+        operation_field = "operations"
+    if not isinstance(operations, list):
+        gaps.append(
             f"{backend_id} read-only probe manifest artifact lacks read-only operations"
-        ]
-    return []
+        )
+        return gaps
+    operation_gaps = [
+        gap
+        for index, operation in enumerate(operations)
+        if (
+            gap := _community_manifest_operation_gap(
+                backend_id,
+                operation,
+                operation_field,
+                index,
+            )
+        )
+    ]
+    if operation_gaps:
+        gaps.extend(operation_gaps)
+        return gaps
+    if not operations:
+        gaps.append(
+            f"{backend_id} read-only probe manifest artifact lacks read-only operations"
+        )
+    return gaps
+
+
+def _community_manifest_status_gaps(
+    backend_id: str,
+    payload: dict[str, Any],
+) -> list[str]:
+    gaps: list[str] = []
+    status = payload.get("status")
+    if "status" in payload and not isinstance(status, str):
+        gaps.append(
+            f"{backend_id} read-only probe manifest artifact "
+            "status field must be a string"
+        )
+    elif "status" in payload and isinstance(status, str) and not status.strip():
+        gaps.append(
+            f"{backend_id} read-only probe manifest artifact "
+            "status field must be a non-empty string"
+        )
+    elif status != "read_only_passed":
+        gaps.append(
+            f"{backend_id} read-only probe manifest artifact status is "
+            f"{status or '<missing>'}"
+        )
+    blockers = payload.get("blockers")
+    if "blockers" in payload and not isinstance(blockers, list):
+        gaps.append(
+            f"{backend_id} read-only probe manifest artifact blockers field must be a list"
+        )
+    elif isinstance(blockers, list) and blockers:
+        blocker_text_items: list[str] = []
+        for index, blocker in enumerate(blockers):
+            if not isinstance(blocker, str):
+                gaps.append(
+                    f"{backend_id} read-only probe manifest artifact "
+                    f"blockers[{index}] field must be a string"
+                )
+                blocker_text_items.append(str(blocker))
+            elif not blocker.strip():
+                gaps.append(
+                    f"{backend_id} read-only probe manifest artifact "
+                    f"blockers[{index}] field must be a non-empty string"
+                )
+            else:
+                blocker_text_items.append(blocker)
+        if blocker_text_items:
+            blocker_text = " | ".join(blocker_text_items)
+            gaps.append(
+                f"{backend_id} read-only probe manifest artifact contains blockers: "
+                f"{blocker_text}"
+            )
+    return gaps
+
+
+def _community_manifest_operation_gap(
+    backend_id: str,
+    operation: Any,
+    operation_field: str,
+    index: int,
+) -> str:
+    if not isinstance(operation, dict):
+        return (
+            f"{backend_id} read-only probe manifest artifact "
+            f"{operation_field}[{index}] field must be an object"
+        )
+    name_value = operation.get("name")
+    if not isinstance(name_value, str):
+        return (
+            f"{backend_id} read-only probe manifest artifact "
+            f"{operation_field}[{index}].name field must be a string"
+        )
+    if not name_value.strip():
+        return (
+            f"{backend_id} read-only probe manifest artifact "
+            f"{operation_field}[{index}].name field must be a non-empty string"
+        )
+    safety_class_value = operation.get("safety_class")
+    if not isinstance(safety_class_value, str):
+        return (
+            f"{backend_id} read-only probe manifest artifact "
+            f"{operation_field}[{index}].safety_class field must be a string"
+        )
+    if not safety_class_value.strip():
+        return (
+            f"{backend_id} read-only probe manifest artifact "
+            f"{operation_field}[{index}].safety_class field must be a non-empty string"
+        )
+    safety_class = str(safety_class_value)
+    name = str(name_value)
+    operation_name = name or "<unknown>"
+    if safety_class != "read_only":
+        return (
+            f"{backend_id} read-only probe manifest artifact included unsafe operation "
+            f"{operation_name}: {safety_class or '<missing>'}"
+        )
+
+    classified = classify_tool(operation_name)
+    if classified != "read_only":
+        return (
+            f"{backend_id} read-only probe manifest artifact operation "
+            f"{operation_name} declared read_only but classifier returned "
+            f"{classified.value}"
+        )
+    return ""
 
 
 def _resolve_probe_manifest_path(
@@ -1607,18 +2025,66 @@ def _report_evidence(path: str | Path | None) -> dict[str, Any]:
 
 def _r3_planner_evidence(path: str | Path) -> dict[str, Any]:
     evidence = _json_path_evidence(path)
-    payload = evidence.pop("payload", {})
-    skill_packs = payload.get("skill_packs") if isinstance(payload, dict) else []
-    context_refs = payload.get("context_refs") if isinstance(payload, dict) else []
-    technique_refs = (
-        _string_list(payload.get("technique_refs"))
-        if isinstance(payload, dict)
-        else []
+    raw_payload = evidence.pop("payload", {})
+    planner_evidence_policy_gaps: list[str] = []
+    if not evidence.get("exists"):
+        planner_evidence_policy_gaps.append(
+            f"planner evidence path is missing: {evidence.get('path') or '<missing>'}"
+        )
+        payload: dict[str, Any] = {}
+    elif evidence.get("load_error"):
+        planner_evidence_policy_gaps.append(
+            "planner evidence payload is unreadable JSON: "
+            f"{evidence.get('path') or '<missing>'}"
+        )
+        payload = {}
+    elif not isinstance(raw_payload, dict):
+        payload: dict[str, Any] = {}
+        planner_evidence_policy_gaps.append(
+            "planner evidence payload must be an object"
+        )
+    elif raw_payload.get("plan_type") != "amara_local.operation_plan":
+        payload = {}
+        planner_evidence_policy_gaps.append(
+            "planner evidence plan_type must be amara_local.operation_plan"
+        )
+    else:
+        payload = raw_payload
+    skill_packs = payload.get("skill_packs")
+    context_refs = payload.get("context_refs")
+    asset_primitives = payload.get("asset_primitives")
+    scene_iteration = payload.get("scene_iteration")
+    technique_refs, technique_ref_policy_gaps = (
+        _r3_operation_plan_technique_refs(payload)
     )
+    skill_pack_policy_gaps: list[str] = list(technique_ref_policy_gaps)
     if not isinstance(skill_packs, list):
         skill_packs = []
+        if isinstance(payload, dict) and "skill_packs" in payload:
+            skill_pack_policy_gaps.append("skill_packs field must be a list")
+    context_ref_policy_gaps: list[str] = []
     if not isinstance(context_refs, list):
         context_refs = []
+        if isinstance(payload, dict) and "context_refs" in payload:
+            context_ref_policy_gaps.append("context_refs field must be a list")
+    asset_primitive_policy_gaps: list[str] = []
+    if not isinstance(asset_primitives, list):
+        asset_primitives = []
+        if isinstance(payload, dict) and "asset_primitives" in payload:
+            asset_primitive_policy_gaps.append(
+                "asset_primitives field must be a list"
+            )
+    scene_iteration_policy_gaps: list[str] = []
+    if "scene_iteration" in payload:
+        scene_iteration_policy_gaps = _scene_iteration_policy_gaps(
+            scene_iteration
+        )
+        scene_iteration_policy_gaps.extend(
+            _scene_iteration_plan_policy_gaps(payload, scene_iteration)
+        )
+        scene_iteration_policy_gaps = _dedupe_strings(
+            scene_iteration_policy_gaps
+        )
 
     r3_planner_summary = {
         "technique_refs": technique_refs,
@@ -1632,7 +2098,7 @@ def _r3_planner_evidence(path: str | Path) -> dict[str, Any]:
         ),
         "skill_pack_technique_refs": _dedupe_strings(
             [
-                str(pack.get("technique_ref") or "")
+                _r3_non_empty_string(pack.get("technique_ref"))
                 for pack in skill_packs
                 if isinstance(pack, dict)
             ]
@@ -1642,7 +2108,7 @@ def _r3_planner_evidence(path: str | Path) -> dict[str, Any]:
                 candidate
                 for pack in skill_packs
                 if isinstance(pack, dict)
-                for candidate in _string_list(pack.get("template_candidates"))
+                for candidate in _r3_string_list(pack.get("template_candidates"))
             ]
         ),
         "skill_pack_backend_capabilities": _dedupe_strings(
@@ -1650,27 +2116,27 @@ def _r3_planner_evidence(path: str | Path) -> dict[str, Any]:
                 capability
                 for pack in skill_packs
                 if isinstance(pack, dict)
-                for capability in _string_list(pack.get("backend_capabilities"))
+                for capability in _r3_string_list(pack.get("backend_capabilities"))
             ]
         ),
         "context_ref_count": len(context_refs),
         "context_ref_sources": _dedupe_strings(
             [
-                str(ref.get("source_id") or "")
+                _r3_non_empty_string(ref.get("source_id"))
                 for ref in context_refs
                 if isinstance(ref, dict)
             ]
         ),
         "context_ref_statuses": _dedupe_strings(
             [
-                str(ref.get("status") or "")
+                _r3_non_empty_string(ref.get("status"))
                 for ref in context_refs
                 if isinstance(ref, dict)
             ]
         ),
         "context_ref_evidence_paths": _dedupe_strings(
             [
-                str(ref.get("evidence_path") or "")
+                _r3_non_empty_string(ref.get("evidence_path"))
                 for ref in context_refs
                 if isinstance(ref, dict)
             ]
@@ -1681,48 +2147,195 @@ def _r3_planner_evidence(path: str | Path) -> dict[str, Any]:
                 blocker
                 for ref in context_refs
                 if isinstance(ref, dict)
-                for blocker in _string_list(ref.get("blockers"))
+                for blocker in _r3_string_list(ref.get("blockers"))
             ]
         ),
     }
-    skill_pack_policy_gaps = _dedupe_strings(
-        gap
-        for pack in skill_packs
-        for gap in _skill_pack_policy_gaps(
-            pack,
-            operation_plan_technique_refs=technique_refs,
+    if "scene_iteration" in payload:
+        r3_planner_summary.update(
+            _scene_iteration_summary(
+                scene_iteration,
+                scene_iteration_policy_gaps,
+            )
         )
+    if asset_primitives or asset_primitive_policy_gaps:
+        r3_planner_summary.update(
+            {
+                "asset_primitive_count": len(asset_primitives),
+                "asset_primitive_ids": _dedupe_strings(
+                    _asset_primitive_id(primitive)
+                    for primitive in asset_primitives
+                    if isinstance(primitive, dict)
+                ),
+                "asset_primitive_capabilities": _dedupe_strings(
+                    capability
+                    for primitive in asset_primitives
+                    if isinstance(primitive, dict)
+                    for capability in _string_list(primitive.get("capabilities"))
+                ),
+                "asset_primitive_input_keys": _dedupe_strings(
+                    input_key
+                    for primitive in asset_primitives
+                    if isinstance(primitive, dict)
+                    for input_key in _asset_primitive_input_keys(primitive)
+                ),
+            }
+        )
+        asset_primitive_policy_gaps.extend(
+            asset_primitive_execute_blockers(asset_primitives)
+        )
+        asset_primitive_policy_gaps.extend(
+            gap
+            for primitive in asset_primitives
+            if isinstance(primitive, dict)
+            for gap in _asset_primitive_acceptance_image_gaps(
+                primitive,
+                evidence,
+            )
+        )
+        asset_primitive_policy_gaps = _dedupe_strings(
+            asset_primitive_policy_gaps
+        )
+        if asset_primitive_policy_gaps:
+            r3_planner_summary["asset_primitive_policy_gaps"] = (
+                asset_primitive_policy_gaps
+            )
+    skill_pack_policy_gaps = _dedupe_strings(
+        [
+            *skill_pack_policy_gaps,
+            *[
+                gap
+                for pack in skill_packs
+                for gap in _skill_pack_policy_gaps(
+                    pack,
+                    operation_plan_technique_refs=technique_refs,
+                )
+            ],
+        ]
     )
     if skill_pack_policy_gaps:
         r3_planner_summary["skill_pack_policy_gaps"] = skill_pack_policy_gaps
     context_ref_policy_gaps = _dedupe_strings(
-        gap
-        for ref in context_refs
-        for gap in _context_ref_policy_gaps(ref)
+        [
+            *context_ref_policy_gaps,
+            *[
+                gap
+                for ref in context_refs
+                for gap in _context_ref_policy_gaps(ref)
+            ],
+        ]
     )
     if context_ref_policy_gaps:
         r3_planner_summary["context_ref_policy_gaps"] = context_ref_policy_gaps
+    if scene_iteration_policy_gaps:
+        r3_planner_summary["scene_iteration_policy_gaps"] = (
+            scene_iteration_policy_gaps
+        )
+    if planner_evidence_policy_gaps:
+        r3_planner_summary["planner_evidence_policy_gaps"] = (
+            planner_evidence_policy_gaps
+        )
     evidence.update(r3_planner_summary)
     return evidence
 
 
+def _r3_operation_plan_technique_refs(
+    payload: dict[str, Any],
+) -> tuple[list[str], list[str]]:
+    if "technique_refs" not in payload:
+        return [], []
+    value = payload.get("technique_refs")
+    if not isinstance(value, list):
+        return [], ["technique_refs field must be a list"]
+    refs: list[str] = []
+    gaps: list[str] = []
+    for item in value:
+        if isinstance(item, str) and item.strip():
+            refs.append(item.strip())
+        else:
+            gaps.append("technique_refs items must be non-empty strings")
+    return refs, _dedupe_strings(gaps)
+
+
 def _r3_context_evidence(path: str | Path) -> dict[str, Any]:
     evidence = _json_path_evidence(path)
-    payload = evidence.pop("payload", {})
-    if not isinstance(payload, dict):
+    raw_payload = evidence.pop("payload", {})
+    policy_gaps: list[str] = []
+    if not evidence.get("exists"):
         payload = {}
+        policy_gaps.append(
+            f"context evidence path is missing: {evidence.get('path') or '<missing>'}"
+        )
+    elif evidence.get("load_error"):
+        payload = {}
+        policy_gaps.append(
+            "context evidence payload is unreadable JSON: "
+            f"{evidence.get('path') or '<missing>'}"
+        )
+    elif not isinstance(raw_payload, dict):
+        payload = {}
+        policy_gaps.append("context evidence payload must be an object: unknown")
+    elif raw_payload.get("evidence_type") != "amara_local.context_evidence":
+        label = _r3_non_empty_string(raw_payload.get("source_id")) or "unknown"
+        payload = {}
+        policy_gaps.append(
+            "context evidence evidence_type must be "
+            f"amara_local.context_evidence: {label}"
+        )
+    else:
+        payload = raw_payload
+    source_id = _r3_non_empty_string(payload.get("source_id"))
+    status = _r3_non_empty_string(payload.get("status"))
+    blockers = _r3_string_list(payload.get("blockers"))
+    policy_gaps.extend(_context_evidence_policy_gaps(payload))
     evidence.update(
         {
-            "source_id": str(payload.get("source_id") or ""),
-            "status": str(payload.get("status") or ""),
+            "source_id": source_id,
+            "status": status,
             "operation_plan_dependency": (
-                payload.get("operation_plan_dependency") is True
+                payload.get("operation_plan_dependency")
+                if isinstance(payload.get("operation_plan_dependency"), bool)
+                else False
             ),
-            "execute_path": payload.get("execute_path") is True,
-            "blockers": _string_list(payload.get("blockers")),
+            "execute_path": (
+                payload.get("execute_path")
+                if isinstance(payload.get("execute_path"), bool)
+                else False
+            ),
+            "blockers": blockers,
         }
     )
+    if policy_gaps:
+        evidence["context_evidence_policy_gaps"] = policy_gaps
     return evidence
+
+
+def _context_evidence_policy_gaps(payload: dict[str, Any]) -> list[str]:
+    label = _r3_non_empty_string(payload.get("source_id")) or "unknown"
+    gaps: list[str] = []
+    if "source_id" in payload and not _r3_non_empty_string(
+        payload.get("source_id")
+    ):
+        gaps.append(
+            f"context evidence source_id must be a non-empty string: {label}"
+        )
+    if "status" in payload and not _r3_non_empty_string(payload.get("status")):
+        gaps.append(
+            f"context evidence status must be a non-empty string: {label}"
+        )
+    for field in ("operation_plan_dependency", "execute_path"):
+        if field in payload and not isinstance(payload.get(field), bool):
+            gaps.append(f"context evidence {field} must be boolean: {label}")
+    if "blockers" in payload:
+        blockers_value = payload.get("blockers")
+        if not isinstance(blockers_value, list):
+            gaps.append(f"context evidence blockers must be a list: {label}")
+        elif len(_r3_string_list(blockers_value)) != len(blockers_value):
+            gaps.append(
+                "context evidence blockers items must be non-empty strings: "
+                f"{label}"
+            )
+    return gaps
 
 
 def _r3_evidence_summary(
@@ -1774,21 +2387,690 @@ def _r3_evidence_summary(
     )
     if skill_pack_policy_gaps:
         summary["skill_pack_policy_gaps"] = skill_pack_policy_gaps
+    planner_evidence_policy_gaps = _dedupe_strings(
+        gap
+        for item in planner_items
+        for gap in _string_list(item.get("planner_evidence_policy_gaps"))
+    )
+    if planner_evidence_policy_gaps:
+        summary["planner_evidence_policy_gaps"] = planner_evidence_policy_gaps
+    asset_primitive_count = sum(
+        int(item.get("asset_primitive_count", 0) or 0)
+        for item in planner_items
+    )
+    if asset_primitive_count:
+        summary["asset_primitive_count"] = asset_primitive_count
+        summary["asset_primitive_ids"] = _dedupe_strings(
+            primitive_id
+            for item in planner_items
+            for primitive_id in _string_list(item.get("asset_primitive_ids"))
+        )
+        summary["asset_primitive_capabilities"] = _dedupe_strings(
+            capability
+            for item in planner_items
+            for capability in _string_list(
+                item.get("asset_primitive_capabilities")
+            )
+        )
+        summary["asset_primitive_input_keys"] = _dedupe_strings(
+            input_key
+            for item in planner_items
+            for input_key in _string_list(item.get("asset_primitive_input_keys"))
+        )
+    asset_primitive_policy_gaps = _dedupe_strings(
+        gap
+        for item in planner_items
+        for gap in _string_list(item.get("asset_primitive_policy_gaps"))
+    )
+    if asset_primitive_policy_gaps:
+        summary["asset_primitive_policy_gaps"] = asset_primitive_policy_gaps
+    scene_iteration_count = sum(
+        int(item.get("scene_iteration_count", 0) or 0)
+        for item in planner_items
+    )
+    if scene_iteration_count:
+        summary["scene_iteration_count"] = scene_iteration_count
+        scene_iteration_fast_only_count = sum(
+            int(item.get("scene_iteration_fast_only_count", 0) or 0)
+            for item in planner_items
+        )
+        if scene_iteration_fast_only_count:
+            summary["scene_iteration_fast_only_count"] = (
+                scene_iteration_fast_only_count
+            )
+        summary["scene_iteration_toolsets"] = _dedupe_strings(
+            toolset
+            for item in planner_items
+            for toolset in _string_list(item.get("scene_iteration_toolsets"))
+        )
+        summary["scene_iteration_modes"] = _dedupe_strings(
+            mode
+            for item in planner_items
+            for mode in _string_list(item.get("scene_iteration_modes"))
+        )
+        scene_iteration_pcg_refs = _dedupe_scene_iteration_pcg_refs(
+            pcg_ref
+            for item in planner_items
+            for pcg_ref in _scene_iteration_pcg_ref_items(
+                item.get("scene_iteration_pcg_refs")
+            )
+        )
+        if scene_iteration_pcg_refs:
+            summary["scene_iteration_pcg_refs"] = scene_iteration_pcg_refs
+    scene_iteration_policy_gaps = _dedupe_strings(
+        gap
+        for item in planner_items
+        for gap in _string_list(item.get("scene_iteration_policy_gaps"))
+    )
+    if scene_iteration_policy_gaps:
+        summary["scene_iteration_policy_gaps"] = scene_iteration_policy_gaps
     context_ref_policy_gaps = _r3_context_ref_policy_gaps(
         planner_items,
         context_items,
     )
     if context_ref_policy_gaps:
         summary["context_ref_policy_gaps"] = context_ref_policy_gaps
+    context_evidence_policy_gaps = _dedupe_strings(
+        gap
+        for item in context_items
+        for gap in _r3_string_list(item.get("context_evidence_policy_gaps"))
+    )
+    if context_evidence_policy_gaps:
+        summary["context_evidence_policy_gaps"] = context_evidence_policy_gaps
     return summary
 
 
+def _asset_primitive_id(primitive: dict[str, Any]) -> str:
+    value = primitive.get("primitive_id")
+    return value.strip() if isinstance(value, str) else ""
+
+
+def _asset_primitive_input_keys(primitive: dict[str, Any]) -> list[str]:
+    inputs = primitive.get("inputs")
+    if not isinstance(inputs, dict):
+        return []
+    return _dedupe_strings(key for key in inputs if isinstance(key, str))
+
+
+def _asset_primitive_acceptance_image_gaps(
+    primitive: dict[str, Any],
+    evidence: dict[str, Any],
+) -> list[str]:
+    acceptance_image = primitive.get("acceptance_image")
+    if not isinstance(acceptance_image, str) or not acceptance_image.strip():
+        return []
+    image_text = acceptance_image.strip()
+    image_path = _resolve_evidence_path(image_text, evidence)
+    if image_path.exists() and image_path.is_file():
+        return []
+    primitive_id = _asset_primitive_id(primitive) or "unknown"
+    return [
+        f"AssetPrimitive {primitive_id} acceptance_image artifact is missing: "
+        f"{image_text}"
+    ]
+
+
+def _scene_iteration_summary(
+    value: Any,
+    policy_gaps: list[str],
+) -> dict[str, Any]:
+    if not isinstance(value, dict):
+        return {"scene_iteration_count": 0}
+    toolsets: list[str] = []
+    if isinstance(value.get("programmatic_batch"), dict):
+        toolsets.append("ProgrammaticToolset.ProgrammaticToolset")
+    if isinstance(value.get("pcg"), dict):
+        toolsets.append("PCGToolset.PCGToolset")
+    summary: dict[str, Any] = {
+        "scene_iteration_count": 1,
+        "scene_iteration_toolsets": toolsets,
+    }
+    mode = _r3_non_empty_string(value.get("mode"))
+    if mode:
+        summary["scene_iteration_modes"] = [mode]
+    if mode == "fast_beautification" and value.get("include_standard_chain") is False:
+        summary["scene_iteration_fast_only_count"] = 1
+    pcg_refs = _scene_iteration_pcg_refs(value)
+    if pcg_refs:
+        summary["scene_iteration_pcg_refs"] = pcg_refs
+    if policy_gaps:
+        summary["scene_iteration_policy_gaps"] = policy_gaps
+    return summary
+
+
+def _scene_iteration_pcg_refs(value: dict[str, Any]) -> list[dict[str, str]]:
+    pcg = value.get("pcg")
+    if not isinstance(pcg, dict):
+        return []
+    graph_ref = _scene_iteration_ref_path(pcg.get("graph"))
+    name = _r3_non_empty_string(pcg.get("name"))
+    volume_ref = _scene_iteration_ref_path(pcg.get("volume_ref"))
+
+    pcg_ref: dict[str, str] = {}
+    if graph_ref:
+        pcg_ref["graph_ref"] = graph_ref
+    if name:
+        pcg_ref["name"] = name
+    if volume_ref:
+        pcg_ref["volume_ref"] = volume_ref
+    return [pcg_ref] if pcg_ref else []
+
+
+def _scene_iteration_ref_path(value: Any) -> str:
+    if not isinstance(value, dict):
+        return ""
+    return _r3_non_empty_string(value.get("refPath"))
+
+
+def _scene_iteration_pcg_ref_items(value: Any) -> list[dict[str, Any]]:
+    if not isinstance(value, list):
+        return []
+    return [item for item in value if isinstance(item, dict)]
+
+
+def _dedupe_scene_iteration_pcg_refs(
+    values: Iterable[dict[str, Any]],
+) -> list[dict[str, str]]:
+    result: list[dict[str, str]] = []
+    seen: set[tuple[str, str, str]] = set()
+    for value in values:
+        graph_ref = _r3_non_empty_string(value.get("graph_ref"))
+        name = _r3_non_empty_string(value.get("name"))
+        volume_ref = _r3_non_empty_string(value.get("volume_ref"))
+        if not any((graph_ref, name, volume_ref)):
+            continue
+        key = (graph_ref, name, volume_ref)
+        if key in seen:
+            continue
+        pcg_ref: dict[str, str] = {}
+        if graph_ref:
+            pcg_ref["graph_ref"] = graph_ref
+        if name:
+            pcg_ref["name"] = name
+        if volume_ref:
+            pcg_ref["volume_ref"] = volume_ref
+        seen.add(key)
+        result.append(pcg_ref)
+    return result
+
+
+def _scene_iteration_policy_gaps(value: Any) -> list[str]:
+    if not isinstance(value, dict):
+        return ["scene_iteration field must be a dict"]
+
+    gaps: list[str] = []
+    if "programmatic_batch" not in value and "pcg" not in value:
+        gaps.append("scene_iteration must include programmatic_batch or pcg")
+    if (
+        "include_standard_chain" in value
+        and not isinstance(value.get("include_standard_chain"), bool)
+    ):
+        gaps.append("scene_iteration.include_standard_chain must be a bool")
+
+    programmatic_batch = value.get("programmatic_batch")
+    if "programmatic_batch" in value:
+        if not isinstance(programmatic_batch, dict):
+            gaps.append("scene_iteration.programmatic_batch must be a dict")
+        else:
+            operations = programmatic_batch.get("operations")
+            if not isinstance(operations, list) or not operations:
+                gaps.append(
+                    "scene_iteration.programmatic_batch.operations must be "
+                    "a non-empty list"
+                )
+            else:
+                gaps.extend(
+                    _scene_iteration_game_path_gaps(
+                        operations,
+                        "scene_iteration programmatic_batch path",
+                    )
+                )
+                gaps.extend(
+                    scene_iteration_programmatic_operation_policy_errors(
+                        operations,
+                        check_game_paths=False,
+                    )
+                )
+
+    pcg = value.get("pcg")
+    if "pcg" in value:
+        if not isinstance(pcg, dict):
+            gaps.append("scene_iteration.pcg must be a dict")
+        else:
+            gaps.extend(_scene_iteration_pcg_policy_gaps(pcg))
+
+    return _dedupe_strings(gaps)
+
+
+def _scene_iteration_plan_policy_gaps(
+    payload: dict[str, Any],
+    scene_iteration: Any,
+) -> list[str]:
+    if not isinstance(scene_iteration, dict):
+        return []
+    gaps: list[str] = []
+    programmatic_batch = scene_iteration.get("programmatic_batch")
+    if isinstance(programmatic_batch, dict) and "operations" in payload:
+        gaps.extend(
+            _scene_iteration_programmatic_operation_policy_gaps(
+                payload,
+                programmatic_batch,
+            )
+        )
+    pcg = scene_iteration.get("pcg")
+    if not isinstance(pcg, dict):
+        return gaps
+    if "operations" in payload:
+        gaps.extend(_scene_iteration_pcg_operation_policy_gaps(payload, pcg))
+    if "rollback" in payload:
+        gaps.extend(_scene_iteration_pcg_rollback_policy_gaps(payload, pcg))
+    return gaps
+
+
+def _scene_iteration_programmatic_operation_policy_gaps(
+    payload: dict[str, Any],
+    programmatic_batch: dict[str, Any],
+) -> list[str]:
+    operations = payload.get("operations")
+    if not isinstance(operations, list):
+        return ["scene_iteration operations field must be a list"]
+    required_reviews = _r3_string_list(payload.get("requires_human_review"))
+    gaps: list[str] = []
+    if "programmatic_scene_iteration_review" not in required_reviews:
+        gaps.append(
+            "scene_iteration.programmatic_batch requires "
+            "programmatic_scene_iteration_review"
+        )
+    programmatic_operation_count = _scene_iteration_operation_kind_count(
+        operations,
+        "batch_scene_iteration_programmatic",
+    )
+    if programmatic_operation_count == 0:
+        gaps.append(
+            "scene_iteration.programmatic_batch requires "
+            "batch_scene_iteration_programmatic operation"
+        )
+        return gaps
+    if programmatic_operation_count != 1:
+        gaps.append(
+            "scene_iteration.programmatic_batch requires exactly one "
+            "batch_scene_iteration_programmatic operation"
+        )
+    programmatic_operation = _scene_iteration_operation_by_kind(
+        operations,
+        "batch_scene_iteration_programmatic",
+    )
+    if not isinstance(programmatic_operation, dict):
+        return gaps
+
+    if (
+        programmatic_operation.get("tool")
+        != "ProgrammaticToolset.ProgrammaticToolset.Execute"
+    ):
+        gaps.append(
+            "scene_iteration.programmatic_batch operation tool must be "
+            "ProgrammaticToolset.ProgrammaticToolset.Execute"
+        )
+    if programmatic_operation.get("requires_review") is not True:
+        gaps.append("scene_iteration.programmatic_batch operation must require review")
+    if programmatic_operation.get("write_path") != WRITE_SCOPE:
+        gaps.append(
+            "scene_iteration.programmatic_batch operation write_path must be "
+            f"{WRITE_SCOPE}"
+        )
+    arguments = programmatic_operation.get("arguments")
+    if not isinstance(arguments, dict):
+        gaps.append(
+            "scene_iteration.programmatic_batch operation arguments must be a dict"
+        )
+        return gaps
+    try:
+        assert_programmatic_toolset_payload_is_strict_dict_compatible(
+            "ProgrammaticToolset.ProgrammaticToolset.Execute",
+            arguments,
+        )
+    except ValueError as error:
+        gaps.append(str(error))
+    gaps.extend(
+        scene_iteration_programmatic_operation_policy_errors(
+            arguments.get("operations"),
+            check_game_paths=False,
+        )
+    )
+    if arguments.get("operations") != programmatic_batch.get("operations"):
+        gaps.append(
+            "scene_iteration.programmatic_batch operation operations must match "
+            "scene_iteration.programmatic_batch.operations"
+        )
+    context = arguments.get("context")
+    if not isinstance(context, dict):
+        gaps.append("scene_iteration.programmatic_batch operation context must be a dict")
+        return gaps
+    if context.get("write_scope") != WRITE_SCOPE:
+        gaps.append(
+            "scene_iteration.programmatic_batch operation context.write_scope must be "
+            f"{WRITE_SCOPE}"
+        )
+    expected_mode = payload.get("scene_iteration", {}).get("mode") or "scene_iteration"
+    if context.get("mode") != expected_mode:
+        gaps.append(
+            "scene_iteration.programmatic_batch operation context.mode must match "
+            "scene_iteration.mode"
+        )
+    expected_shot_id = payload.get("shot_id")
+    if isinstance(expected_shot_id, str) and context.get("shot_id") != expected_shot_id:
+        gaps.append(
+            "scene_iteration.programmatic_batch operation context.shot_id must match "
+            "plan shot_id"
+        )
+    return gaps
+
+
+def _scene_iteration_pcg_operation_policy_gaps(
+    payload: dict[str, Any],
+    pcg: dict[str, Any],
+) -> list[str]:
+    operations = payload.get("operations")
+    if not isinstance(operations, list):
+        return ["scene_iteration operations field must be a list"]
+    operation_kinds = {
+        operation.get("kind")
+        for operation in operations
+        if isinstance(operation, dict)
+    }
+    gaps: list[str] = []
+    if "spawn_pcg_graph_instance" not in operation_kinds:
+        gaps.append("scene_iteration.pcg requires spawn_pcg_graph_instance operation")
+    elif _scene_iteration_operation_kind_count(
+        operations,
+        "spawn_pcg_graph_instance",
+    ) != 1:
+        gaps.append(
+            "scene_iteration.pcg requires exactly one "
+            "spawn_pcg_graph_instance operation"
+        )
+    if "execute_pcg_graph_instance" not in operation_kinds:
+        gaps.append("scene_iteration.pcg requires execute_pcg_graph_instance operation")
+    elif _scene_iteration_operation_kind_count(
+        operations,
+        "execute_pcg_graph_instance",
+    ) != 1:
+        gaps.append(
+            "scene_iteration.pcg requires exactly one "
+            "execute_pcg_graph_instance operation"
+        )
+
+    spawn_operation = _scene_iteration_operation_by_kind(
+        operations,
+        "spawn_pcg_graph_instance",
+    )
+    spawn_arguments = (
+        spawn_operation.get("arguments")
+        if isinstance(spawn_operation, dict)
+        else None
+    )
+    if (
+        isinstance(spawn_operation, dict)
+        and spawn_operation.get("tool") != "PCGToolset.PCGToolset.SpawnGraphInstance"
+    ):
+        gaps.append(
+            "scene_iteration.pcg spawn operation tool must be "
+            "PCGToolset.PCGToolset.SpawnGraphInstance"
+        )
+    if (
+        isinstance(spawn_operation, dict)
+        and spawn_operation.get("write_path") != WRITE_SCOPE
+    ):
+        gaps.append(
+            "scene_iteration.pcg spawn_pcg_graph_instance write_path must be "
+            f"{WRITE_SCOPE}"
+        )
+    if isinstance(spawn_operation, dict) and not isinstance(spawn_arguments, dict):
+        gaps.append("scene_iteration.pcg spawn operation arguments must be a dict")
+    elif isinstance(spawn_arguments, dict):
+        if spawn_arguments.get("graph") != pcg.get("graph"):
+            gaps.append(
+                "scene_iteration.pcg spawn operation graph must match "
+                "scene_iteration.pcg.graph"
+            )
+        if spawn_arguments.get("name") != pcg.get("name"):
+            gaps.append(
+                "scene_iteration.pcg spawn operation name must match "
+                "scene_iteration.pcg.name"
+            )
+        if spawn_arguments.get("transform") != pcg.get("transform"):
+            gaps.append(
+                "scene_iteration.pcg spawn operation transform must match "
+                "scene_iteration.pcg.transform"
+            )
+        if (
+            isinstance(pcg.get("json_params"), str)
+            and spawn_arguments.get("jsonParams") != pcg.get("json_params")
+        ):
+            gaps.append(
+                "scene_iteration.pcg spawn operation jsonParams must match "
+                "scene_iteration.pcg.json_params"
+            )
+
+    execute_operation = _scene_iteration_operation_by_kind(
+        operations,
+        "execute_pcg_graph_instance",
+    )
+    execute_arguments = (
+        execute_operation.get("arguments")
+        if isinstance(execute_operation, dict)
+        else None
+    )
+    if (
+        isinstance(execute_operation, dict)
+        and execute_operation.get("tool")
+        != "PCGToolset.PCGToolset.ExecuteGraphInstance"
+    ):
+        gaps.append(
+            "scene_iteration.pcg execute operation tool must be "
+            "PCGToolset.PCGToolset.ExecuteGraphInstance"
+        )
+    if (
+        isinstance(execute_operation, dict)
+        and execute_operation.get("write_path") != WRITE_SCOPE
+    ):
+        gaps.append(
+            "scene_iteration.pcg execute_pcg_graph_instance write_path must be "
+            f"{WRITE_SCOPE}"
+        )
+    expected_volume_ref = _scene_iteration_pcg_volume_ref(pcg)
+    if isinstance(execute_operation, dict) and not isinstance(execute_arguments, dict):
+        gaps.append("scene_iteration.pcg execute operation arguments must be a dict")
+    elif isinstance(execute_arguments, dict):
+        if "pCGVolume" not in execute_arguments:
+            gaps.append("scene_iteration.pcg execute operation requires pCGVolume")
+        elif execute_arguments.get("pCGVolume") != expected_volume_ref:
+            gaps.append(
+                "scene_iteration.pcg execute operation pCGVolume must match "
+                "scene_iteration.pcg.volume_ref"
+            )
+    return gaps
+
+
+def _scene_iteration_operation_by_kind(
+    operations: list[Any],
+    kind: str,
+) -> dict[str, Any] | None:
+    for operation in operations:
+        if isinstance(operation, dict) and operation.get("kind") == kind:
+            return operation
+    return None
+
+
+def _scene_iteration_operation_kind_count(
+    operations: list[Any],
+    kind: str,
+) -> int:
+    return sum(
+        1
+        for operation in operations
+        if isinstance(operation, dict) and operation.get("kind") == kind
+    )
+
+
+def _scene_iteration_pcg_rollback_policy_gaps(
+    payload: dict[str, Any],
+    pcg: dict[str, Any],
+) -> list[str]:
+    rollback = payload.get("rollback")
+    if not isinstance(rollback, dict):
+        return ["scene_iteration rollback field must be a dict"]
+    expected_volume_ref = _scene_iteration_pcg_volume_ref(pcg)
+    if expected_volume_ref is None:
+        return []
+    expected_ref_path = _scene_iteration_ref_path(expected_volume_ref)
+    if not expected_ref_path:
+        return []
+    rollback_new_actors = rollback.get("new_actors")
+    if "new_actors" in rollback and not isinstance(rollback_new_actors, list):
+        return ["scene_iteration.pcg rollback.new_actors must be a list"]
+    rollback_refs = {
+        _scene_iteration_ref_path(value)
+        for value in rollback_new_actors or []
+    }
+    if expected_ref_path not in rollback_refs:
+        return [
+            "scene_iteration.pcg rollback.new_actors must include "
+            "scene_iteration.pcg.volume_ref"
+        ]
+    return []
+
+
+def _scene_iteration_pcg_volume_ref(pcg: dict[str, Any]) -> Any:
+    return pcg.get("volume_ref")
+
+
+def _scene_iteration_pcg_policy_gaps(pcg: dict[str, Any]) -> list[str]:
+    gaps: list[str] = []
+    graph_ref = pcg.get("graph")
+    if not _pcg_graph_ref_uses_package_asset_name(graph_ref):
+        gaps.append("scene_iteration pcg graph ref must use Package.AssetName")
+    pcg_name = pcg.get("name")
+    if not _r3_non_empty_string(pcg_name):
+        gaps.append("scene_iteration.pcg.name must be a non-empty string")
+    elif not str(pcg_name).startswith(ACTOR_PREFIX):
+        gaps.append(f"scene_iteration.pcg.name must start with {ACTOR_PREFIX}")
+    transform = pcg.get("transform")
+    if not isinstance(transform, dict):
+        gaps.append("scene_iteration.pcg.transform must be a dict")
+    else:
+        gaps.extend(_scene_iteration_pcg_transform_policy_gaps(transform))
+    if "json_params" in pcg:
+        gaps.extend(
+            pcg_json_params_policy_errors(
+                pcg.get("json_params"),
+                "scene_iteration.pcg.json_params",
+            )
+        )
+
+    volume_ref_keys = ("volume_ref",)
+    if not any(key in pcg for key in volume_ref_keys):
+        gaps.append("scene_iteration.pcg.volume_ref is required")
+
+    for key in volume_ref_keys:
+        if key not in pcg:
+            continue
+        volume_ref = pcg.get(key)
+        if not isinstance(volume_ref, dict):
+            gaps.append("scene_iteration.pcg.volume_ref must be a dict")
+            continue
+        gaps.extend(
+            _scene_iteration_game_path_gaps(
+                volume_ref,
+                "scene_iteration pcg volume_ref path",
+            )
+        )
+        ref_path = volume_ref.get("refPath")
+        if not isinstance(ref_path, str) or not ref_path.strip():
+            gaps.append("scene_iteration.pcg.volume_ref.refPath must be a string")
+            continue
+        actor_name = _actor_name_from_ref_path(ref_path)
+        actor_has_draft_prefix = actor_name.startswith(ACTOR_PREFIX)
+        if not actor_has_draft_prefix:
+            gaps.append(
+                f"scene_iteration.pcg.volume_ref actor must start with {ACTOR_PREFIX}"
+            )
+        elif _r3_non_empty_string(pcg_name) and actor_name != pcg_name:
+            gaps.append("scene_iteration.pcg.volume_ref actor must match pcg.name")
+    return gaps
+
+
+def _scene_iteration_pcg_transform_policy_gaps(
+    transform: dict[str, Any],
+) -> list[str]:
+    gaps: list[str] = []
+    for key in ("location", "rotation", "scale"):
+        if not _is_number_triplet(transform.get(key)):
+            gaps.append(
+                f"scene_iteration.pcg.transform.{key} must contain exactly "
+                "3 numbers"
+            )
+    return gaps
+
+
+def _is_number_triplet(value: Any) -> bool:
+    return (
+        isinstance(value, list)
+        and len(value) == 3
+        and all(
+            isinstance(item, (int, float)) and not isinstance(item, bool)
+            for item in value
+        )
+    )
+
+
+def _actor_name_from_ref_path(ref_path: str) -> str:
+    actor_name = ref_path
+    for separator in ("/", ":", "."):
+        actor_name = actor_name.rsplit(separator, 1)[-1]
+    return actor_name
+
+
+def _pcg_graph_ref_uses_package_asset_name(graph_ref: Any) -> bool:
+    ref_path = graph_ref.get("refPath") if isinstance(graph_ref, dict) else None
+    if not isinstance(ref_path, str) or not ref_path.strip():
+        return False
+    asset_name = ref_path.rstrip("/").rsplit("/", 1)[-1]
+    return "." in asset_name
+
+
+def _scene_iteration_game_path_gaps(value: Any, label: str) -> list[str]:
+    gaps: list[str] = []
+    if isinstance(value, str):
+        if value.startswith("/Game/") and not value.startswith(WRITE_SCOPE):
+            gaps.append(f"{label} must stay under {WRITE_SCOPE}: {value}")
+        return gaps
+    if isinstance(value, dict):
+        for item in value.values():
+            gaps.extend(_scene_iteration_game_path_gaps(item, label))
+        return gaps
+    if isinstance(value, list | tuple):
+        for item in value:
+            gaps.extend(_scene_iteration_game_path_gaps(item, label))
+    return gaps
+
+
+def _r3_non_empty_string(value: Any) -> str:
+    return value.strip() if isinstance(value, str) and value.strip() else ""
+
+
+def _r3_string_list(value: Any) -> list[str]:
+    if not isinstance(value, list):
+        return []
+    return [item.strip() for item in value if isinstance(item, str) and item.strip()]
+
+
 def _skill_pack_card_id(pack: dict[str, Any]) -> str:
-    if pack.get("card_id"):
-        return str(pack["card_id"])
+    if _r3_non_empty_string(pack.get("card_id")):
+        return _r3_non_empty_string(pack.get("card_id"))
     provenance = pack.get("provenance")
     if isinstance(provenance, dict):
-        return str(provenance.get("card_id") or "")
+        return _r3_non_empty_string(provenance.get("card_id"))
     return ""
 
 
@@ -1804,22 +3086,34 @@ def _skill_pack_policy_gaps(
     provenance = pack.get("provenance")
     provenance_card_id = ""
     if isinstance(provenance, dict):
-        provenance_card_id = str(provenance.get("card_id") or "")
+        provenance_card_id = _r3_non_empty_string(provenance.get("card_id"))
+    if "card_id" in pack and not _r3_non_empty_string(pack.get("card_id")):
+        gaps.append(f"skill pack card_id must be a non-empty string: {label}")
     if (
         not isinstance(provenance, dict)
         or provenance.get("kind") != "study.technique_card"
     ):
         gaps.append(f"skill pack missing Study provenance: {label}")
+    elif not provenance_card_id:
+        gaps.append(
+            f"skill pack provenance.card_id must be a non-empty string: {label}"
+        )
     elif (
         _skill_pack_card_id(pack)
         and provenance_card_id != _skill_pack_card_id(pack)
     ):
         gaps.append(f"skill pack Study provenance card mismatch: {label}")
-    if not _string_list(pack.get("template_candidates")):
+    gaps.extend(_skill_pack_string_list_gaps(pack, "template_candidates", label))
+    gaps.extend(_skill_pack_string_list_gaps(pack, "backend_capabilities", label))
+    if "template_candidates" not in pack:
         gaps.append(f"skill pack lacks template mapping: {label}")
-    if not _string_list(pack.get("backend_capabilities")):
+    if "backend_capabilities" not in pack:
         gaps.append(f"skill pack lacks backend capability mapping: {label}")
-    technique_ref = str(pack.get("technique_ref") or "")
+    technique_ref = _r3_non_empty_string(pack.get("technique_ref"))
+    if "technique_ref" in pack and not technique_ref:
+        gaps.append(
+            f"skill pack technique_ref must be a non-empty string: {label}"
+        )
     if technique_ref and technique_ref not in operation_plan_technique_refs:
         gaps.append(
             "skill pack technique_ref missing from OperationPlan technique_refs: "
@@ -1828,11 +3122,32 @@ def _skill_pack_policy_gaps(
     return gaps
 
 
+def _skill_pack_string_list_gaps(
+    pack: dict[str, Any],
+    field: str,
+    label: str,
+) -> list[str]:
+    if field not in pack:
+        return []
+    value = pack.get(field)
+    if not isinstance(value, list):
+        return [f"skill pack {field} must be a list: {label}"]
+    if not value:
+        if field == "template_candidates":
+            return [f"skill pack lacks template mapping: {label}"]
+        if field == "backend_capabilities":
+            return [f"skill pack lacks backend capability mapping: {label}"]
+        return []
+    if len(_r3_string_list(value)) != len(value):
+        return [f"skill pack {field} items must be non-empty strings: {label}"]
+    return []
+
+
 def _skill_pack_label(pack: dict[str, Any]) -> str:
     return (
         _skill_pack_card_id(pack)
-        or str(pack.get("pack_id") or "")
-        or str(pack.get("technique_ref") or "")
+        or _r3_non_empty_string(pack.get("pack_id"))
+        or _r3_non_empty_string(pack.get("technique_ref"))
         or "unknown"
     )
 
@@ -1888,13 +3203,43 @@ def _r3_context_ref_policy_gaps(
 def _context_ref_policy_gaps(ref: Any) -> list[str]:
     if not isinstance(ref, dict):
         return ["context ref has invalid shape: unknown"]
-    if ref.get("status") != "blocked":
+    label = _context_ref_label(ref)
+    gaps: list[str] = []
+    if "source_id" in ref and not _r3_non_empty_string(ref.get("source_id")):
+        gaps.append(f"context ref source_id must be a non-empty string: {label}")
+    if "status" in ref and not _r3_non_empty_string(ref.get("status")):
+        gaps.append(f"context ref status must be a non-empty string: {label}")
+    if "evidence_path" in ref and not _r3_non_empty_string(
+        ref.get("evidence_path")
+    ):
+        gaps.append(
+            f"context ref evidence_path must be a non-empty string: {label}"
+        )
+    if "blockers" in ref:
+        blockers_value = ref.get("blockers")
+        if not isinstance(blockers_value, list):
+            gaps.append(f"context ref blockers must be a list: {label}")
+        elif len(_r3_string_list(blockers_value)) != len(blockers_value):
+            gaps.append(
+                f"context ref blockers items must be non-empty strings: {label}"
+            )
+    if gaps:
+        return gaps
+    if _r3_non_empty_string(ref.get("status")) != "blocked":
         return []
-    source = str(ref.get("source_id") or "unknown")
-    blockers = _string_list(ref.get("blockers"))
+    source = _r3_non_empty_string(ref.get("source_id")) or "unknown"
+    blockers = _r3_string_list(ref.get("blockers"))
     if not blockers:
         return [f"context ref blocked: {source}"]
     return [f"context ref blocked: {source}: {blocker}" for blocker in blockers]
+
+
+def _context_ref_label(ref: dict[str, Any]) -> str:
+    return (
+        _r3_non_empty_string(ref.get("source_id"))
+        or _r3_non_empty_string(ref.get("evidence_path"))
+        or "unknown"
+    )
 
 
 def _context_ref_path_refs(context_refs: list[Any]) -> list[dict[str, str]]:
@@ -1903,12 +3248,12 @@ def _context_ref_path_refs(context_refs: list[Any]) -> list[dict[str, str]]:
     for ref in context_refs:
         if not isinstance(ref, dict):
             continue
-        evidence_path = str(ref.get("evidence_path") or "")
+        evidence_path = _r3_non_empty_string(ref.get("evidence_path"))
         if not evidence_path:
             continue
         item = {
-            "source_id": str(ref.get("source_id") or ""),
-            "status": str(ref.get("status") or ""),
+            "source_id": _r3_non_empty_string(ref.get("source_id")),
+            "status": _r3_non_empty_string(ref.get("status")),
             "evidence_path": evidence_path,
         }
         key = "|".join([item["source_id"], item["status"], item["evidence_path"]])
@@ -1978,6 +3323,7 @@ def _v2_gates(evidence: dict[str, Any]) -> list[dict[str, str]]:
     return [
         _v2_g9_backend_inventory_gate(
             evidence["backend_inventories"],
+            enabled_backend_id_gaps=evidence.get("enabled_backend_id_gaps", []),
             risk_validation_gaps=(
                 evidence.get("risk", {})
                 .get("summary", {})
@@ -2000,7 +3346,11 @@ def _v2_policy_gaps(evidence: dict[str, Any]) -> list[str]:
         else []
     )
     return [
+        *_string_list(r3_summary.get("planner_evidence_policy_gaps")),
         *_string_list(r3_summary.get("skill_pack_policy_gaps")),
+        *_string_list(r3_summary.get("asset_primitive_policy_gaps")),
+        *_string_list(r3_summary.get("scene_iteration_policy_gaps")),
+        *_string_list(r3_summary.get("context_evidence_policy_gaps")),
         *_string_list(r3_summary.get("context_ref_policy_gaps")),
         *[
             gap
@@ -2018,7 +3368,75 @@ def _v2_policy_gaps(evidence: dict[str, Any]) -> list[str]:
             f"context evidence entered execute path: {source}"
             for source in _string_list(r3_summary.get("execute_path_sources"))
         ],
+        *_r3_g10_scene_iteration_pcg_policy_gaps(evidence),
     ]
+
+
+def _r3_g10_scene_iteration_pcg_policy_gaps(
+    evidence: dict[str, Any],
+) -> list[str]:
+    r3 = evidence.get("r3") if isinstance(evidence.get("r3"), dict) else {}
+    r3_summary = r3.get("summary", {}) if isinstance(r3, dict) else {}
+    if not isinstance(r3_summary, dict):
+        return []
+    pcg_refs = _scene_iteration_pcg_ref_items(
+        r3_summary.get("scene_iteration_pcg_refs")
+    )
+    if not pcg_refs:
+        return []
+
+    report_evidence = evidence.get("backend_parity_report")
+    report = (
+        report_evidence.get("report")
+        if isinstance(report_evidence, dict)
+        else None
+    )
+    preview = report.get("backend_preview") if isinstance(report, dict) else None
+    calls = preview.get("calls") if isinstance(preview, dict) else None
+
+    return [
+        "backend parity preview does not cover R3 PCG scene_iteration "
+        f"{_g10_pcg_ref_label(pcg_ref)}"
+        for pcg_ref in pcg_refs
+        if not _g10_preview_covers_r3_pcg_ref(calls, pcg_ref)
+    ]
+
+
+def _g10_preview_covers_r3_pcg_ref(
+    calls: Any,
+    pcg_ref: dict[str, Any],
+) -> bool:
+    if not isinstance(calls, list):
+        return False
+    graph_ref = _r3_non_empty_string(pcg_ref.get("graph_ref"))
+    name = _r3_non_empty_string(pcg_ref.get("name"))
+    volume_ref = _r3_non_empty_string(pcg_ref.get("volume_ref"))
+    if not graph_ref or not volume_ref:
+        return False
+
+    spawn_matches = any(
+        isinstance(call, dict)
+        and call.get("kind") == "spawn_pcg_graph_instance"
+        and isinstance(arguments := call.get("arguments"), dict)
+        and _scene_iteration_ref_path(arguments.get("graph")) == graph_ref
+        and (not name or arguments.get("name") == name)
+        for call in calls
+    )
+    execute_matches = any(
+        isinstance(call, dict)
+        and call.get("kind") == "execute_pcg_graph_instance"
+        and isinstance(arguments := call.get("arguments"), dict)
+        and _scene_iteration_ref_path(arguments.get("pCGVolume")) == volume_ref
+        for call in calls
+    )
+    return spawn_matches and execute_matches
+
+
+def _g10_pcg_ref_label(pcg_ref: dict[str, Any]) -> str:
+    name = _r3_non_empty_string(pcg_ref.get("name")) or "<unknown>"
+    graph_ref = _r3_non_empty_string(pcg_ref.get("graph_ref")) or "-"
+    volume_ref = _r3_non_empty_string(pcg_ref.get("volume_ref")) or "-"
+    return f"{name}: {graph_ref} -> {volume_ref}"
 
 
 def _blocked_context_policy_gaps(item: dict[str, Any]) -> list[str]:
@@ -2071,17 +3489,56 @@ def _is_v1_dry_run_report(
 
 
 def _is_r3_planner_evidence(payload: dict[str, Any]) -> bool:
+    technique_refs = payload.get("technique_refs")
     skill_packs = payload.get("skill_packs")
     context_refs = payload.get("context_refs")
+    asset_primitives = payload.get("asset_primitives")
+    has_scene_iteration = "scene_iteration" in payload
+    has_malformed_technique_refs = _r3_has_malformed_technique_refs(
+        technique_refs,
+        field_present="technique_refs" in payload,
+    )
+    has_skill_packs = isinstance(skill_packs, list) and len(skill_packs) > 0
+    has_context_refs = isinstance(context_refs, list) and len(context_refs) > 0
+    has_asset_primitives = (
+        isinstance(asset_primitives, list) and len(asset_primitives) > 0
+    )
+    has_malformed_skill_packs = "skill_packs" in payload and not isinstance(
+        skill_packs,
+        list,
+    )
+    has_malformed_context_refs = "context_refs" in payload and not isinstance(
+        context_refs,
+        list,
+    )
+    has_malformed_asset_primitives = (
+        "asset_primitives" in payload and not isinstance(asset_primitives, list)
+    )
     return (
         payload.get("plan_type") == "amara_local.operation_plan"
         and (
-            isinstance(skill_packs, list)
-            and len(skill_packs) > 0
-            or isinstance(context_refs, list)
-            and len(context_refs) > 0
+            has_skill_packs
+            or has_context_refs
+            or has_asset_primitives
+            or has_scene_iteration
+            or has_malformed_technique_refs
+            or has_malformed_skill_packs
+            or has_malformed_context_refs
+            or has_malformed_asset_primitives
         )
     )
+
+
+def _r3_has_malformed_technique_refs(
+    value: Any,
+    *,
+    field_present: bool,
+) -> bool:
+    if not field_present:
+        return False
+    if not isinstance(value, list):
+        return True
+    return any(not isinstance(item, str) or not item.strip() for item in value)
 
 
 def _is_r3_context_evidence(payload: dict[str, Any]) -> bool:
@@ -2095,9 +3552,14 @@ def _is_backend_risk_register(payload: dict[str, Any]) -> bool:
 def _is_official_backend_parity_report(report: dict[str, Any]) -> bool:
     preview = report.get("backend_preview") if isinstance(report, dict) else {}
     calls = preview.get("calls") if isinstance(preview, dict) else []
+    is_dry_run_compile = report.get("status") == "dry_run" and (
+        report.get("execute") is False
+    )
+    is_execute_compile = report.get("status") == "executed" and (
+        report.get("execute") is True
+    )
     return (
-        report.get("status") == "dry_run"
-        and report.get("execute") is False
+        (is_dry_run_compile or is_execute_compile)
         and isinstance(preview, dict)
         and preview.get("backend_id") == "official_ue58_mcp"
         and preview.get("mode") == "dry_run_compile"
@@ -2120,6 +3582,24 @@ G10_WRITE_ARGUMENT_KEYS = {
     "target_path",
     "write_path",
 }
+G10_REQUIRED_VP_CALL_KIND_GROUPS = {
+    "Niagara system creation": {"create_niagara_system"},
+    "Niagara parameter write": {"set_ink_impact_params", "set_niagara_system_data"},
+    "Sequencer sequence creation": {"create_push_in_sequence"},
+    "Sequencer display rate": {"set_push_in_display_rate"},
+    "Sequencer playback range": {"set_push_in_playback_range"},
+    "Sequencer work range": {"set_push_in_work_range"},
+    "editor screenshot capture": {"capture_editor_screenshot"},
+}
+G10_PCG_SCENE_ITERATION_CALL_KINDS = {
+    "spawn_pcg_graph_instance",
+    "execute_pcg_graph_instance",
+}
+G10_REQUIRED_PCG_SCENE_ITERATION_CALL_KIND_GROUPS = {
+    "PCG graph spawning": {"spawn_pcg_graph_instance"},
+    "PCG graph execution": {"execute_pcg_graph_instance"},
+    "editor screenshot capture": {"capture_editor_screenshot"},
+}
 
 
 def _g10_backend_parity_gaps(report: Any) -> list[str]:
@@ -2132,6 +3612,16 @@ def _g10_backend_parity_gaps(report: Any) -> list[str]:
     blockers = report.get("blockers")
     planned_writes = report.get("planned_writes")
     operations = report.get("operations")
+    preview_errors = preview.get("errors")
+
+    if "errors" in preview:
+        if not isinstance(preview_errors, list):
+            gaps.append("official backend preview errors must be a list")
+        elif preview_errors:
+            gaps.append(
+                "official backend preview contains compile errors: "
+                + ", ".join(_g10_preview_error_labels(preview_errors))
+            )
 
     if "blockers" in report and (
         not isinstance(blockers, list) or len(blockers) > 0
@@ -2153,11 +3643,37 @@ def _g10_backend_parity_gaps(report: Any) -> list[str]:
     ):
         gaps.append("official backend dry-run compile operations are incomplete")
     else:
+        if any(
+            not _non_empty_string(operation.get("kind"))
+            or not _non_empty_string(operation.get("tool"))
+            for operation in operations
+            if isinstance(operation, dict)
+        ):
+            gaps.append(
+                "official backend dry-run compile operation kind and tool must be "
+                "non-empty strings"
+            )
         operation_kinds = {
             str(operation.get("kind"))
             for operation in operations
             if isinstance(operation, dict) and operation.get("kind")
         }
+        if any(
+            "arguments" not in operation
+            or not isinstance(operation.get("arguments"), dict)
+            for operation in operations
+            if isinstance(operation, dict) and operation.get("kind")
+        ):
+            gaps.append(
+                "official backend dry-run compile operation arguments must be "
+                "JSON objects"
+            )
+        duplicate_operations = _g10_duplicate_operation_kinds(operations)
+        if duplicate_operations:
+            gaps.append(
+                "official backend dry-run compile contains duplicate operations: "
+                + ", ".join(duplicate_operations)
+            )
 
     if any(
         not isinstance(call, dict)
@@ -2169,6 +3685,37 @@ def _g10_backend_parity_gaps(report: Any) -> list[str]:
         gaps.append(
             "official backend preview calls must include kind, tool, and safety_class"
         )
+    if any(
+        not _non_empty_string(call.get("kind"))
+        or not _non_empty_string(call.get("tool"))
+        or not _non_empty_string(call.get("safety_class"))
+        for call in calls
+        if isinstance(call, dict)
+    ):
+        gaps.append(
+            "official backend preview call kind, tool, and safety_class must be "
+            "non-empty strings"
+        )
+    if any(
+        "arguments" not in call or not isinstance(call.get("arguments"), dict)
+        for call in calls
+        if (
+            isinstance(call, dict)
+            and call.get("kind")
+            and call.get("tool")
+            and call.get("safety_class")
+        )
+    ):
+        gaps.append("official backend preview call arguments must be JSON objects")
+
+    duplicate_preview_calls = _g10_duplicate_call_kinds(calls)
+    if duplicate_preview_calls:
+        gaps.append(
+            "official backend preview contains duplicate calls: "
+            + ", ".join(duplicate_preview_calls)
+        )
+
+    gaps.extend(_g10_route_coverage_gaps(operations, calls))
 
     unlinked_call_kinds = sorted(
         {
@@ -2187,6 +3734,26 @@ def _g10_backend_parity_gaps(report: Any) -> list[str]:
         )
 
     operation_signatures = _g10_operation_signatures(operations)
+    call_signatures = _g10_call_signatures(calls)
+    coverage_operations = operations if isinstance(operations, list) else []
+    uncovered_operation_kinds = sorted(
+        {
+            str(operation.get("kind"))
+            for operation in coverage_operations
+            if call_signatures
+            and isinstance(operation, dict)
+            and _non_empty_string(operation.get("kind"))
+            and _non_empty_string(operation.get("tool"))
+            and isinstance(operation.get("arguments"), dict)
+            and _g10_call_signature(operation) not in call_signatures
+        }
+    )
+    if uncovered_operation_kinds:
+        gaps.append(
+            "official backend dry-run compile operations are not covered by "
+            "preview calls: "
+            + ", ".join(uncovered_operation_kinds)
+        )
     mismatched_call_kinds = sorted(
         {
             str(call.get("kind"))
@@ -2249,7 +3816,331 @@ def _g10_backend_parity_gaps(report: Any) -> list[str]:
     ):
         gaps.append("official backend preview write arguments are outside safe scope")
 
+    if report.get("execute") is True:
+        gaps.extend(_g10_mcp_tool_preflight_gaps(report, calls))
+
     return gaps
+
+
+def _g10_mcp_tool_preflight_gaps(
+    report: dict[str, Any],
+    calls: list[Any],
+) -> list[str]:
+    preflight = report.get("mcp_tool_preflight")
+    if not isinstance(preflight, dict):
+        return ["official backend execute report is missing MCP tool preflight evidence"]
+
+    gaps: list[str] = []
+    if preflight.get("status") != "passed" or preflight.get("checked") is not True:
+        gaps.append("official backend MCP tool preflight did not pass")
+
+    missing_tools = _mcp_preflight_string_list_field(
+        preflight,
+        "missing_tools",
+        gaps,
+    )
+    if missing_tools:
+        gaps.append(
+            "official backend MCP tool preflight missing tools: "
+            + ", ".join(missing_tools)
+        )
+
+    schema_errors = _mcp_preflight_string_list_field(
+        preflight,
+        "schema_errors",
+        gaps,
+    )
+    if schema_errors:
+        gaps.append(
+            "official backend MCP tool preflight schema errors: "
+            + " | ".join(schema_errors)
+        )
+
+    schema_unchecked_tools = _mcp_preflight_string_list_field(
+        preflight,
+        "schema_unchecked_tools",
+        gaps,
+    )
+    if schema_unchecked_tools:
+        gaps.append(
+            "official backend MCP tool preflight did not check schemas for: "
+            + ", ".join(schema_unchecked_tools)
+        )
+
+    required_tools_value = preflight.get("required_tools")
+    required_tools = _string_list(required_tools_value)
+    if not required_tools:
+        gaps.append("official backend MCP tool preflight required_tools are missing")
+    elif isinstance(required_tools_value, list):
+        if not _non_empty_string_items(required_tools_value):
+            gaps.append(
+                "official backend MCP tool preflight required_tools must be a list "
+                "of non-empty strings"
+            )
+        elif duplicates := _duplicate_strings(required_tools_value):
+            gaps.append(
+                "official backend MCP tool preflight required_tools contains "
+                "duplicate tools: "
+                + ", ".join(duplicates)
+            )
+
+    available_tools_value = preflight.get("available_tools")
+    available_tools = _string_list(available_tools_value)
+    if not isinstance(available_tools_value, list):
+        gaps.append("official backend MCP tool preflight available_tools are missing")
+    elif not _non_empty_string_items(available_tools_value):
+        gaps.append(
+            "official backend MCP tool preflight available_tools must be a list "
+            "of non-empty strings"
+        )
+    elif duplicates := _duplicate_strings(available_tools_value):
+        gaps.append(
+            "official backend MCP tool preflight available_tools contains "
+            "duplicate tools: "
+            + ", ".join(duplicates)
+        )
+    unavailable_required_tools = sorted(set(required_tools) - set(available_tools))
+    if unavailable_required_tools:
+        gaps.append(
+            "official backend MCP tool preflight required tools are not available: "
+            + ", ".join(unavailable_required_tools)
+        )
+
+    available_tool_count = preflight.get("available_tool_count")
+    if (
+        not isinstance(available_tool_count, int)
+        or isinstance(available_tool_count, bool)
+        or available_tool_count != len(set(available_tools))
+    ):
+        gaps.append(
+            "official backend MCP tool preflight available_tool_count does not "
+            "match available_tools"
+        )
+
+    preview_tools = _g10_preview_tools(calls)
+    uncovered_preview_tools = sorted(preview_tools - set(required_tools))
+    if uncovered_preview_tools:
+        gaps.append(
+            "official backend MCP tool preflight does not cover preview calls: "
+            + ", ".join(uncovered_preview_tools)
+        )
+    unused_preflight_tools = sorted(set(required_tools) - preview_tools)
+    if unused_preflight_tools:
+        gaps.append(
+            "official backend MCP tool preflight includes tools not used by "
+            "preview calls: "
+            + ", ".join(unused_preflight_tools)
+        )
+
+    schema_checked_count = preflight.get("schema_checked_tool_count")
+    if (
+        not isinstance(schema_checked_count, int)
+        or isinstance(schema_checked_count, bool)
+        or schema_checked_count != len(set(required_tools))
+    ):
+        gaps.append(
+            "official backend MCP tool preflight schema_checked_tool_count "
+            "does not match required_tools"
+        )
+
+    fingerprints = preflight.get("schema_fingerprints")
+    if not isinstance(fingerprints, list) or any(
+        not _g10_schema_fingerprint_valid(item)
+        for item in fingerprints
+    ):
+        gaps.append(
+            "official backend MCP tool preflight schema_fingerprints are incomplete"
+        )
+        fingerprint_tools: set[str] = set()
+    else:
+        fingerprint_tool_values = [
+            str(item.get("tool"))
+            for item in fingerprints
+            if isinstance(item, dict)
+        ]
+        fingerprint_tools = {
+            tool
+            for tool in fingerprint_tool_values
+        }
+        if duplicates := _duplicate_strings(fingerprint_tool_values):
+            gaps.append(
+                "official backend MCP tool preflight schema_fingerprints contains "
+                "duplicate tools: "
+                + ", ".join(duplicates)
+            )
+
+    missing_fingerprints = sorted(set(required_tools) - fingerprint_tools)
+    if missing_fingerprints:
+        gaps.append(
+            "official backend MCP tool preflight schema_fingerprints missing tools: "
+            + ", ".join(missing_fingerprints)
+        )
+    unrequired_fingerprints = sorted(fingerprint_tools - set(required_tools))
+    if unrequired_fingerprints:
+        gaps.append(
+            "official backend MCP tool preflight schema_fingerprints includes "
+            "tools not required by preflight: "
+            + ", ".join(unrequired_fingerprints)
+        )
+
+    return gaps
+
+
+def _mcp_preflight_string_list_field(
+    preflight: dict[str, Any],
+    field: str,
+    gaps: list[str],
+) -> list[str]:
+    value = preflight.get(field)
+    if not isinstance(value, list) or not _non_empty_string_items(value):
+        gaps.append(
+            f"official backend MCP tool preflight {field} must be a list "
+            "whose items are non-empty strings"
+        )
+        return []
+    return list(value)
+
+
+def _non_empty_string_items(value: list[Any]) -> bool:
+    return all(isinstance(item, str) and bool(item.strip()) for item in value)
+
+
+def _non_empty_string(value: Any) -> bool:
+    return isinstance(value, str) and bool(value.strip())
+
+
+def _g10_preview_error_labels(errors: list[Any]) -> list[str]:
+    labels: list[str] = []
+    for error in errors:
+        if not isinstance(error, dict):
+            labels.append("unknown")
+            continue
+        for key in ("kind", "tool", "error"):
+            value = error.get(key)
+            if _non_empty_string(value):
+                labels.append(str(value))
+                break
+        else:
+            labels.append("unknown")
+    return _dedupe_strings(labels) or ["unknown"]
+
+
+def _duplicate_strings(values: list[str]) -> list[str]:
+    seen: set[str] = set()
+    duplicates: list[str] = []
+    for value in values:
+        if value in seen and value not in duplicates:
+            duplicates.append(value)
+        seen.add(value)
+    return duplicates
+
+
+def _g10_preview_tools(calls: list[Any]) -> set[str]:
+    return {
+        str(call.get("tool"))
+        for call in calls
+        if isinstance(call, dict) and isinstance(call.get("tool"), str)
+    }
+
+
+def _g10_schema_fingerprint_valid(item: Any) -> bool:
+    if not isinstance(item, dict):
+        return False
+    tool = item.get("tool")
+    input_schema_hash = item.get("input_schema_hash")
+    top_level_type = item.get("top_level_type")
+    required_keys = item.get("required_keys")
+    property_keys = item.get("property_keys")
+    additional_properties = item.get("additional_properties")
+    return (
+        isinstance(tool, str)
+        and bool(tool.strip())
+        and _sha256_hash_valid(input_schema_hash)
+        and _g10_schema_fingerprint_type_valid(top_level_type)
+        and "required_keys" in item
+        and isinstance(required_keys, list)
+        and _non_empty_string_items(required_keys)
+        and "property_keys" in item
+        and isinstance(property_keys, list)
+        and _non_empty_string_items(property_keys)
+        and "additional_properties" in item
+        and (additional_properties is None or isinstance(additional_properties, bool))
+    )
+
+
+def _sha256_hash_valid(value: Any) -> bool:
+    if not isinstance(value, str) or not value.startswith("sha256:"):
+        return False
+    digest = value.removeprefix("sha256:")
+    return len(digest) == 64 and all(
+        char in "0123456789abcdefABCDEF"
+        for char in digest
+    )
+
+
+def _g10_schema_fingerprint_type_valid(value: Any) -> bool:
+    if isinstance(value, str):
+        return value == "object"
+    if isinstance(value, list):
+        schema_types = [item for item in value if isinstance(item, str) and item]
+        return (
+            len(schema_types) == len(value)
+            and "object" in schema_types
+            and all(item in G10_JSON_SCHEMA_TYPES for item in schema_types)
+        )
+    return False
+
+
+def _g10_route_coverage_gaps(operations: Any, calls: Any) -> list[str]:
+    if _g10_has_pcg_scene_iteration_route(operations, calls):
+        return _g10_required_kind_group_gaps(
+            calls,
+            G10_REQUIRED_PCG_SCENE_ITERATION_CALL_KIND_GROUPS,
+            "official backend preview does not cover PCG scene iteration",
+        )
+    return _g10_vp_chain_gaps(calls)
+
+
+def _g10_has_pcg_scene_iteration_route(operations: Any, calls: Any) -> bool:
+    kinds = _g10_kind_set(operations) | _g10_kind_set(calls)
+    return bool(kinds & G10_PCG_SCENE_ITERATION_CALL_KINDS)
+
+
+def _g10_vp_chain_gaps(calls: Any) -> list[str]:
+    return _g10_required_kind_group_gaps(
+        calls,
+        G10_REQUIRED_VP_CALL_KIND_GROUPS,
+        "official backend preview does not cover full VP chain",
+    )
+
+
+def _g10_required_kind_group_gaps(
+    calls: Any,
+    required_groups: dict[str, set[str]],
+    message: str,
+) -> list[str]:
+    if not isinstance(calls, list):
+        return [message]
+
+    call_kinds = _g10_kind_set(calls)
+    missing = [
+        label
+        for label, accepted_kinds in required_groups.items()
+        if call_kinds.isdisjoint(accepted_kinds)
+    ]
+    if not missing:
+        return []
+    return [message + "; missing " + ", ".join(missing)]
+
+
+def _g10_kind_set(items: Any) -> set[str]:
+    if not isinstance(items, list):
+        return set()
+    return {
+        str(item.get("kind"))
+        for item in items
+        if isinstance(item, dict) and item.get("kind")
+    }
 
 
 def _g10_operation_signatures(operations: Any) -> set[tuple[str, str, str]]:
@@ -2262,12 +4153,67 @@ def _g10_operation_signatures(operations: Any) -> set[tuple[str, str, str]]:
     }
 
 
+def _g10_call_signatures(calls: Any) -> set[tuple[str, str, str]]:
+    if not isinstance(calls, list):
+        return set()
+    return {
+        _g10_call_signature(call)
+        for call in calls
+        if (
+            isinstance(call, dict)
+            and _non_empty_string(call.get("kind"))
+            and _non_empty_string(call.get("tool"))
+            and isinstance(call.get("arguments"), dict)
+        )
+    }
+
+
+def _g10_duplicate_operation_kinds(operations: Any) -> list[str]:
+    if not isinstance(operations, list):
+        return []
+    seen: set[tuple[str, str, str]] = set()
+    duplicates: set[str] = set()
+    for operation in operations:
+        if (
+            not isinstance(operation, dict)
+            or not _non_empty_string(operation.get("kind"))
+            or not _non_empty_string(operation.get("tool"))
+            or not isinstance(operation.get("arguments"), dict)
+        ):
+            continue
+        signature = _g10_call_signature(operation)
+        if signature in seen:
+            duplicates.add(str(operation["kind"]))
+        seen.add(signature)
+    return sorted(duplicates)
+
+
 def _g10_call_signature(call: dict[str, Any]) -> tuple[str, str, str]:
     return (
         str(call.get("kind") or ""),
         str(call.get("tool") or ""),
         _stable_hash(call.get("arguments") or {}),
     )
+
+
+def _g10_duplicate_call_kinds(calls: Any) -> list[str]:
+    if not isinstance(calls, list):
+        return []
+    seen: set[tuple[str, str, str]] = set()
+    duplicates: set[str] = set()
+    for call in calls:
+        if (
+            not isinstance(call, dict)
+            or not _non_empty_string(call.get("kind"))
+            or not _non_empty_string(call.get("tool"))
+            or not isinstance(call.get("arguments"), dict)
+        ):
+            continue
+        signature = _g10_call_signature(call)
+        if signature in seen:
+            duplicates.add(str(call["kind"]))
+        seen.add(signature)
+    return sorted(duplicates)
 
 
 def _iter_g10_preview_write_argument_paths(value: Any) -> Iterable[str]:
@@ -2321,12 +4267,28 @@ def _load_json(path: Path) -> Any:
 def _v2_g9_backend_inventory_gate(
     backend_inventories: list[dict[str, Any]],
     *,
+    enabled_backend_id_gaps: Iterable[str] | None = None,
     risk_validation_gaps: Iterable[str] | None = None,
 ) -> dict[str, str]:
     enabled_inventories = [
         inventory for inventory in backend_inventories if inventory.get("enabled")
     ]
+    gaps = [
+        *_string_list(list(enabled_backend_id_gaps or [])),
+        *[
+            f"risk register invalid: {gap}"
+            for gap in _string_list(list(risk_validation_gaps or []))
+        ],
+    ]
     if not enabled_inventories:
+        if gaps:
+            gaps.append("backend inventory evidence is required")
+            return _v2_gate(
+                "G9 Backend Inventory",
+                PARTIAL,
+                "<missing>",
+                " | ".join(gaps),
+            )
         return _v2_gate(
             "G9 Backend Inventory",
             MISSING,
@@ -2334,10 +4296,6 @@ def _v2_g9_backend_inventory_gate(
             "backend inventory evidence is required",
         )
 
-    gaps = [
-        f"risk register invalid: {gap}"
-        for gap in _string_list(list(risk_validation_gaps or []))
-    ]
     for inventory in enabled_inventories:
         backend_id = str(inventory.get("backend_id") or "<unknown>")
         if inventory.get("risk_only"):
@@ -2345,10 +4303,13 @@ def _v2_g9_backend_inventory_gate(
         if not inventory.get("exists"):
             gaps.append(f"{backend_id} inventory file is missing")
             continue
+        gaps.extend(_string_list(inventory.get("backend_inventory_gaps")))
         if inventory.get("evidence_grade") != "E3_READ_ONLY_PROBE":
             gaps.append(f"{backend_id} lacks E3 read-only probe evidence")
         if inventory.get("probe_status") != "read_only_passed":
             gaps.append(f"{backend_id} read-only probe has not passed")
+        gaps.extend(_string_list(inventory.get("probe_gaps")))
+        gaps.extend(_string_list(inventory.get("probe_blocker_gaps")))
         probe_blockers = _string_list(inventory.get("probe_blockers"))
         if probe_blockers:
             gaps.append(
@@ -2358,8 +4319,15 @@ def _v2_g9_backend_inventory_gate(
         gaps.extend(_string_list(inventory.get("probe_manifest_gaps")))
         if inventory.get("classifies_read_write") is not True:
             gaps.append(f"{backend_id} lacks read/write safety classification")
+        gaps.extend(_string_list(inventory.get("safety_gaps")))
         if int(inventory.get("unknown_safety_count", 0)) != 0:
             gaps.append(f"{backend_id} has unknown safety classifications")
+        if (
+            backend_id != "official_ue58_mcp"
+            and int(inventory.get("read_only_safety_count", 0)) < 1
+        ):
+            gaps.append(f"{backend_id} lacks read-only tool inventory evidence")
+        gaps.extend(_string_list(inventory.get("tool_safety_count_gaps")))
 
     status = PASS if not gaps else PARTIAL
     return _v2_gate(
@@ -2821,12 +4789,15 @@ def _v2_r3_markdown_lines(r3_evidence: dict[str, Any]) -> list[str]:
         "",
         f"- Planner evidence: {summary.get('planner_evidence_count', len(planner_items))}",
         f"- Skill packs: {summary.get('skill_pack_count', 0)}",
+        f"- Asset primitives: {summary.get('asset_primitive_count', 0)}",
+        f"- Scene iterations: {summary.get('scene_iteration_count', 0)}",
+        f"- Fast scene iterations: {summary.get('scene_iteration_fast_only_count', 0)}",
         f"- Context refs: {summary.get('context_ref_count', 0)}",
         f"- Context evidence: {summary.get('available_context_count', 0)}/{summary.get('context_evidence_count', len(context_items))} available",
         f"- Blocked context evidence: {summary.get('blocked_context_count', 0)}",
         "",
-        "| Evidence | Skill Packs | Context Refs | Sources | Status |",
-        "| --- | --- | --- | --- | --- |",
+        "| Evidence | Skill Packs | Asset Primitives | Context Refs | Sources | Status |",
+        "| --- | --- | --- | --- | --- | --- |",
     ]
     blockers = _string_list(summary.get("context_blockers"))
     if blockers:
@@ -2838,12 +4809,38 @@ def _v2_r3_markdown_lines(r3_evidence: dict[str, Any]) -> list[str]:
                 "",
             ]
         )
+    scene_iteration_gaps = _string_list(
+        summary.get("scene_iteration_policy_gaps")
+    )
+    if scene_iteration_gaps:
+        lines.extend(
+            [
+                "",
+                "Scene iteration policy gaps:",
+                *[f"- {gap}" for gap in scene_iteration_gaps],
+                "",
+            ]
+        )
+    lines.extend(_r3_scene_iteration_pcg_ref_lines(summary))
+    asset_primitive_gaps = _string_list(
+        summary.get("asset_primitive_policy_gaps")
+    )
+    if asset_primitive_gaps:
+        lines.extend(
+            [
+                "",
+                "AssetPrimitive policy gaps:",
+                *[f"- {gap}" for gap in asset_primitive_gaps],
+                "",
+            ]
+        )
     for item in planner_items:
         lines.append(
-            "| {path} | {skill_packs} | {context_refs} | {sources} | {statuses} |".format(
+            "| {path} | {skill_packs} | {asset_primitives} | {context_refs} | {sources} | {statuses} |".format(
                 path=item.get("path", ""),
                 skill_packs=", ".join(item.get("skill_pack_card_ids") or [])
                 or str(item.get("skill_pack_count", 0)),
+                asset_primitives=_r3_asset_primitive_markdown_cell(item),
                 context_refs=str(item.get("context_ref_count", 0)),
                 sources=", ".join(item.get("context_ref_sources") or []),
                 statuses=", ".join(item.get("context_ref_statuses") or []),
@@ -2851,13 +4848,51 @@ def _v2_r3_markdown_lines(r3_evidence: dict[str, Any]) -> list[str]:
         )
     for item in context_items:
         lines.append(
-            "| {path} | - | - | {source} | {status} |".format(
+            "| {path} | - | - | - | {source} | {status} |".format(
                 path=item.get("path", ""),
                 source=item.get("source_id", ""),
                 status=item.get("status", ""),
             )
         )
     return lines
+
+
+def _r3_scene_iteration_pcg_ref_lines(summary: dict[str, Any]) -> list[str]:
+    pcg_refs = _scene_iteration_pcg_ref_items(
+        summary.get("scene_iteration_pcg_refs")
+    )
+    if not pcg_refs:
+        return []
+    lines = ["", "PCG scene iteration refs:"]
+    for pcg_ref in pcg_refs:
+        name = _r3_non_empty_string(pcg_ref.get("name")) or "<unknown>"
+        graph_ref = _r3_non_empty_string(pcg_ref.get("graph_ref")) or "-"
+        volume_ref = _r3_non_empty_string(pcg_ref.get("volume_ref")) or "-"
+        lines.append(f"- {name}: {graph_ref} -> {volume_ref}")
+    lines.append("")
+    return lines
+
+
+def _r3_asset_primitive_markdown_cell(item: dict[str, Any]) -> str:
+    primitive_ids = _string_list(item.get("asset_primitive_ids"))
+    capabilities = _string_list(item.get("asset_primitive_capabilities"))
+    input_keys = _string_list(item.get("asset_primitive_input_keys"))
+    if not primitive_ids:
+        return str(item.get("asset_primitive_count", 0))
+    capability_text = ", ".join(capabilities)
+    input_text = ", ".join(input_keys)
+    detail_parts = []
+    if capability_text:
+        detail_parts.append(capability_text)
+    if input_text:
+        detail_parts.append(f"inputs: {input_text}")
+    detail_text = "; ".join(detail_parts)
+    if not detail_text:
+        return ", ".join(primitive_ids)
+    return "; ".join(
+        f"{primitive_id} ({detail_text})"
+        for primitive_id in primitive_ids
+    )
 
 
 def _v2_risk_markdown_lines(risk_evidence: dict[str, Any]) -> list[str]:

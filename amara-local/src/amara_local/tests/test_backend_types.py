@@ -100,6 +100,24 @@ def test_official_inventory_tool_patterns_have_known_safety_classes():
         "toolset_registry.toolsets.core.actor.ActorTools.has_tag": (
             ToolSafetyClass.READ_ONLY
         ),
+        "toolset_registry.toolsets.core.object.ObjectTools.list_properties": (
+            ToolSafetyClass.READ_ONLY
+        ),
+        "toolset_registry.toolsets.core.object.ObjectTools.set_properties": (
+            ToolSafetyClass.SCENE_WRITE
+        ),
+        "PCGToolset.PCGToolset.SpawnGraphInstance": (
+            ToolSafetyClass.SCENE_WRITE
+        ),
+        "PCGToolset.PCGToolset.ExecuteGraphInstance": (
+            ToolSafetyClass.SCENE_WRITE
+        ),
+        "ProgrammaticToolset.ProgrammaticToolset.Execute": (
+            ToolSafetyClass.ESCAPE_HATCH
+        ),
+        "ProgrammaticToolset.ProgrammaticToolset.RunScript": (
+            ToolSafetyClass.ESCAPE_HATCH
+        ),
         "animation_toolset.toolsets.sequencer.SequencerTools.add_section": (
             ToolSafetyClass.SCENE_WRITE
         ),

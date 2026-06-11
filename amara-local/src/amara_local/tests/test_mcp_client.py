@@ -4,7 +4,11 @@ import urllib.error
 import pytest
 
 import amara_local.mcp_client as mcp_client_module
-from amara_local.mcp_client import MCPClient, MCPConnectionError
+from amara_local.mcp_client import (
+    MCPClient,
+    MCPConnectionError,
+    assert_programmatic_toolset_payload_is_strict_dict_compatible,
+)
 
 
 class FakeResponse:
@@ -421,6 +425,32 @@ def test_call_tool_raises_for_matching_json_rpc_error(monkeypatch):
         client.call_tool("bad_tool", {})
 
 
+def test_call_tool_adds_reinitialize_guidance_for_stale_session(monkeypatch):
+    client = initialized_client(
+        monkeypatch,
+        [
+            FakeResponse(
+                {"jsonrpc": "2.0", "id": 1, "result": {"capabilities": {}}},
+                headers={"Mcp-Session-Id": "session-stale"},
+            ),
+            FakeResponse({"jsonrpc": "2.0"}),
+            FakeResponse(
+                {
+                    "jsonrpc": "2.0",
+                    "id": 2,
+                    "error": {
+                        "code": -32000,
+                        "message": "Invalid Mcp-Session-Id",
+                    },
+                }
+            ),
+        ],
+    )
+
+    with pytest.raises(MCPConnectionError, match="initialize.*initialized"):
+        client.call_tool("load_toolset", {"toolset_name": "Example.Tools"})
+
+
 def test_call_tool_raises_when_sse_has_no_matching_result(monkeypatch):
     client = initialized_client(
         monkeypatch,
@@ -506,6 +536,109 @@ def test_load_recommended_toolsets_calls_production_toolsets(monkeypatch):
         "toolset_registry.toolsets.core.asset.AssetTools",
         "toolset_registry.toolsets.core.scene.SceneTools",
     ]
+
+
+def test_list_toolsets_calls_registry_tool_and_normalizes_records(monkeypatch):
+    calls = []
+    client = initialized_client(
+        monkeypatch,
+        [
+            FakeResponse(
+                {"jsonrpc": "2.0", "id": 1, "result": {"capabilities": {}}},
+                headers={"Mcp-Session-Id": "session-toolsets"},
+            ),
+            FakeResponse({"jsonrpc": "2.0"}),
+            FakeResponse(
+                {
+                    "jsonrpc": "2.0",
+                    "id": 2,
+                    "result": {
+                        "content": [
+                            {
+                                "type": "text",
+                                "text": json.dumps(
+                                    {
+                                        "returnValue": [
+                                            "PCGToolset.PCGToolset",
+                                            {
+                                                "name": (
+                                                    "ToolsetRegistry."
+                                                    "EditorAppToolset"
+                                                ),
+                                                "description": "editor app",
+                                            },
+                                        ]
+                                    }
+                                ),
+                            }
+                        ]
+                    },
+                }
+            ),
+        ],
+        calls=calls,
+    )
+
+    assert client.list_toolsets() == [
+        {"name": "PCGToolset.PCGToolset"},
+        {"name": "ToolsetRegistry.EditorAppToolset", "description": "editor app"},
+    ]
+    assert calls[2]["payload"] == {
+        "jsonrpc": "2.0",
+        "id": 2,
+        "method": "tools/call",
+        "params": {"name": "list_toolsets", "arguments": {}},
+    }
+
+
+def test_describe_toolset_calls_registry_tool_by_name(monkeypatch):
+    calls = []
+    client = initialized_client(
+        monkeypatch,
+        [
+            FakeResponse(
+                {"jsonrpc": "2.0", "id": 1, "result": {"capabilities": {}}},
+                headers={"Mcp-Session-Id": "session-describe"},
+            ),
+            FakeResponse({"jsonrpc": "2.0"}),
+            FakeResponse(
+                {
+                    "jsonrpc": "2.0",
+                    "id": 2,
+                    "result": {
+                        "content": [
+                            {
+                                "type": "text",
+                                "text": json.dumps(
+                                    {
+                                        "returnValue": {
+                                            "name": "PCGToolset.PCGToolset",
+                                            "tools": ["SpawnGraphInstance"],
+                                        }
+                                    }
+                                ),
+                            }
+                        ]
+                    },
+                }
+            ),
+        ],
+        calls=calls,
+    )
+
+    assert client.describe_toolset("PCGToolset.PCGToolset") == {
+        "name": "PCGToolset.PCGToolset",
+        "tools": ["SpawnGraphInstance"],
+    }
+    assert calls[2]["payload"] == {
+        "jsonrpc": "2.0",
+        "id": 2,
+        "method": "tools/call",
+        "params": {
+            "name": "describe_toolset",
+            "arguments": {"toolset_name": "PCGToolset.PCGToolset"},
+        },
+    }
 
 
 @pytest.mark.parametrize(
@@ -654,6 +787,497 @@ def tool_result_response(request_id, value):
                 ]
             },
         }
+    )
+
+
+def test_spawn_pcg_graph_instance_rejects_graph_ref_without_package_asset(
+    monkeypatch,
+):
+    calls = []
+    client = initialized_client(
+        monkeypatch,
+        [
+            FakeResponse(
+                {"jsonrpc": "2.0", "id": 1, "result": {"capabilities": {}}},
+                headers={"Mcp-Session-Id": "session-pcg-reject"},
+            ),
+            FakeResponse({"jsonrpc": "2.0"}),
+            tool_result_response(
+                2,
+                {"refPath": "/Game/AI_Drafts/Maps/LV_Test:AI_Draft_MyForest"},
+            ),
+        ],
+        calls=calls,
+    )
+
+    with pytest.raises(ValueError, match="Package.AssetName"):
+        client.spawn_pcg_graph_instance(
+            {"refPath": "/PCG/SampleContent/SimpleForest/PCGGraphs/SimpleForest"},
+            name="AI_Draft_MyForest",
+            transform={
+                "location": [0, 0, 0],
+                "rotation": [0, 0, 0],
+                "scale": [1, 1, 1],
+            },
+        )
+
+    assert len(calls) == 2
+
+
+def test_spawn_pcg_graph_instance_calls_pcg_tool_with_package_asset_graph_ref(
+    monkeypatch,
+):
+    calls = []
+    graph_ref = {
+        "refPath": (
+            "/PCG/SampleContent/SimpleForest/PCGGraphs/"
+            "SimpleForest.SimpleForest"
+        )
+    }
+    transform = {
+        "location": [0, 0, 0],
+        "rotation": [0, 0, 0],
+        "scale": [1, 1, 1],
+    }
+    client = initialized_client(
+        monkeypatch,
+        [
+            FakeResponse(
+                {"jsonrpc": "2.0", "id": 1, "result": {"capabilities": {}}},
+                headers={"Mcp-Session-Id": "session-pcg-spawn"},
+            ),
+            FakeResponse({"jsonrpc": "2.0"}),
+            tool_result_response(
+                2,
+                {
+                    "refPath": (
+                        "/Game/AI_Drafts/Maps/LV_Test:"
+                        "PersistentLevel.AI_Draft_MyForest"
+                    )
+                },
+            ),
+        ],
+        calls=calls,
+    )
+
+    assert client.spawn_pcg_graph_instance(
+        graph_ref,
+        name="AI_Draft_MyForest",
+        transform=transform,
+    ) == {
+        "refPath": (
+            "/Game/AI_Drafts/Maps/LV_Test:"
+            "PersistentLevel.AI_Draft_MyForest"
+        )
+    }
+    assert calls[2]["payload"] == {
+        "jsonrpc": "2.0",
+        "id": 2,
+        "method": "tools/call",
+        "params": {
+            "name": "PCGToolset.PCGToolset.SpawnGraphInstance",
+            "arguments": {
+                "graph": graph_ref,
+                "name": "AI_Draft_MyForest",
+                "transform": transform,
+            },
+        },
+    }
+
+
+def test_spawn_pcg_graph_instance_can_send_json_params(monkeypatch):
+    calls = []
+    graph_ref = {
+        "refPath": (
+            "/PCG/SampleContent/SimpleForest/PCGGraphs/"
+            "SimpleForest.SimpleForest"
+        )
+    }
+    transform = {
+        "location": [0, 0, 0],
+        "rotation": [0, 0, 0],
+        "scale": [1, 1, 1],
+    }
+    client = initialized_client(
+        monkeypatch,
+        [
+            FakeResponse(
+                {"jsonrpc": "2.0", "id": 1, "result": {"capabilities": {}}},
+                headers={"Mcp-Session-Id": "session-pcg-spawn-json-params"},
+            ),
+            FakeResponse({"jsonrpc": "2.0"}),
+            tool_result_response(
+                2,
+                {
+                    "refPath": (
+                        "/Game/AI_Drafts/Maps/LV_Test:"
+                        "PersistentLevel.AI_Draft_MyForest"
+                    )
+                },
+            ),
+        ],
+        calls=calls,
+    )
+
+    assert client.spawn_pcg_graph_instance(
+        graph_ref,
+        name="AI_Draft_MyForest",
+        transform=transform,
+        json_params="{\"density\":0.35,\"seed\":11}",
+    ) == {
+        "refPath": (
+            "/Game/AI_Drafts/Maps/LV_Test:"
+            "PersistentLevel.AI_Draft_MyForest"
+        )
+    }
+    assert calls[2]["payload"]["params"]["arguments"] == {
+        "graph": graph_ref,
+        "name": "AI_Draft_MyForest",
+        "transform": transform,
+        "jsonParams": "{\"density\":0.35,\"seed\":11}",
+    }
+
+
+def test_spawn_pcg_graph_instance_rejects_malformed_json_params(monkeypatch):
+    calls = []
+    client = initialized_client(
+        monkeypatch,
+        [
+            FakeResponse(
+                {"jsonrpc": "2.0", "id": 1, "result": {"capabilities": {}}},
+                headers={"Mcp-Session-Id": "session-pcg-spawn-json-params-bad"},
+            ),
+            FakeResponse({"jsonrpc": "2.0"}),
+            tool_result_response(2, {"executed": True}),
+        ],
+        calls=calls,
+    )
+
+    with pytest.raises(ValueError, match="json_params must be a JSON object string"):
+        client.spawn_pcg_graph_instance(
+            {
+                "refPath": (
+                    "/PCG/SampleContent/SimpleForest/PCGGraphs/"
+                    "SimpleForest.SimpleForest"
+                )
+            },
+            name="AI_Draft_MyForest",
+            transform={
+                "location": [0, 0, 0],
+                "rotation": [0, 0, 0],
+                "scale": [1, 1, 1],
+            },
+            json_params="not-json",
+        )
+
+    assert len(calls) == 2
+
+
+@pytest.mark.parametrize(
+    ("name", "transform", "expected_error"),
+    [
+        (
+            "MyForest",
+            {
+                "location": [0, 0, 0],
+                "rotation": [0, 0, 0],
+                "scale": [1, 1, 1],
+            },
+            "spawn_pcg_graph_instance arguments.name must start with AI_Draft_",
+        ),
+        (
+            "AI_Draft_MyForest",
+            {
+                "location": [0, 0],
+                "rotation": [0, 0, 0],
+                "scale": [1, 1, 1],
+            },
+            "spawn_pcg_graph_instance arguments.transform.location "
+            "must contain exactly 3 numbers",
+        ),
+    ],
+)
+def test_spawn_pcg_graph_instance_rejects_name_or_transform_drift_before_call(
+    monkeypatch,
+    name,
+    transform,
+    expected_error,
+):
+    calls = []
+    client = initialized_client(
+        monkeypatch,
+        [
+            FakeResponse(
+                {"jsonrpc": "2.0", "id": 1, "result": {"capabilities": {}}},
+                headers={"Mcp-Session-Id": "session-pcg-spawn-policy-bad"},
+            ),
+            FakeResponse({"jsonrpc": "2.0"}),
+            tool_result_response(
+                2,
+                {"refPath": "/Game/AI_Drafts/Maps/LV_Test:AI_Draft_MyForest"},
+            ),
+        ],
+        calls=calls,
+    )
+
+    with pytest.raises(ValueError, match=expected_error):
+        client.spawn_pcg_graph_instance(
+            {
+                "refPath": (
+                    "/PCG/SampleContent/SimpleForest/PCGGraphs/"
+                    "SimpleForest.SimpleForest"
+                )
+            },
+            name=name,
+            transform=transform,
+        )
+
+    assert len(calls) == 2
+
+
+def test_execute_pcg_graph_instance_uses_reflection_pcg_volume_argument(
+    monkeypatch,
+):
+    calls = []
+    volume_ref = {
+        "refPath": (
+            "/Game/AI_Drafts/Maps/LV_Test:"
+            "PersistentLevel.AI_Draft_MyForest"
+        )
+    }
+    client = initialized_client(
+        monkeypatch,
+        [
+            FakeResponse(
+                {"jsonrpc": "2.0", "id": 1, "result": {"capabilities": {}}},
+                headers={"Mcp-Session-Id": "session-pcg-execute"},
+            ),
+            FakeResponse({"jsonrpc": "2.0"}),
+            tool_result_response(2, {"executed": True}),
+        ],
+        calls=calls,
+    )
+
+    assert client.execute_pcg_graph_instance(volume_ref) == {"executed": True}
+    assert calls[2]["payload"] == {
+        "jsonrpc": "2.0",
+        "id": 2,
+        "method": "tools/call",
+        "params": {
+            "name": "PCGToolset.PCGToolset.ExecuteGraphInstance",
+            "arguments": {"pCGVolume": volume_ref},
+        },
+    }
+
+
+@pytest.mark.parametrize(
+    ("volume_ref", "expected_error"),
+    [
+        (
+            {"refPath": "/Temp/Untitled_1:PersistentLevel.AI_Draft_MyForest"},
+            "execute_pcg_graph_instance arguments.pCGVolume.refPath "
+            "must stay under /Game/AI_Drafts/",
+        ),
+        (
+            {
+                "refPath": (
+                    "/Game/AI_Drafts/Maps/LV_Test:"
+                    "PersistentLevel.MyForest"
+                )
+            },
+            "execute_pcg_graph_instance arguments.pCGVolume actor "
+            "must start with AI_Draft_",
+        ),
+    ],
+)
+def test_execute_pcg_graph_instance_rejects_volume_scope_or_actor_drift_before_call(
+    monkeypatch,
+    volume_ref,
+    expected_error,
+):
+    calls = []
+    client = initialized_client(
+        monkeypatch,
+        [
+            FakeResponse(
+                {"jsonrpc": "2.0", "id": 1, "result": {"capabilities": {}}},
+                headers={"Mcp-Session-Id": "session-pcg-execute-policy-bad"},
+            ),
+            FakeResponse({"jsonrpc": "2.0"}),
+            tool_result_response(2, {"executed": True}),
+        ],
+        calls=calls,
+    )
+
+    with pytest.raises(ValueError, match=expected_error):
+        client.execute_pcg_graph_instance(volume_ref)
+
+    assert len(calls) == 2
+
+
+def test_list_object_properties_calls_objecttools_and_normalizes_property_names(
+    monkeypatch,
+):
+    calls = []
+    object_ref = {
+        "refPath": (
+            "/Temp/Untitled_1:PersistentLevel.Forest_01."
+            "StaticMeshComponent0"
+        )
+    }
+    client = initialized_client(
+        monkeypatch,
+        [
+            FakeResponse(
+                {"jsonrpc": "2.0", "id": 1, "result": {"capabilities": {}}},
+                headers={"Mcp-Session-Id": "session-object-list"},
+            ),
+            FakeResponse({"jsonrpc": "2.0"}),
+            tool_result_response(
+                2,
+                [
+                    {"name": "staticMesh"},
+                    {"propertyName": "pCGVolume", "type": "ObjectProperty"},
+                    "overrideMaterials",
+                ],
+            ),
+        ],
+        calls=calls,
+    )
+
+    assert client.list_object_properties(object_ref) == [
+        {"name": "staticMesh"},
+        {
+            "propertyName": "pCGVolume",
+            "type": "ObjectProperty",
+            "name": "pCGVolume",
+        },
+        {"name": "overrideMaterials"},
+    ]
+    assert calls[2]["payload"] == {
+        "jsonrpc": "2.0",
+        "id": 2,
+        "method": "tools/call",
+        "params": {
+            "name": (
+                "toolset_registry.toolsets.core.object."
+                "ObjectTools.list_properties"
+            ),
+            "arguments": {"object": object_ref},
+        },
+    }
+
+
+def test_set_object_properties_checked_rejects_unknown_property_before_write(
+    monkeypatch,
+):
+    calls = []
+    object_ref = {"refPath": "/Temp/Untitled_1:PersistentLevel.Forest_01"}
+    client = initialized_client(
+        monkeypatch,
+        [
+            FakeResponse(
+                {"jsonrpc": "2.0", "id": 1, "result": {"capabilities": {}}},
+                headers={"Mcp-Session-Id": "session-object-reject"},
+            ),
+            FakeResponse({"jsonrpc": "2.0"}),
+            tool_result_response(
+                2,
+                [{"name": "staticMesh"}, {"name": "overrideMaterials"}],
+            ),
+        ],
+        calls=calls,
+    )
+
+    with pytest.raises(ValueError, match="UE reflection property names"):
+        client.set_object_properties_checked(
+            object_ref,
+            {"StaticMesh": {"refPath": "/Engine/BasicShapes/Cube.Cube"}},
+        )
+
+    assert len(calls) == 3
+    assert calls[2]["payload"]["params"]["name"] == (
+        "toolset_registry.toolsets.core.object.ObjectTools.list_properties"
+    )
+
+
+def test_set_object_properties_checked_writes_only_after_discovery(monkeypatch):
+    calls = []
+    object_ref = {"refPath": "/Temp/Untitled_1:PersistentLevel.Forest_01"}
+    properties = {
+        "staticMesh": {"refPath": "/Engine/BasicShapes/Cube.Cube"},
+    }
+    client = initialized_client(
+        monkeypatch,
+        [
+            FakeResponse(
+                {"jsonrpc": "2.0", "id": 1, "result": {"capabilities": {}}},
+                headers={"Mcp-Session-Id": "session-object-write"},
+            ),
+            FakeResponse({"jsonrpc": "2.0"}),
+            tool_result_response(2, [{"name": "staticMesh"}]),
+            tool_result_response(3, {"updated": True}),
+        ],
+        calls=calls,
+    )
+
+    assert client.set_object_properties_checked(object_ref, properties) == {
+        "updated": True
+    }
+    assert [call["payload"]["params"]["name"] for call in calls[2:]] == [
+        "toolset_registry.toolsets.core.object.ObjectTools.list_properties",
+        "toolset_registry.toolsets.core.object.ObjectTools.set_properties",
+    ]
+    assert calls[3]["payload"] == {
+        "jsonrpc": "2.0",
+        "id": 3,
+        "method": "tools/call",
+        "params": {
+            "name": (
+                "toolset_registry.toolsets.core.object."
+                "ObjectTools.set_properties"
+            ),
+            "arguments": {
+                "object": object_ref,
+                "properties": properties,
+            },
+        },
+    }
+
+
+def test_programmatic_toolset_payload_requires_non_empty_batch_payload():
+    with pytest.raises(ValueError, match="non-empty script/code/operations"):
+        assert_programmatic_toolset_payload_is_strict_dict_compatible(
+            "ProgrammaticToolset.ProgrammaticToolset.Execute",
+            {"context": {"shot_id": "SHOT_010"}},
+        )
+
+
+def test_programmatic_toolset_payload_rejects_dict_get_for_strict_dicts():
+    with pytest.raises(ValueError, match="dict.get"):
+        assert_programmatic_toolset_payload_is_strict_dict_compatible(
+            "ProgrammaticToolset.ProgrammaticToolset.Execute",
+            {
+                "script": "shot_id = context.get('shot_id', 'fallback')",
+                "context": {"shot_id": "SHOT_010"},
+            },
+        )
+
+
+def test_programmatic_toolset_payload_accepts_explicit_key_access():
+    assert_programmatic_toolset_payload_is_strict_dict_compatible(
+        "ProgrammaticToolset.ProgrammaticToolset.Execute",
+        {
+            "script": "shot_id = context['shot_id']",
+            "context": {"shot_id": "SHOT_010"},
+        },
+    )
+
+
+def test_programmatic_toolset_payload_guard_ignores_non_programmatic_tools():
+    assert_programmatic_toolset_payload_is_strict_dict_compatible(
+        "ToolsetRegistry.EditorAppToolset.CaptureEditorImage",
+        {},
     )
 
 
