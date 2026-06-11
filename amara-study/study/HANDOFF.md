@@ -2,7 +2,7 @@
 
 > Opus / Codex 接手入口。本文按“评审先读什么、当前事实、证据在哪里、哪些事不能碰、下一步怎么推进”组织。除非要深挖实现细节，先读本文即可。
 
-最后更新：2026-06-08
+最后更新：2026-06-10
 当前原则：工程/文档/资产轻量路径优先；真实视频转录、OCR、VLM 重任务仍需用户显式授权。
 
 ---
@@ -17,7 +17,7 @@
 
 2. **UE 资产截断采样修复**
    入口：`amara-study/study/parse/project_files.py`、`amara-study/study/tests/study/test_lightweight_project_parsers.py`。
-   重点：`a88b77e` 保留 `.uproject` 的 `ue_assets_limit=200` payload 上限，但截断样本会保留每个全量 inferred asset type 的代表项，避免排序尾部的 Niagara system / map 等关键类型完全消失；这仍不读取 `.uasset/.umap` 二进制，也不替代 headless UE asset registry。
+   重点：`a88b77e` 保留 `.uproject` 的 `ue_assets_limit=200` payload 上限，但截断样本会保留每个全量 inferred asset type 的代表项，避免排序尾部的 Niagara system / map 等关键类型完全消失；本轮继续新增 full-count Content origin maps：`ue_asset_content_source_summary`、`ue_asset_plugin_name_summary`、`ue_asset_type_by_content_source`、`ue_asset_type_by_plugin_name`，并由 `ue_manifest_content_origin_summary` 审计门禁校验 totals；这仍不读取 `.uasset/.umap` 二进制，也不替代 headless UE asset registry。
 
 3. **LiquiGen 轻量模板候选补充**
    入口：`amara-study/study/cards/lightweight.py`、`amara-study/study/tests/study/test_lightweight_learning_cards.py`。
@@ -29,7 +29,7 @@
 
 5. **主验收包与审计证据收口**
    入口：`amara-study/study/quality/acceptance_pack.py`、`amara-study/study/quality/audit.py`、`amara-study/study/outputs/STUDY-acceptance-pack.md`、`amara-study/study/outputs/STUDY-audit.md`。
-   重点：SG1-SG9 不伪装全绿；Moon/Ark 分源 archive summary、Video Phase V2 batch pack、SG1 queue 与 duplicate-layout 证据都纳入主验收包 evidence health。
+   重点：SG1-SG9 不伪装全绿；Moon/Ark/全源 archive summary、Video Phase V2 batch pack、SG1 queue 与 duplicate-layout 证据都纳入主验收包 evidence health；全源 archive summary 另有 audit gate 校验 done/blocked 计数与 blocker 引用。
 
 6. **blocker 写入器去重**
    入口：`amara-study/study/ingest/blockers.py`、`amara-study/study/ingest/lightweight_pipeline.py`、`amara-study/study/watch/incremental.py`。
@@ -87,11 +87,11 @@
 - 六源轻量盘点、队列、解包、文档/工程轻量解析。
 - RedefineFX / Moon / Ark / G 盘工程包轻量学习证据。
 - TechniqueCard 本地 SQLite store、local-hash embedding、KB query；embedding fallback 只对 `vec://study/local-hash/` 卡片向量启用，避免 provider 混用。
-- `study kb stats` store 观测命令，可统计卡片来源、置信度、review、tool/template、typed `asset_details` source/type、embedding ref/provider 覆盖与反馈复利信号。
+- `study kb stats` store 观测命令，可统计卡片来源、置信度、review、tool/template、typed `asset_details` source/content_source/plugin_name/type、embedding ref/provider 覆盖与反馈复利信号。
 - LiquiGen 工程卡轻量模板候选已覆盖 water attack、portal、bubble、gravity、boat/wake、fountain、pipe/pipeline 等本地字符串信号；新增喷泉/管道覆盖只产 `maps_to_templates` 候选，不执行 UE 或生成 Niagara 资产。
-- `.uproject` Content 资产 payload 截断仍受 200 条上限约束，但采样策略已从纯排序前缀改为 `sorted_prefix_with_type_representatives`，保留全量 inferred asset type 的代表项并继续输出 `ue_assets_count` / `ue_assets_truncated` / `ue_asset_type_summary`。
+- `.uproject` Content 资产 payload 截断仍受 200 条上限约束，但采样策略已从纯排序前缀改为 `sorted_prefix_with_type_representatives`，保留全量 inferred asset type 的代表项并继续输出 `ue_assets_count` / `ue_assets_truncated` / `ue_asset_type_summary`。本地资产文件名证据现在覆盖项目根 `Content/` 与插件 `Plugins/**/Content/`，工程卡 `asset_details` 对 Content 条目保留 `source=content`，并分别新增 `content_source=project` 或 `content_source=plugin` / `plugin_name` 供消费端过滤；manifest 还输出 full-count `ue_asset_content_source_summary`、`ue_asset_plugin_name_summary`、`ue_asset_type_by_content_source`、`ue_asset_type_by_plugin_name`，避免只从 200 条 payload 样本判断项目/插件 Content origin。当前真实 G 盘 manifest 为 `ue_assets_count=227`、`ue_asset_content_source_summary={project: 227}`、`ue_asset_plugin_name_summary={}`；store 搜索样本现在是 `asset_details_total=202`（200 条 Content sample + 2 条 config references）。同时识别 `NM_`/`NMS_` Niagara module script、`NFS_`/`NFN_` Niagara function script、`NPC_` Niagara Parameter Collection、`NDI_` Niagara dynamic input script、`MPC_` Material Parameter Collection 等常见前缀；仍只读文件名，不读取 `.uasset/.umap` 二进制。
 - 文本层 PDF 若含参数表/参数值行，可升为 `executable_confidence="mid"`；普通轻量文档仍保持低置信度。
-- `.uproject` 本地轻量解析已从 redacted Config `.ini` 条目与 C++ 源码文本提取 `/Game/...` 资产引用；Config 引用逐条带 `inferred_type`，源码 metadata 保留兼容的 `asset_references` 字符串列表并新增 `asset_reference_details[]` typed payload；同时生成 `config_asset_type_summary` / `source_asset_type_summary`，并把这些 references/types 并入工程卡 `assets`、searchable `asset_details`、tags 与 template candidates，作为 headless UE 不可用时的 asset registry 替代证据之一。
+- `.uproject` 本地轻量解析已从 redacted Config `.ini` 条目与 C++ 源码文本提取 `/Game`、`/Engine`、启用插件名以及已发现本地插件挂载根（如 `/FXTools/...`、`/Niagara/...`）下的资产引用；允许的根写入 `asset_reference_roots`，未知 slash root 仍会忽略。Config 引用逐条带 `inferred_type`，源码 metadata 保留兼容的 `asset_references` 字符串列表并新增 `asset_reference_details[]` typed payload；同时生成 `config_asset_type_summary` / `source_asset_type_summary`，并把这些 references/types 并入工程卡 `assets`、searchable `asset_details`、tags 与 template candidates，作为 headless UE 不可用时的 asset registry 替代证据之一。`/Script/Module.Symbol` 会作为独立模块/类信号进入 `config_script_references`、`config_script_module_summary`、源码 `script_references` / `script_reference_details` 与 `source_script_module_summary`，并生成 `config_script_domain_summary` / `source_script_domain_summary` 供工程卡推断 blueprint/static mesh 等轻量 UE tags/template candidates；工程卡现在也暴露 searchable 顶层 `script_reference_details`，供 `study kb query --payload-field script_reference_details` 返回紧凑模块/类证据；但 `/Script` 不会加入 `asset_reference_roots`，也不会伪装成资产引用。
 - 小行星与全源 asset catalog，供 `amara_local` 只读消费。
 - Phase V1 授权片段/fixture 的字幕 + OCR + 时间线 + 视频卡 + feedback + acceptance pack 闭环。
 - Phase V2 批次计划、批次处理、批次验收包：只处理显式证据，不触发重任务。
@@ -114,8 +114,8 @@
 
 | 范围 | 结果 |
 | --- | --- |
-| Full repo default pytest | `504 passed` |
-| `amara-study/study/tests/study` | `160 passed` |
+| Full repo default pytest | `1102 passed` |
+| `amara-study/study/tests/study` | `257 passed` |
 | Expanded coverage scope | historical snapshot: `281 passed`, total coverage `91%` |
 | Video focused + subtitle reuse | `26 passed` |
 | `study audit` | `pass` |
@@ -132,7 +132,7 @@ python -m pytest amara-study\study\tests\study -q
 $files = @(Get-ChildItem amara-study\study\tests\study -Filter test_video_*.py | ForEach-Object { $_.FullName }); $files += (Resolve-Path amara-study\study\tests\study\test_subtitle_reuse.py).Path; python -m pytest @files -q
 coverage erase; coverage run --source=study,amara_local --omit="amara-study/study/tests/*,amara-local/src/amara_local/tests/*,tests/*" -m pytest tests amara-study\study\tests amara-local\src\amara_local\tests -q; coverage report -m
 python -m study.cli audit --project-root . --output amara-study\study\outputs\STUDY-audit.json --markdown-output amara-study\study\outputs\STUDY-audit.md --json
-python -m study.cli acceptance-pack --project-root . --output amara-study\study\outputs\STUDY-acceptance-pack.md --pytest-result "160 passed" --coverage-result "full repo pytest: 504 passed; study package pytest: 160 passed" --json
+python -m study.cli acceptance-pack --project-root . --output amara-study\study\outputs\STUDY-acceptance-pack.md --pytest-result "257 passed" --coverage-result "full repo pytest: 1102 passed; study package pytest: 257 passed" --json
 ```
 
 ---
@@ -144,32 +144,36 @@ python -m study.cli acceptance-pack --project-root . --output amara-study\study\
 - `amara-study/study/outputs/lightweight/all_sources_summary.json`：六源 1,109 文件轻量盘点。
 - `amara-study/study/outputs/lightweight/all_sources_queue.json`：117 个轻量队列项；视频/音频默认不入队。
 - `amara-study/study/outputs/lightweight/houdini_duplicate_layout_report.json`：Houdini duplicate layout 证据。
-- `amara-study/study/outputs/lightweight/all_sources_archive_reports/summary.json`：34 archives，22 done，12 blocked，7 cards，198 assets。
+- `amara-study/study/outputs/lightweight/all_sources_archive_reports/summary.json`：34 archives，25 done，9 blocked，7 cards，217 assets。
 - `amara-study/study/outputs/lightweight/redefinefx_archive_reports/summary.json`：RedefineFX 7/7 done，5 cards，3 assets。
-- `amara-study/study/outputs/lightweight/moon_archive_reports/summary.json`：Moon 8/11 done，3 blocked，2 cards，24 assets。
+- `amara-study/study/outputs/lightweight/moon_archive_reports/summary.json`：Moon 11/11 done，0 blocked，2 cards，40 assets（其中 `.uasset/.umap` 仅作为 filename-only asset catalog 候选，不读取 UE 资产内部）。
 - `amara-study/study/outputs/lightweight/ark_archive_reports/summary.json`：Ark 4/13 done，9 blocked，0 cards，28 assets。
 
 KB / asset / amara_local 证据：
 
 - `amara-study/study/outputs/lightweight/amara_local_integration_evidence.json`：`Water Attack` 可从 amara_local 只读查到 Study 技法卡。
-- `amara-study/study/outputs/lightweight/amara_local_all_sources_asset_query.json`：小行星 + 全源 asset catalog 合并查询证据。
+- `amara-study/study/outputs/lightweight/amara_local_all_sources_asset_query.json`：小行星 + 全源 asset catalog 合并查询证据；`study audit` 的 `combined_asset_catalog_query_consistent` 校验 2 个 `catalog_paths`、`records_total=217`、`deduped_records=217`、`results=1`、query=`fountain fbx`，其中 `records_total` / `deduped_records` 均按去重后的 `asset_path` + `source.content_hash` 记录计数而非仅按唯一 hash 计数；要求每个结果的 `asset_path` + `type` + `source.content_hash` 记录来自引用 catalog，并拒绝重复解析到同一 catalog 的 `catalog_paths` 以及同一 path/hash 在引用 catalog 中出现冲突 `type`；SG9 required audit evidence refs 还要求该 pass row 同时引用 query artifact 与两个 catalog JSON。
 - `amara-study/study/outputs/lightweight/g_liquigen_azielarts_payload_query.json`：UE 工程卡 payload 查询，敏感值 redacted。
 - `amara-study/study/outputs/lightweight/redefinefx_template_query_water_attack.json`：LiquiGen 水攻击卡映射 `niagara.water_attack`。
 - `amara-study/study/outputs/lightweight/ark_pdf_template_query_vat_houdini.json`：Ark 文本层 PDF 命中 Houdini VAT 模板候选。
-- `study kb stats --store-db <study.sqlite> --output <stats.json> --json`：无需 ad hoc SQL，直接查看并写出 store 卡片分布、typed `asset_details` source/type 覆盖、embedding ref/provider 覆盖与 feedback 聚合；真实证据 `amara-study/study/outputs/lightweight/store_stats_summary.json` 当前为 `asset_details_total=201`、`by_asset_detail_source={content: 200, config: 1}`、`by_embedding_ref_provider={local-hash: 12}`，并记录 asset/audio/blueprint/map/material/material_function/material_instance/pcg_graph/static_mesh/texture inferred type 分布；新字段 `by_embedding_ref_provider` / `by_persisted_embedding_ref_provider` 用于观察 local-hash 与后续语义 provider 迁移覆盖，且 `study audit` 的 `store_stats_observability_payload` 会要求这些字段存在并与 embedding totals 对齐；测试覆盖位于 `study/tests/study/test_kb_query.py` 和 `study/tests/study/test_quality_audit.py`。
-- `study kb query --output --asset-details-limit <N> --payload-field asset_details --asset-detail-source <source> --asset-detail-type <type>`：生成紧凑 typed asset payload 证据；真实 `typed_asset_details_query.json` 为 `config entries` 命中 `project/AzielArts_Material/be4b24c519e3`，返回 Config `EditorStartupMap` 的 1/1 filtered-from-201 map reference，且 `asset_details_truncated=false`。
-- `study kb query --include-payload`：工程卡 payload 现在返回 searchable `asset_details`，把 Content、Config、源码 `/Game/...` 引用的 `reference`、`source`、`inferred_type` 和上下文 file/section/key 暴露给 amara_local 等只读消费者，同时保留原 `assets` 字符串列表兼容性。
+- `study kb stats --store-db <study.sqlite> --output <stats.json> --json`：无需 ad hoc SQL，直接查看并写出 store 卡片分布、typed `asset_details` source/content_source/plugin_name/type 覆盖、script `script_reference_details` source/module/domain 覆盖、embedding ref/provider 覆盖与 feedback 聚合；真实证据 `amara-study/study/outputs/lightweight/store_stats_summary.json` 当前为 `asset_details_total=202`、`by_asset_detail_source={content: 200, config: 2}`、`script_reference_details_total=16`、`by_script_reference_source={config: 16}`、`by_script_reference_domain={material: 1, unknown: 15}`、`by_embedding_ref_provider={local-hash: 12}`，并记录 asset/audio/blueprint/map/material/material_function/material_instance/pcg_graph/static_mesh/texture inferred type 分布；Content origin/plugin name、script reference maps 与 embedding provider maps 已纳入 `study audit` 的 `store_stats_observability_payload` 一致性门禁；测试覆盖位于 `study/tests/study/test_kb_query.py`、`study/tests/study/test_quality_audit.py` 和 `study/tests/study/test_acceptance_pack.py`。
+- `study kb query --output --asset-details-limit <N> --payload-field asset_details --asset-detail-source <source> --asset-detail-content-source <project|plugin> --asset-detail-plugin-name <plugin> --asset-detail-type <type>`：生成紧凑 typed asset payload 证据并可按 Content origin 与插件名过滤；真实 `typed_asset_details_query.json` 现在用 `texture` 命中 `project/AzielArts_Material/be4b24c519e3`，按 `source=content`、`content_source=project`、`inferred_type=texture` 返回 3/26 filtered-from-202 project Content texture references，且 `asset_details_truncated=true`。当前真实 store 暂无 plugin Content 命中，插件名过滤由 fixture 回归覆盖。
+- `study kb query --payload-field script_reference_details --output study/outputs/lightweight/g_liquigen_script_reference_details_query.json`：生成紧凑 `/Script/Module.Symbol` payload 证据；当前 `WorldPartitionEditor` 命中 `project/AzielArts_Material/be4b24c519e3`，返回 16 条 config module/class references，payload 不包含 heavyweight `project_graph` / `assets`。
+- `study kb query --include-payload`：工程卡 payload 现在返回 searchable `asset_details`，把 Content、Config、源码 `/Game` / `/Engine` / 启用插件名 / 已发现本地插件挂载根引用的 `reference`、`source`、`inferred_type` 和上下文 file/section/key 暴露给 amara_local 等只读消费者；Content 条目额外带 `content_source=project` 或 `content_source=plugin` / `plugin_name`，同时保留原 `assets` 字符串列表兼容性。
 
 质量 / 验收证据：
 
-- `amara-study/study/outputs/STUDY-audit.json` / `.md`：local-first、外部 API/VLM 关闭、runtime 路径、gitignore、source dirs、blocker 完整性、sensitive evidence redaction、expected evidence（含 JSON array 结构的 `all_sources_queue.json` 与 SG1 duplicate-layout；普通 JSON evidence 仍要求 object）；并校验 `all_sources_queue_lightweight_scope`（默认轻量队列不得含 video/audio）、`all_sources_queue_integrity`（item_id/kind/content_hash、item_id 唯一性与轻量 kind 白名单）、`all_sources_queue_summary_consistent`（queue 计数不超过 all-source summary）、incremental pair、store refresh/store stats（含 embedding provider maps）、typed asset query compactness、Video V2 batch summary consistency 与 BVSG pack/summary cross-artifact completeness。
-- `amara-study/study/outputs/STUDY-acceptance-pack.md`：主 SG1-SG9 验收包；SG1 evidence health 直接加载 `all_sources_queue.json` 与 `houdini_duplicate_layout_report.json` 并渲染队列 kind 覆盖、queue scope/integrity/summary consistency 审计详情、重复布局计数/字节/evidence_level；SG9 也直接列出 queue scope/integrity/summary consistency 与 expected evidence health，SG3/SG4 deferred，SG5 not yet satisfied，并在 SG5 evidence 中渲染 embedding provider coverage，便于复核 local-hash 与后续语义 provider 迁移边界。
+- `amara-study/study/outputs/STUDY-audit.json` / `.md`：local-first、外部 API/VLM 关闭、heavy optional dependency top-level import boundary（70 个 Study Python source file 经 AST 检查，`faster_whisper`/`paddleocr`/`pytesseract`/`sentence_transformers`/`chromadb`/`sqlite_vec`/`py7zr`/`ffmpeg` 等重依赖不得通过静态 import 或 module-scope dynamic import calls（`import_module(...)`、`importlib.import_module(...)`、`__import__(...)`）在 module import time 加载；函数内 lazy imports 保留允许）、runtime 路径、gitignore、source dirs、blocker 完整性、sensitive evidence redaction、expected evidence（含 JSON array 结构的 `all_sources_queue.json`、SG1 duplicate-layout 与 plugin asset fixture；普通 JSON evidence 仍要求 object，并会严格拒绝 invalid UTF-8 JSON bytes；shared JSON array/object audit readers 也严格拒绝 invalid UTF-8 bytes；BVSG Markdown audit gate 也严格拒绝 invalid UTF-8 text；all-output sensitive evidence scan 也会 fail invalid/non-UTF-8 JSON，因为无法证明其中敏感值已脱敏）；并校验 `all_sources_queue_lightweight_scope`（默认轻量队列不得含 video/audio）、`all_sources_queue_integrity`（item_id/kind/content_hash、item_id 唯一性与轻量 kind 白名单）、`all_sources_queue_summary_consistent`（queue 计数不超过 all-source summary）、`all_sources_archive_summary_consistent`（当前真实 evidence 为 25/34 done、9 blocked、7 cards、217 assets、15 个 blocker report 引用可解析）、`all_sources_archive_reports_rollup_consistent`（34 个 per-archive report 回滚为同一组 25 done、9 blocked、7 cards、217 assets、15 blocker refs）、`archive_blocker_reports_current`（当前 archive report 与 blockers 目录一致，防止已变成可用资产证据的 archive 继续保留陈旧 item-level blocker）、incremental pair、store refresh、`ue_manifest_content_origin_summary`（`.uproject` full-count Content origin/plugin/type maps totals）、store stats（含 Content origin/plugin name、script reference source/module/domain 与 embedding provider maps）、`store_content_origin_within_manifest`（当前真实 evidence 为 project Content sample 200/227、plugin names none）、typed asset query compactness 与 Content-origin `content_source` evidence、`typed_asset_query_matches_store_stats` typed query/store stats 一致性、script-reference query compactness、`script_reference_query_matches_store_stats` query/store stats 一致性、plugin asset fixture compactness、Video V2 batch summary consistency 与 BVSG pack/summary cross-artifact completeness（含 unsupported/malformed/duplicate BVSG gate row rejection、batch summary artifact and BVSG pack presence requirements、per-job summary count、done-card count 与 blocked job blocker-file count）。
+- Expected Markdown/TXT evidence, blocker reports, and Video V2 BVSG acceptance-pack Markdown now reject invalid UTF-8 as `invalid_text: <path>: invalid UTF-8 at byte <n>`, and `study acceptance-pack` text evidence uses the same strict UTF-8 rule before SG9 can remain `lightweight_pass`.
+- Evidence Health issue rendering now preserves the full issue suffix after the first colon, so Markdown rows keep reasons such as `invalid UTF-8 at byte <n>` visible.
+- `amara-study/study/outputs/STUDY-acceptance-pack.md`：主 SG1-SG9 验收包；SG1 evidence health 直接加载 `all_sources_queue.json` 与 `houdini_duplicate_layout_report.json` 并渲染队列 kind 覆盖、queue scope/integrity/summary consistency 审计详情、重复布局计数/字节/evidence_level；SG2 渲染 all-source archive summary consistency、all-source archive report rollup、archive blocker freshness、UE asset content origins 与 plugin content summary；SG6/SG9 渲染 `combined_asset_catalog_query_consistent`；SG7 渲染 script-reference payload query；SG9 也直接列出 foundational safety/dependency detail lines、queue scope/integrity/summary consistency、all-source archive summary consistency、all-source archive report rollup、archive blocker freshness、combined asset catalog query consistency、expected evidence health、store/manifest content-origin bounds、typed asset query compactness、typed asset query/store stats match、script-reference query compactness、script-reference query/store stats match、`ue_manifest_content_origin_summary` 与 plugin fixture compactness；SG9 `lightweight_pass` 需要 audit top-level pass、`evidence_issues=[]`，并要求 current audit checks well-formed/present/unique/pass 且有非空 detail。SG9 required audit-health set 还强制包含 foundational safety/dependency rows：`local_first_enabled`、`external_api_disabled`、`vlm_disabled`、`optional_dependency_boundaries`、`runtime_paths_under_study`、`gitignore_runtime_ip_patterns`、`source_dirs_readable`；前三项允许空 policy evidence，optional dependency/runtime/gitignore/source-dir evidence 允许指向 Study outputs 之外，且七项 detail 会直接渲染到 SG9。其他 required audit evidence refs 必须 resolve to acceptance-pack loaded Study output artifacts；`all_sources_queue_summary_consistent` 必须引用 summary 与 queue，archive summary/rollup/freshness rows 必须引用 summary、archive/report dirs 与 blockers dirs，`incremental_summary_pair_consistent` 必须引用 first/second summaries，`combined_asset_catalog_query_consistent` audit row 必须同时引用 query artifact 与两个 catalog JSON，`typed_asset_query_matches_store_stats` 与 `script_reference_query_matches_store_stats` 必须引用 query artifact 与 store stats，`store_content_origin_within_manifest` 必须引用 store stats 与 manifest，BVSG pack audit row 还必须同时引用 Markdown pack 与 JSON batch summary，否则以 `audit_missing_required_evidence_ref` 降级；unknown refs 会进入 `audit_unknown_evidence` 并降为 `partial`；缺/空/坏 evidence、malformed audit check row、duplicate required audit check row、required audit check missing detail、unexpected required audit evidence missing、audit top-level non-pass、仅含 `status=pass` 的过期 audit JSON 或 required audit check 非 pass 会降为 `partial`，SG3/SG4 deferred，SG5 not yet satisfied，并在 SG5 evidence 中渲染 embedding provider coverage，便于复核 local-hash 与后续语义 provider 迁移边界。
 - `amara-study/study/outputs/video/VIDEO-V1-acceptance-pack.md`：Phase V1 fixture/授权片段闭环验收。
 - `amara-study/study/outputs/video/VIDEO-V2-batch-acceptance-pack.md`：Phase V2 batch BVSG1-BVSG7 验收；done card 与 blocked blocker 都有证据。
+- Video V2 BVSG pass evidence now references both the Markdown pack and JSON batch summary, so Opus can trace the summary comparison from either artifact.
 
 blocker 证据：
 
-- `amara-study/study/outputs/blockers/`：21 份 blocker report，均应含 source/kind/content_hash/reason。
+- `amara-study/study/outputs/blockers/`：18 份 blocker report，均应含 source/kind/content_hash/reason；Moon asset-only archives that now yield `.uasset/.umap` filename-only catalog evidence no longer retain stale empty-archive blockers.
 - `amara-study/study/ingest/blockers.py`：archive 与 incremental 共享 blocker writer，避免证据字段分叉。
 
 ---
@@ -183,7 +187,7 @@ blocker 证据：
 | `E:\panbaidu\RedefineFX LiquiGen工程` | 7 个工程 zip | 已轻量处理完成 |
 | `E:\panbaidu\月神三彩世界` | 攻击动效视频 + 工程包 | 只处理工程包/文本证据，视频待授权 |
 | `E:\panbaidu\韩国方舟第九期` | 视频 + 工程 + PDF/字幕线索 | PDF 文本层已处理，视频待授权 |
-| `G:\LiquiGen实时流体&UE5` | UE 工程/视频 | `.uproject` 轻量解析已验证；已覆盖 Config `/Game/...` 资产引用、工程根与插件 `Plugins/**/Source` 的规则/源码文本信号，视频待授权 |
+| `G:\LiquiGen实时流体&UE5` | UE 工程/视频 | `.uproject` 轻量解析已验证；已覆盖项目/插件 Content 资产文件名、Config `/Game` / `/Engine` / 启用插件名 / 已发现本地插件挂载根资产引用、工程根与插件 `Plugins/**/Source` 的规则/源码文本信号，视频待授权 |
 | `E:\panbaidu\Houdini more特效第五期` | Houdini 视频目录 | duplicate layout 已记录，视频待授权 |
 | `E:\panbaidu\小行星资产` | tif/obj/fbx asset pack | 已编目为 amara_local 共享资产目录 |
 
@@ -216,7 +220,7 @@ python -m study.cli video batch-acceptance-pack --summary <process_summary.json>
 - job 必须显式携带本地 transcript 和 OCR JSON 路径。
 - 缺 transcript/OCR、路径不存在、或未产出 narration+OCR aligned card，都写 blocker。
 - 不使用 Whisper fallback，不采真实帧，不调用 VLM。
-- aggregate summary 会统计 done/blocked/pending 和成本字段：video_minutes、frames_sampled、ocr_entries、vlm_calls。
+- aggregate summary 会统计 done/blocked/pending 和成本字段：video_minutes、frames_sampled、ocr_entries、vlm_calls；验收包渲染时将 OCR 计数标为 `supplied_ocr_entries`，表示来自显式本地 OCR JSON evidence，不代表本包运行 OCR 引擎。
 
 真实课程复跑条件：
 
@@ -231,9 +235,9 @@ python -m study.cli video batch-acceptance-pack --summary <process_summary.json>
 建议 Opus 重点看这些问题：
 
 - `study video batch-process` 是否在所有缺证据路径都保持 blocker-only，不触发重任务。
-- `VIDEO-V2-batch-acceptance-pack.md` 的 BVSG1-BVSG7 是否覆盖 queue、summary、store card、blocker report 与 `vlm_calls=0`。
+- `VIDEO-V2-batch-acceptance-pack.md` 是否只含 BVSG1-BVSG7、每个 gate 唯一、保持三列 Markdown 结构，且覆盖 queue、summary、store card、blocker report 与 `vlm_calls=0`。
 - 主 `acceptance-pack` 是否诚实区分 SG3/SG4 deferred、SG5 not yet satisfied，并直接呈现 SG1 queue/duplicate-layout evidence 与 embedding provider coverage。
-- `study audit` 的 expected evidence 是否不会循环依赖自身，能捕获 missing/empty/invalid evidence；主验收包 SG9 是否直接呈现 expected evidence health；并能门禁默认轻量 queue 不含 video/audio。
+- `study audit` 的 expected evidence 是否不会循环依赖自身，能捕获 missing/empty/invalid evidence；主验收包 SG9 是否直接呈现 expected evidence health；并能门禁默认轻量 queue 不含 video/audio、全源 archive summary 计数一致、per-archive reports 可回滚到 summary，且 blocker 引用可解析并保持 current。
 - 共享 `write_ingest_blocker` 是否保持 archive per-file blocker 命名和 Houdini inspection metadata。
 - 文档中任何 “pass” 是否都有可复跑命令或 JSON/Markdown evidence 支撑。
 
@@ -244,8 +248,8 @@ python -m study.cli video batch-acceptance-pack --summary <process_summary.json>
 无需用户授权即可继续的工作：
 
 - 继续轻量扩大 Moon / Ark / G 盘工程包 coverage。
-- 继续提高 `.uproject` 本地轻量解析的 asset registry 替代证据与真实工程 coverage；Config `/Game/...` 资产引用、插件 `Plugins/**/Source` 规则/源码文本扫描已补齐，仍不执行 C#、UE 或资产二进制读取。
-- 继续清理 Opus P1/P2 代码质量项；Houdini best-effort confidence 与 hython availability 已在 parser metadata 和 acceptance-pack summary 中拆分，whole-file/embedded gzip best-effort、`study kb stats` 与 PDF 参数表 mid-confidence 规则已补齐，后续可继续关注真实 hython/headless UE 能力补齐。
+- 继续提高 `.uproject` 本地轻量解析的 asset registry 替代证据与真实工程 coverage；Config/源码 `/Game` / `/Engine` / 启用插件名 / 已发现本地插件挂载根资产引用、插件 `Plugins/**/Source` 规则/源码文本扫描、Content `asset_details` project/plugin origin 标注、manifest full-count Content origin/plugin/type summary maps 与 audit totals 门禁已补齐，仍不执行 C#、UE 或资产二进制读取。
+- 继续清理 Opus P1/P2 代码质量项；Houdini best-effort confidence 与 hython availability 已在 parser metadata 和 acceptance-pack summary 中拆分，whole-file/embedded gzip best-effort、`study kb stats` 与 PDF 参数表 mid-confidence 规则已补齐。当前 review 已按实测行数标出 `quality/audit.py` 2484 行、`quality/optional_dependencies.py` 162 行、`parse/project_files.py` 971 行、`quality/acceptance_pack.py` 892 行与 `cli.py` 759 行的非阻塞拆分风险；后续可优先拆分 audit gate families、SG renderer/evidence health、Houdini/UE/LiquiGen 解析域和 CLI 子命令。
 - 如需扩大 Houdini 轻量路径，可复跑真实 `.hip/.hiplc/.hda` archive evidence，让新 gzip best-effort 字段进入 blocker/inspection 输出。
 
 需要用户显式授权后才能做的工作：
