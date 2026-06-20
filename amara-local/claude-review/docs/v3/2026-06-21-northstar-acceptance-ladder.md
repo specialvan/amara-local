@@ -95,4 +95,6 @@ amara-research 的 S0-S76 spike 已经把**编排层的管道**打通到相当�
 > **codex 的验收阶梯就是 L0→L4:先把灰盒子变可看(L1),再加终帧(L2)、加特效(L3)、上吞吐(L4)。L5 番剧定稿受工具链和人工美术限制,远期再说。**
 > **现在最该做的一步只有一个:把 PRD 的 T1-T3 跑完,完成 L0→L1。**
 
-关联:`2026-06-21-prd-vp-visual-quality.md`(本阶梯的工程落地)、[[vp-visual-quality-decision]]、[[amara-local-replacement]]。
+关联:`2026-06-21-prd-vp-visual-quality.md`(本阶梯的工程落地)、`2026-06-21-vp-completion-definition.md`(不依赖外部对标的 7 阶段"完成"硬标准)、`2026-06-21-codex-task-T1-completion-gate-and-asset-registry.md`(codex 第一个子任务)、[[vp-visual-quality-decision]]、[[amara-local-replacement]]。
+
+> 补充(2026-06-21):用户反馈"没有可对标的标准,只要 codex 完成虚拟制片"。因此"完成"采用**内在标准**——见 `2026-06-21-vp-completion-definition.md` 的 7 阶段二元判定(占位/真实),`vp_complete = 7 格全绿`,不需要跟任何外部作品对标。
