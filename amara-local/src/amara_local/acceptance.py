@@ -58,6 +58,10 @@ G10_JSON_SCHEMA_TYPES = {
     "object",
     "string",
 }
+SIMPLE_VP_WORKFLOW = "amara_local.simple_virtual_production"
+SIMPLE_VP_CONTENT_GAP = (
+    "simple VP content evidence must include stage, hero, and FX operations"
+)
 
 
 def build_acceptance_pack(
@@ -338,18 +342,29 @@ def _first_v1_manifest(root: Path) -> Path | None:
     return ranked[0]
 
 
-def _v1_manifest_rank(path: Path, root: Path) -> tuple[int, int, int]:
+def _v1_manifest_rank(path: Path, root: Path) -> tuple[int, int, int, int, int]:
     payload = _load_json(path)
     if not isinstance(payload, dict):
-        return (0, 0, 0)
+        return (0, 0, 0, 0, 0)
     execute_score = 1 if payload.get("mode") == "execute" else 0
-    blocker_free_score = 1 if _manifest_blocker_free(payload) else 0
-    screenshot_score = sum(
+    identity_score = (
         1
-        for value in _string_list(payload.get("screenshots"))
-        if _resolve_v1_evidence_path(value, root, path.parent).exists()
+        if _manifest_identity_passed(payload)
+        and _manifest_plan_reference_passed(payload, root=root, manifest_path=path)
+        else 0
     )
-    return (execute_score, blocker_free_score, screenshot_score)
+    structure_score = 1 if _manifest_structure_passed(payload) else 0
+    blocker_free_score = 1 if _manifest_blocker_free(payload) else 0
+    screenshot_score = len(
+        _manifest_screenshot_paths(payload, root=root, manifest_path=path)
+    )
+    return (
+        execute_score,
+        identity_score,
+        structure_score,
+        blocker_free_score,
+        screenshot_score,
+    )
 
 
 def _v1_kb_plan_paths(
@@ -432,15 +447,11 @@ def _v1_screenshot_paths(root: Path, manifest_path: Path | None) -> list[Path]:
     if manifest_path is not None:
         payload = _load_json(manifest_path)
         if isinstance(payload, dict):
-            for value in _string_list(payload.get("screenshots")):
-                paths.append(
-                    _resolve_v1_evidence_path(
-                        value,
-                        root,
-                        manifest_path.parent,
-                    )
-                )
-            return _dedupe_paths(path for path in paths if path.exists())
+            return _manifest_screenshot_paths(
+                payload,
+                root=root,
+                manifest_path=manifest_path,
+            )
 
     paths.extend(
         path
@@ -505,6 +516,34 @@ def _resolve_v1_evidence_path(value: str, root: Path, base: Path) -> Path:
     return base / path
 
 
+def _manifest_screenshot_paths(
+    payload: dict[str, Any],
+    *,
+    root: Path,
+    manifest_path: Path,
+) -> list[Path]:
+    screenshot_values = payload.get("screenshots")
+    if not _manifest_screenshot_values_valid(screenshot_values):
+        return []
+    return _dedupe_paths(
+        path
+        for path in (
+            _resolve_v1_evidence_path(value, root, manifest_path.parent)
+            for value in screenshot_values
+        )
+        if path.exists()
+        and path.is_file()
+        and _path_is_within(path, manifest_path.parent)
+    )
+
+
+def _manifest_screenshot_values_valid(value: Any) -> bool:
+    return (
+        isinstance(value, list)
+        and all(isinstance(item, str) and bool(item.strip()) for item in value)
+    )
+
+
 def _dedupe_paths(paths: Iterable[Path]) -> list[Path]:
     result: list[Path] = []
     seen: set[str] = set()
@@ -566,11 +605,27 @@ def _gates(
     execute_manifest_mode_passed = _execute_manifest_mode_passed(
         evidence["manifest"]
     )
-    manifest_blocker_free = _execute_manifest_blocker_free(evidence["manifest"])
-    execute_manifest_passed = (
-        execute_manifest_mode_passed and manifest_blocker_free
+    execute_manifest_identity_passed = _execute_manifest_identity_passed(
+        evidence["manifest"]
     )
-    manifest_screenshot_passed = _manifest_screenshot_passed(evidence["manifest"])
+    execute_manifest_structure_passed = _execute_manifest_structure_passed(
+        evidence["manifest"]
+    )
+    manifest_blocker_free = _execute_manifest_blocker_free(evidence["manifest"])
+    execute_manifest_write_scope_passed = _execute_manifest_write_scope_passed(
+        evidence["manifest"]
+    )
+    execute_manifest_passed = (
+        execute_manifest_mode_passed
+        and execute_manifest_identity_passed
+        and execute_manifest_structure_passed
+        and manifest_blocker_free
+        and execute_manifest_write_scope_passed
+    )
+    manifest_screenshot_passed = _manifest_screenshot_passed(
+        evidence["manifest"],
+        evidence["screenshots"],
+    )
     screenshot_exists = any(item["exists"] for item in evidence["screenshots"])
     blocker_exists = any(item["exists"] for item in evidence["blocker_reports"])
     blocker_passed = any(
@@ -591,6 +646,12 @@ def _gates(
     unsafe_plan = plan_exists and not plan_boundary_passed
     dry_run_report_exists = evidence["dry_run_report"]["exists"]
     dry_run_report_passed = _dry_run_report_passed(evidence["dry_run_report"])
+    simple_vp_content_passed = _simple_vp_content_passed(evidence["dry_run_report"])
+    simple_vp_content_failed = (
+        dry_run_report_passed
+        and _simple_vp_content_required(evidence["dry_run_report"])
+        and not simple_vp_content_passed
+    )
     seed_exists = evidence["seed_comparison"]["exists"]
     seed_passed = _seed_comparison_passed(evidence["seed_comparison"])
     safety_checklist_exists = evidence["safety_checklist"]["exists"]
@@ -606,7 +667,27 @@ def _gates(
         or (safety_checklist_exists and not safety_checklist_passed)
     )
     invalid_manifest = manifest_exists and not execute_manifest_mode_passed
-    blocked_manifest = execute_manifest_mode_passed and not manifest_blocker_free
+    invalid_manifest_identity = (
+        execute_manifest_mode_passed and not execute_manifest_identity_passed
+    )
+    blocked_manifest = (
+        execute_manifest_mode_passed
+        and execute_manifest_identity_passed
+        and execute_manifest_structure_passed
+        and not manifest_blocker_free
+    )
+    invalid_manifest_structure = (
+        execute_manifest_mode_passed
+        and execute_manifest_identity_passed
+        and not execute_manifest_structure_passed
+    )
+    invalid_manifest_writes = (
+        execute_manifest_mode_passed
+        and execute_manifest_identity_passed
+        and execute_manifest_structure_passed
+        and manifest_blocker_free
+        and not execute_manifest_write_scope_passed
+    )
     invalid_manifest_screenshot = (
         execute_manifest_passed and screenshot_exists and not manifest_screenshot_passed
     )
@@ -615,6 +696,7 @@ def _gates(
         and execute_manifest_passed
         and screenshot_exists
         and manifest_screenshot_passed
+        and not simple_vp_content_failed
     )
 
     return [
@@ -650,9 +732,17 @@ def _gates(
                 else NOT_PASSED
                 if invalid_manifest
                 else NOT_PASSED
+                if invalid_manifest_identity
+                else NOT_PASSED
+                if invalid_manifest_structure
+                else NOT_PASSED
                 if blocked_manifest
                 else NOT_PASSED
+                if invalid_manifest_writes
+                else NOT_PASSED
                 if invalid_manifest_screenshot
+                else NOT_PASSED
+                if simple_vp_content_failed
                 else NOT_PASSED
                 if dry_run_report_exists and not dry_run_report_passed
                 else MISSING
@@ -671,10 +761,18 @@ def _gates(
                 if live_ready and dry_run_report_passed
                 else "execute-mode manifest evidence is required"
                 if invalid_manifest
+                else "execute manifest identity evidence did not pass"
+                if invalid_manifest_identity
+                else "execute manifest structure evidence did not pass"
+                if invalid_manifest_structure
                 else "execute manifest contains blockers"
                 if blocked_manifest
+                else "execute manifest write evidence did not pass"
+                if invalid_manifest_writes
                 else "manifest screenshot evidence is required"
                 if invalid_manifest_screenshot
+                else SIMPLE_VP_CONTENT_GAP
+                if simple_vp_content_failed
                 else "dry-run report evidence did not pass"
                 if dry_run_report_exists and not dry_run_report_passed
                 else "dry-run report evidence is required"
@@ -735,10 +833,18 @@ def _gates(
                 if live_ready
                 else "execute-mode manifest evidence is required"
                 if invalid_manifest
+                else "execute manifest identity evidence did not pass"
+                if invalid_manifest_identity
+                else "execute manifest structure evidence did not pass"
+                if invalid_manifest_structure
                 else "execute manifest contains blockers"
                 if blocked_manifest
+                else "execute manifest write evidence did not pass"
+                if invalid_manifest_writes
                 else "manifest screenshot evidence is required"
                 if invalid_manifest_screenshot
+                else SIMPLE_VP_CONTENT_GAP
+                if simple_vp_content_failed
                 else "live UE execution evidence is required"
             ),
         },
@@ -805,6 +911,98 @@ def _execute_manifest_mode_passed(evidence: dict[str, Any]) -> bool:
     return isinstance(payload, dict) and payload.get("mode") == "execute"
 
 
+def _execute_manifest_identity_passed(evidence: dict[str, Any]) -> bool:
+    if not evidence.get("exists"):
+        return False
+    manifest_path = Path(str(evidence.get("path") or ""))
+    payload = _load_json(manifest_path)
+    return (
+        isinstance(payload, dict)
+        and _manifest_identity_passed(payload)
+        and _manifest_plan_reference_passed(
+            payload,
+            root=manifest_path.parent,
+            manifest_path=manifest_path,
+        )
+    )
+
+
+def _manifest_identity_passed(payload: dict[str, Any]) -> bool:
+    if not isinstance(payload, dict):
+        return False
+    trace_id = payload.get("trace_id")
+    if not isinstance(trace_id, str) or not trace_id.strip():
+        return False
+    if "shot_id" in payload:
+        shot_id = payload.get("shot_id")
+        if not isinstance(shot_id, str) or not shot_id.strip():
+            return False
+    if "plan_path" in payload:
+        plan_path = payload.get("plan_path")
+        if not isinstance(plan_path, str) or not plan_path.strip():
+            return False
+    return True
+
+
+def _manifest_plan_reference_passed(
+    payload: dict[str, Any],
+    *,
+    root: Path,
+    manifest_path: Path,
+) -> bool:
+    if "plan_path" not in payload:
+        return True
+    plan_path = payload.get("plan_path")
+    if not isinstance(plan_path, str) or not plan_path.strip():
+        return False
+    resolved_plan_path = _resolve_v1_evidence_path(
+        plan_path,
+        root,
+        manifest_path.parent,
+    )
+    return (
+        resolved_plan_path.exists()
+        and resolved_plan_path.is_file()
+        and _path_is_within(resolved_plan_path, manifest_path.parent)
+    )
+
+
+def _execute_manifest_structure_passed(evidence: dict[str, Any]) -> bool:
+    if not evidence.get("exists"):
+        return False
+    payload = _load_json(Path(str(evidence.get("path") or "")))
+    return isinstance(payload, dict) and _manifest_structure_passed(payload)
+
+
+def _manifest_structure_passed(payload: dict[str, Any]) -> bool:
+    if "tool_calls" in payload:
+        tool_calls = payload.get("tool_calls")
+        if not isinstance(tool_calls, list):
+            return False
+        if not all(_manifest_tool_call_passed(item) for item in tool_calls):
+            return False
+    if "rollback" in payload and not isinstance(payload.get("rollback"), dict):
+        return False
+    if "human_review" in payload:
+        human_review = payload.get("human_review")
+        if not isinstance(human_review, list):
+            return False
+        if not all(isinstance(item, str) and item.strip() for item in human_review):
+            return False
+    return True
+
+
+def _manifest_tool_call_passed(item: Any) -> bool:
+    if not isinstance(item, dict):
+        return False
+    tool = item.get("tool")
+    return (
+        isinstance(tool, str)
+        and bool(tool.strip())
+        and isinstance(item.get("args"), dict)
+    )
+
+
 def _execute_manifest_blocker_free(evidence: dict[str, Any]) -> bool:
     if not evidence.get("exists"):
         return False
@@ -812,12 +1010,29 @@ def _execute_manifest_blocker_free(evidence: dict[str, Any]) -> bool:
     return isinstance(payload, dict) and _manifest_blocker_free(payload)
 
 
+def _execute_manifest_write_scope_passed(evidence: dict[str, Any]) -> bool:
+    if not evidence.get("exists"):
+        return False
+    payload = _load_json(Path(str(evidence.get("path") or "")))
+    return isinstance(payload, dict) and _manifest_writes_safe(payload)
+
+
 def _manifest_blocker_free(payload: dict[str, Any]) -> bool:
     blockers = payload.get("blockers")
     return isinstance(blockers, list) and not blockers
 
 
-def _manifest_screenshot_passed(evidence: dict[str, Any]) -> bool:
+def _manifest_writes_safe(payload: dict[str, Any]) -> bool:
+    if "writes" not in payload:
+        return True
+    writes = payload.get("writes")
+    return isinstance(writes, list) and _planned_writes_safe(writes)
+
+
+def _manifest_screenshot_passed(
+    evidence: dict[str, Any],
+    screenshots: list[dict[str, Any]],
+) -> bool:
     if not evidence.get("exists"):
         return False
 
@@ -826,14 +1041,35 @@ def _manifest_screenshot_passed(evidence: dict[str, Any]) -> bool:
     if not isinstance(payload, dict):
         return False
 
-    return any(
-        _resolve_v1_evidence_path(
-            value,
-            manifest_path.parent,
-            manifest_path.parent,
-        ).exists()
-        for value in _string_list(payload.get("screenshots"))
+    provided_screenshots = {
+        _resolved_path_key(Path(str(item.get("path") or "")))
+        for item in screenshots
+        if item.get("exists")
+    }
+    manifest_screenshots = _manifest_screenshot_paths(
+        payload,
+        root=manifest_path.parent,
+        manifest_path=manifest_path,
     )
+    return any(
+        _resolved_path_key(path) in provided_screenshots
+        for path in manifest_screenshots
+    )
+
+
+def _resolved_path_key(path: Path) -> str:
+    try:
+        return str(path.resolve())
+    except OSError:
+        return str(path)
+
+
+def _path_is_within(path: Path, root: Path) -> bool:
+    try:
+        path.resolve().relative_to(root.resolve())
+    except (OSError, ValueError):
+        return False
+    return True
 
 
 def _dry_run_report_passed(evidence: dict[str, Any]) -> bool:
@@ -842,6 +1078,50 @@ def _dry_run_report_passed(evidence: dict[str, Any]) -> bool:
     report_path = Path(str(evidence.get("path") or ""))
     payload = _load_json(report_path)
     return _dry_run_report_payload_passed(payload, report_path)
+
+
+def _simple_vp_content_required(evidence: dict[str, Any]) -> bool:
+    if not evidence.get("exists"):
+        return False
+    payload = _load_json(Path(str(evidence.get("path") or "")))
+    return isinstance(payload, dict) and payload.get("workflow") == SIMPLE_VP_WORKFLOW
+
+
+def _simple_vp_content_passed(evidence: dict[str, Any]) -> bool:
+    if not evidence.get("exists"):
+        return True
+    payload = _load_json(Path(str(evidence.get("path") or "")))
+    if not isinstance(payload, dict) or payload.get("workflow") != SIMPLE_VP_WORKFLOW:
+        return True
+
+    operation_kinds = _simple_vp_operation_kinds(payload)
+    return all(
+        any(kind.startswith(prefix) for kind in operation_kinds)
+        for prefix in (
+            "add_stage_",
+            "add_hero_",
+            "add_ink_impact",
+        )
+    )
+
+
+def _simple_vp_operation_kinds(payload: dict[str, Any]) -> set[str]:
+    kinds: set[str] = set()
+    for source in (
+        payload.get("operations"),
+        (payload.get("backend_preview") or {}).get("calls")
+        if isinstance(payload.get("backend_preview"), dict)
+        else None,
+    ):
+        if not isinstance(source, list):
+            continue
+        for item in source:
+            if not isinstance(item, dict):
+                continue
+            kind = item.get("kind")
+            if isinstance(kind, str) and kind.strip():
+                kinds.add(kind.strip())
+    return kinds
 
 
 def _dry_run_report_payload_passed(
@@ -859,7 +1139,11 @@ def _dry_run_report_payload_passed(
         return False
     if "manifest" in payload and manifest is not None and not isinstance(manifest, dict):
         return False
-    if isinstance(manifest, dict) and manifest.get("mode") != "dry_run":
+    if isinstance(manifest, dict) and not _embedded_dry_run_manifest_passed(
+        payload,
+        manifest,
+        report_path,
+    ):
         return False
 
     return (
@@ -886,13 +1170,101 @@ def _dry_run_manifest_file_passed(
     manifest_path = _resolve_dry_run_manifest_path(manifest_path_text, report_path)
     if not manifest_path.exists() or not manifest_path.is_file():
         return False
+    if report_path is not None and not _path_is_within(
+        manifest_path,
+        report_path.parent,
+    ):
+        return False
 
     manifest = _load_json(manifest_path)
     return (
         isinstance(manifest, dict)
+        and _matching_trace_id(payload, manifest)
+        and _matching_dry_run_plan_path(payload, manifest, report_path, manifest_path)
         and manifest.get("mode") == "dry_run"
         and _manifest_blocker_free(manifest)
+        and _manifest_writes_safe(manifest)
     )
+
+
+def _matching_trace_id(left: dict[str, Any], right: dict[str, Any]) -> bool:
+    left_trace_id = left.get("trace_id")
+    right_trace_id = right.get("trace_id")
+    return (
+        isinstance(left_trace_id, str)
+        and bool(left_trace_id.strip())
+        and right_trace_id == left_trace_id
+    )
+
+
+def _matching_dry_run_plan_path(
+    report: dict[str, Any],
+    manifest: dict[str, Any],
+    report_path: Path | None,
+    manifest_path: Path,
+) -> bool:
+    report_plan_path = report.get("plan_path")
+    manifest_plan_path = manifest.get("plan_path")
+    if (
+        not isinstance(report_plan_path, str)
+        or not report_plan_path.strip()
+        or not isinstance(manifest_plan_path, str)
+        or not manifest_plan_path.strip()
+    ):
+        return False
+
+    report_base = report_path.parent if report_path is not None else Path.cwd()
+    report_plan = _resolve_v1_evidence_path(
+        report_plan_path,
+        report_base,
+        report_base,
+    )
+    manifest_plan = _resolve_v1_evidence_path(
+        manifest_plan_path,
+        report_base,
+        manifest_path.parent,
+    )
+    return _resolved_path_key(report_plan) == _resolved_path_key(manifest_plan)
+
+
+def _embedded_dry_run_manifest_passed(
+    report: dict[str, Any],
+    manifest: dict[str, Any],
+    report_path: Path | None,
+) -> bool:
+    if manifest.get("mode") != "dry_run":
+        return False
+    if "blockers" in manifest and not _manifest_blocker_free(manifest):
+        return False
+    if not _manifest_writes_safe(manifest):
+        return False
+    if "trace_id" in manifest and not _matching_trace_id(report, manifest):
+        return False
+    if "plan_path" in manifest:
+        report_plan_path = report.get("plan_path")
+        manifest_plan_path = manifest.get("plan_path")
+        if (
+            not isinstance(report_plan_path, str)
+            or not report_plan_path.strip()
+            or not isinstance(manifest_plan_path, str)
+            or not manifest_plan_path.strip()
+        ):
+            return False
+        report_base = report_path.parent if report_path is not None else Path.cwd()
+        return _resolved_path_key(
+            _resolve_v1_evidence_path(
+                report_plan_path,
+                report_base,
+                report_base,
+            )
+        ) == _resolved_path_key(
+            _resolve_v1_evidence_path(
+                manifest_plan_path,
+                report_base,
+                report_base,
+            )
+        )
+    return True
 
 
 def _resolve_dry_run_manifest_path(
@@ -3482,7 +3854,11 @@ def _is_v1_dry_run_report(
     report: dict[str, Any],
     report_path: Path | None = None,
 ) -> bool:
-    return "backend_preview" not in report and _dry_run_report_payload_passed(
+    if "backend_preview" in report and (
+        report.get("workflow") != "amara_local.simple_virtual_production"
+    ):
+        return False
+    return _dry_run_report_payload_passed(
         report,
         report_path,
     )

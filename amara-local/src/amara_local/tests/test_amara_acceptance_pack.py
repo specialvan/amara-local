@@ -112,6 +112,51 @@ def write_dry_run_report(path, plan_path, *, blockers=None):
     )
 
 
+def write_simple_vp_dry_run_report(path, plan_path, *, operations):
+    path.parent.mkdir(parents=True, exist_ok=True)
+    manifest_path = dry_run_manifest_path_for(path)
+    manifest_path.write_text(
+        json.dumps(
+            {
+                "trace_id": "trace-simple-vp-dry",
+                "mode": "dry_run",
+                "plan_path": str(plan_path),
+                "writes": [
+                    {
+                        "path": "/Game/AI_Drafts/Reports/SHOT",
+                        "asserted_scope": True,
+                    }
+                ],
+                "blockers": [],
+            }
+        ),
+        encoding="utf-8",
+    )
+    path.write_text(
+        json.dumps(
+            {
+                "workflow": "amara_local.simple_virtual_production",
+                "trace_id": "trace-simple-vp-dry",
+                "status": "dry_run",
+                "execute": False,
+                "plan_path": str(plan_path),
+                "manifest_path": str(manifest_path),
+                "planned_writes": [
+                    {
+                        "path": "/Game/AI_Drafts/Reports/SHOT",
+                        "asserted_scope": True,
+                    }
+                ],
+                "operations": list(operations),
+                "tool_calls": [],
+                "blockers": [],
+                "manifest": {"mode": "dry_run"},
+            }
+        ),
+        encoding="utf-8",
+    )
+
+
 def write_unsafe_dry_run_report(path, plan_path):
     path.parent.mkdir(parents=True, exist_ok=True)
     manifest_path = dry_run_manifest_path_for(path)
@@ -349,6 +394,55 @@ def test_build_acceptance_pack_marks_evidence_passed_with_live_screenshot(tmp_pa
     assert statuses["G2 Evidence"] == "pass"
     assert statuses["G5 End-to-end"] == "pass"
     assert pack["summary"]["overall_status"] == "ready"
+
+
+def test_build_acceptance_pack_rejects_simple_vp_without_content_operations(tmp_path):
+    manifest_path = tmp_path / "manifest.json"
+    screenshot_path = tmp_path / "screenshots" / "shot-001.png"
+    plan_path = tmp_path / "plan.json"
+    dry_run_report_path = tmp_path / "dry-run-report.json"
+    screenshot_path.parent.mkdir()
+    manifest_path.write_text(
+        json.dumps(
+            {
+                "trace_id": "trace-live",
+                "mode": "execute",
+                "screenshots": [str(screenshot_path)],
+                "blockers": [],
+            }
+        ),
+        encoding="utf-8",
+    )
+    screenshot_path.write_bytes(b"png")
+    write_plan_with_technique_provenance(plan_path)
+    write_simple_vp_dry_run_report(
+        dry_run_report_path,
+        plan_path,
+        operations=[
+            {
+                "kind": "create_niagara_system",
+                "tool": "NiagaraToolsets.NiagaraToolset_System.CreateNiagaraSystem",
+            }
+        ],
+    )
+
+    pack = build_acceptance_pack(
+        manifest_path=manifest_path,
+        screenshot_paths=[screenshot_path],
+        plan_path=plan_path,
+        dry_run_report_path=dry_run_report_path,
+        live_execution=True,
+    )
+
+    g2 = next(gate for gate in pack["gates"] if gate["gate"] == "G2 Evidence")
+    g5 = next(gate for gate in pack["gates"] if gate["gate"] == "G5 End-to-end")
+    assert g2["status"] == "not_passed"
+    assert g2["gap"] == (
+        "simple VP content evidence must include stage, hero, and FX operations"
+    )
+    assert g5["status"] == "not_passed"
+    assert g5["gap"] == g2["gap"]
+    assert pack["summary"]["overall_status"] == "not_ready"
 
 
 def test_build_acceptance_pack_rejects_plan_outside_write_scope_for_g1(tmp_path):
@@ -652,6 +746,353 @@ def test_build_acceptance_pack_rejects_dry_run_report_with_execute_manifest_file
     assert pack["summary"]["overall_status"] == "not_ready"
 
 
+def test_build_acceptance_pack_rejects_dry_run_manifest_from_different_trace_for_g2(
+    tmp_path,
+):
+    live_manifest_path = tmp_path / "live-trace" / "manifest.json"
+    screenshot_path = live_manifest_path.parent / "screenshots" / "shot-001.png"
+    dry_run_report_path = tmp_path / "dry-trace" / "report.json"
+    external_dry_manifest_path = tmp_path / "external-dry-trace" / "manifest.json"
+    blocker_path = tmp_path / "blockers" / "trace-failure.md"
+    retrieval_path = tmp_path / "retrieval.json"
+    kb_path = tmp_path / "kb.json"
+    plan_path = live_manifest_path.parent / "plan.json"
+    seed_path = tmp_path / "seed_compare.json"
+    safety_checklist_path = tmp_path / "safety_checklist.json"
+    screenshot_path.parent.mkdir(parents=True)
+    dry_run_report_path.parent.mkdir()
+    external_dry_manifest_path.parent.mkdir()
+    blocker_path.parent.mkdir()
+    live_manifest_path.write_text(
+        json.dumps(
+            {
+                "trace_id": "live-trace",
+                "mode": "execute",
+                "plan_path": str(plan_path),
+                "screenshots": [str(screenshot_path)],
+                "blockers": [],
+            }
+        ),
+        encoding="utf-8",
+    )
+    screenshot_path.write_bytes(b"png")
+    external_dry_manifest_path.write_text(
+        json.dumps(
+            {
+                "trace_id": "external-dry-trace",
+                "mode": "dry_run",
+                "plan_path": str(plan_path),
+                "blockers": [],
+            }
+        ),
+        encoding="utf-8",
+    )
+    dry_run_report_path.write_text(
+        json.dumps(
+            {
+                "trace_id": "dry-trace",
+                "status": "dry_run",
+                "execute": False,
+                "plan_path": str(plan_path),
+                "manifest_path": str(external_dry_manifest_path),
+                "planned_writes": [
+                    {
+                        "path": "/Game/AI_Drafts/Reports/SHOT",
+                        "asserted_scope": True,
+                    }
+                ],
+                "operations": [{"kind": "ensure_folder"}],
+                "tool_calls": [],
+                "blockers": [],
+                "manifest": {"mode": "dry_run"},
+            }
+        ),
+        encoding="utf-8",
+    )
+    write_structured_blocker_report(blocker_path)
+    write_retrieval_result(retrieval_path)
+    kb_path.write_text('[{"card_id":"tutorial/ink"}]', encoding="utf-8")
+    write_plan_with_technique_provenance(plan_path)
+    write_seed_comparison_passed(seed_path)
+    write_safety_checklist_passed(safety_checklist_path)
+
+    pack = build_acceptance_pack(
+        pytest_result="110 passed",
+        coverage_result="TOTAL 94%",
+        manifest_path=live_manifest_path,
+        screenshot_paths=[screenshot_path],
+        blocker_report_paths=[blocker_path],
+        retrieval_demo_path=retrieval_path,
+        kb_query_path=kb_path,
+        plan_path=plan_path,
+        dry_run_report_path=dry_run_report_path,
+        seed_comparison_path=seed_path,
+        safety_checklist_path=safety_checklist_path,
+        live_execution=True,
+    )
+
+    g2 = next(gate for gate in pack["gates"] if gate["gate"] == "G2 Evidence")
+    assert g2["status"] == "not_passed"
+    assert g2["gap"] == "dry-run report evidence did not pass"
+    assert pack["summary"]["overall_status"] == "not_ready"
+
+
+def test_build_acceptance_pack_rejects_dry_run_manifest_trace_mismatch_for_g2(
+    tmp_path,
+):
+    live_manifest_path = tmp_path / "live-trace" / "manifest.json"
+    screenshot_path = live_manifest_path.parent / "screenshots" / "shot-001.png"
+    dry_run_report_path = tmp_path / "dry-trace" / "report.json"
+    dry_manifest_path = dry_run_manifest_path_for(dry_run_report_path)
+    blocker_path = tmp_path / "blockers" / "trace-failure.md"
+    retrieval_path = tmp_path / "retrieval.json"
+    kb_path = tmp_path / "kb.json"
+    plan_path = live_manifest_path.parent / "plan.json"
+    seed_path = tmp_path / "seed_compare.json"
+    safety_checklist_path = tmp_path / "safety_checklist.json"
+    screenshot_path.parent.mkdir(parents=True)
+    blocker_path.parent.mkdir()
+    live_manifest_path.write_text(
+        json.dumps(
+            {
+                "trace_id": "live-trace",
+                "mode": "execute",
+                "plan_path": str(plan_path),
+                "screenshots": [str(screenshot_path)],
+                "blockers": [],
+            }
+        ),
+        encoding="utf-8",
+    )
+    screenshot_path.write_bytes(b"png")
+    write_structured_blocker_report(blocker_path)
+    write_retrieval_result(retrieval_path)
+    kb_path.write_text('[{"card_id":"tutorial/ink"}]', encoding="utf-8")
+    write_plan_with_technique_provenance(plan_path)
+    write_dry_run_report(dry_run_report_path, plan_path)
+    dry_manifest_payload = json.loads(dry_manifest_path.read_text(encoding="utf-8"))
+    dry_manifest_payload["trace_id"] = "different-dry-trace"
+    dry_manifest_path.write_text(
+        json.dumps(dry_manifest_payload),
+        encoding="utf-8",
+    )
+    write_seed_comparison_passed(seed_path)
+    write_safety_checklist_passed(safety_checklist_path)
+
+    pack = build_acceptance_pack(
+        pytest_result="110 passed",
+        coverage_result="TOTAL 94%",
+        manifest_path=live_manifest_path,
+        screenshot_paths=[screenshot_path],
+        blocker_report_paths=[blocker_path],
+        retrieval_demo_path=retrieval_path,
+        kb_query_path=kb_path,
+        plan_path=plan_path,
+        dry_run_report_path=dry_run_report_path,
+        seed_comparison_path=seed_path,
+        safety_checklist_path=safety_checklist_path,
+        live_execution=True,
+    )
+
+    g2 = next(gate for gate in pack["gates"] if gate["gate"] == "G2 Evidence")
+    assert g2["status"] == "not_passed"
+    assert g2["gap"] == "dry-run report evidence did not pass"
+    assert pack["summary"]["overall_status"] == "not_ready"
+
+
+def test_build_acceptance_pack_rejects_dry_run_manifest_plan_mismatch_for_g2(
+    tmp_path,
+):
+    live_manifest_path = tmp_path / "live-trace" / "manifest.json"
+    screenshot_path = live_manifest_path.parent / "screenshots" / "shot-001.png"
+    dry_run_report_path = tmp_path / "dry-trace" / "report.json"
+    dry_manifest_path = dry_run_manifest_path_for(dry_run_report_path)
+    blocker_path = tmp_path / "blockers" / "trace-failure.md"
+    retrieval_path = tmp_path / "retrieval.json"
+    kb_path = tmp_path / "kb.json"
+    plan_path = live_manifest_path.parent / "plan.json"
+    stale_plan_path = tmp_path / "dry-trace" / "stale-plan.json"
+    seed_path = tmp_path / "seed_compare.json"
+    safety_checklist_path = tmp_path / "safety_checklist.json"
+    screenshot_path.parent.mkdir(parents=True)
+    stale_plan_path.parent.mkdir(parents=True)
+    blocker_path.parent.mkdir()
+    live_manifest_path.write_text(
+        json.dumps(
+            {
+                "trace_id": "live-trace",
+                "mode": "execute",
+                "plan_path": str(plan_path),
+                "screenshots": [str(screenshot_path)],
+                "blockers": [],
+            }
+        ),
+        encoding="utf-8",
+    )
+    screenshot_path.write_bytes(b"png")
+    write_structured_blocker_report(blocker_path)
+    write_retrieval_result(retrieval_path)
+    kb_path.write_text('[{"card_id":"tutorial/ink"}]', encoding="utf-8")
+    write_plan_with_technique_provenance(plan_path)
+    write_plan_with_technique_provenance(stale_plan_path)
+    write_dry_run_report(dry_run_report_path, plan_path)
+    dry_manifest_payload = json.loads(dry_manifest_path.read_text(encoding="utf-8"))
+    dry_manifest_payload["plan_path"] = str(stale_plan_path)
+    dry_manifest_path.write_text(
+        json.dumps(dry_manifest_payload),
+        encoding="utf-8",
+    )
+    write_seed_comparison_passed(seed_path)
+    write_safety_checklist_passed(safety_checklist_path)
+
+    pack = build_acceptance_pack(
+        pytest_result="110 passed",
+        coverage_result="TOTAL 94%",
+        manifest_path=live_manifest_path,
+        screenshot_paths=[screenshot_path],
+        blocker_report_paths=[blocker_path],
+        retrieval_demo_path=retrieval_path,
+        kb_query_path=kb_path,
+        plan_path=plan_path,
+        dry_run_report_path=dry_run_report_path,
+        seed_comparison_path=seed_path,
+        safety_checklist_path=safety_checklist_path,
+        live_execution=True,
+    )
+
+    g2 = next(gate for gate in pack["gates"] if gate["gate"] == "G2 Evidence")
+    assert g2["status"] == "not_passed"
+    assert g2["gap"] == "dry-run report evidence did not pass"
+    assert pack["summary"]["overall_status"] == "not_ready"
+
+
+def test_build_acceptance_pack_rejects_unsafe_dry_run_manifest_writes_for_g2(
+    tmp_path,
+):
+    live_manifest_path = tmp_path / "live-trace" / "manifest.json"
+    screenshot_path = live_manifest_path.parent / "screenshots" / "shot-001.png"
+    dry_run_report_path = tmp_path / "dry-trace" / "report.json"
+    dry_manifest_path = dry_run_manifest_path_for(dry_run_report_path)
+    blocker_path = tmp_path / "blockers" / "trace-failure.md"
+    retrieval_path = tmp_path / "retrieval.json"
+    kb_path = tmp_path / "kb.json"
+    plan_path = live_manifest_path.parent / "plan.json"
+    seed_path = tmp_path / "seed_compare.json"
+    safety_checklist_path = tmp_path / "safety_checklist.json"
+    screenshot_path.parent.mkdir(parents=True)
+    blocker_path.parent.mkdir()
+    live_manifest_path.write_text(
+        json.dumps(
+            {
+                "trace_id": "live-trace",
+                "mode": "execute",
+                "plan_path": str(plan_path),
+                "screenshots": [str(screenshot_path)],
+                "blockers": [],
+            }
+        ),
+        encoding="utf-8",
+    )
+    screenshot_path.write_bytes(b"png")
+    write_structured_blocker_report(blocker_path)
+    write_retrieval_result(retrieval_path)
+    kb_path.write_text('[{"card_id":"tutorial/ink"}]', encoding="utf-8")
+    write_plan_with_technique_provenance(plan_path)
+    write_dry_run_report(dry_run_report_path, plan_path)
+    dry_manifest_payload = json.loads(dry_manifest_path.read_text(encoding="utf-8"))
+    dry_manifest_payload["writes"] = [
+        {"path": "/Game/Production/Reports/SHOT", "asserted_scope": True}
+    ]
+    dry_manifest_path.write_text(
+        json.dumps(dry_manifest_payload),
+        encoding="utf-8",
+    )
+    write_seed_comparison_passed(seed_path)
+    write_safety_checklist_passed(safety_checklist_path)
+
+    pack = build_acceptance_pack(
+        pytest_result="110 passed",
+        coverage_result="TOTAL 94%",
+        manifest_path=live_manifest_path,
+        screenshot_paths=[screenshot_path],
+        blocker_report_paths=[blocker_path],
+        retrieval_demo_path=retrieval_path,
+        kb_query_path=kb_path,
+        plan_path=plan_path,
+        dry_run_report_path=dry_run_report_path,
+        seed_comparison_path=seed_path,
+        safety_checklist_path=safety_checklist_path,
+        live_execution=True,
+    )
+
+    g2 = next(gate for gate in pack["gates"] if gate["gate"] == "G2 Evidence")
+    assert g2["status"] == "not_passed"
+    assert g2["gap"] == "dry-run report evidence did not pass"
+    assert pack["summary"]["overall_status"] == "not_ready"
+
+
+def test_build_acceptance_pack_rejects_embedded_dry_run_manifest_with_blockers_for_g2(
+    tmp_path,
+):
+    manifest_path = tmp_path / "manifest.json"
+    screenshot_path = tmp_path / "screenshots" / "shot-001.png"
+    blocker_path = tmp_path / "blockers" / "trace-failure.md"
+    retrieval_path = tmp_path / "retrieval.json"
+    kb_path = tmp_path / "kb.json"
+    plan_path = tmp_path / "plan.json"
+    dry_run_report_path = tmp_path / "dry-run-report.json"
+    seed_path = tmp_path / "seed_compare.json"
+    safety_checklist_path = tmp_path / "safety_checklist.json"
+    screenshot_path.parent.mkdir()
+    blocker_path.parent.mkdir()
+    manifest_path.write_text(
+        json.dumps(
+            {
+                "trace_id": "trace-live",
+                "mode": "execute",
+                "plan_path": str(plan_path),
+                "screenshots": [str(screenshot_path)],
+                "blockers": [],
+            }
+        ),
+        encoding="utf-8",
+    )
+    screenshot_path.write_bytes(b"png")
+    write_structured_blocker_report(blocker_path)
+    write_retrieval_result(retrieval_path)
+    kb_path.write_text('[{"card_id":"tutorial/ink"}]', encoding="utf-8")
+    write_plan_with_technique_provenance(plan_path)
+    write_dry_run_report(dry_run_report_path, plan_path)
+    report_payload = json.loads(dry_run_report_path.read_text(encoding="utf-8"))
+    report_payload["manifest"]["blockers"] = ["connection reset"]
+    dry_run_report_path.write_text(
+        json.dumps(report_payload),
+        encoding="utf-8",
+    )
+    write_seed_comparison_passed(seed_path)
+    write_safety_checklist_passed(safety_checklist_path)
+
+    pack = build_acceptance_pack(
+        pytest_result="110 passed",
+        coverage_result="TOTAL 94%",
+        manifest_path=manifest_path,
+        screenshot_paths=[screenshot_path],
+        blocker_report_paths=[blocker_path],
+        retrieval_demo_path=retrieval_path,
+        kb_query_path=kb_path,
+        plan_path=plan_path,
+        dry_run_report_path=dry_run_report_path,
+        seed_comparison_path=seed_path,
+        safety_checklist_path=safety_checklist_path,
+        live_execution=True,
+    )
+
+    g2 = next(gate for gate in pack["gates"] if gate["gate"] == "G2 Evidence")
+    assert g2["status"] == "not_passed"
+    assert g2["gap"] == "dry-run report evidence did not pass"
+    assert pack["summary"]["overall_status"] == "not_ready"
+
+
 def test_build_acceptance_pack_requires_dry_run_report_for_g2(tmp_path):
     manifest_path = tmp_path / "manifest.json"
     screenshot_path = tmp_path / "screenshots" / "shot-001.png"
@@ -862,6 +1303,128 @@ def test_build_acceptance_pack_rejects_live_manifest_without_screenshot_record(
     assert pack["summary"]["overall_status"] == "not_ready"
 
 
+def test_build_acceptance_pack_rejects_screenshot_not_bound_to_manifest_trace(
+    tmp_path,
+):
+    trace_root = tmp_path / "live-trace"
+    manifest_path = trace_root / "manifest.json"
+    manifest_screenshot_path = trace_root / "screenshots" / "shot-001.png"
+    external_screenshot_path = tmp_path / "external" / "shot-001.png"
+    blocker_path = tmp_path / "blockers" / "trace-failure.md"
+    retrieval_path = tmp_path / "retrieval.json"
+    kb_path = tmp_path / "kb.json"
+    plan_path = trace_root / "plan.json"
+    dry_run_report_path = tmp_path / "dry-run-report.json"
+    seed_path = tmp_path / "seed_compare.json"
+    safety_checklist_path = tmp_path / "safety_checklist.json"
+    manifest_screenshot_path.parent.mkdir(parents=True)
+    external_screenshot_path.parent.mkdir()
+    blocker_path.parent.mkdir()
+    manifest_path.write_text(
+        json.dumps(
+            {
+                "trace_id": "live-trace",
+                "mode": "execute",
+                "plan_path": str(plan_path),
+                "screenshots": ["screenshots/shot-001.png"],
+                "blockers": [],
+            }
+        ),
+        encoding="utf-8",
+    )
+    manifest_screenshot_path.write_bytes(b"png")
+    external_screenshot_path.write_bytes(b"png")
+    write_structured_blocker_report(blocker_path)
+    write_retrieval_result(retrieval_path)
+    kb_path.write_text('[{"card_id":"tutorial/ink"}]', encoding="utf-8")
+    write_plan_with_technique_provenance(plan_path)
+    write_dry_run_report(dry_run_report_path, plan_path)
+    write_seed_comparison_passed(seed_path)
+    write_safety_checklist_passed(safety_checklist_path)
+
+    pack = build_acceptance_pack(
+        pytest_result="110 passed",
+        coverage_result="TOTAL 94%",
+        manifest_path=manifest_path,
+        screenshot_paths=[external_screenshot_path],
+        blocker_report_paths=[blocker_path],
+        retrieval_demo_path=retrieval_path,
+        kb_query_path=kb_path,
+        plan_path=plan_path,
+        dry_run_report_path=dry_run_report_path,
+        seed_comparison_path=seed_path,
+        safety_checklist_path=safety_checklist_path,
+        live_execution=True,
+    )
+
+    g2 = next(gate for gate in pack["gates"] if gate["gate"] == "G2 Evidence")
+    g5 = next(gate for gate in pack["gates"] if gate["gate"] == "G5 End-to-end")
+    assert g2["status"] == "not_passed"
+    assert g2["gap"] == "manifest screenshot evidence is required"
+    assert g5["status"] == "not_passed"
+    assert g5["gap"] == "manifest screenshot evidence is required"
+    assert pack["summary"]["overall_status"] == "not_ready"
+
+
+def test_build_acceptance_pack_rejects_malformed_manifest_screenshot_items(
+    tmp_path,
+):
+    manifest_path = tmp_path / "manifest.json"
+    screenshot_path = tmp_path / "screenshots" / "shot-001.png"
+    blocker_path = tmp_path / "blockers" / "trace-failure.md"
+    retrieval_path = tmp_path / "retrieval.json"
+    kb_path = tmp_path / "kb.json"
+    plan_path = tmp_path / "plan.json"
+    dry_run_report_path = tmp_path / "dry-run-report.json"
+    seed_path = tmp_path / "seed_compare.json"
+    safety_checklist_path = tmp_path / "safety_checklist.json"
+    screenshot_path.parent.mkdir()
+    blocker_path.parent.mkdir()
+    manifest_path.write_text(
+        json.dumps(
+            {
+                "trace_id": "trace-live",
+                "mode": "execute",
+                "plan_path": str(plan_path),
+                "screenshots": [str(screenshot_path), {"path": str(screenshot_path)}],
+                "blockers": [],
+            }
+        ),
+        encoding="utf-8",
+    )
+    screenshot_path.write_bytes(b"png")
+    write_structured_blocker_report(blocker_path)
+    write_retrieval_result(retrieval_path)
+    kb_path.write_text('[{"card_id":"tutorial/ink"}]', encoding="utf-8")
+    write_plan_with_technique_provenance(plan_path)
+    write_dry_run_report(dry_run_report_path, plan_path)
+    write_seed_comparison_passed(seed_path)
+    write_safety_checklist_passed(safety_checklist_path)
+
+    pack = build_acceptance_pack(
+        pytest_result="110 passed",
+        coverage_result="TOTAL 94%",
+        manifest_path=manifest_path,
+        screenshot_paths=[screenshot_path],
+        blocker_report_paths=[blocker_path],
+        retrieval_demo_path=retrieval_path,
+        kb_query_path=kb_path,
+        plan_path=plan_path,
+        dry_run_report_path=dry_run_report_path,
+        seed_comparison_path=seed_path,
+        safety_checklist_path=safety_checklist_path,
+        live_execution=True,
+    )
+
+    g2 = next(gate for gate in pack["gates"] if gate["gate"] == "G2 Evidence")
+    g5 = next(gate for gate in pack["gates"] if gate["gate"] == "G5 End-to-end")
+    assert g2["status"] == "not_passed"
+    assert g2["gap"] == "manifest screenshot evidence is required"
+    assert g5["status"] == "not_passed"
+    assert g5["gap"] == "manifest screenshot evidence is required"
+    assert pack["summary"]["overall_status"] == "not_ready"
+
+
 def test_build_acceptance_pack_rejects_execute_manifest_with_blockers(tmp_path):
     manifest_path = tmp_path / "manifest.json"
     screenshot_path = tmp_path / "screenshots" / "shot-001.png"
@@ -917,6 +1480,625 @@ def test_build_acceptance_pack_rejects_execute_manifest_with_blockers(tmp_path):
     assert g2["gap"] == "execute manifest contains blockers"
     assert g5["status"] == "not_passed"
     assert g5["gap"] == "execute manifest contains blockers"
+    assert pack["summary"]["overall_status"] == "not_ready"
+
+
+def test_build_acceptance_pack_rejects_execute_manifest_writes_outside_scope(
+    tmp_path,
+):
+    manifest_path = tmp_path / "manifest.json"
+    screenshot_path = tmp_path / "screenshots" / "shot-001.png"
+    blocker_path = tmp_path / "blockers" / "trace-failure.md"
+    retrieval_path = tmp_path / "retrieval.json"
+    kb_path = tmp_path / "kb.json"
+    plan_path = tmp_path / "plan.json"
+    dry_run_report_path = tmp_path / "dry-run-report.json"
+    seed_path = tmp_path / "seed_compare.json"
+    safety_checklist_path = tmp_path / "safety_checklist.json"
+    screenshot_path.parent.mkdir()
+    blocker_path.parent.mkdir()
+    manifest_path.write_text(
+        json.dumps(
+            {
+                "trace_id": "trace-live",
+                "mode": "execute",
+                "plan_path": str(plan_path),
+                "screenshots": [str(screenshot_path)],
+                "writes": [
+                    {
+                        "path": "/Game/Production/Reports/SHOT",
+                        "asserted_scope": True,
+                    }
+                ],
+                "blockers": [],
+            }
+        ),
+        encoding="utf-8",
+    )
+    screenshot_path.write_bytes(b"png")
+    write_structured_blocker_report(blocker_path)
+    write_retrieval_result(retrieval_path)
+    kb_path.write_text('[{"card_id":"tutorial/ink"}]', encoding="utf-8")
+    write_plan_with_technique_provenance(plan_path)
+    write_dry_run_report(dry_run_report_path, plan_path)
+    write_seed_comparison_passed(seed_path)
+    write_safety_checklist_passed(safety_checklist_path)
+
+    pack = build_acceptance_pack(
+        pytest_result="110 passed",
+        coverage_result="TOTAL 94%",
+        manifest_path=manifest_path,
+        screenshot_paths=[screenshot_path],
+        blocker_report_paths=[blocker_path],
+        retrieval_demo_path=retrieval_path,
+        kb_query_path=kb_path,
+        plan_path=plan_path,
+        dry_run_report_path=dry_run_report_path,
+        seed_comparison_path=seed_path,
+        safety_checklist_path=safety_checklist_path,
+        live_execution=True,
+    )
+
+    g2 = next(gate for gate in pack["gates"] if gate["gate"] == "G2 Evidence")
+    g5 = next(gate for gate in pack["gates"] if gate["gate"] == "G5 End-to-end")
+    assert g2["status"] == "not_passed"
+    assert g2["gap"] == "execute manifest write evidence did not pass"
+    assert g5["status"] == "not_passed"
+    assert g5["gap"] == "execute manifest write evidence did not pass"
+    assert pack["summary"]["overall_status"] == "not_ready"
+
+
+def test_build_acceptance_pack_rejects_execute_manifest_without_trace_id(
+    tmp_path,
+):
+    manifest_path = tmp_path / "manifest.json"
+    screenshot_path = tmp_path / "screenshots" / "shot-001.png"
+    blocker_path = tmp_path / "blockers" / "trace-failure.md"
+    retrieval_path = tmp_path / "retrieval.json"
+    kb_path = tmp_path / "kb.json"
+    plan_path = tmp_path / "plan.json"
+    dry_run_report_path = tmp_path / "dry-run-report.json"
+    seed_path = tmp_path / "seed_compare.json"
+    safety_checklist_path = tmp_path / "safety_checklist.json"
+    screenshot_path.parent.mkdir()
+    blocker_path.parent.mkdir()
+    manifest_path.write_text(
+        json.dumps(
+            {
+                "mode": "execute",
+                "plan_path": str(plan_path),
+                "screenshots": [str(screenshot_path)],
+                "blockers": [],
+            }
+        ),
+        encoding="utf-8",
+    )
+    screenshot_path.write_bytes(b"png")
+    write_structured_blocker_report(blocker_path)
+    write_retrieval_result(retrieval_path)
+    kb_path.write_text('[{"card_id":"tutorial/ink"}]', encoding="utf-8")
+    write_plan_with_technique_provenance(plan_path)
+    write_dry_run_report(dry_run_report_path, plan_path)
+    write_seed_comparison_passed(seed_path)
+    write_safety_checklist_passed(safety_checklist_path)
+
+    pack = build_acceptance_pack(
+        pytest_result="110 passed",
+        coverage_result="TOTAL 94%",
+        manifest_path=manifest_path,
+        screenshot_paths=[screenshot_path],
+        blocker_report_paths=[blocker_path],
+        retrieval_demo_path=retrieval_path,
+        kb_query_path=kb_path,
+        plan_path=plan_path,
+        dry_run_report_path=dry_run_report_path,
+        seed_comparison_path=seed_path,
+        safety_checklist_path=safety_checklist_path,
+        live_execution=True,
+    )
+
+    g2 = next(gate for gate in pack["gates"] if gate["gate"] == "G2 Evidence")
+    g5 = next(gate for gate in pack["gates"] if gate["gate"] == "G5 End-to-end")
+    assert g2["status"] == "not_passed"
+    assert g2["gap"] == "execute manifest identity evidence did not pass"
+    assert g5["status"] == "not_passed"
+    assert g5["gap"] == "execute manifest identity evidence did not pass"
+    assert pack["summary"]["overall_status"] == "not_ready"
+
+
+def test_build_acceptance_pack_rejects_execute_manifest_with_blank_shot_id(
+    tmp_path,
+):
+    manifest_path = tmp_path / "manifest.json"
+    screenshot_path = tmp_path / "screenshots" / "shot-001.png"
+    blocker_path = tmp_path / "blockers" / "trace-failure.md"
+    retrieval_path = tmp_path / "retrieval.json"
+    kb_path = tmp_path / "kb.json"
+    plan_path = tmp_path / "plan.json"
+    dry_run_report_path = tmp_path / "dry-run-report.json"
+    seed_path = tmp_path / "seed_compare.json"
+    safety_checklist_path = tmp_path / "safety_checklist.json"
+    screenshot_path.parent.mkdir()
+    blocker_path.parent.mkdir()
+    manifest_path.write_text(
+        json.dumps(
+            {
+                "trace_id": "trace-live",
+                "shot_id": "",
+                "mode": "execute",
+                "plan_path": str(plan_path),
+                "screenshots": [str(screenshot_path)],
+                "blockers": [],
+            }
+        ),
+        encoding="utf-8",
+    )
+    screenshot_path.write_bytes(b"png")
+    write_structured_blocker_report(blocker_path)
+    write_retrieval_result(retrieval_path)
+    kb_path.write_text('[{"card_id":"tutorial/ink"}]', encoding="utf-8")
+    write_plan_with_technique_provenance(plan_path)
+    write_dry_run_report(dry_run_report_path, plan_path)
+    write_seed_comparison_passed(seed_path)
+    write_safety_checklist_passed(safety_checklist_path)
+
+    pack = build_acceptance_pack(
+        pytest_result="110 passed",
+        coverage_result="TOTAL 94%",
+        manifest_path=manifest_path,
+        screenshot_paths=[screenshot_path],
+        blocker_report_paths=[blocker_path],
+        retrieval_demo_path=retrieval_path,
+        kb_query_path=kb_path,
+        plan_path=plan_path,
+        dry_run_report_path=dry_run_report_path,
+        seed_comparison_path=seed_path,
+        safety_checklist_path=safety_checklist_path,
+        live_execution=True,
+    )
+
+    g2 = next(gate for gate in pack["gates"] if gate["gate"] == "G2 Evidence")
+    g5 = next(gate for gate in pack["gates"] if gate["gate"] == "G5 End-to-end")
+    assert g2["status"] == "not_passed"
+    assert g2["gap"] == "execute manifest identity evidence did not pass"
+    assert g5["status"] == "not_passed"
+    assert g5["gap"] == "execute manifest identity evidence did not pass"
+    assert pack["summary"]["overall_status"] == "not_ready"
+
+
+def test_build_acceptance_pack_rejects_execute_manifest_with_blank_plan_path(
+    tmp_path,
+):
+    manifest_path = tmp_path / "manifest.json"
+    screenshot_path = tmp_path / "screenshots" / "shot-001.png"
+    blocker_path = tmp_path / "blockers" / "trace-failure.md"
+    retrieval_path = tmp_path / "retrieval.json"
+    kb_path = tmp_path / "kb.json"
+    plan_path = tmp_path / "plan.json"
+    dry_run_report_path = tmp_path / "dry-run-report.json"
+    seed_path = tmp_path / "seed_compare.json"
+    safety_checklist_path = tmp_path / "safety_checklist.json"
+    screenshot_path.parent.mkdir()
+    blocker_path.parent.mkdir()
+    manifest_path.write_text(
+        json.dumps(
+            {
+                "trace_id": "trace-live",
+                "shot_id": "SHOT_AI_INK_IMPACT_001",
+                "mode": "execute",
+                "plan_path": "",
+                "screenshots": [str(screenshot_path)],
+                "blockers": [],
+            }
+        ),
+        encoding="utf-8",
+    )
+    screenshot_path.write_bytes(b"png")
+    write_structured_blocker_report(blocker_path)
+    write_retrieval_result(retrieval_path)
+    kb_path.write_text('[{"card_id":"tutorial/ink"}]', encoding="utf-8")
+    write_plan_with_technique_provenance(plan_path)
+    write_dry_run_report(dry_run_report_path, plan_path)
+    write_seed_comparison_passed(seed_path)
+    write_safety_checklist_passed(safety_checklist_path)
+
+    pack = build_acceptance_pack(
+        pytest_result="110 passed",
+        coverage_result="TOTAL 94%",
+        manifest_path=manifest_path,
+        screenshot_paths=[screenshot_path],
+        blocker_report_paths=[blocker_path],
+        retrieval_demo_path=retrieval_path,
+        kb_query_path=kb_path,
+        plan_path=plan_path,
+        dry_run_report_path=dry_run_report_path,
+        seed_comparison_path=seed_path,
+        safety_checklist_path=safety_checklist_path,
+        live_execution=True,
+    )
+
+    g2 = next(gate for gate in pack["gates"] if gate["gate"] == "G2 Evidence")
+    g5 = next(gate for gate in pack["gates"] if gate["gate"] == "G5 End-to-end")
+    assert g2["status"] == "not_passed"
+    assert g2["gap"] == "execute manifest identity evidence did not pass"
+    assert g5["status"] == "not_passed"
+    assert g5["gap"] == "execute manifest identity evidence did not pass"
+    assert pack["summary"]["overall_status"] == "not_ready"
+
+
+def test_build_acceptance_pack_rejects_execute_manifest_with_missing_plan_path(
+    tmp_path,
+):
+    manifest_path = tmp_path / "manifest.json"
+    screenshot_path = tmp_path / "screenshots" / "shot-001.png"
+    blocker_path = tmp_path / "blockers" / "trace-failure.md"
+    retrieval_path = tmp_path / "retrieval.json"
+    kb_path = tmp_path / "kb.json"
+    plan_path = tmp_path / "plan.json"
+    missing_manifest_plan_path = tmp_path / "missing-manifest-plan.json"
+    dry_run_report_path = tmp_path / "dry-run-report.json"
+    seed_path = tmp_path / "seed_compare.json"
+    safety_checklist_path = tmp_path / "safety_checklist.json"
+    screenshot_path.parent.mkdir()
+    blocker_path.parent.mkdir()
+    manifest_path.write_text(
+        json.dumps(
+            {
+                "trace_id": "trace-live",
+                "shot_id": "SHOT_AI_INK_IMPACT_001",
+                "mode": "execute",
+                "plan_path": str(missing_manifest_plan_path),
+                "screenshots": [str(screenshot_path)],
+                "blockers": [],
+            }
+        ),
+        encoding="utf-8",
+    )
+    screenshot_path.write_bytes(b"png")
+    write_structured_blocker_report(blocker_path)
+    write_retrieval_result(retrieval_path)
+    kb_path.write_text('[{"card_id":"tutorial/ink"}]', encoding="utf-8")
+    write_plan_with_technique_provenance(plan_path)
+    write_dry_run_report(dry_run_report_path, plan_path)
+    write_seed_comparison_passed(seed_path)
+    write_safety_checklist_passed(safety_checklist_path)
+
+    pack = build_acceptance_pack(
+        pytest_result="110 passed",
+        coverage_result="TOTAL 94%",
+        manifest_path=manifest_path,
+        screenshot_paths=[screenshot_path],
+        blocker_report_paths=[blocker_path],
+        retrieval_demo_path=retrieval_path,
+        kb_query_path=kb_path,
+        plan_path=plan_path,
+        dry_run_report_path=dry_run_report_path,
+        seed_comparison_path=seed_path,
+        safety_checklist_path=safety_checklist_path,
+        live_execution=True,
+    )
+
+    g2 = next(gate for gate in pack["gates"] if gate["gate"] == "G2 Evidence")
+    g5 = next(gate for gate in pack["gates"] if gate["gate"] == "G5 End-to-end")
+    assert g2["status"] == "not_passed"
+    assert g2["gap"] == "execute manifest identity evidence did not pass"
+    assert g5["status"] == "not_passed"
+    assert g5["gap"] == "execute manifest identity evidence did not pass"
+    assert pack["summary"]["overall_status"] == "not_ready"
+
+
+def test_build_acceptance_pack_rejects_execute_manifest_with_external_plan_path(
+    tmp_path,
+):
+    trace_root = tmp_path / "live-trace"
+    manifest_path = trace_root / "manifest.json"
+    screenshot_path = trace_root / "screenshots" / "shot-001.png"
+    blocker_path = tmp_path / "blockers" / "trace-failure.md"
+    retrieval_path = tmp_path / "retrieval.json"
+    kb_path = tmp_path / "kb.json"
+    plan_path = trace_root / "plan.json"
+    external_plan_path = tmp_path / "external" / "plan.json"
+    dry_run_report_path = tmp_path / "dry-run-report.json"
+    seed_path = tmp_path / "seed_compare.json"
+    safety_checklist_path = tmp_path / "safety_checklist.json"
+    screenshot_path.parent.mkdir(parents=True)
+    blocker_path.parent.mkdir()
+    external_plan_path.parent.mkdir()
+    manifest_path.write_text(
+        json.dumps(
+            {
+                "trace_id": "trace-live",
+                "shot_id": "SHOT_AI_INK_IMPACT_001",
+                "mode": "execute",
+                "plan_path": str(external_plan_path),
+                "screenshots": [str(screenshot_path)],
+                "blockers": [],
+            }
+        ),
+        encoding="utf-8",
+    )
+    screenshot_path.write_bytes(b"png")
+    write_structured_blocker_report(blocker_path)
+    write_retrieval_result(retrieval_path)
+    kb_path.write_text('[{"card_id":"tutorial/ink"}]', encoding="utf-8")
+    write_plan_with_technique_provenance(plan_path)
+    write_plan_with_technique_provenance(external_plan_path)
+    write_dry_run_report(dry_run_report_path, plan_path)
+    write_seed_comparison_passed(seed_path)
+    write_safety_checklist_passed(safety_checklist_path)
+
+    pack = build_acceptance_pack(
+        pytest_result="110 passed",
+        coverage_result="TOTAL 94%",
+        manifest_path=manifest_path,
+        screenshot_paths=[screenshot_path],
+        blocker_report_paths=[blocker_path],
+        retrieval_demo_path=retrieval_path,
+        kb_query_path=kb_path,
+        plan_path=plan_path,
+        dry_run_report_path=dry_run_report_path,
+        seed_comparison_path=seed_path,
+        safety_checklist_path=safety_checklist_path,
+        live_execution=True,
+    )
+
+    g2 = next(gate for gate in pack["gates"] if gate["gate"] == "G2 Evidence")
+    g5 = next(gate for gate in pack["gates"] if gate["gate"] == "G5 End-to-end")
+    assert g2["status"] == "not_passed"
+    assert g2["gap"] == "execute manifest identity evidence did not pass"
+    assert g5["status"] == "not_passed"
+    assert g5["gap"] == "execute manifest identity evidence did not pass"
+    assert pack["summary"]["overall_status"] == "not_ready"
+
+
+def test_build_acceptance_pack_rejects_execute_manifest_with_malformed_tool_calls(
+    tmp_path,
+):
+    trace_root = tmp_path / "live-trace"
+    manifest_path = trace_root / "manifest.json"
+    screenshot_path = trace_root / "screenshots" / "shot-001.png"
+    blocker_path = tmp_path / "blockers" / "trace-failure.md"
+    retrieval_path = tmp_path / "retrieval.json"
+    kb_path = tmp_path / "kb.json"
+    plan_path = trace_root / "plan.json"
+    dry_run_report_path = tmp_path / "dry-run-report.json"
+    seed_path = tmp_path / "seed_compare.json"
+    safety_checklist_path = tmp_path / "safety_checklist.json"
+    screenshot_path.parent.mkdir(parents=True)
+    blocker_path.parent.mkdir()
+    manifest_path.write_text(
+        json.dumps(
+            {
+                "trace_id": "trace-live",
+                "shot_id": "SHOT_AI_INK_IMPACT_001",
+                "mode": "execute",
+                "plan_path": str(plan_path),
+                "tool_calls": "create_folder",
+                "screenshots": [str(screenshot_path)],
+                "blockers": [],
+            }
+        ),
+        encoding="utf-8",
+    )
+    screenshot_path.write_bytes(b"png")
+    write_structured_blocker_report(blocker_path)
+    write_retrieval_result(retrieval_path)
+    kb_path.write_text('[{"card_id":"tutorial/ink"}]', encoding="utf-8")
+    write_plan_with_technique_provenance(plan_path)
+    write_dry_run_report(dry_run_report_path, plan_path)
+    write_seed_comparison_passed(seed_path)
+    write_safety_checklist_passed(safety_checklist_path)
+
+    pack = build_acceptance_pack(
+        pytest_result="110 passed",
+        coverage_result="TOTAL 94%",
+        manifest_path=manifest_path,
+        screenshot_paths=[screenshot_path],
+        blocker_report_paths=[blocker_path],
+        retrieval_demo_path=retrieval_path,
+        kb_query_path=kb_path,
+        plan_path=plan_path,
+        dry_run_report_path=dry_run_report_path,
+        seed_comparison_path=seed_path,
+        safety_checklist_path=safety_checklist_path,
+        live_execution=True,
+    )
+
+    g2 = next(gate for gate in pack["gates"] if gate["gate"] == "G2 Evidence")
+    g5 = next(gate for gate in pack["gates"] if gate["gate"] == "G5 End-to-end")
+    assert g2["status"] == "not_passed"
+    assert g2["gap"] == "execute manifest structure evidence did not pass"
+    assert g5["status"] == "not_passed"
+    assert g5["gap"] == "execute manifest structure evidence did not pass"
+    assert pack["summary"]["overall_status"] == "not_ready"
+
+
+def test_build_acceptance_pack_rejects_execute_manifest_with_malformed_tool_call_items(
+    tmp_path,
+):
+    trace_root = tmp_path / "live-trace"
+    manifest_path = trace_root / "manifest.json"
+    screenshot_path = trace_root / "screenshots" / "shot-001.png"
+    blocker_path = tmp_path / "blockers" / "trace-failure.md"
+    retrieval_path = tmp_path / "retrieval.json"
+    kb_path = tmp_path / "kb.json"
+    plan_path = trace_root / "plan.json"
+    dry_run_report_path = tmp_path / "dry-run-report.json"
+    seed_path = tmp_path / "seed_compare.json"
+    safety_checklist_path = tmp_path / "safety_checklist.json"
+    screenshot_path.parent.mkdir(parents=True)
+    blocker_path.parent.mkdir()
+    manifest_path.write_text(
+        json.dumps(
+            {
+                "trace_id": "trace-live",
+                "shot_id": "SHOT_AI_INK_IMPACT_001",
+                "mode": "execute",
+                "plan_path": str(plan_path),
+                "tool_calls": ["create_folder"],
+                "screenshots": [str(screenshot_path)],
+                "blockers": [],
+            }
+        ),
+        encoding="utf-8",
+    )
+    screenshot_path.write_bytes(b"png")
+    write_structured_blocker_report(blocker_path)
+    write_retrieval_result(retrieval_path)
+    kb_path.write_text('[{"card_id":"tutorial/ink"}]', encoding="utf-8")
+    write_plan_with_technique_provenance(plan_path)
+    write_dry_run_report(dry_run_report_path, plan_path)
+    write_seed_comparison_passed(seed_path)
+    write_safety_checklist_passed(safety_checklist_path)
+
+    pack = build_acceptance_pack(
+        pytest_result="110 passed",
+        coverage_result="TOTAL 94%",
+        manifest_path=manifest_path,
+        screenshot_paths=[screenshot_path],
+        blocker_report_paths=[blocker_path],
+        retrieval_demo_path=retrieval_path,
+        kb_query_path=kb_path,
+        plan_path=plan_path,
+        dry_run_report_path=dry_run_report_path,
+        seed_comparison_path=seed_path,
+        safety_checklist_path=safety_checklist_path,
+        live_execution=True,
+    )
+
+    g2 = next(gate for gate in pack["gates"] if gate["gate"] == "G2 Evidence")
+    g5 = next(gate for gate in pack["gates"] if gate["gate"] == "G5 End-to-end")
+    assert g2["status"] == "not_passed"
+    assert g2["gap"] == "execute manifest structure evidence did not pass"
+    assert g5["status"] == "not_passed"
+    assert g5["gap"] == "execute manifest structure evidence did not pass"
+    assert pack["summary"]["overall_status"] == "not_ready"
+
+
+def test_build_acceptance_pack_rejects_execute_manifest_with_malformed_rollback(
+    tmp_path,
+):
+    trace_root = tmp_path / "live-trace"
+    manifest_path = trace_root / "manifest.json"
+    screenshot_path = trace_root / "screenshots" / "shot-001.png"
+    blocker_path = tmp_path / "blockers" / "trace-failure.md"
+    retrieval_path = tmp_path / "retrieval.json"
+    kb_path = tmp_path / "kb.json"
+    plan_path = trace_root / "plan.json"
+    dry_run_report_path = tmp_path / "dry-run-report.json"
+    seed_path = tmp_path / "seed_compare.json"
+    safety_checklist_path = tmp_path / "safety_checklist.json"
+    screenshot_path.parent.mkdir(parents=True)
+    blocker_path.parent.mkdir()
+    manifest_path.write_text(
+        json.dumps(
+            {
+                "trace_id": "trace-live",
+                "shot_id": "SHOT_AI_INK_IMPACT_001",
+                "mode": "execute",
+                "plan_path": str(plan_path),
+                "tool_calls": [],
+                "rollback": "rollback.json",
+                "screenshots": [str(screenshot_path)],
+                "blockers": [],
+            }
+        ),
+        encoding="utf-8",
+    )
+    screenshot_path.write_bytes(b"png")
+    write_structured_blocker_report(blocker_path)
+    write_retrieval_result(retrieval_path)
+    kb_path.write_text('[{"card_id":"tutorial/ink"}]', encoding="utf-8")
+    write_plan_with_technique_provenance(plan_path)
+    write_dry_run_report(dry_run_report_path, plan_path)
+    write_seed_comparison_passed(seed_path)
+    write_safety_checklist_passed(safety_checklist_path)
+
+    pack = build_acceptance_pack(
+        pytest_result="110 passed",
+        coverage_result="TOTAL 94%",
+        manifest_path=manifest_path,
+        screenshot_paths=[screenshot_path],
+        blocker_report_paths=[blocker_path],
+        retrieval_demo_path=retrieval_path,
+        kb_query_path=kb_path,
+        plan_path=plan_path,
+        dry_run_report_path=dry_run_report_path,
+        seed_comparison_path=seed_path,
+        safety_checklist_path=safety_checklist_path,
+        live_execution=True,
+    )
+
+    g2 = next(gate for gate in pack["gates"] if gate["gate"] == "G2 Evidence")
+    g5 = next(gate for gate in pack["gates"] if gate["gate"] == "G5 End-to-end")
+    assert g2["status"] == "not_passed"
+    assert g2["gap"] == "execute manifest structure evidence did not pass"
+    assert g5["status"] == "not_passed"
+    assert g5["gap"] == "execute manifest structure evidence did not pass"
+    assert pack["summary"]["overall_status"] == "not_ready"
+
+
+def test_build_acceptance_pack_rejects_execute_manifest_with_malformed_human_review(
+    tmp_path,
+):
+    trace_root = tmp_path / "live-trace"
+    manifest_path = trace_root / "manifest.json"
+    screenshot_path = trace_root / "screenshots" / "shot-001.png"
+    blocker_path = tmp_path / "blockers" / "trace-failure.md"
+    retrieval_path = tmp_path / "retrieval.json"
+    kb_path = tmp_path / "kb.json"
+    plan_path = trace_root / "plan.json"
+    dry_run_report_path = tmp_path / "dry-run-report.json"
+    seed_path = tmp_path / "seed_compare.json"
+    safety_checklist_path = tmp_path / "safety_checklist.json"
+    screenshot_path.parent.mkdir(parents=True)
+    blocker_path.parent.mkdir()
+    manifest_path.write_text(
+        json.dumps(
+            {
+                "trace_id": "trace-live",
+                "shot_id": "SHOT_AI_INK_IMPACT_001",
+                "mode": "execute",
+                "plan_path": str(plan_path),
+                "tool_calls": [],
+                "rollback": {},
+                "human_review": "escape_hatch_control",
+                "screenshots": [str(screenshot_path)],
+                "blockers": [],
+            }
+        ),
+        encoding="utf-8",
+    )
+    screenshot_path.write_bytes(b"png")
+    write_structured_blocker_report(blocker_path)
+    write_retrieval_result(retrieval_path)
+    kb_path.write_text('[{"card_id":"tutorial/ink"}]', encoding="utf-8")
+    write_plan_with_technique_provenance(plan_path)
+    write_dry_run_report(dry_run_report_path, plan_path)
+    write_seed_comparison_passed(seed_path)
+    write_safety_checklist_passed(safety_checklist_path)
+
+    pack = build_acceptance_pack(
+        pytest_result="110 passed",
+        coverage_result="TOTAL 94%",
+        manifest_path=manifest_path,
+        screenshot_paths=[screenshot_path],
+        blocker_report_paths=[blocker_path],
+        retrieval_demo_path=retrieval_path,
+        kb_query_path=kb_path,
+        plan_path=plan_path,
+        dry_run_report_path=dry_run_report_path,
+        seed_comparison_path=seed_path,
+        safety_checklist_path=safety_checklist_path,
+        live_execution=True,
+    )
+
+    g2 = next(gate for gate in pack["gates"] if gate["gate"] == "G2 Evidence")
+    g5 = next(gate for gate in pack["gates"] if gate["gate"] == "G5 End-to-end")
+    assert g2["status"] == "not_passed"
+    assert g2["gap"] == "execute manifest structure evidence did not pass"
+    assert g5["status"] == "not_passed"
+    assert g5["gap"] == "execute manifest structure evidence did not pass"
     assert pack["summary"]["overall_status"] == "not_ready"
 
 
@@ -1652,6 +2834,378 @@ def test_discover_acceptance_evidence_prefers_execute_manifest_with_existing_scr
     assert discovered["screenshot_paths"] == [live_screenshot]
 
 
+def test_discover_acceptance_evidence_ignores_external_manifest_screenshots(
+    tmp_path,
+):
+    output_root = tmp_path / "amara-live-g5"
+    external_manifest = output_root / "00-external-exec" / "manifest.json"
+    live_manifest = output_root / "99-live-exec" / "manifest.json"
+    external_screenshot_a = tmp_path / "external" / "shot-a.png"
+    external_screenshot_b = tmp_path / "external" / "shot-b.png"
+    live_screenshot = live_manifest.parent / "screenshots" / "shot-001.png"
+    external_manifest.parent.mkdir(parents=True)
+    external_screenshot_a.parent.mkdir(parents=True)
+    live_screenshot.parent.mkdir(parents=True)
+    external_screenshot_a.write_bytes(b"png")
+    external_screenshot_b.write_bytes(b"png")
+    external_manifest.write_text(
+        json.dumps(
+            {
+                "trace_id": "00-external-exec",
+                "mode": "execute",
+                "screenshots": [
+                    str(external_screenshot_a),
+                    str(external_screenshot_b),
+                ],
+                "blockers": [],
+            }
+        ),
+        encoding="utf-8",
+    )
+    live_screenshot.write_bytes(b"png")
+    live_manifest.write_text(
+        json.dumps(
+            {
+                "trace_id": "99-live-exec",
+                "mode": "execute",
+                "screenshots": ["screenshots/shot-001.png"],
+                "blockers": [],
+            }
+        ),
+        encoding="utf-8",
+    )
+
+    discovered = discover_acceptance_evidence(output_root)
+
+    assert discovered["manifest_path"] == live_manifest
+    assert discovered["screenshot_paths"] == [live_screenshot]
+
+
+def test_discover_acceptance_evidence_prefers_manifest_with_valid_identity(
+    tmp_path,
+):
+    output_root = tmp_path / "amara-live-g5"
+    invalid_manifest = output_root / "00-invalid-exec" / "manifest.json"
+    live_manifest = output_root / "99-live-exec" / "manifest.json"
+    invalid_screenshot = invalid_manifest.parent / "screenshots" / "shot-001.png"
+    live_screenshot = live_manifest.parent / "screenshots" / "shot-001.png"
+    invalid_screenshot.parent.mkdir(parents=True)
+    live_screenshot.parent.mkdir(parents=True)
+    invalid_screenshot.write_bytes(b"png")
+    live_screenshot.write_bytes(b"png")
+    invalid_manifest.write_text(
+        json.dumps(
+            {
+                "trace_id": "00-invalid-exec",
+                "shot_id": "",
+                "mode": "execute",
+                "screenshots": ["screenshots/shot-001.png"],
+                "blockers": [],
+            }
+        ),
+        encoding="utf-8",
+    )
+    live_manifest.write_text(
+        json.dumps(
+            {
+                "trace_id": "99-live-exec",
+                "shot_id": "SHOT_AI_INK_IMPACT_001",
+                "mode": "execute",
+                "screenshots": ["screenshots/shot-001.png"],
+                "blockers": [],
+            }
+        ),
+        encoding="utf-8",
+    )
+
+    discovered = discover_acceptance_evidence(output_root)
+
+    assert discovered["manifest_path"] == live_manifest
+    assert discovered["screenshot_paths"] == [live_screenshot]
+
+
+def test_discover_acceptance_evidence_prefers_manifest_with_existing_plan_path(
+    tmp_path,
+):
+    output_root = tmp_path / "amara-live-g5"
+    invalid_manifest = output_root / "00-missing-plan-exec" / "manifest.json"
+    live_manifest = output_root / "99-live-exec" / "manifest.json"
+    missing_plan_path = invalid_manifest.parent / "missing-plan.json"
+    live_plan_path = live_manifest.parent / "plan.json"
+    invalid_screenshot_a = invalid_manifest.parent / "screenshots" / "shot-a.png"
+    invalid_screenshot_b = invalid_manifest.parent / "screenshots" / "shot-b.png"
+    live_screenshot = live_manifest.parent / "screenshots" / "shot-001.png"
+    invalid_screenshot_a.parent.mkdir(parents=True)
+    live_screenshot.parent.mkdir(parents=True)
+    invalid_screenshot_a.write_bytes(b"png")
+    invalid_screenshot_b.write_bytes(b"png")
+    live_screenshot.write_bytes(b"png")
+    write_plan_with_technique_provenance(live_plan_path)
+    invalid_manifest.write_text(
+        json.dumps(
+            {
+                "trace_id": "00-missing-plan-exec",
+                "shot_id": "SHOT_AI_INK_IMPACT_001",
+                "mode": "execute",
+                "plan_path": str(missing_plan_path),
+                "screenshots": [
+                    "screenshots/shot-a.png",
+                    "screenshots/shot-b.png",
+                ],
+                "blockers": [],
+            }
+        ),
+        encoding="utf-8",
+    )
+    live_manifest.write_text(
+        json.dumps(
+            {
+                "trace_id": "99-live-exec",
+                "shot_id": "SHOT_AI_INK_IMPACT_001",
+                "mode": "execute",
+                "plan_path": str(live_plan_path),
+                "screenshots": ["screenshots/shot-001.png"],
+                "blockers": [],
+            }
+        ),
+        encoding="utf-8",
+    )
+
+    discovered = discover_acceptance_evidence(output_root)
+
+    assert discovered["manifest_path"] == live_manifest
+    assert discovered["screenshot_paths"] == [live_screenshot]
+
+
+def test_discover_acceptance_evidence_prefers_manifest_with_trace_local_plan_path(
+    tmp_path,
+):
+    output_root = tmp_path / "amara-live-g5"
+    invalid_manifest = output_root / "00-external-plan-exec" / "manifest.json"
+    live_manifest = output_root / "99-live-exec" / "manifest.json"
+    external_plan_path = output_root / "external" / "plan.json"
+    live_plan_path = live_manifest.parent / "plan.json"
+    invalid_screenshot_a = invalid_manifest.parent / "screenshots" / "shot-a.png"
+    invalid_screenshot_b = invalid_manifest.parent / "screenshots" / "shot-b.png"
+    live_screenshot = live_manifest.parent / "screenshots" / "shot-001.png"
+    invalid_screenshot_a.parent.mkdir(parents=True)
+    live_screenshot.parent.mkdir(parents=True)
+    external_plan_path.parent.mkdir(parents=True)
+    invalid_screenshot_a.write_bytes(b"png")
+    invalid_screenshot_b.write_bytes(b"png")
+    live_screenshot.write_bytes(b"png")
+    write_plan_with_technique_provenance(external_plan_path)
+    write_plan_with_technique_provenance(live_plan_path)
+    invalid_manifest.write_text(
+        json.dumps(
+            {
+                "trace_id": "00-external-plan-exec",
+                "shot_id": "SHOT_AI_INK_IMPACT_001",
+                "mode": "execute",
+                "plan_path": str(external_plan_path),
+                "screenshots": [
+                    "screenshots/shot-a.png",
+                    "screenshots/shot-b.png",
+                ],
+                "blockers": [],
+            }
+        ),
+        encoding="utf-8",
+    )
+    live_manifest.write_text(
+        json.dumps(
+            {
+                "trace_id": "99-live-exec",
+                "shot_id": "SHOT_AI_INK_IMPACT_001",
+                "mode": "execute",
+                "plan_path": str(live_plan_path),
+                "screenshots": ["screenshots/shot-001.png"],
+                "blockers": [],
+            }
+        ),
+        encoding="utf-8",
+    )
+
+    discovered = discover_acceptance_evidence(output_root)
+
+    assert discovered["manifest_path"] == live_manifest
+    assert discovered["screenshot_paths"] == [live_screenshot]
+
+
+def test_discover_acceptance_evidence_prefers_manifest_with_valid_tool_calls(
+    tmp_path,
+):
+    output_root = tmp_path / "amara-live-g5"
+    invalid_manifest = output_root / "00-malformed-tool-calls" / "manifest.json"
+    live_manifest = output_root / "99-live-exec" / "manifest.json"
+    invalid_screenshot_a = invalid_manifest.parent / "screenshots" / "shot-a.png"
+    invalid_screenshot_b = invalid_manifest.parent / "screenshots" / "shot-b.png"
+    live_screenshot = live_manifest.parent / "screenshots" / "shot-001.png"
+    invalid_plan_path = invalid_manifest.parent / "plan.json"
+    live_plan_path = live_manifest.parent / "plan.json"
+    invalid_screenshot_a.parent.mkdir(parents=True)
+    live_screenshot.parent.mkdir(parents=True)
+    invalid_screenshot_a.write_bytes(b"png")
+    invalid_screenshot_b.write_bytes(b"png")
+    live_screenshot.write_bytes(b"png")
+    write_plan_with_technique_provenance(invalid_plan_path)
+    write_plan_with_technique_provenance(live_plan_path)
+    invalid_manifest.write_text(
+        json.dumps(
+            {
+                "trace_id": "00-malformed-tool-calls",
+                "shot_id": "SHOT_AI_INK_IMPACT_001",
+                "mode": "execute",
+                "plan_path": str(invalid_plan_path),
+                "tool_calls": "create_folder",
+                "screenshots": [
+                    "screenshots/shot-a.png",
+                    "screenshots/shot-b.png",
+                ],
+                "blockers": [],
+            }
+        ),
+        encoding="utf-8",
+    )
+    live_manifest.write_text(
+        json.dumps(
+            {
+                "trace_id": "99-live-exec",
+                "shot_id": "SHOT_AI_INK_IMPACT_001",
+                "mode": "execute",
+                "plan_path": str(live_plan_path),
+                "tool_calls": [],
+                "screenshots": ["screenshots/shot-001.png"],
+                "blockers": [],
+            }
+        ),
+        encoding="utf-8",
+    )
+
+    discovered = discover_acceptance_evidence(output_root)
+
+    assert discovered["manifest_path"] == live_manifest
+    assert discovered["screenshot_paths"] == [live_screenshot]
+
+
+def test_discover_acceptance_evidence_prefers_manifest_with_valid_rollback(
+    tmp_path,
+):
+    output_root = tmp_path / "amara-live-g5"
+    invalid_manifest = output_root / "00-malformed-rollback" / "manifest.json"
+    live_manifest = output_root / "99-live-exec" / "manifest.json"
+    invalid_screenshot_a = invalid_manifest.parent / "screenshots" / "shot-a.png"
+    invalid_screenshot_b = invalid_manifest.parent / "screenshots" / "shot-b.png"
+    live_screenshot = live_manifest.parent / "screenshots" / "shot-001.png"
+    invalid_plan_path = invalid_manifest.parent / "plan.json"
+    live_plan_path = live_manifest.parent / "plan.json"
+    invalid_screenshot_a.parent.mkdir(parents=True)
+    live_screenshot.parent.mkdir(parents=True)
+    invalid_screenshot_a.write_bytes(b"png")
+    invalid_screenshot_b.write_bytes(b"png")
+    live_screenshot.write_bytes(b"png")
+    write_plan_with_technique_provenance(invalid_plan_path)
+    write_plan_with_technique_provenance(live_plan_path)
+    invalid_manifest.write_text(
+        json.dumps(
+            {
+                "trace_id": "00-malformed-rollback",
+                "shot_id": "SHOT_AI_INK_IMPACT_001",
+                "mode": "execute",
+                "plan_path": str(invalid_plan_path),
+                "tool_calls": [],
+                "rollback": "rollback.json",
+                "screenshots": [
+                    "screenshots/shot-a.png",
+                    "screenshots/shot-b.png",
+                ],
+                "blockers": [],
+            }
+        ),
+        encoding="utf-8",
+    )
+    live_manifest.write_text(
+        json.dumps(
+            {
+                "trace_id": "99-live-exec",
+                "shot_id": "SHOT_AI_INK_IMPACT_001",
+                "mode": "execute",
+                "plan_path": str(live_plan_path),
+                "tool_calls": [],
+                "rollback": {},
+                "screenshots": ["screenshots/shot-001.png"],
+                "blockers": [],
+            }
+        ),
+        encoding="utf-8",
+    )
+
+    discovered = discover_acceptance_evidence(output_root)
+
+    assert discovered["manifest_path"] == live_manifest
+    assert discovered["screenshot_paths"] == [live_screenshot]
+
+
+def test_discover_acceptance_evidence_prefers_manifest_with_valid_human_review(
+    tmp_path,
+):
+    output_root = tmp_path / "amara-live-g5"
+    invalid_manifest = output_root / "00-malformed-human-review" / "manifest.json"
+    live_manifest = output_root / "99-live-exec" / "manifest.json"
+    invalid_screenshot_a = invalid_manifest.parent / "screenshots" / "shot-a.png"
+    invalid_screenshot_b = invalid_manifest.parent / "screenshots" / "shot-b.png"
+    live_screenshot = live_manifest.parent / "screenshots" / "shot-001.png"
+    invalid_plan_path = invalid_manifest.parent / "plan.json"
+    live_plan_path = live_manifest.parent / "plan.json"
+    invalid_screenshot_a.parent.mkdir(parents=True)
+    live_screenshot.parent.mkdir(parents=True)
+    invalid_screenshot_a.write_bytes(b"png")
+    invalid_screenshot_b.write_bytes(b"png")
+    live_screenshot.write_bytes(b"png")
+    write_plan_with_technique_provenance(invalid_plan_path)
+    write_plan_with_technique_provenance(live_plan_path)
+    invalid_manifest.write_text(
+        json.dumps(
+            {
+                "trace_id": "00-malformed-human-review",
+                "shot_id": "SHOT_AI_INK_IMPACT_001",
+                "mode": "execute",
+                "plan_path": str(invalid_plan_path),
+                "tool_calls": [],
+                "rollback": {},
+                "human_review": "escape_hatch_control",
+                "screenshots": [
+                    "screenshots/shot-a.png",
+                    "screenshots/shot-b.png",
+                ],
+                "blockers": [],
+            }
+        ),
+        encoding="utf-8",
+    )
+    live_manifest.write_text(
+        json.dumps(
+            {
+                "trace_id": "99-live-exec",
+                "shot_id": "SHOT_AI_INK_IMPACT_001",
+                "mode": "execute",
+                "plan_path": str(live_plan_path),
+                "tool_calls": [],
+                "rollback": {},
+                "human_review": ["escape_hatch_control"],
+                "screenshots": ["screenshots/shot-001.png"],
+                "blockers": [],
+            }
+        ),
+        encoding="utf-8",
+    )
+
+    discovered = discover_acceptance_evidence(output_root)
+
+    assert discovered["manifest_path"] == live_manifest
+    assert discovered["screenshot_paths"] == [live_screenshot]
+
+
 def test_discover_acceptance_evidence_prefers_unblocked_execute_manifest(
     tmp_path,
 ):
@@ -1783,3 +3337,91 @@ def test_discover_acceptance_evidence_ignores_v2_backend_dry_run_report(
     discovered = discover_acceptance_evidence(output_root)
 
     assert discovered["dry_run_report_path"] == v1_report
+
+
+def test_discover_acceptance_evidence_accepts_simple_vp_backend_preview_report(
+    tmp_path,
+):
+    output_root = tmp_path / "amara-simple-vp"
+    report_path = output_root / "trace-simple-vp" / "report.json"
+    manifest_path = output_root / "trace-simple-vp" / "manifest.json"
+    plan_path = output_root / "trace-simple-vp" / "plan.json"
+    report_path.parent.mkdir(parents=True)
+    write_plan_with_technique_provenance(plan_path)
+    manifest_path.write_text(
+        json.dumps(
+            {
+                "trace_id": "trace-simple-vp",
+                "mode": "dry_run",
+                "plan_path": str(plan_path),
+                "writes": [
+                    {
+                        "path": "/Game/AI_Drafts/Reports/SHOT",
+                        "asserted_scope": True,
+                    }
+                ],
+                "blockers": [],
+            }
+        ),
+        encoding="utf-8",
+    )
+    report_path.write_text(
+        json.dumps(
+            {
+                "workflow": "amara_local.simple_virtual_production",
+                "trace_id": "trace-simple-vp",
+                "status": "dry_run",
+                "execute": False,
+                "plan_path": str(plan_path),
+                "manifest_path": str(manifest_path),
+                "planned_writes": [
+                    {
+                        "path": "/Game/AI_Drafts/Reports/SHOT",
+                        "asserted_scope": True,
+                    }
+                ],
+                "operations": [
+                    {
+                        "kind": "create_niagara_system",
+                        "tool": (
+                            "NiagaraToolsets.NiagaraToolset_System."
+                            "CreateNiagaraSystem"
+                        ),
+                    }
+                ],
+                "tool_calls": [],
+                "blockers": [],
+                "manifest": {
+                    "trace_id": "trace-simple-vp",
+                    "mode": "dry_run",
+                    "plan_path": str(plan_path),
+                    "writes": [
+                        {
+                            "path": "/Game/AI_Drafts/Reports/SHOT",
+                            "asserted_scope": True,
+                        }
+                    ],
+                    "blockers": [],
+                },
+                "backend_preview": {
+                    "backend_id": "official_ue58_mcp",
+                    "mode": "dry_run_compile",
+                    "calls": [
+                        {
+                            "kind": "create_niagara_system",
+                            "tool": (
+                                "NiagaraToolsets.NiagaraToolset_System."
+                                "CreateNiagaraSystem"
+                            ),
+                            "safety_class": "asset_write",
+                        }
+                    ],
+                },
+            }
+        ),
+        encoding="utf-8",
+    )
+
+    discovered = discover_acceptance_evidence(output_root)
+
+    assert discovered["dry_run_report_path"] == report_path
