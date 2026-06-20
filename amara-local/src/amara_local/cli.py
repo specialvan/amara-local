@@ -491,6 +491,17 @@ def _build_parser() -> argparse.ArgumentParser:
         choices=["official_ue58_mcp"],
         default="official_ue58_mcp",
     )
+    simple_vp_parser.add_argument(
+        "--asset-mode",
+        choices=["blockout", "real"],
+        default="blockout",
+        help=(
+            "Stage/hero asset source mode. 'blockout' uses BasicShapes proxies "
+            "(default, locked to V1 dual-captures trace). 'real' uses curated "
+            "Fab entries: White Castle scene + Polyart GarretCelShaded hero. "
+            "Requires Fab assets imported to /Game/FabImport/."
+        ),
+    )
     return parser
 
 
@@ -530,6 +541,8 @@ def _acceptance_pack(args: argparse.Namespace) -> dict[str, Any]:
     summary = {
         "output_path": str(output_path),
         "overall_status": pack["summary"]["overall_status"],
+        "vp_completion": pack["summary"]["vp_completion"],
+        "vp_complete": pack["summary"]["vp_complete"],
         "gate_statuses": {
             gate["gate"]: gate["status"]
             for gate in pack["gates"]
@@ -1242,6 +1255,8 @@ def _vp_simple_acceptance_summary(
     summary = {
         "output_path": str(output_path),
         "overall_status": pack["summary"]["overall_status"],
+        "vp_completion": pack["summary"]["vp_completion"],
+        "vp_complete": pack["summary"]["vp_complete"],
         "gate_statuses": {
             gate["gate"]: gate["status"]
             for gate in pack["gates"]
@@ -1331,6 +1346,7 @@ def _simple_vp_shot_spec(args: argparse.Namespace) -> dict[str, Any]:
             },
         },
         "requires_human_review": ["composition", "fx_readability"],
+        "asset_mode": getattr(args, "asset_mode", "blockout"),
     }
 
 
