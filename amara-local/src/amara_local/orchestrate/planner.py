@@ -19,11 +19,24 @@ from amara_local.templates import bind_template_operations
 
 
 CREATE_FOLDER_TOOL = "toolset_registry.toolsets.core.asset.AssetTools.create_folder"
-CAPTURE_EDITOR_IMAGE_TOOL = "ToolsetRegistry.EditorAppToolset.CaptureEditorImage"
+SCENE_ADD_FROM_ASSET_TOOL = (
+    "toolset_registry.toolsets.core.scene.SceneTools.add_to_scene_from_asset"
+)
+SCENE_ADD_FROM_CLASS_TOOL = (
+    "toolset_registry.toolsets.core.scene.SceneTools.add_to_scene_from_class"
+)
+CAPTURE_VIEWPORT_TOOL = "ToolsetRegistry.EditorAppToolset.CaptureViewport"
+CLEAR_EDITOR_SELECTION_TOOL = "ToolsetRegistry.EditorAppToolset.SelectActors"
 PROGRAMMATIC_EXECUTE_TOOL = f"{PROGRAMMATIC_TOOLSET_PREFIX}.Execute"
 PROGRAMMATIC_SCENE_ITERATION_REVIEW = "programmatic_scene_iteration_review"
 PCG_SPAWN_GRAPH_TOOL = f"{PCG_TOOLSET_PREFIX}.SpawnGraphInstance"
 PCG_EXECUTE_GRAPH_TOOL = f"{PCG_TOOLSET_PREFIX}.ExecuteGraphInstance"
+BOX_PROXY_ASSET = "/Engine/BasicShapes/Cube"
+SPHERE_PROXY_ASSET = "/Engine/BasicShapes/Sphere"
+CYLINDER_PROXY_ASSET = "/Engine/BasicShapes/Cylinder"
+CONE_PROXY_ASSET = "/Engine/BasicShapes/Cone"
+CAMERA_ACTOR_CLASS = "/Script/Engine.CameraActor"
+KEY_LIGHT_ACTOR_CLASS = "/Script/Engine.PointLight"
 
 
 def build_operation_plan(
@@ -105,7 +118,26 @@ def build_operation_plan(
                 if include_standard_chain
                 else []
             ),
-            _capture_editor_screenshot_operation(),
+            *(
+                _simple_vp_scene_actor_operations(
+                    shot_id=shot_id,
+                    write_scope=write_scope,
+                    niagara_path=niagara_path,
+                    planned_placements=_planned_placements(
+                        placements,
+                        placement_positions,
+                    ),
+                    anchor=_anchor_location(shot_spec),
+                )
+                if include_standard_chain
+                else []
+            ),
+            *(
+                [_clear_editor_selection_operation()]
+                if include_standard_chain
+                else []
+            ),
+            _capture_editor_screenshot_operation(anchor=_anchor_location(shot_spec)),
         ],
         "rollback": {
             "new_actors": rollback_new_actors,
@@ -231,6 +263,426 @@ def _ensure_folder_operation(path: str) -> dict[str, Any]:
         "tool": CREATE_FOLDER_TOOL,
         "arguments": {"path": path},
         "write_path": path,
+    }
+
+
+def _simple_vp_scene_actor_operations(
+    *,
+    shot_id: str,
+    write_scope: str,
+    niagara_path: str,
+    planned_placements: list[dict[str, Any]],
+    anchor: dict[str, float],
+) -> list[dict[str, Any]]:
+    slug = _slug(shot_id)
+    stage_floor_name = f"{ACTOR_PREFIX}{slug}_StageFloor"
+    stage_riser_name = f"{ACTOR_PREFIX}{slug}_StageRiser"
+    stage_backdrop_name = f"{ACTOR_PREFIX}{slug}_Backdrop"
+    stage_header_name = f"{ACTOR_PREFIX}{slug}_StageHeader"
+    stage_left_wing_name = f"{ACTOR_PREFIX}{slug}_LeftWing"
+    stage_right_wing_name = f"{ACTOR_PREFIX}{slug}_RightWing"
+    stage_left_column_name = f"{ACTOR_PREFIX}{slug}_LeftColumn"
+    stage_right_column_name = f"{ACTOR_PREFIX}{slug}_RightColumn"
+    hero_plinth_name = f"{ACTOR_PREFIX}{slug}_HeroPlinth"
+    hero_body_name = f"{ACTOR_PREFIX}{slug}_HeroBody"
+    hero_head_name = f"{ACTOR_PREFIX}{slug}_HeroHead"
+    hero_left_arm_name = f"{ACTOR_PREFIX}{slug}_HeroLeftArm"
+    hero_right_arm_name = f"{ACTOR_PREFIX}{slug}_HeroRightArm"
+    hero_prop_name = f"{ACTOR_PREFIX}{slug}_HeroFocusProp"
+    fx_name = f"{ACTOR_PREFIX}{slug}_InkImpact"
+    fx_left_name = f"{ACTOR_PREFIX}{slug}_InkImpactLeft"
+    fx_right_name = f"{ACTOR_PREFIX}{slug}_InkImpactRight"
+    fx_shard_a_name = f"{ACTOR_PREFIX}{slug}_InkShardA"
+    fx_shard_b_name = f"{ACTOR_PREFIX}{slug}_InkShardB"
+    fx_shard_c_name = f"{ACTOR_PREFIX}{slug}_InkShardC"
+    fx_shard_d_name = f"{ACTOR_PREFIX}{slug}_InkShardD"
+    camera_name = f"{ACTOR_PREFIX}{slug}_Camera"
+    light_name = f"{ACTOR_PREFIX}{slug}_KeyLight"
+    fill_light_name = f"{ACTOR_PREFIX}{slug}_FillLight"
+    rim_light_name = f"{ACTOR_PREFIX}{slug}_RimLight"
+    fx_location = _first_placement_location(planned_placements, anchor)
+
+    return [
+        _add_asset_actor_operation(
+            kind="add_stage_floor_to_scene",
+            asset_path=BOX_PROXY_ASSET,
+            name=stage_floor_name,
+            xform={
+                "location": _offset_location(anchor, z=-8.0),
+                "rotation": _rotator(),
+                "scale": {"x": 7.2, "y": 5.6, "z": 0.08},
+            },
+            write_scope=write_scope,
+        ),
+        _add_asset_actor_operation(
+            kind="add_stage_riser_to_scene",
+            asset_path=BOX_PROXY_ASSET,
+            name=stage_riser_name,
+            xform={
+                "location": _offset_location(anchor, y=35.0, z=22.0),
+                "rotation": _rotator(),
+                "scale": {"x": 2.8, "y": 1.3, "z": 0.22},
+            },
+            write_scope=write_scope,
+        ),
+        _add_asset_actor_operation(
+            kind="add_stage_backdrop_to_scene",
+            asset_path=BOX_PROXY_ASSET,
+            name=stage_backdrop_name,
+            xform={
+                "location": _offset_location(anchor, y=300.0, z=160.0),
+                "rotation": _rotator(),
+                "scale": {"x": 5.6, "y": 0.10, "z": 2.2},
+            },
+            write_scope=write_scope,
+        ),
+        _add_asset_actor_operation(
+            kind="add_stage_header_to_scene",
+            asset_path=BOX_PROXY_ASSET,
+            name=stage_header_name,
+            xform={
+                "location": _offset_location(anchor, y=278.0, z=302.0),
+                "rotation": _rotator(),
+                "scale": {"x": 5.4, "y": 0.14, "z": 0.22},
+            },
+            write_scope=write_scope,
+        ),
+        _add_asset_actor_operation(
+            kind="add_stage_left_wing_to_scene",
+            asset_path=BOX_PROXY_ASSET,
+            name=stage_left_wing_name,
+            xform={
+                "location": _offset_location(anchor, x=-310.0, y=190.0, z=120.0),
+                "rotation": _rotator(yaw=8.0),
+                "scale": {"x": 0.16, "y": 2.1, "z": 2.4},
+            },
+            write_scope=write_scope,
+        ),
+        _add_asset_actor_operation(
+            kind="add_stage_right_wing_to_scene",
+            asset_path=BOX_PROXY_ASSET,
+            name=stage_right_wing_name,
+            xform={
+                "location": _offset_location(anchor, x=310.0, y=190.0, z=120.0),
+                "rotation": _rotator(yaw=-8.0),
+                "scale": {"x": 0.16, "y": 2.1, "z": 2.4},
+            },
+            write_scope=write_scope,
+        ),
+        _add_asset_actor_operation(
+            kind="add_stage_left_column_to_scene",
+            asset_path=CYLINDER_PROXY_ASSET,
+            name=stage_left_column_name,
+            xform={
+                "location": _offset_location(anchor, x=-245.0, y=225.0, z=132.0),
+                "rotation": _rotator(),
+                "scale": {"x": 0.18, "y": 0.18, "z": 2.65},
+            },
+            write_scope=write_scope,
+        ),
+        _add_asset_actor_operation(
+            kind="add_stage_right_column_to_scene",
+            asset_path=CYLINDER_PROXY_ASSET,
+            name=stage_right_column_name,
+            xform={
+                "location": _offset_location(anchor, x=245.0, y=225.0, z=132.0),
+                "rotation": _rotator(),
+                "scale": {"x": 0.18, "y": 0.18, "z": 2.65},
+            },
+            write_scope=write_scope,
+        ),
+        _add_asset_actor_operation(
+            kind="add_hero_plinth_to_scene",
+            asset_path=CYLINDER_PROXY_ASSET,
+            name=hero_plinth_name,
+            xform={
+                "location": _offset_location(anchor, y=-28.0, z=8.0),
+                "rotation": _rotator(),
+                "scale": {"x": 1.30, "y": 0.80, "z": 0.10},
+            },
+            write_scope=write_scope,
+        ),
+        _add_asset_actor_operation(
+            kind="add_hero_body_to_scene",
+            asset_path=CYLINDER_PROXY_ASSET,
+            name=hero_body_name,
+            xform={
+                "location": _offset_location(anchor, y=-18.0, z=108.0),
+                "rotation": _rotator(),
+                "scale": {"x": 0.48, "y": 0.34, "z": 1.28},
+            },
+            write_scope=write_scope,
+        ),
+        _add_asset_actor_operation(
+            kind="add_hero_head_to_scene",
+            asset_path=SPHERE_PROXY_ASSET,
+            name=hero_head_name,
+            xform={
+                "location": _offset_location(anchor, y=-20.0, z=236.0),
+                "rotation": _rotator(),
+                "scale": {"x": 0.46, "y": 0.46, "z": 0.46},
+            },
+            write_scope=write_scope,
+        ),
+        _add_asset_actor_operation(
+            kind="add_hero_left_arm_to_scene",
+            asset_path=BOX_PROXY_ASSET,
+            name=hero_left_arm_name,
+            xform={
+                "location": _offset_location(anchor, x=-70.0, y=-24.0, z=150.0),
+                "rotation": _rotator(roll=-8.0),
+                "scale": {"x": 0.52, "y": 0.16, "z": 0.16},
+            },
+            write_scope=write_scope,
+        ),
+        _add_asset_actor_operation(
+            kind="add_hero_right_arm_to_scene",
+            asset_path=BOX_PROXY_ASSET,
+            name=hero_right_arm_name,
+            xform={
+                "location": _offset_location(anchor, x=70.0, y=-24.0, z=150.0),
+                "rotation": _rotator(roll=8.0),
+                "scale": {"x": 0.52, "y": 0.16, "z": 0.16},
+            },
+            write_scope=write_scope,
+        ),
+        _add_asset_actor_operation(
+            kind="add_hero_focus_prop_to_scene",
+            asset_path=BOX_PROXY_ASSET,
+            name=hero_prop_name,
+            xform={
+                "location": _offset_location(anchor, y=-96.0, z=90.0),
+                "rotation": _rotator(yaw=38.0, roll=24.0),
+                "scale": {"x": 0.20, "y": 0.14, "z": 0.95},
+            },
+            write_scope=write_scope,
+        ),
+        _add_asset_actor_operation(
+            kind="add_ink_impact_to_scene",
+            asset_path=niagara_path,
+            name=fx_name,
+            xform={
+                "location": _offset_location(fx_location, y=-86.0, z=138.0),
+                "rotation": _rotator(yaw=35.0),
+                "scale": {"x": 1.80, "y": 1.80, "z": 1.80},
+            },
+            write_scope=write_scope,
+        ),
+        _add_asset_actor_operation(
+            kind="add_ink_impact_left_to_scene",
+            asset_path=niagara_path,
+            name=fx_left_name,
+            xform={
+                "location": _offset_location(anchor, x=-140.0, y=-125.0, z=120.0),
+                "rotation": _rotator(yaw=-30.0),
+                "scale": {"x": 1.25, "y": 1.25, "z": 1.25},
+            },
+            write_scope=write_scope,
+        ),
+        _add_asset_actor_operation(
+            kind="add_ink_impact_right_to_scene",
+            asset_path=niagara_path,
+            name=fx_right_name,
+            xform={
+                "location": _offset_location(anchor, x=140.0, y=-125.0, z=120.0),
+                "rotation": _rotator(yaw=75.0),
+                "scale": {"x": 1.25, "y": 1.25, "z": 1.25},
+            },
+            write_scope=write_scope,
+        ),
+        _add_asset_actor_operation(
+            kind="add_ink_shard_a_to_scene",
+            asset_path=CONE_PROXY_ASSET,
+            name=fx_shard_a_name,
+            xform={
+                "location": _offset_location(anchor, x=-70.0, y=-96.0, z=125.0),
+                "rotation": _rotator(pitch=34.0, yaw=-25.0, roll=18.0),
+                "scale": {"x": 0.18, "y": 0.18, "z": 0.70},
+            },
+            write_scope=write_scope,
+        ),
+        _add_asset_actor_operation(
+            kind="add_ink_shard_b_to_scene",
+            asset_path=CONE_PROXY_ASSET,
+            name=fx_shard_b_name,
+            xform={
+                "location": _offset_location(anchor, x=78.0, y=-106.0, z=155.0),
+                "rotation": _rotator(pitch=-22.0, yaw=56.0, roll=-14.0),
+                "scale": {"x": 0.16, "y": 0.16, "z": 0.58},
+            },
+            write_scope=write_scope,
+        ),
+        _add_asset_actor_operation(
+            kind="add_ink_shard_c_to_scene",
+            asset_path=CONE_PROXY_ASSET,
+            name=fx_shard_c_name,
+            xform={
+                "location": _offset_location(anchor, y=-155.0, z=82.0),
+                "rotation": _rotator(pitch=70.0, yaw=20.0, roll=42.0),
+                "scale": {"x": 0.20, "y": 0.20, "z": 0.50},
+            },
+            write_scope=write_scope,
+        ),
+        _add_asset_actor_operation(
+            kind="add_ink_shard_d_to_scene",
+            asset_path=CONE_PROXY_ASSET,
+            name=fx_shard_d_name,
+            xform={
+                "location": _offset_location(anchor, x=130.0, y=-55.0, z=110.0),
+                "rotation": _rotator(pitch=18.0, yaw=110.0, roll=-35.0),
+                "scale": {"x": 0.12, "y": 0.12, "z": 0.42},
+            },
+            write_scope=write_scope,
+        ),
+        _add_class_actor_operation(
+            kind="add_push_in_camera_to_scene",
+            actor_type=CAMERA_ACTOR_CLASS,
+            name=camera_name,
+            xform={
+                "location": _offset_location(anchor, x=-940.0, y=-820.0, z=450.0),
+                "rotation": _rotator(pitch=-16.0, yaw=38.0),
+                "scale": {"x": 1.0, "y": 1.0, "z": 1.0},
+            },
+            write_scope=write_scope,
+        ),
+        _add_class_actor_operation(
+            kind="add_key_light_to_scene",
+            actor_type=KEY_LIGHT_ACTOR_CLASS,
+            name=light_name,
+            xform={
+                "location": _offset_location(anchor, x=-900.0, y=-900.0, z=720.0),
+                "rotation": _rotator(pitch=-35.0, yaw=38.0),
+                "scale": {"x": 1.0, "y": 1.0, "z": 1.0},
+            },
+            write_scope=write_scope,
+        ),
+        _add_class_actor_operation(
+            kind="add_fill_light_to_scene",
+            actor_type=KEY_LIGHT_ACTOR_CLASS,
+            name=fill_light_name,
+            xform={
+                "location": _offset_location(anchor, x=820.0, y=-920.0, z=560.0),
+                "rotation": _rotator(pitch=-24.0, yaw=-30.0),
+                "scale": {"x": 1.0, "y": 1.0, "z": 1.0},
+            },
+            write_scope=write_scope,
+        ),
+        _add_class_actor_operation(
+            kind="add_rim_light_to_scene",
+            actor_type=KEY_LIGHT_ACTOR_CLASS,
+            name=rim_light_name,
+            xform={
+                "location": _offset_location(anchor, x=900.0, y=760.0, z=760.0),
+                "rotation": _rotator(pitch=-34.0, yaw=180.0),
+                "scale": {"x": 1.0, "y": 1.0, "z": 1.0},
+            },
+            write_scope=write_scope,
+        ),
+    ]
+
+
+def _add_asset_actor_operation(
+    *,
+    kind: str,
+    asset_path: str,
+    name: str,
+    xform: dict[str, Any],
+    write_scope: str,
+) -> dict[str, Any]:
+    return {
+        "kind": kind,
+        "tool": SCENE_ADD_FROM_ASSET_TOOL,
+        "arguments": {
+            "asset_path": asset_path,
+            "name": name,
+            "xform": xform,
+            "snap_to_ground": False,
+        },
+        "write_path": write_scope,
+        "captures_actor_ref": True,
+        "actor_label": name,
+    }
+
+
+def _add_class_actor_operation(
+    *,
+    kind: str,
+    actor_type: str,
+    name: str,
+    xform: dict[str, Any],
+    write_scope: str,
+) -> dict[str, Any]:
+    return {
+        "kind": kind,
+        "tool": SCENE_ADD_FROM_CLASS_TOOL,
+        "arguments": {
+            "actor_type": {"refPath": actor_type},
+            "name": name,
+            "xform": xform,
+            "snap_to_ground": False,
+        },
+        "write_path": write_scope,
+        "captures_actor_ref": True,
+        "actor_label": name,
+    }
+
+
+def _anchor_location(shot_spec: dict[str, Any]) -> dict[str, float]:
+    anchor = shot_spec.get("anchor")
+    if isinstance(anchor, dict):
+        return {
+            "x": float(anchor.get("x", 0.0)),
+            "y": float(anchor.get("y", 0.0)),
+            "z": float(anchor.get("z", 0.0)),
+        }
+    if isinstance(anchor, list | tuple) and len(anchor) == 3:
+        return {
+            "x": float(anchor[0]),
+            "y": float(anchor[1]),
+            "z": float(anchor[2]),
+        }
+    return {"x": 0.0, "y": 0.0, "z": 0.0}
+
+
+def _first_placement_location(
+    planned_placements: list[dict[str, Any]],
+    anchor: dict[str, float],
+) -> dict[str, float]:
+    for placement in planned_placements:
+        location = placement.get("location")
+        if isinstance(location, dict):
+            return {
+                "x": float(location.get("x", anchor["x"] + 120.0)),
+                "y": float(location.get("y", anchor["y"])),
+                "z": float(location.get("z", anchor["z"])),
+            }
+    return _offset_location(anchor, x=120.0)
+
+
+def _offset_location(
+    location: dict[str, float],
+    *,
+    x: float = 0.0,
+    y: float = 0.0,
+    z: float = 0.0,
+) -> dict[str, float]:
+    return {
+        "x": float(location["x"]) + x,
+        "y": float(location["y"]) + y,
+        "z": float(location["z"]) + z,
+    }
+
+
+def _rotator(
+    *,
+    pitch: float = 0.0,
+    yaw: float = 0.0,
+    roll: float = 0.0,
+) -> dict[str, float]:
+    return {
+        "pitch": float(pitch),
+        "yaw": float(yaw),
+        "roll": float(roll),
     }
 
 
@@ -473,12 +925,44 @@ def _assert_game_paths_under_write_scope(value: Any) -> None:
             _assert_game_paths_under_write_scope(item)
 
 
-def _capture_editor_screenshot_operation() -> dict[str, Any]:
+def _capture_editor_screenshot_operation(
+    *,
+    anchor: dict[str, float] | None = None,
+) -> dict[str, Any]:
+    capture_anchor = anchor or {"x": 0.0, "y": 0.0, "z": 0.0}
     return {
         "kind": "capture_editor_screenshot",
-        "tool": CAPTURE_EDITOR_IMAGE_TOOL,
-        "arguments": {},
+        "tool": CAPTURE_VIEWPORT_TOOL,
+        "arguments": {
+            "captureTransform": {
+                "location": _offset_location(
+                    capture_anchor,
+                    x=-380.0,
+                    y=-430.0,
+                    z=235.0,
+                ),
+                "rotation": {"pitch": -20.0, "yaw": 43.0, "roll": 0.0},
+                "scale": {"x": 1.0, "y": 1.0, "z": 1.0},
+            },
+            "annotations": {
+                "gridSpacing": 0,
+                "gridExtent": 0,
+                "gridHeight": 0,
+                "maxLabelDistance": 0,
+                "classFilter": {"refPath": "/Script/Engine.Actor"},
+                "maxLabels": 0,
+            },
+            "bShowUI": False,
+        },
         "screenshot": True,
+    }
+
+
+def _clear_editor_selection_operation() -> dict[str, Any]:
+    return {
+        "kind": "clear_editor_selection",
+        "tool": CLEAR_EDITOR_SELECTION_TOOL,
+        "arguments": {"actors": []},
     }
 
 

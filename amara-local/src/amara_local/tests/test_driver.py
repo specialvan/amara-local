@@ -76,6 +76,44 @@ class ToolInventoryMCPClient(FakeMCPClient):
         ]
 
 
+class ToolSearchInventoryMCPClient(FakeMCPClient):
+    def __init__(self, descriptions):
+        super().__init__()
+        self.descriptions = descriptions
+
+    def list_tools(self):
+        self.calls.append({"name": "list_tools", "arguments": {}})
+        return [
+            {"name": "list_toolsets", "inputSchema": {"type": "object"}},
+            {
+                "name": "describe_toolset",
+                "inputSchema": {
+                    "type": "object",
+                    "required": ["toolset_name"],
+                    "properties": {"toolset_name": {"type": "string"}},
+                },
+            },
+            {
+                "name": "call_tool",
+                "inputSchema": {
+                    "type": "object",
+                    "required": ["tool_name"],
+                    "properties": {
+                        "toolset_name": {"type": "string"},
+                        "tool_name": {"type": "string"},
+                        "arguments": {"type": "object"},
+                    },
+                },
+            },
+        ]
+
+    def describe_toolset(self, toolset_name):
+        self.calls.append(
+            {"name": "describe_toolset", "arguments": {"toolset_name": toolset_name}}
+        )
+        return self.descriptions.get(toolset_name, {"tools": []})
+
+
 def pcg_spawn_input_schema():
     return {
         "type": "object",
@@ -115,6 +153,69 @@ def pcg_execute_input_schema():
                 "additionalProperties": False,
                 "properties": {"refPath": {"type": "string"}},
             },
+        },
+    }
+
+
+def ref_path_schema():
+    return {
+        "type": "object",
+        "required": ["refPath"],
+        "additionalProperties": False,
+        "properties": {"refPath": {"type": "string"}},
+    }
+
+
+def niagara_create_input_schema():
+    return {
+        "type": "object",
+        "required": ["assetName", "assetPath", "templateSystem"],
+        "additionalProperties": False,
+        "properties": {
+            "assetName": {"type": "string"},
+            "assetPath": {"type": "string"},
+            "templateSystem": ref_path_schema(),
+        },
+    }
+
+
+def niagara_set_data_input_schema():
+    return {
+        "type": "object",
+        "required": ["system", "systemData"],
+        "additionalProperties": False,
+        "properties": {
+            "system": ref_path_schema(),
+            "systemData": {
+                "type": "object",
+                "required": ["propertyValues"],
+                "additionalProperties": False,
+                "properties": {"propertyValues": {"type": "string"}},
+            },
+        },
+    }
+
+
+def sequencer_create_sequence_input_schema():
+    return {
+        "type": "object",
+        "required": ["package_path", "asset_name"],
+        "additionalProperties": False,
+        "properties": {
+            "package_path": {"type": "string"},
+            "asset_name": {"type": "string"},
+        },
+    }
+
+
+def sequencer_sequence_input_schema(required, extra_properties):
+    return {
+        "type": "object",
+        "required": required,
+        "additionalProperties": False,
+        "properties": {
+            "sequence": ref_path_schema(),
+            **extra_properties,
         },
     }
 
@@ -1865,6 +1966,174 @@ def test_run_operation_plan_execute_blocks_missing_mcp_tools_before_writes(tmp_p
     ).read_text(encoding="utf-8")
 
 
+def test_run_operation_plan_execute_uses_ue58_tool_search_descriptions(tmp_path):
+    client = ToolSearchInventoryMCPClient(
+        {
+            "EditorToolset.EditorAppToolset": {
+                "tools": [
+                    {
+                        "name": "EditorToolset.EditorAppToolset.CaptureEditorImage",
+                        "inputSchema": {"type": "object"},
+                    }
+                ]
+            },
+            "NiagaraToolsets.NiagaraToolset_System": {
+                "tools": [
+                    {
+                        "name": (
+                            "NiagaraToolsets.NiagaraToolset_System."
+                            "CreateNiagaraSystem"
+                        ),
+                        "inputSchema": niagara_create_input_schema(),
+                    }
+                ]
+            },
+            "editor_toolset.toolsets.asset.AssetTools": {
+                "tools": [
+                    {
+                        "name": (
+                            "editor_toolset.toolsets.asset.AssetTools."
+                            "create_folder"
+                        ),
+                        "inputSchema": {
+                            "type": "object",
+                            "required": ["path"],
+                            "additionalProperties": False,
+                            "properties": {"path": {"type": "string"}},
+                        },
+                    }
+                ]
+            },
+        }
+    )
+
+    report = run_operation_plan(
+        make_plan(
+            mode="execute",
+            operations=[
+                {
+                    "kind": "ensure_folder",
+                    "tool": (
+                        "toolset_registry.toolsets.core.asset.AssetTools."
+                        "create_folder"
+                    ),
+                    "arguments": {"path": "/Game/AI_Drafts/Niagara/"},
+                    "write_path": "/Game/AI_Drafts/Niagara/",
+                },
+                {
+                    "kind": "create_niagara_system",
+                    "tool": (
+                        "NiagaraToolsets.NiagaraToolset_System."
+                        "CreateNiagaraSystem"
+                    ),
+                    "arguments": {
+                        "assetName": "NS_SHOT_AI_INK_IMPACT_001",
+                        "assetPath": "/Game/AI_Drafts/Niagara",
+                        "templateSystem": {
+                            "refPath": (
+                                "/Niagara/DefaultAssets/Templates/Systems/"
+                                "FountainLightweight"
+                            )
+                        },
+                    },
+                    "write_path": (
+                        "/Game/AI_Drafts/Niagara/NS_SHOT_AI_INK_IMPACT_001"
+                    ),
+                },
+                {
+                    "kind": "capture_editor_screenshot",
+                    "tool": "ToolsetRegistry.EditorAppToolset.CaptureEditorImage",
+                    "arguments": {},
+                },
+            ],
+        ),
+        output_root=tmp_path,
+        trace_id="trace-tool-search-preflight",
+        execute=True,
+        mcp_client=client,
+    )
+
+    assert report["status"] == "executed"
+    assert report["mcp_tool_preflight"]["status"] == "passed"
+    assert report["mcp_tool_preflight"]["missing_tools"] == []
+    assert report["mcp_tool_preflight"]["schema_errors"] == []
+    assert {
+        item["tool"]
+        for item in report["mcp_tool_preflight"]["schema_fingerprints"]
+    } == {
+        "toolset_registry.toolsets.core.asset.AssetTools.create_folder",
+        "NiagaraToolsets.NiagaraToolset_System.CreateNiagaraSystem",
+        "ToolsetRegistry.EditorAppToolset.CaptureEditorImage",
+    }
+    assert {
+        call["arguments"]["toolset_name"]
+        for call in client.calls
+        if call["name"] == "describe_toolset"
+    } == {
+        "EditorToolset.EditorAppToolset",
+        "NiagaraToolsets.NiagaraToolset_System",
+        "editor_toolset.toolsets.asset.AssetTools",
+    }
+
+
+def test_run_operation_plan_execute_accepts_half_qualified_tool_search_names(
+    tmp_path,
+):
+    client = ToolSearchInventoryMCPClient(
+        {
+            "editor_toolset.toolsets.asset.AssetTools": {
+                "tools": [
+                    {
+                        "name": "AssetTools.create_folder",
+                        "inputSchema": {
+                            "type": "object",
+                            "required": ["path"],
+                            "additionalProperties": False,
+                            "properties": {"path": {"type": "string"}},
+                        },
+                    }
+                ]
+            },
+        }
+    )
+
+    tool_name = "toolset_registry.toolsets.core.asset.AssetTools.create_folder"
+    report = run_operation_plan(
+        make_plan(
+            mode="execute",
+            operations=[
+                {
+                    "kind": "ensure_folder",
+                    "tool": tool_name,
+                    "arguments": {"path": "/Game/AI_Drafts/Niagara/"},
+                    "write_path": "/Game/AI_Drafts/Niagara/",
+                }
+            ],
+        ),
+        output_root=tmp_path,
+        trace_id="trace-tool-search-half-qualified-name",
+        execute=True,
+        mcp_client=client,
+    )
+
+    assert report["status"] == "executed"
+    assert report["mcp_tool_preflight"]["status"] == "passed"
+    assert report["mcp_tool_preflight"]["missing_tools"] == []
+    assert report["mcp_tool_preflight"]["schema_errors"] == []
+    assert report["mcp_tool_preflight"]["schema_fingerprints"] == [
+        {
+            "tool": tool_name,
+            "input_schema_hash": report["mcp_tool_preflight"]["schema_fingerprints"][0][
+                "input_schema_hash"
+            ],
+            "top_level_type": "object",
+            "required_keys": ["path"],
+            "property_keys": ["path"],
+            "additional_properties": False,
+        }
+    ]
+
+
 def test_run_operation_plan_execute_blocks_schema_mismatch_before_writes(tmp_path):
     tool_name = "toolset_registry.toolsets.core.asset.AssetTools.create_folder"
     input_schema = {
@@ -2392,6 +2661,277 @@ def test_run_operation_plan_execute_blocks_pcg_spawn_name_without_draft_prefix_b
     assert report["mcp_tool_preflight"]["schema_errors"] == [
         f"{tool_name} arguments.name must start with AI_Draft_",
     ]
+
+
+def test_run_operation_plan_execute_blocks_placeholder_niagara_create_schema_before_writes(
+    tmp_path,
+):
+    tool_name = "NiagaraToolsets.NiagaraToolset_System.CreateNiagaraSystem"
+    client = ToolInventoryMCPClient(
+        tools=[{"name": tool_name, "inputSchema": {"type": "object"}}]
+    )
+
+    report = run_operation_plan(
+        make_plan(
+            mode="execute",
+            operations=[
+                {
+                    "kind": "create_niagara_system",
+                    "tool": tool_name,
+                    "arguments": {
+                        "assetName": "NS_SHOT_AI_INK_IMPACT_001",
+                        "assetPath": "/Game/AI_Drafts/Niagara",
+                        "templateSystem": {
+                            "refPath": (
+                                "/Niagara/DefaultAssets/Templates/Systems/"
+                                "FountainLightweight"
+                            )
+                        },
+                    },
+                    "write_path": "/Game/AI_Drafts/Niagara/NS_SHOT_AI_INK_IMPACT_001",
+                }
+            ],
+        ),
+        output_root=tmp_path,
+        trace_id="trace-niagara-create-placeholder-schema",
+        execute=True,
+        mcp_client=client,
+    )
+
+    assert report["status"] == "blocked"
+    assert client.calls == [{"name": "list_tools", "arguments": {}}]
+    assert report["mcp_tool_preflight"]["schema_errors"] == [
+        f"{tool_name} inputSchema must require key 'assetName'",
+        f"{tool_name} inputSchema must define property 'assetName'",
+        f"{tool_name} inputSchema must require key 'assetPath'",
+        f"{tool_name} inputSchema must define property 'assetPath'",
+        f"{tool_name} inputSchema must require key 'templateSystem'",
+        f"{tool_name} inputSchema must define property 'templateSystem'",
+    ]
+
+
+def test_run_operation_plan_execute_blocks_niagara_create_target_outside_scope_before_writes(
+    tmp_path,
+):
+    tool_name = "NiagaraToolsets.NiagaraToolset_System.CreateNiagaraSystem"
+    client = ToolInventoryMCPClient(
+        tools=[{"name": tool_name, "inputSchema": niagara_create_input_schema()}]
+    )
+
+    report = run_operation_plan(
+        make_plan(
+            mode="execute",
+            operations=[
+                {
+                    "kind": "create_niagara_system",
+                    "tool": tool_name,
+                    "arguments": {
+                        "assetName": "NS_SHOT_AI_INK_IMPACT_001",
+                        "assetPath": "/Game/Production/Niagara",
+                        "templateSystem": {
+                            "refPath": (
+                                "/Niagara/DefaultAssets/Templates/Systems/"
+                                "FountainLightweight"
+                            )
+                        },
+                    },
+                    "write_path": "/Game/AI_Drafts/Niagara/NS_SHOT_AI_INK_IMPACT_001",
+                }
+            ],
+        ),
+        output_root=tmp_path,
+        trace_id="trace-niagara-create-target-scope",
+        execute=True,
+        mcp_client=client,
+    )
+
+    assert report["status"] == "blocked"
+    assert report["mcp_tool_preflight"]["schema_errors"] == [
+        f"{tool_name} arguments asset target must stay under /Game/AI_Drafts/",
+    ]
+
+
+def test_run_operation_plan_execute_blocks_niagara_set_data_contract_drift_before_writes(
+    tmp_path,
+):
+    tool_name = "NiagaraToolsets.NiagaraToolset_System.SetSystemData"
+    client = ToolInventoryMCPClient(
+        tools=[{"name": tool_name, "inputSchema": niagara_set_data_input_schema()}]
+    )
+
+    report = run_operation_plan(
+        make_plan(
+            mode="execute",
+            operations=[
+                {
+                    "kind": "set_ink_impact_params",
+                    "tool": tool_name,
+                    "arguments": {
+                        "system": {
+                            "refPath": "/Game/AI_Drafts/Niagara/NS_SHOT_AI_INK_IMPACT_001"
+                        },
+                        "systemData": {"propertyValues": "not-json"},
+                    },
+                    "write_path": "/Game/AI_Drafts/Niagara/NS_SHOT_AI_INK_IMPACT_001",
+                }
+            ],
+        ),
+        output_root=tmp_path,
+        trace_id="trace-niagara-set-data-json-drift",
+        execute=True,
+        mcp_client=client,
+    )
+
+    assert report["status"] == "blocked"
+    assert report["mcp_tool_preflight"]["schema_errors"] == [
+        f"{tool_name} arguments.systemData.propertyValues must be a JSON object string",
+    ]
+
+
+def test_run_operation_plan_execute_blocks_placeholder_sequencer_create_schema_before_writes(
+    tmp_path,
+):
+    tool_name = (
+        "animation_toolset.toolsets.sequencer.SequencerTools.create_level_sequence"
+    )
+    client = ToolInventoryMCPClient(
+        tools=[{"name": tool_name, "inputSchema": {"type": "object"}}]
+    )
+
+    report = run_operation_plan(
+        make_plan(
+            mode="execute",
+            operations=[
+                {
+                    "kind": "create_push_in_sequence",
+                    "tool": tool_name,
+                    "arguments": {
+                        "package_path": "/Game/AI_Drafts/Sequences",
+                        "asset_name": "LS_SHOT_AI_INK_IMPACT_001",
+                    },
+                    "write_path": "/Game/AI_Drafts/Sequences/LS_SHOT_AI_INK_IMPACT_001",
+                }
+            ],
+        ),
+        output_root=tmp_path,
+        trace_id="trace-sequencer-create-placeholder-schema",
+        execute=True,
+        mcp_client=client,
+    )
+
+    assert report["status"] == "blocked"
+    assert report["mcp_tool_preflight"]["schema_errors"] == [
+        f"{tool_name} inputSchema must require key 'package_path'",
+        f"{tool_name} inputSchema must define property 'package_path'",
+        f"{tool_name} inputSchema must require key 'asset_name'",
+        f"{tool_name} inputSchema must define property 'asset_name'",
+    ]
+
+
+def test_run_operation_plan_execute_blocks_sequencer_range_drift_before_writes(
+    tmp_path,
+):
+    tool_name = (
+        "animation_toolset.toolsets.sequencer.SequencerTools.set_playback_range"
+    )
+    client = ToolInventoryMCPClient(
+        tools=[
+            {
+                "name": tool_name,
+                "inputSchema": sequencer_sequence_input_schema(
+                    ["sequence", "start_frame", "end_frame"],
+                    {
+                        "start_frame": {"type": "integer"},
+                        "end_frame": {"type": "integer"},
+                    },
+                ),
+            }
+        ]
+    )
+
+    report = run_operation_plan(
+        make_plan(
+            mode="execute",
+            operations=[
+                {
+                    "kind": "set_push_in_playback_range",
+                    "tool": tool_name,
+                    "arguments": {
+                        "sequence": {
+                            "refPath": "/Game/AI_Drafts/Sequences/LS_SHOT_AI_INK_IMPACT_001"
+                        },
+                        "start_frame": 120,
+                        "end_frame": 0,
+                    },
+                    "write_path": "/Game/AI_Drafts/Sequences/LS_SHOT_AI_INK_IMPACT_001",
+                }
+            ],
+        ),
+        output_root=tmp_path,
+        trace_id="trace-sequencer-range-drift",
+        execute=True,
+        mcp_client=client,
+    )
+
+    assert report["status"] == "blocked"
+    assert report["mcp_tool_preflight"]["schema_errors"] == [
+        f"{tool_name} arguments.end_frame must be greater than start_frame",
+    ]
+
+
+def test_run_operation_plan_execute_accepts_optional_display_rate_denominator_schema(
+    tmp_path,
+):
+    tool_name = (
+        "animation_toolset.toolsets.sequencer.SequencerTools.set_display_rate"
+    )
+    client = ToolInventoryMCPClient(
+        tools=[
+            {
+                "name": tool_name,
+                "inputSchema": sequencer_sequence_input_schema(
+                    ["sequence", "numerator"],
+                    {
+                        "numerator": {"type": "integer"},
+                        "denominator": {"type": "integer", "default": 1},
+                    },
+                ),
+            }
+        ]
+    )
+
+    report = run_operation_plan(
+        make_plan(
+            mode="execute",
+            operations=[
+                {
+                    "kind": "set_push_in_display_rate",
+                    "tool": tool_name,
+                    "arguments": {
+                        "sequence": {
+                            "refPath": (
+                                "/Game/AI_Drafts/Sequences/"
+                                "LS_SHOT_AI_INK_IMPACT_001"
+                            )
+                        },
+                        "numerator": 24,
+                        "denominator": 1,
+                    },
+                    "write_path": (
+                        "/Game/AI_Drafts/Sequences/LS_SHOT_AI_INK_IMPACT_001"
+                    ),
+                }
+            ],
+        ),
+        output_root=tmp_path,
+        trace_id="trace-display-rate-optional-denominator",
+        execute=True,
+        mcp_client=client,
+    )
+
+    assert report["status"] == "executed"
+    assert report["mcp_tool_preflight"]["status"] == "passed"
+    assert report["mcp_tool_preflight"]["schema_errors"] == []
 
 
 def test_run_operation_plan_execute_blocks_pcg_spawn_json_params_schema_without_property_before_writes(
@@ -3304,15 +3844,57 @@ def test_run_operation_plan_execute_records_mcp_failure_as_blocker(tmp_path):
     )
 
 
-def test_run_operation_plan_execute_persists_capture_editor_image(tmp_path):
+def test_run_operation_plan_execute_records_mcp_is_error_result_as_blocker(tmp_path):
+    tool_name = "toolset_registry.toolsets.core.asset.AssetTools.create_folder"
+
+    class ErrorResultMCPClient(ToolInventoryMCPClient):
+        def call_tool(self, name, arguments):
+            self.calls.append({"name": name, "arguments": arguments})
+            return {
+                "content": [
+                    {
+                        "type": "text",
+                        "text": "Parameter error: invalid object path",
+                    }
+                ],
+                "isError": True,
+            }
+
+    client = ErrorResultMCPClient(tools=[tool_name])
+
+    report = run_operation_plan(
+        make_plan(mode="execute"),
+        output_root=tmp_path,
+        trace_id="trace-is-error-result",
+        execute=True,
+        mcp_client=client,
+    )
+
+    assert report["status"] == "blocked"
+    assert report["tool_calls"][-1]["tool"] == tool_name
+    assert report["tool_calls"][-1]["error"] == (
+        "Parameter error: invalid object path"
+    )
+    assert report["blockers"] == [
+        f"{tool_name} returned MCP error: Parameter error: invalid object path"
+    ]
+
+
+def test_run_operation_plan_execute_persists_capture_viewport_image(tmp_path):
     image_bytes = b"\x89PNG\r\n\x1a\namara"
-    tool_name = "ToolsetRegistry.EditorAppToolset.CaptureEditorImage"
+    tool_name = "ToolsetRegistry.EditorAppToolset.CaptureViewport"
     plan = make_plan(
         operations=[
             {
                 "kind": "capture_editor_screenshot",
                 "tool": tool_name,
-                "arguments": {},
+                "arguments": {
+                    "captureTransform": {
+                        "location": {"x": -400.0, "y": -400.0, "z": 300.0},
+                        "rotation": {"pitch": -30.0, "yaw": 45.0, "roll": 0.0},
+                        "scale": {"x": 1.0, "y": 1.0, "z": 1.0},
+                    }
+                },
                 "screenshot": True,
             }
         ]
@@ -3328,8 +3910,10 @@ def test_run_operation_plan_execute_persists_capture_editor_image(tmp_path):
         def call_tool(self, name, arguments):
             return {
                 "returnValue": {
-                    "mimeType": "image/png",
-                    "data": base64.b64encode(image_bytes).decode("ascii"),
+                    "image": {
+                        "mimeType": "image/png",
+                        "data": base64.b64encode(image_bytes).decode("ascii"),
+                    }
                 }
             }
 
@@ -3533,9 +4117,37 @@ def test_build_rollback_plan_deletes_draft_actors_from_manifest():
     assert plan["operations"] == [
         {
             "kind": "delete_draft_actor",
-            "tool": "toolset_registry.toolsets.core.scene.SceneTools.delete_actor",
+            "tool": "toolset_registry.toolsets.core.scene.SceneTools.remove_from_scene",
             "arguments": {"actor": {"refPath": actor_ref}},
             "actor_ref": actor_ref,
+        }
+    ]
+
+
+def test_build_rollback_plan_deletes_draft_labeled_generated_actor():
+    actor_ref = "/Temp/Untitled_1.Untitled_1:PersistentLevel.StaticMeshActor_UAID_123"
+    manifest = make_manifest_for_rollback(
+        rollback={
+            "new_actors": [
+                {
+                    "refPath": actor_ref,
+                    "label": "AI_Draft_SHOT_AI_INK_IMPACT_001_HeroProxy",
+                }
+            ],
+            "assets": [],
+            "transform_snapshots": [],
+        }
+    )
+
+    plan = build_rollback_plan(manifest)
+
+    assert plan["operations"] == [
+        {
+            "kind": "delete_draft_actor",
+            "tool": "toolset_registry.toolsets.core.scene.SceneTools.remove_from_scene",
+            "arguments": {"actor": {"refPath": actor_ref}},
+            "actor_ref": actor_ref,
+            "actor_label": "AI_Draft_SHOT_AI_INK_IMPACT_001_HeroProxy",
         }
     ]
 

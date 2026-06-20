@@ -115,7 +115,7 @@ def test_build_operation_plan_returns_safe_dry_run_plan():
     assert [operation["kind"] for operation in plan["operations"][3:]] == [
         "inspect_niagara_system_schema",
         "create_niagara_system",
-        "inspect_niagara_system_topology",
+        "inspect_niagara_system_data",
         "set_ink_impact_params",
         "inspect_niagara_compile_state",
         "create_push_in_sequence",
@@ -123,25 +123,124 @@ def test_build_operation_plan_returns_safe_dry_run_plan():
         "set_push_in_display_rate",
         "set_push_in_playback_range",
         "set_push_in_work_range",
+        "add_stage_floor_to_scene",
+        "add_stage_riser_to_scene",
+        "add_stage_backdrop_to_scene",
+        "add_stage_header_to_scene",
+        "add_stage_left_wing_to_scene",
+        "add_stage_right_wing_to_scene",
+        "add_stage_left_column_to_scene",
+        "add_stage_right_column_to_scene",
+        "add_hero_plinth_to_scene",
+        "add_hero_body_to_scene",
+        "add_hero_head_to_scene",
+        "add_hero_left_arm_to_scene",
+        "add_hero_right_arm_to_scene",
+        "add_hero_focus_prop_to_scene",
+        "add_ink_impact_to_scene",
+        "add_ink_impact_left_to_scene",
+        "add_ink_impact_right_to_scene",
+        "add_ink_shard_a_to_scene",
+        "add_ink_shard_b_to_scene",
+        "add_ink_shard_c_to_scene",
+        "add_ink_shard_d_to_scene",
+        "add_push_in_camera_to_scene",
+        "add_key_light_to_scene",
+        "add_fill_light_to_scene",
+        "add_rim_light_to_scene",
+        "clear_editor_selection",
         "capture_editor_screenshot",
     ]
     assert plan["operations"][4]["arguments"] == {
         "assetName": "NS_SHOT_AI_INK_IMPACT_001",
         "assetPath": "/Game/AI_Drafts/Niagara",
         "templateSystem": {
-            "refPath": "/Niagara/DefaultAssets/Templates/Systems/FountainLightweight"
+            "refPath": (
+                "/Niagara/DefaultAssets/Templates/Systems/"
+                "FountainLightweight.FountainLightweight"
+            )
         },
     }
     assert plan["operations"][8]["arguments"] == {
         "package_path": "/Game/AI_Drafts/Sequences",
         "asset_name": "LS_SHOT_AI_INK_IMPACT_001",
     }
-    assert plan["operations"][-1] == {
-        "kind": "capture_editor_screenshot",
-        "tool": "ToolsetRegistry.EditorAppToolset.CaptureEditorImage",
-        "arguments": {},
-        "screenshot": True,
+    assert plan["operations"][13] == {
+        "kind": "add_stage_floor_to_scene",
+        "tool": "toolset_registry.toolsets.core.scene.SceneTools.add_to_scene_from_asset",
+        "arguments": {
+            "asset_path": "/Engine/BasicShapes/Cube",
+            "name": "AI_Draft_SHOT_AI_INK_IMPACT_001_StageFloor",
+            "xform": {
+                "location": {"x": 0.0, "y": 0.0, "z": -8.0},
+                "rotation": {"pitch": 0.0, "yaw": 0.0, "roll": 0.0},
+                "scale": {"x": 7.2, "y": 5.6, "z": 0.08},
+            },
+            "snap_to_ground": False,
+        },
+        "write_path": "/Game/AI_Drafts/",
+        "captures_actor_ref": True,
+        "actor_label": "AI_Draft_SHOT_AI_INK_IMPACT_001_StageFloor",
     }
+    hero_head_operation = next(
+        operation
+        for operation in plan["operations"]
+        if operation["kind"] == "add_hero_head_to_scene"
+    )
+    assert hero_head_operation["arguments"]["asset_path"] == "/Engine/BasicShapes/Sphere"
+    assert hero_head_operation["arguments"]["name"] == (
+        "AI_Draft_SHOT_AI_INK_IMPACT_001_HeroHead"
+    )
+    assert hero_head_operation["arguments"]["xform"]["location"] == {
+        "x": 0.0,
+        "y": -20.0,
+        "z": 236.0,
+    }
+    hero_body_operation = next(
+        operation
+        for operation in plan["operations"]
+        if operation["kind"] == "add_hero_body_to_scene"
+    )
+    assert hero_body_operation["arguments"]["asset_path"] == (
+        "/Engine/BasicShapes/Cylinder"
+    )
+    assert {
+        operation["kind"]: operation["arguments"]["asset_path"]
+        for operation in plan["operations"]
+        if operation["kind"].startswith("add_ink_shard")
+    } == {
+        "add_ink_shard_a_to_scene": "/Engine/BasicShapes/Cone",
+        "add_ink_shard_b_to_scene": "/Engine/BasicShapes/Cone",
+        "add_ink_shard_c_to_scene": "/Engine/BasicShapes/Cone",
+        "add_ink_shard_d_to_scene": "/Engine/BasicShapes/Cone",
+    }
+    assert sum(
+        1
+        for operation in plan["operations"]
+        if operation["kind"].startswith("add_ink_impact")
+    ) == 3
+    assert plan["operations"][-1]["kind"] == "capture_editor_screenshot"
+    assert plan["operations"][-1]["tool"] == "ToolsetRegistry.EditorAppToolset.CaptureViewport"
+    assert plan["operations"][-2] == {
+        "kind": "clear_editor_selection",
+        "tool": "ToolsetRegistry.EditorAppToolset.SelectActors",
+        "arguments": {"actors": []},
+    }
+    assert plan["operations"][-1]["arguments"]["captureTransform"] == {
+        "location": {"x": -380.0, "y": -430.0, "z": 235.0},
+        "rotation": {"pitch": -20.0, "yaw": 43.0, "roll": 0.0},
+        "scale": {"x": 1.0, "y": 1.0, "z": 1.0},
+    }
+    assert plan["operations"][-1]["arguments"]["annotations"] == {
+        "gridSpacing": 0,
+        "gridExtent": 0,
+        "gridHeight": 0,
+        "maxLabelDistance": 0,
+        "classFilter": {"refPath": "/Script/Engine.Actor"},
+        "maxLabels": 0,
+    }
+    assert plan["operations"][-1]["arguments"]["bShowUI"] is False
+    assert plan["operations"][-1]["screenshot"] is True
     assert plan["rollback"] == {
         "new_actors": [],
         "assets": [
@@ -186,7 +285,7 @@ def test_build_operation_plan_compiles_full_vp_chain_for_official_ue58_backend()
             "templateSystem": {
                 "refPath": (
                     "/Niagara/DefaultAssets/Templates/Systems/"
-                    "FountainLightweight"
+                    "FountainLightweight.FountainLightweight"
                 )
             },
         },
@@ -220,7 +319,7 @@ def test_build_operation_plan_compiles_full_vp_chain_for_official_ue58_backend()
             "sequence": {
                 "refPath": (
                     "/Game/AI_Drafts/Sequences/"
-                    "LS_SHOT_AI_INK_IMPACT_001"
+                    "LS_SHOT_AI_INK_IMPACT_001.LS_SHOT_AI_INK_IMPACT_001"
                 )
             },
             "start_frame": 0,
@@ -228,10 +327,45 @@ def test_build_operation_plan_compiles_full_vp_chain_for_official_ue58_backend()
         },
         "safety_class": "scene_write",
     }
+    stage_floor_call = next(
+        call for call in preview_calls if call["kind"] == "add_stage_floor_to_scene"
+    )
+    assert stage_floor_call["tool"] == (
+        "toolset_registry.toolsets.core.scene.SceneTools.add_to_scene_from_asset"
+    )
+    assert stage_floor_call["safety_class"] == "scene_write"
+    hero_body_call = next(
+        call for call in preview_calls if call["kind"] == "add_hero_body_to_scene"
+    )
+    assert hero_body_call["tool"] == (
+        "toolset_registry.toolsets.core.scene.SceneTools.add_to_scene_from_asset"
+    )
+    assert hero_body_call["safety_class"] == "scene_write"
     assert preview_calls[-1] == {
         "kind": "capture_editor_screenshot",
-        "tool": "ToolsetRegistry.EditorAppToolset.CaptureEditorImage",
-        "arguments": {},
+        "tool": "ToolsetRegistry.EditorAppToolset.CaptureViewport",
+        "arguments": {
+            "captureTransform": {
+                "location": {"x": -380.0, "y": -430.0, "z": 235.0},
+                "rotation": {"pitch": -20.0, "yaw": 43.0, "roll": 0.0},
+                "scale": {"x": 1.0, "y": 1.0, "z": 1.0},
+            },
+            "annotations": {
+                "gridSpacing": 0,
+                "gridExtent": 0,
+                "gridHeight": 0,
+                "maxLabelDistance": 0,
+                "classFilter": {"refPath": "/Script/Engine.Actor"},
+                "maxLabels": 0,
+            },
+            "bShowUI": False,
+        },
+        "safety_class": "read_only",
+    }
+    assert preview_calls[-2] == {
+        "kind": "clear_editor_selection",
+        "tool": "ToolsetRegistry.EditorAppToolset.SelectActors",
+        "arguments": {"actors": []},
         "safety_class": "read_only",
     }
 

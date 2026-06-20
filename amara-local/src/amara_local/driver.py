@@ -15,7 +15,9 @@ from amara_local.backends.types import ToolSafetyClass, classify_tool
 from amara_local.config import ACTOR_PREFIX, WRITE_SCOPE
 from amara_local.manifest import RunManifest
 from amara_local.mcp_client import (
+    TOP_LEVEL_TOOL_NAMES,
     assert_programmatic_toolset_payload_is_strict_dict_compatible,
+    canonical_tool_name,
     pcg_json_params_policy_errors,
     scene_iteration_programmatic_operation_policy_errors,
 )
@@ -23,11 +25,36 @@ from amara_local.safety import assert_not_protected, assert_plan_safe, assert_wr
 
 
 DELETE_ASSET_TOOL = "toolset_registry.toolsets.core.asset.AssetTools.delete"
-DELETE_ACTOR_TOOL = "toolset_registry.toolsets.core.scene.SceneTools.delete_actor"
+DELETE_ACTOR_TOOL = "toolset_registry.toolsets.core.scene.SceneTools.remove_from_scene"
 PROGRAMMATIC_EXECUTE_TOOL = "ProgrammaticToolset.ProgrammaticToolset.Execute"
 PROGRAMMATIC_SCENE_ITERATION_REVIEW = "programmatic_scene_iteration_review"
 PCG_SPAWN_GRAPH_TOOL = "PCGToolset.PCGToolset.SpawnGraphInstance"
 PCG_EXECUTE_GRAPH_TOOL = "PCGToolset.PCGToolset.ExecuteGraphInstance"
+NIAGARA_CREATE_SYSTEM_TOOL = "NiagaraToolsets.NiagaraToolset_System.CreateNiagaraSystem"
+NIAGARA_GET_SYSTEM_DATA_TOOL = "NiagaraToolsets.NiagaraToolset_System.GetSystemData"
+NIAGARA_SET_SYSTEM_DATA_TOOL = "NiagaraToolsets.NiagaraToolset_System.SetSystemData"
+SEQUENCER_CREATE_SEQUENCE_TOOL = (
+    "animation_toolset.toolsets.sequencer.SequencerTools.create_level_sequence"
+)
+SEQUENCER_OPEN_SEQUENCE_TOOL = (
+    "animation_toolset.toolsets.sequencer.SequencerTools.open_sequence"
+)
+SEQUENCER_SET_DISPLAY_RATE_TOOL = (
+    "animation_toolset.toolsets.sequencer.SequencerTools.set_display_rate"
+)
+SEQUENCER_SET_PLAYBACK_RANGE_TOOL = (
+    "animation_toolset.toolsets.sequencer.SequencerTools.set_playback_range"
+)
+SEQUENCER_SET_WORK_RANGE_TOOL = (
+    "animation_toolset.toolsets.sequencer.SequencerTools.set_work_range"
+)
+SCENE_ADD_FROM_ASSET_TOOL = (
+    "toolset_registry.toolsets.core.scene.SceneTools.add_to_scene_from_asset"
+)
+SCENE_ADD_FROM_CLASS_TOOL = (
+    "toolset_registry.toolsets.core.scene.SceneTools.add_to_scene_from_class"
+)
+CAPTURE_EDITOR_IMAGE_TOOL = "ToolsetRegistry.EditorAppToolset.CaptureEditorImage"
 JSON_SCHEMA_TYPES = {
     "array",
     "boolean",
@@ -37,6 +64,9 @@ JSON_SCHEMA_TYPES = {
     "object",
     "string",
 }
+UE58_TOOL_SEARCH_REQUIRED_META_TOOLS = frozenset(
+    {"list_toolsets", "describe_toolset", "call_tool"}
+)
 
 
 def run_operation_plan(
@@ -67,6 +97,7 @@ def run_operation_plan(
     approval_request_path: Path | None = None
     approval_request_markdown_path: Path | None = None
     captured_screenshots: list[str] = []
+    captured_new_actors: list[dict[str, str]] = []
     mcp_tool_preflight = _mcp_tool_preflight_skipped(
         plan,
         reason="dry_run does not query live MCP tools/list",
@@ -86,7 +117,12 @@ def run_operation_plan(
             )
             blockers.extend(tool_preflight_blockers)
         if not blockers:
-            operation_tool_calls, blockers, captured_screenshots = _execute_operations(
+            (
+                operation_tool_calls,
+                blockers,
+                captured_screenshots,
+                captured_new_actors,
+            ) = _execute_operations(
                 plan,
                 mcp_client,
                 trace_dir,
@@ -115,6 +151,10 @@ def run_operation_plan(
                 approval_request_path=approval_request_path,
             )
 
+    rollback = _merge_captured_new_actors(
+        _plan_rollback(plan),
+        captured_new_actors if execute else [],
+    )
     manifest = RunManifest(
         trace_id=trace_id,
         mode=mode,
@@ -123,7 +163,7 @@ def run_operation_plan(
         tool_calls=tool_calls,
         writes=list(plan.get("writes") or []),
         screenshots=[*(screenshots or []), *captured_screenshots],
-        rollback=_plan_rollback(plan),
+        rollback=rollback,
         blockers=blockers,
         human_review=list(plan.get("requires_human_review") or []),
     )
@@ -595,12 +635,18 @@ def _delete_draft_asset_operation(path: str) -> dict[str, Any]:
     }
 
 
-def _delete_draft_actor_operation(actor_ref: str) -> dict[str, Any]:
+def _delete_draft_actor_operation(actor_ref: Any) -> dict[str, Any]:
+    actor_identity = _draft_actor_identity(actor_ref)
     return {
         "kind": "delete_draft_actor",
         "tool": DELETE_ACTOR_TOOL,
-        "arguments": {"actor": {"refPath": actor_ref}},
-        "actor_ref": actor_ref,
+        "arguments": {"actor": {"refPath": actor_identity["refPath"]}},
+        "actor_ref": actor_identity["refPath"],
+        **(
+            {"actor_label": actor_identity["label"]}
+            if actor_identity.get("label")
+            else {}
+        ),
     }
 
 
@@ -624,7 +670,14 @@ def _is_controlled_rollback_delete(
 
     if operation.get("kind") == "delete_draft_actor":
         actor_ref = _actor_ref_path(operation.get("actor_ref"))
-        return bool(actor_ref and _is_draft_actor_ref(actor_ref))
+        actor_label = _actor_label(operation)
+        return bool(
+            actor_ref
+            and (
+                _is_draft_actor_ref(actor_ref)
+                or _is_draft_actor_label(actor_label)
+            )
+        )
 
     return False
 
@@ -740,19 +793,16 @@ def _manifest_field(
     return getattr(manifest, key, default)
 
 
-def _dedupe_draft_actor_refs(values: list[Any]) -> list[str]:
-    result: list[str] = []
+def _dedupe_draft_actor_refs(values: list[Any]) -> list[Any]:
+    result: list[Any] = []
     seen: set[str] = set()
     for value in values:
-        text = _actor_ref_path(value)
+        identity = _draft_actor_identity(value)
+        text = identity["refPath"]
         if not text or text in seen:
             continue
-        if not _is_draft_actor_ref(text):
-            raise ValueError(
-                f"Rollback actor must start with {ACTOR_PREFIX}: {text}"
-            )
         seen.add(text)
-        result.append(text)
+        result.append(value if isinstance(value, dict) else text)
     return result
 
 
@@ -763,11 +813,38 @@ def _actor_ref_path(value: Any) -> str:
     return str(value)
 
 
+def _actor_label(value: Any) -> str:
+    if isinstance(value, dict):
+        for key in ("label", "actor_label", "name", "actor_name"):
+            label = value.get(key)
+            if isinstance(label, str):
+                return label
+        return ""
+    return ""
+
+
+def _draft_actor_identity(value: Any) -> dict[str, str]:
+    ref_path = _actor_ref_path(value)
+    label = _actor_label(value)
+    if not ref_path:
+        raise ValueError("Rollback actor must include a refPath")
+    if not (_is_draft_actor_ref(ref_path) or _is_draft_actor_label(label)):
+        raise ValueError(f"Rollback actor must start with {ACTOR_PREFIX}: {ref_path}")
+    return {
+        "refPath": ref_path,
+        **({"label": label} if label else {}),
+    }
+
+
 def _is_draft_actor_ref(actor_ref: str) -> bool:
     actor_name = actor_ref
     for separator in ("/", ":", "."):
         actor_name = actor_name.rsplit(separator, 1)[-1]
     return actor_name.startswith(ACTOR_PREFIX)
+
+
+def _is_draft_actor_label(label: str) -> bool:
+    return isinstance(label, str) and label.startswith(ACTOR_PREFIX)
 
 
 def _dedupe_strings(values: list[Any]) -> list[str]:
@@ -780,6 +857,30 @@ def _dedupe_strings(values: list[Any]) -> list[str]:
         seen.add(text)
         result.append(text)
     return result
+
+
+def _merge_captured_new_actors(
+    rollback: dict[str, Any],
+    captured_new_actors: list[dict[str, str]],
+) -> dict[str, Any]:
+    merged = dict(rollback)
+    existing = list(merged.get("new_actors") or [])
+    if captured_new_actors:
+        existing.extend(captured_new_actors)
+    merged["new_actors"] = _dedupe_actor_records(existing)
+    return merged
+
+
+def _dedupe_actor_records(values: list[Any]) -> list[Any]:
+    records: list[Any] = []
+    seen: set[str] = set()
+    for value in values:
+        ref_path = _actor_ref_path(value)
+        if not ref_path or ref_path in seen:
+            continue
+        seen.add(ref_path)
+        records.append(value)
+    return records
 
 
 def _load_recommended_toolsets(
@@ -864,8 +965,43 @@ def _preflight_available_tools(
             [f"tools/list failed during execute preflight: {error}"],
         )
 
-    tool_records = _tool_records_by_name(tools)
-    available_tool_names = set(tool_records)
+    native_tool_records = _tool_records_by_name(tools)
+    duplicate_tool_errors: list[str] = []
+    if _is_ue58_tool_search_mode(native_tool_records):
+        try:
+            tool_records, available_tool_names = _tool_search_tool_records_by_name(
+                required_tools=required_tools,
+                mcp_client=mcp_client,
+            )
+        except Exception as exc:  # noqa: BLE001 - surfaced as blocker evidence.
+            error = str(exc)
+            return (
+                _mcp_tool_preflight_result(
+                    status="blocked",
+                    checked=True,
+                    required_tools=required_tools,
+                    available_tools=sorted(native_tool_records),
+                    missing_tools=required_tools,
+                    schema_checked_tool_count=0,
+                    schema_unchecked_tools=[],
+                    schema_errors=[],
+                    schema_fingerprints=[],
+                    error=error,
+                    reason="tool-search describe_toolset failed during execute preflight",
+                ),
+                [f"describe_toolset failed during execute preflight: {error}"],
+            )
+    else:
+        tool_records = _required_tool_records_by_name(
+            required_tools=required_tools,
+            available_tool_records=native_tool_records,
+        )
+        available_tool_names = set(native_tool_records)
+        duplicate_tool_errors = _duplicate_required_tool_errors(
+            tools=tools,
+            required_tools=required_tools,
+        )
+
     schema_fingerprints = _required_tool_schema_fingerprints(
         required_tools,
         tool_records,
@@ -891,7 +1027,7 @@ def _preflight_available_tools(
     missing_tools = [
         tool
         for tool in required_tools
-        if tool not in available_tool_names
+        if tool not in tool_records
     ]
     if missing_tools:
         return (
@@ -914,10 +1050,6 @@ def _preflight_available_tools(
             ],
         )
 
-    duplicate_tool_errors = _duplicate_required_tool_errors(
-        tools=tools,
-        required_tools=required_tools,
-    )
     schema_preflight = _operation_argument_schema_preflight(plan, tool_records)
     schema_errors = [
         *duplicate_tool_errors,
@@ -1025,6 +1157,156 @@ def _tool_records_by_name(tools: Any) -> dict[str, dict[str, Any]]:
         if isinstance(name, str) and name.strip():
             records[name] = tool
     return records
+
+
+def _is_ue58_tool_search_mode(tool_records: dict[str, dict[str, Any]]) -> bool:
+    tool_names = set(tool_records)
+    return (
+        bool(tool_names)
+        and UE58_TOOL_SEARCH_REQUIRED_META_TOOLS.issubset(tool_names)
+        and tool_names.issubset(TOP_LEVEL_TOOL_NAMES)
+    )
+
+
+def _required_tool_records_by_name(
+    *,
+    required_tools: list[str],
+    available_tool_records: dict[str, dict[str, Any]],
+) -> dict[str, dict[str, Any]]:
+    records: dict[str, dict[str, Any]] = {}
+    for required_tool in required_tools:
+        for candidate in _tool_lookup_candidates(required_tool):
+            record = available_tool_records.get(candidate)
+            if isinstance(record, dict):
+                records[required_tool] = record
+                break
+    return records
+
+
+def _tool_search_tool_records_by_name(
+    *,
+    required_tools: list[str],
+    mcp_client: Any,
+) -> tuple[dict[str, dict[str, Any]], set[str]]:
+    if not hasattr(mcp_client, "describe_toolset"):
+        raise RuntimeError(
+            "MCP client must expose describe_toolset for UE5.8 tool-search "
+            "execute preflight"
+        )
+
+    described_tool_records: dict[str, dict[str, Any]] = {}
+    for toolset_name in _required_canonical_toolset_names(required_tools):
+        description = mcp_client.describe_toolset(toolset_name)
+        described_tool_records.update(
+            _toolset_description_tool_records(
+                description=description,
+                toolset_name=toolset_name,
+            )
+        )
+
+    return (
+        _required_tool_records_by_name(
+            required_tools=required_tools,
+            available_tool_records=described_tool_records,
+        ),
+        set(described_tool_records),
+    )
+
+
+def _required_canonical_toolset_names(required_tools: list[str]) -> list[str]:
+    toolset_names: set[str] = set()
+    for tool in required_tools:
+        canonical_name = canonical_tool_name(tool)
+        toolset_name = _toolset_name_from_tool_name(canonical_name)
+        if toolset_name:
+            toolset_names.add(toolset_name)
+    return sorted(toolset_names)
+
+
+def _toolset_description_tool_records(
+    *,
+    description: Any,
+    toolset_name: str,
+) -> dict[str, dict[str, Any]]:
+    if not isinstance(description, dict):
+        return {}
+    tools = description.get("tools")
+    if not isinstance(tools, list):
+        return {}
+
+    records: dict[str, dict[str, Any]] = {}
+    for tool in tools:
+        if not isinstance(tool, dict):
+            continue
+        name = _described_tool_name(tool, toolset_name=toolset_name)
+        if name is None:
+            continue
+        if tool.get("name") == name:
+            records[name] = tool
+        else:
+            tool_record = dict(tool)
+            tool_record["name"] = name
+            records[name] = tool_record
+    return records
+
+
+def _described_tool_name(
+    tool: dict[str, Any],
+    *,
+    toolset_name: str,
+) -> str | None:
+    raw_name = tool.get("name") or tool.get("tool_name") or tool.get("toolName")
+    if not isinstance(raw_name, str) or not raw_name.strip():
+        return None
+    name = raw_name.strip()
+    toolset_leaf = toolset_name.rsplit(".", 1)[-1]
+    leaf_prefix = f"{toolset_leaf}."
+    if name.startswith(leaf_prefix):
+        return f"{toolset_name}.{name[len(leaf_prefix):]}"
+    if "." in name:
+        return name
+    return f"{toolset_name}.{name}"
+
+
+def _tool_lookup_candidates(tool_name: str) -> list[str]:
+    candidates = [tool_name]
+    canonical_name = canonical_tool_name(tool_name)
+    if canonical_name not in candidates:
+        candidates.append(canonical_name)
+    short_name = _short_tool_name(canonical_name)
+    if short_name and short_name not in candidates:
+        candidates.append(short_name)
+    return candidates
+
+
+def _short_tool_name(tool_name: str) -> str:
+    toolset_name = _toolset_name_from_tool_name(tool_name)
+    if not toolset_name:
+        return tool_name
+    prefix = f"{toolset_name}."
+    if tool_name.startswith(prefix):
+        return tool_name[len(prefix):]
+    return tool_name
+
+
+def _toolset_name_from_tool_name(tool_name: str) -> str:
+    parts = tool_name.split(".")
+    for index in range(len(parts) - 1, 0, -1):
+        toolset_name = ".".join(parts[:index])
+        if _looks_like_toolset_name(toolset_name):
+            return toolset_name
+    return ""
+
+
+def _looks_like_toolset_name(value: str) -> bool:
+    return (
+        value.endswith("Toolset")
+        or value.endswith("Tools")
+        or ".toolsets." in value
+        or "Toolset." in value
+        or "Toolsets." in value
+        or "Toolset_" in value
+    )
 
 
 def _duplicate_required_tool_errors(
@@ -1212,6 +1494,28 @@ def _tool_specific_schema_contract_errors(
     required_keys_by_tool = {
         PCG_SPAWN_GRAPH_TOOL: ("graph", "name", "transform"),
         PCG_EXECUTE_GRAPH_TOOL: ("pCGVolume",),
+        NIAGARA_CREATE_SYSTEM_TOOL: (
+            "assetName",
+            "assetPath",
+            "templateSystem",
+        ),
+        NIAGARA_SET_SYSTEM_DATA_TOOL: ("system", "systemData"),
+        SEQUENCER_CREATE_SEQUENCE_TOOL: ("package_path", "asset_name"),
+        SEQUENCER_OPEN_SEQUENCE_TOOL: ("sequence",),
+        SEQUENCER_SET_DISPLAY_RATE_TOOL: (
+            "sequence",
+            "numerator",
+        ),
+        SEQUENCER_SET_PLAYBACK_RANGE_TOOL: (
+            "sequence",
+            "start_frame",
+            "end_frame",
+        ),
+        SEQUENCER_SET_WORK_RANGE_TOOL: (
+            "sequence",
+            "start_seconds",
+            "end_seconds",
+        ),
     }
     nested_required_keys_by_tool = {
         PCG_SPAWN_GRAPH_TOOL: {
@@ -1220,6 +1524,24 @@ def _tool_specific_schema_contract_errors(
         },
         PCG_EXECUTE_GRAPH_TOOL: {
             "pCGVolume": ("refPath",),
+        },
+        NIAGARA_CREATE_SYSTEM_TOOL: {
+            "templateSystem": ("refPath",),
+        },
+        NIAGARA_SET_SYSTEM_DATA_TOOL: {
+            "system": ("refPath",),
+        },
+        SEQUENCER_OPEN_SEQUENCE_TOOL: {
+            "sequence": ("refPath",),
+        },
+        SEQUENCER_SET_DISPLAY_RATE_TOOL: {
+            "sequence": ("refPath",),
+        },
+        SEQUENCER_SET_PLAYBACK_RANGE_TOOL: {
+            "sequence": ("refPath",),
+        },
+        SEQUENCER_SET_WORK_RANGE_TOOL: {
+            "sequence": ("refPath",),
         },
     }
     nested_child_types_by_tool = {
@@ -1231,6 +1553,24 @@ def _tool_specific_schema_contract_errors(
         },
         PCG_EXECUTE_GRAPH_TOOL: {
             ("pCGVolume", "refPath"): "string",
+        },
+        NIAGARA_CREATE_SYSTEM_TOOL: {
+            ("templateSystem", "refPath"): "string",
+        },
+        NIAGARA_SET_SYSTEM_DATA_TOOL: {
+            ("system", "refPath"): "string",
+        },
+        SEQUENCER_OPEN_SEQUENCE_TOOL: {
+            ("sequence", "refPath"): "string",
+        },
+        SEQUENCER_SET_DISPLAY_RATE_TOOL: {
+            ("sequence", "refPath"): "string",
+        },
+        SEQUENCER_SET_PLAYBACK_RANGE_TOOL: {
+            ("sequence", "refPath"): "string",
+        },
+        SEQUENCER_SET_WORK_RANGE_TOOL: {
+            ("sequence", "refPath"): "string",
         },
     }
     nested_array_item_types_by_tool = {
@@ -1320,7 +1660,70 @@ def _tool_specific_schema_contract_errors(
             errors.append(
                 f"{tool} inputSchema property 'jsonParams' type must include string"
             )
+    for key, expected_types in _tool_specific_required_scalar_types(tool).items():
+        key_schema = properties.get(key)
+        if not isinstance(key_schema, dict):
+            continue
+        if set(expected_types).isdisjoint(_schema_types(key_schema.get("type"))):
+            expected_label = " or ".join(expected_types)
+            errors.append(
+                f"{tool} inputSchema property '{key}' type must include "
+                f"{expected_label}"
+            )
+    if tool == NIAGARA_SET_SYSTEM_DATA_TOOL:
+        system_data_schema = properties.get("systemData")
+        if isinstance(system_data_schema, dict):
+            system_data_required = system_data_schema.get("required")
+            system_data_properties = system_data_schema.get("properties")
+            property_values_schema = (
+                system_data_properties.get("propertyValues")
+                if isinstance(system_data_properties, dict)
+                else None
+            )
+            if (
+                not isinstance(system_data_required, list)
+                or "propertyValues" not in system_data_required
+            ):
+                errors.append(
+                    f"{tool} inputSchema property 'systemData' must require "
+                    "key 'propertyValues'"
+                )
+            if not isinstance(property_values_schema, dict):
+                errors.append(
+                    f"{tool} inputSchema property 'systemData' must define "
+                    "property 'propertyValues'"
+                )
+            elif "string" not in _schema_types(property_values_schema.get("type")):
+                errors.append(
+                    f"{tool} inputSchema property "
+                    "'systemData.propertyValues' type must include string"
+                )
     return errors
+
+
+def _tool_specific_required_scalar_types(tool: str) -> dict[str, tuple[str, ...]]:
+    return {
+        NIAGARA_CREATE_SYSTEM_TOOL: {
+            "assetName": ("string",),
+            "assetPath": ("string",),
+        },
+        SEQUENCER_CREATE_SEQUENCE_TOOL: {
+            "package_path": ("string",),
+            "asset_name": ("string",),
+        },
+        SEQUENCER_SET_DISPLAY_RATE_TOOL: {
+            "numerator": ("integer", "number"),
+            "denominator": ("integer", "number"),
+        },
+        SEQUENCER_SET_PLAYBACK_RANGE_TOOL: {
+            "start_frame": ("integer", "number"),
+            "end_frame": ("integer", "number"),
+        },
+        SEQUENCER_SET_WORK_RANGE_TOOL: {
+            "start_seconds": ("number", "integer"),
+            "end_seconds": ("number", "integer"),
+        },
+    }.get(tool, {})
 
 
 def _tool_specific_argument_contract_errors(
@@ -1332,6 +1735,25 @@ def _tool_specific_argument_contract_errors(
         return _pcg_spawn_argument_contract_errors(tool, arguments)
     if tool == PCG_EXECUTE_GRAPH_TOOL:
         return _pcg_execute_argument_contract_errors(tool, arguments)
+    if tool == NIAGARA_CREATE_SYSTEM_TOOL:
+        return _niagara_create_argument_contract_errors(tool, arguments)
+    if tool == NIAGARA_SET_SYSTEM_DATA_TOOL:
+        return _niagara_set_data_argument_contract_errors(tool, arguments)
+    if tool == SEQUENCER_CREATE_SEQUENCE_TOOL:
+        return _sequencer_create_argument_contract_errors(tool, arguments)
+    if tool in {
+        SEQUENCER_OPEN_SEQUENCE_TOOL,
+        SEQUENCER_SET_DISPLAY_RATE_TOOL,
+        SEQUENCER_SET_PLAYBACK_RANGE_TOOL,
+        SEQUENCER_SET_WORK_RANGE_TOOL,
+    }:
+        return _sequencer_sequence_argument_contract_errors(tool, arguments)
+    if tool == SCENE_ADD_FROM_ASSET_TOOL:
+        return _scene_add_from_asset_argument_contract_errors(tool, arguments)
+    if tool == SCENE_ADD_FROM_CLASS_TOOL:
+        return _scene_add_from_class_argument_contract_errors(tool, arguments)
+    if tool == CAPTURE_EDITOR_IMAGE_TOOL:
+        return _capture_editor_image_argument_contract_errors(tool, arguments)
     return []
 
 
@@ -1394,6 +1816,199 @@ def _pcg_execute_argument_contract_errors(
                 f"{ACTOR_PREFIX}"
             )
     return errors
+
+
+def _niagara_create_argument_contract_errors(
+    tool: str,
+    arguments: Any,
+) -> list[str]:
+    if not isinstance(arguments, dict):
+        return []
+    errors: list[str] = []
+    asset_path = arguments.get("assetPath")
+    asset_name = arguments.get("assetName")
+    if isinstance(asset_path, str) and isinstance(asset_name, str):
+        target_path = f"{asset_path.rstrip('/')}/{asset_name}"
+        if not target_path.startswith(WRITE_SCOPE):
+            errors.append(
+                f"{tool} arguments asset target must stay under {WRITE_SCOPE}"
+            )
+    template_system = arguments.get("templateSystem")
+    template_ref = (
+        template_system.get("refPath") if isinstance(template_system, dict) else None
+    )
+    if isinstance(template_ref, str) and template_ref.startswith("/Game/"):
+        if not template_ref.startswith(WRITE_SCOPE):
+            errors.append(
+                f"{tool} arguments.templateSystem.refPath must stay under "
+                f"{WRITE_SCOPE} when it references /Game assets"
+            )
+    return errors
+
+
+def _niagara_set_data_argument_contract_errors(
+    tool: str,
+    arguments: Any,
+) -> list[str]:
+    if not isinstance(arguments, dict):
+        return []
+    errors: list[str] = []
+    system = arguments.get("system")
+    system_ref = system.get("refPath") if isinstance(system, dict) else None
+    if isinstance(system_ref, str) and system_ref.strip() and not system_ref.startswith(
+        WRITE_SCOPE
+    ):
+        errors.append(f"{tool} arguments.system.refPath must stay under {WRITE_SCOPE}")
+    system_data = arguments.get("systemData")
+    property_values = (
+        system_data.get("propertyValues") if isinstance(system_data, dict) else None
+    )
+    if isinstance(property_values, str) and property_values.strip():
+        try:
+            parsed = json.loads(property_values)
+        except json.JSONDecodeError:
+            errors.append(
+                f"{tool} arguments.systemData.propertyValues must be a JSON object string"
+            )
+        else:
+            if not isinstance(parsed, dict):
+                errors.append(
+                    f"{tool} arguments.systemData.propertyValues must be a JSON object string"
+                )
+    elif isinstance(property_values, str):
+        errors.append(
+            f"{tool} arguments.systemData.propertyValues must be a non-empty "
+            "JSON object string"
+        )
+    return errors
+
+
+def _sequencer_create_argument_contract_errors(
+    tool: str,
+    arguments: Any,
+) -> list[str]:
+    if not isinstance(arguments, dict):
+        return []
+    package_path = arguments.get("package_path")
+    asset_name = arguments.get("asset_name")
+    if isinstance(package_path, str) and isinstance(asset_name, str):
+        sequence_path = f"{package_path.rstrip('/')}/{asset_name}"
+        if not sequence_path.startswith(WRITE_SCOPE):
+            return [
+                f"{tool} arguments sequence target must stay under {WRITE_SCOPE}"
+            ]
+    return []
+
+
+def _sequencer_sequence_argument_contract_errors(
+    tool: str,
+    arguments: Any,
+) -> list[str]:
+    if not isinstance(arguments, dict):
+        return []
+    errors: list[str] = []
+    sequence = arguments.get("sequence")
+    sequence_ref = sequence.get("refPath") if isinstance(sequence, dict) else None
+    if isinstance(sequence_ref, str) and sequence_ref.strip():
+        if not sequence_ref.startswith(WRITE_SCOPE):
+            errors.append(
+                f"{tool} arguments.sequence.refPath must stay under {WRITE_SCOPE}"
+            )
+    if tool == SEQUENCER_SET_DISPLAY_RATE_TOOL:
+        numerator = arguments.get("numerator")
+        denominator = arguments.get("denominator")
+        if isinstance(numerator, (int, float)) and not isinstance(numerator, bool):
+            if numerator <= 0:
+                errors.append(f"{tool} arguments.numerator must be positive")
+        if isinstance(denominator, (int, float)) and not isinstance(denominator, bool):
+            if denominator <= 0:
+                errors.append(f"{tool} arguments.denominator must be positive")
+    elif tool == SEQUENCER_SET_PLAYBACK_RANGE_TOOL:
+        start_frame = arguments.get("start_frame")
+        end_frame = arguments.get("end_frame")
+        if isinstance(start_frame, (int, float)) and not isinstance(start_frame, bool):
+            if start_frame < 0:
+                errors.append(f"{tool} arguments.start_frame must be non-negative")
+        if (
+            isinstance(start_frame, (int, float))
+            and not isinstance(start_frame, bool)
+            and isinstance(end_frame, (int, float))
+            and not isinstance(end_frame, bool)
+            and end_frame <= start_frame
+        ):
+            errors.append(
+                f"{tool} arguments.end_frame must be greater than start_frame"
+            )
+    elif tool == SEQUENCER_SET_WORK_RANGE_TOOL:
+        start_seconds = arguments.get("start_seconds")
+        end_seconds = arguments.get("end_seconds")
+        if (
+            isinstance(start_seconds, (int, float))
+            and not isinstance(start_seconds, bool)
+            and start_seconds < 0
+        ):
+            errors.append(f"{tool} arguments.start_seconds must be non-negative")
+        if (
+            isinstance(start_seconds, (int, float))
+            and not isinstance(start_seconds, bool)
+            and isinstance(end_seconds, (int, float))
+            and not isinstance(end_seconds, bool)
+            and end_seconds <= start_seconds
+        ):
+            errors.append(
+                f"{tool} arguments.end_seconds must be greater than start_seconds"
+            )
+    return errors
+
+
+def _scene_add_from_asset_argument_contract_errors(
+    tool: str,
+    arguments: Any,
+) -> list[str]:
+    if not isinstance(arguments, dict):
+        return []
+    errors = _scene_actor_name_contract_errors(tool, arguments)
+    asset_path = arguments.get("asset_path")
+    if isinstance(asset_path, str) and asset_path.startswith("/Game/"):
+        if not asset_path.startswith(WRITE_SCOPE):
+            errors.append(f"{tool} arguments.asset_path must stay under {WRITE_SCOPE}")
+    return errors
+
+
+def _scene_add_from_class_argument_contract_errors(
+    tool: str,
+    arguments: Any,
+) -> list[str]:
+    if not isinstance(arguments, dict):
+        return []
+    errors = _scene_actor_name_contract_errors(tool, arguments)
+    actor_type = arguments.get("actor_type")
+    ref_path = actor_type.get("refPath") if isinstance(actor_type, dict) else None
+    if isinstance(ref_path, str) and ref_path.startswith("/Game/"):
+        if not ref_path.startswith(WRITE_SCOPE):
+            errors.append(
+                f"{tool} arguments.actor_type.refPath must stay under {WRITE_SCOPE}"
+            )
+    return errors
+
+
+def _scene_actor_name_contract_errors(
+    tool: str,
+    arguments: dict[str, Any],
+) -> list[str]:
+    name = arguments.get("name")
+    if isinstance(name, str) and name.strip() and not name.startswith(ACTOR_PREFIX):
+        return [f"{tool} arguments.name must start with {ACTOR_PREFIX}"]
+    return []
+
+
+def _capture_editor_image_argument_contract_errors(
+    tool: str,
+    arguments: Any,
+) -> list[str]:
+    if not isinstance(arguments, dict) or not arguments:
+        return []
+    return [f"{tool} arguments must be empty for acceptance screenshot capture"]
 
 
 def _is_number_triplet(value: Any) -> bool:
@@ -1608,23 +2223,30 @@ def _json_type_name(value: Any) -> str:
 def _required_operation_tools(plan: dict[str, Any]) -> list[str]:
     return _dedupe_strings(
         [
-            str(operation.get("tool") or "")
+            tool
             for operation in plan.get("operations") or []
             if isinstance(operation, dict)
-            and isinstance(operation.get("tool"), str)
-            and str(operation.get("tool")).strip()
+            for tool in _operation_required_tools(operation)
         ]
     )
+
+
+def _operation_required_tools(operation: dict[str, Any]) -> list[str]:
+    tool = operation.get("tool")
+    if isinstance(tool, str) and tool.strip():
+        return [tool]
+    return []
 
 
 def _execute_operations(
     plan: dict[str, Any],
     mcp_client: Any,
     trace_dir: Path,
-) -> tuple[list[dict[str, Any]], list[str], list[str]]:
+) -> tuple[list[dict[str, Any]], list[str], list[str], list[dict[str, str]]]:
     tool_calls: list[dict[str, Any]] = []
     blockers: list[str] = []
     screenshots: list[str] = []
+    new_actors: list[dict[str, str]] = []
 
     for operation in plan.get("operations") or []:
         tool = operation["tool"]
@@ -1644,6 +2266,19 @@ def _execute_operations(
             blockers.append(f"{tool} failed: {error}")
             break
 
+        result_error = _mcp_tool_result_error_message(result)
+        if result_error is not None:
+            tool_calls.append(
+                {
+                    "tool": tool,
+                    "args": arguments,
+                    "result": result,
+                    "error": result_error,
+                }
+            )
+            blockers.append(f"{tool} returned MCP error: {result_error}")
+            break
+
         screenshot_path: Path | None = None
         if operation.get("screenshot") is True:
             try:
@@ -1654,6 +2289,12 @@ def _execute_operations(
                 )
             except ValueError as exc:
                 blockers.append(f"{tool} screenshot capture failed: {exc}")
+
+        if operation.get("captures_actor_ref") is True:
+            try:
+                new_actors.append(_captured_actor_record(operation, result))
+            except ValueError as exc:
+                blockers.append(f"{tool} actor capture failed: {exc}")
 
         tool_calls.append(
             {
@@ -1669,7 +2310,78 @@ def _execute_operations(
         if blockers:
             break
 
-    return tool_calls, blockers, screenshots
+    return tool_calls, blockers, screenshots, new_actors
+
+
+def _captured_actor_record(
+    operation: dict[str, Any],
+    result: Any,
+) -> dict[str, str]:
+    ref_path = _extract_actor_ref_path(result)
+    if not ref_path:
+        raise ValueError("tool result did not include an actor refPath")
+    arguments = operation.get("arguments")
+    label = operation.get("actor_label")
+    if not isinstance(label, str) or not label.strip():
+        label = arguments.get("name") if isinstance(arguments, dict) else ""
+    label = label if isinstance(label, str) else ""
+    if not (_is_draft_actor_ref(ref_path) or _is_draft_actor_label(label)):
+        raise ValueError(
+            f"created actor must have {ACTOR_PREFIX} refPath or label: {ref_path}"
+        )
+    return {
+        "refPath": ref_path,
+        **({"label": label} if label else {}),
+        **(
+            {"source_operation": str(operation["kind"])}
+            if operation.get("kind")
+            else {}
+        ),
+    }
+
+
+def _extract_actor_ref_path(value: Any) -> str:
+    if isinstance(value, dict):
+        ref_path = value.get("refPath")
+        if isinstance(ref_path, str) and ref_path.strip():
+            return ref_path
+        return_value = value.get("returnValue")
+        nested = _extract_actor_ref_path(return_value)
+        if nested:
+            return nested
+        content = value.get("content")
+        if isinstance(content, list):
+            for item in content:
+                if not isinstance(item, dict):
+                    continue
+                text = item.get("text")
+                if not isinstance(text, str):
+                    continue
+                try:
+                    parsed = json.loads(text)
+                except json.JSONDecodeError:
+                    continue
+                nested = _extract_actor_ref_path(parsed)
+                if nested:
+                    return nested
+    return ""
+
+
+def _mcp_tool_result_error_message(result: Any) -> str | None:
+    if not isinstance(result, dict) or result.get("isError") is not True:
+        return None
+    content = result.get("content")
+    messages: list[str] = []
+    if isinstance(content, list):
+        for item in content:
+            if not isinstance(item, dict):
+                continue
+            text = item.get("text")
+            if isinstance(text, str) and text.strip():
+                messages.append(text.strip())
+    if messages:
+        return " | ".join(messages)
+    return "MCP tool returned isError=true"
 
 
 def _persist_screenshot_result(
@@ -1704,8 +2416,12 @@ def _extract_image_payload(result: dict[str, Any]) -> dict[str, str] | None:
         return result
 
     return_value = result.get("returnValue")
-    if isinstance(return_value, dict) and _is_image_payload(return_value):
-        return return_value
+    if isinstance(return_value, dict):
+        if _is_image_payload(return_value):
+            return return_value
+        image = return_value.get("image")
+        if isinstance(image, dict) and _is_image_payload(image):
+            return image
 
     content = result.get("content")
     if isinstance(content, list):
