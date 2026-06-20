@@ -53,7 +53,7 @@ def test_v1_operation_tools_have_known_backend_safety_classes():
         "toolset_registry.toolsets.core.asset.AssetTools.create_folder",
         "NiagaraToolsets.NiagaraToolset_System.GetSystemSchema",
         "NiagaraToolsets.NiagaraToolset_System.CreateNiagaraSystem",
-        "NiagaraToolsets.NiagaraToolset_System.GetSystemTopology",
+        "NiagaraToolsets.NiagaraToolset_System.GetSystemData",
         "NiagaraToolsets.NiagaraToolset_System.SetSystemData",
         "NiagaraToolsets.NiagaraToolset_System.GetSystemCompileState",
         "animation_toolset.toolsets.sequencer.SequencerTools.create_level_sequence",
@@ -61,7 +61,9 @@ def test_v1_operation_tools_have_known_backend_safety_classes():
         "animation_toolset.toolsets.sequencer.SequencerTools.set_display_rate",
         "animation_toolset.toolsets.sequencer.SequencerTools.set_playback_range",
         "animation_toolset.toolsets.sequencer.SequencerTools.set_work_range",
-        "ToolsetRegistry.EditorAppToolset.CaptureEditorImage",
+        "toolset_registry.toolsets.core.scene.SceneTools.add_to_scene_from_asset",
+        "toolset_registry.toolsets.core.scene.SceneTools.add_to_scene_from_class",
+        "ToolsetRegistry.EditorAppToolset.CaptureViewport",
     ]
 
     assert {
@@ -80,6 +82,12 @@ def test_official_inventory_tool_patterns_have_known_safety_classes():
         ),
         "toolset_registry.toolsets.core.scene.SceneTools.add_to_scene_from_asset": (
             ToolSafetyClass.SCENE_WRITE
+        ),
+        "toolset_registry.toolsets.core.scene.SceneTools.add_to_scene_from_class": (
+            ToolSafetyClass.SCENE_WRITE
+        ),
+        "toolset_registry.toolsets.core.scene.SceneTools.remove_from_scene": (
+            ToolSafetyClass.DESTRUCTIVE
         ),
         "toolset_registry.toolsets.core.asset.AssetTools.write_file": (
             ToolSafetyClass.ASSET_WRITE
@@ -116,6 +124,9 @@ def test_official_inventory_tool_patterns_have_known_safety_classes():
             ToolSafetyClass.ESCAPE_HATCH
         ),
         "ProgrammaticToolset.ProgrammaticToolset.RunScript": (
+            ToolSafetyClass.ESCAPE_HATCH
+        ),
+        "editor_toolset.toolsets.programmatic.ProgrammaticToolset.Execute": (
             ToolSafetyClass.ESCAPE_HATCH
         ),
         "animation_toolset.toolsets.sequencer.SequencerTools.add_section": (

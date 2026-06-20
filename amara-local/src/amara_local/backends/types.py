@@ -71,6 +71,8 @@ def _is_escape_hatch(tool_name: str) -> bool:
         return True
     if tool_name.startswith("programmatictoolset.programmatictoolset."):
         return True
+    if tool_name.startswith("editor_toolset.toolsets.programmatic.programmatictoolset."):
+        return True
     return any(
         token in tool_name
         for token in (
@@ -173,6 +175,7 @@ def _is_read_only(tool_name: str) -> bool:
             "searchcvars",
             "selectassets",
             "selectactors",
+            "select_actors",
             "setcontentbrowserpath",
             "openeditorforasset",
             "focusonactors",

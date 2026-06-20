@@ -29,7 +29,7 @@ def test_bind_seed_templates_returns_mcp_bound_operations():
     assert [operation["kind"] for operation in operations] == [
         "inspect_niagara_system_schema",
         "create_niagara_system",
-        "inspect_niagara_system_topology",
+        "inspect_niagara_system_data",
         "set_ink_impact_params",
         "inspect_niagara_compile_state",
         "create_push_in_sequence",
@@ -50,7 +50,10 @@ def test_bind_seed_templates_returns_mcp_bound_operations():
             "assetName": "NS_SHOT_AI_INK_IMPACT_001",
             "assetPath": "/Game/AI_Drafts/Niagara",
             "templateSystem": {
-                "refPath": "/Niagara/DefaultAssets/Templates/Systems/FountainLightweight"
+                "refPath": (
+                    "/Niagara/DefaultAssets/Templates/Systems/"
+                    "FountainLightweight.FountainLightweight"
+                )
             },
         },
         "write_path": "/Game/AI_Drafts/Niagara/NS_SHOT_AI_INK_IMPACT_001",
@@ -60,14 +63,14 @@ def test_bind_seed_templates_returns_mcp_bound_operations():
         operations[3]["arguments"]["systemData"]["propertyValues"]
     )
     assert param_payload == {
-        "template": "niagara.ink_impact",
-        "user": {
-            "burst": 180,
-            "color": {"a": 1.0, "b": 0.02, "g": 0.02, "r": 0.02},
-            "curl": 0.35,
-            "intensity": 0.8,
-            "lifetime": 1.4,
-        },
+        "bDeterminism": True,
+        "randomSeed": 180,
+        "templateAssetDescription": (
+            "niagara.ink_impact intensity=0.800 curl=0.350 "
+            "rgba=0.020,0.020,0.020,1.000"
+        ),
+        "warmupTickCount": 34,
+        "warmupTime": 1.4,
     }
     assert operations[5] == {
         "kind": "create_push_in_sequence",
@@ -81,7 +84,12 @@ def test_bind_seed_templates_returns_mcp_bound_operations():
         "camera": {"type": "push_in", "focal_mm": 50.0, "look_at": "hero"},
     }
     assert operations[8]["arguments"] == {
-        "sequence": {"refPath": "/Game/AI_Drafts/Sequences/LS_SHOT_AI_INK_IMPACT_001"},
+        "sequence": {
+            "refPath": (
+                "/Game/AI_Drafts/Sequences/"
+                "LS_SHOT_AI_INK_IMPACT_001.LS_SHOT_AI_INK_IMPACT_001"
+            )
+        },
         "start_frame": 0,
         "end_frame": 120,
     }

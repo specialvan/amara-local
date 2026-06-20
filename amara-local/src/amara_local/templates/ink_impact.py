@@ -9,11 +9,14 @@ from amara_local.safety import assert_write_scope
 
 
 TEMPLATE_NAME = "niagara.ink_impact"
-DEFAULT_TEMPLATE_SYSTEM = "/Niagara/DefaultAssets/Templates/Systems/FountainLightweight"
+DEFAULT_TEMPLATE_SYSTEM = (
+    "/Niagara/DefaultAssets/Templates/Systems/"
+    "FountainLightweight.FountainLightweight"
+)
 
 GET_SCHEMA_TOOL = "NiagaraToolsets.NiagaraToolset_System.GetSystemSchema"
 CREATE_SYSTEM_TOOL = "NiagaraToolsets.NiagaraToolset_System.CreateNiagaraSystem"
-GET_TOPOLOGY_TOOL = "NiagaraToolsets.NiagaraToolset_System.GetSystemTopology"
+GET_SYSTEM_DATA_TOOL = "NiagaraToolsets.NiagaraToolset_System.GetSystemData"
 SET_SYSTEM_DATA_TOOL = "NiagaraToolsets.NiagaraToolset_System.SetSystemData"
 GET_COMPILE_STATE_TOOL = "NiagaraToolsets.NiagaraToolset_System.GetSystemCompileState"
 
@@ -26,7 +29,7 @@ def build_operations(
     assert_write_scope(target_path)
     asset_path, asset_name = _split_asset_path(target_path)
     normalized_params = normalize_ink_impact_params(params or {})
-    system_ref = {"refPath": target_path}
+    system_ref = {"refPath": _object_ref_path(asset_path, asset_name)}
 
     return [
         {
@@ -47,9 +50,9 @@ def build_operations(
             "write_path": target_path,
         },
         {
-            "kind": "inspect_niagara_system_topology",
+            "kind": "inspect_niagara_system_data",
             "template": TEMPLATE_NAME,
-            "tool": GET_TOPOLOGY_TOOL,
+            "tool": GET_SYSTEM_DATA_TOOL,
             "arguments": {"system": system_ref},
         },
         {
@@ -90,13 +93,27 @@ def normalize_ink_impact_params(params: dict[str, Any]) -> dict[str, Any]:
 
 
 def _property_values(params: dict[str, Any]) -> str:
+    warmup_time = round(float(params["lifetime"]), 3)
+    warmup_tick_count = max(1, int(round(warmup_time * 24)))
     return json.dumps(
         {
-            "template": TEMPLATE_NAME,
-            "user": params,
+            "bDeterminism": True,
+            "randomSeed": int(params["burst"]),
+            "templateAssetDescription": _template_asset_description(params),
+            "warmupTickCount": warmup_tick_count,
+            "warmupTime": warmup_time,
         },
         ensure_ascii=True,
         sort_keys=True,
+    )
+
+
+def _template_asset_description(params: dict[str, Any]) -> str:
+    color = params["color"]
+    return (
+        f"{TEMPLATE_NAME} intensity={params['intensity']:.3f} "
+        f"curl={params['curl']:.3f} "
+        f"rgba={color['r']:.3f},{color['g']:.3f},{color['b']:.3f},{color['a']:.3f}"
     )
 
 
@@ -108,6 +125,10 @@ def _split_asset_path(target_path: str) -> tuple[str, str]:
     if not asset_path or not asset_name:
         raise ValueError(f"Invalid target path: {target_path}")
     return asset_path, asset_name
+
+
+def _object_ref_path(asset_path: str, asset_name: str) -> str:
+    return f"{asset_path.rstrip('/')}/{asset_name}.{asset_name}"
 
 
 def _number_param(

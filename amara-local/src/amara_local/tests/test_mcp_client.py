@@ -57,7 +57,7 @@ def install_fake_http(monkeypatch, responses, calls=None):
     return calls
 
 
-def test_http_transport_uses_keep_alive_connection(monkeypatch):
+def test_http_transport_uses_close_connection(monkeypatch):
     captured = {}
 
     class FakeHTTPResponse:
@@ -107,7 +107,7 @@ def test_http_transport_uses_keep_alive_connection(monkeypatch):
         "body": b'{"jsonrpc":"2.0","id":7}',
         "headers": {
             "Accept": "application/json, text/event-stream",
-            "Connection": "keep-alive",
+            "Connection": "close",
         },
         "closed": True,
     }
@@ -210,7 +210,7 @@ def test_initialize_returns_result_payload_and_saves_session_id(monkeypatch):
         "headers": {
             "content-type": "application/json",
             "accept": "application/json, text/event-stream",
-            "connection": "keep-alive",
+            "connection": "close",
         },
         "payload": {
             "jsonrpc": "2.0",
@@ -262,7 +262,7 @@ def test_send_initialized_includes_session_and_protocol_headers(monkeypatch):
     assert initialized_call["headers"] == {
         "content-type": "application/json",
         "accept": "application/json, text/event-stream",
-        "connection": "keep-alive",
+        "connection": "close",
         "mcp-session-id": "session-abc",
         "mcp-protocol-version": "2025-11-25",
     }
@@ -342,7 +342,7 @@ def test_list_tools_requests_tools_list_with_initialized_session(monkeypatch):
     assert calls[2]["headers"] == {
         "content-type": "application/json",
         "accept": "application/json, text/event-stream",
-        "connection": "keep-alive",
+        "connection": "close",
         "mcp-session-id": "session-tools",
         "mcp-protocol-version": "2025-11-25",
     }
@@ -387,7 +387,7 @@ def test_call_tool_parses_sse_by_matching_json_rpc_id(monkeypatch):
     assert calls[2]["headers"] == {
         "content-type": "application/json",
         "accept": "application/json, text/event-stream",
-        "connection": "keep-alive",
+        "connection": "close",
         "mcp-session-id": "session-tool",
         "mcp-protocol-version": "2025-11-25",
     }
@@ -482,6 +482,104 @@ def test_call_tool_requires_initialized_session(monkeypatch):
 
     with pytest.raises(RuntimeError):
         client.call_tool("load_toolset", {})
+
+
+def test_call_tool_uses_canonical_toolset_registry_after_tool_search_listing(
+    monkeypatch,
+):
+    calls = []
+    client = initialized_client(
+        monkeypatch,
+        [
+            FakeResponse(
+                {"jsonrpc": "2.0", "id": 1, "result": {"capabilities": {}}},
+                headers={"Mcp-Session-Id": "session-meta-tool"},
+            ),
+            FakeResponse({"jsonrpc": "2.0"}),
+            FakeResponse(
+                {
+                    "jsonrpc": "2.0",
+                    "id": 2,
+                    "result": {
+                        "tools": [
+                            {"name": "list_toolsets", "inputSchema": {"type": "object"}},
+                            {
+                                "name": "describe_toolset",
+                                "inputSchema": {"type": "object"},
+                            },
+                            {"name": "call_tool", "inputSchema": {"type": "object"}},
+                        ]
+                    },
+                }
+            ),
+            tool_result_response(3, [{"refPath": "HeroActor"}]),
+        ],
+        calls=calls,
+    )
+
+    assert [tool["name"] for tool in client.list_tools()] == [
+        "list_toolsets",
+        "describe_toolset",
+        "call_tool",
+    ]
+    assert client.find_actors(glob="Hero*") == {
+        "returnValue": [{"refPath": "HeroActor"}]
+    }
+    assert calls[3]["payload"] == {
+        "jsonrpc": "2.0",
+        "id": 3,
+        "method": "tools/call",
+        "params": {
+            "name": "call_tool",
+            "arguments": {
+                "toolset_name": "editor_toolset.toolsets.scene.SceneTools",
+                "tool_name": "find_actors",
+                "arguments": {
+                    "root": None,
+                    "actor_type": None,
+                    "tag": "",
+                    "name": "Hero*",
+                    "collision_channels": [],
+                },
+            },
+        },
+    }
+
+
+def test_load_toolset_returns_tool_search_mode_result_when_loader_is_absent(
+    monkeypatch,
+):
+    calls = []
+    client = initialized_client(
+        monkeypatch,
+        [
+            FakeResponse(
+                {"jsonrpc": "2.0", "id": 1, "result": {"capabilities": {}}},
+                headers={"Mcp-Session-Id": "session-load-tool-search"},
+            ),
+            FakeResponse({"jsonrpc": "2.0"}),
+            FakeResponse(
+                {
+                    "jsonrpc": "2.0",
+                    "id": 2,
+                    "error": {
+                        "code": -32601,
+                        "message": "Tool 'load_toolset' not found",
+                    },
+                }
+            ),
+        ],
+        calls=calls,
+    )
+
+    result = client.load_toolset("toolset_registry.toolsets.core.asset.AssetTools")
+    text = result["content"][0]["text"]
+    payload = json.loads(text)
+
+    assert payload["returnValue"] is True
+    assert payload["tool_search_mode"] is True
+    assert payload["toolset"] == "editor_toolset.toolsets.asset.AssetTools"
+    assert len(calls) == 3
 
 
 def test_load_recommended_toolsets_calls_production_toolsets(monkeypatch):
@@ -589,6 +687,53 @@ def test_list_toolsets_calls_registry_tool_and_normalizes_records(monkeypatch):
         "method": "tools/call",
         "params": {"name": "list_toolsets", "arguments": {}},
     }
+
+
+def test_list_toolsets_normalizes_text_catalog(monkeypatch):
+    client = initialized_client(
+        monkeypatch,
+        [
+            FakeResponse(
+                {"jsonrpc": "2.0", "id": 1, "result": {"capabilities": {}}},
+                headers={"Mcp-Session-Id": "session-toolsets-text"},
+            ),
+            FakeResponse({"jsonrpc": "2.0"}),
+            FakeResponse(
+                {
+                    "jsonrpc": "2.0",
+                    "id": 2,
+                    "result": {
+                        "content": [
+                            {
+                                "type": "text",
+                                "text": json.dumps(
+                                    {
+                                        "returnValue": "\n".join(
+                                            [
+                                                "- PCGToolset.PCGToolset: pcg",
+                                                (
+                                                    "- ToolsetRegistry."
+                                                    "EditorAppToolset: editor"
+                                                ),
+                                            ]
+                                        )
+                                    }
+                                ),
+                            }
+                        ]
+                    },
+                }
+            ),
+        ],
+    )
+
+    assert client.list_toolsets() == [
+        {"name": "PCGToolset.PCGToolset", "description": "pcg"},
+        {
+            "name": "ToolsetRegistry.EditorAppToolset",
+            "description": "editor",
+        },
+    ]
 
 
 def test_describe_toolset_calls_registry_tool_by_name(monkeypatch):
@@ -1272,6 +1417,17 @@ def test_programmatic_toolset_payload_accepts_explicit_key_access():
             "context": {"shot_id": "SHOT_010"},
         },
     )
+
+
+def test_programmatic_toolset_payload_guard_covers_canonical_name():
+    with pytest.raises(ValueError, match="dict.get"):
+        assert_programmatic_toolset_payload_is_strict_dict_compatible(
+            "editor_toolset.toolsets.programmatic.ProgrammaticToolset.Execute",
+            {
+                "script": "shot_id = context.get('shot_id', 'fallback')",
+                "context": {"shot_id": "SHOT_010"},
+            },
+        )
 
 
 def test_programmatic_toolset_payload_guard_ignores_non_programmatic_tools():

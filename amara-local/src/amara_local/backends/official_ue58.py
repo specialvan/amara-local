@@ -4,6 +4,7 @@ from __future__ import annotations
 
 from collections.abc import Iterable
 from datetime import UTC, datetime
+import json
 import platform
 import urllib.parse
 from typing import Any
@@ -180,6 +181,13 @@ class OfficialUE58Backend:
             return []
         return self._client.list_tools()
 
+    def describe_toolset(self, toolset_name: str) -> Any:
+        if self._client is None:
+            raise RuntimeError("backend has not been initialized")
+        if not hasattr(self._client, "describe_toolset"):
+            return {"tools": []}
+        return self._client.describe_toolset(toolset_name)
+
     def call_tool(
         self,
         tool: str,
@@ -337,7 +345,15 @@ def _compile_niagara_create_system(arguments: Any, *, write_path: Any) -> Backen
     template_system = arguments.get("template_system")
     if template_system is None:
         template_system = arguments.get("templateSystem")
-    _assert_ref_path_dict(template_system, "template_system")
+    template_system = _normalize_object_ref_dict(template_system)
+    template_ref_path = _assert_ref_path_dict(template_system, "template_system")
+    if template_ref_path.startswith("/Game/") and not template_ref_path.startswith(
+        WRITE_SCOPE
+    ):
+        raise ValueError(
+            "create_niagara_system arguments.templateSystem.refPath must stay "
+            f"under {WRITE_SCOPE} when it references /Game assets"
+        )
 
     return BackendCall(
         tool=NIAGARA_CREATE_SYSTEM_TOOL,
@@ -353,12 +369,12 @@ def _compile_niagara_set_system_data(arguments: Any, *, write_path: Any) -> Back
     if not isinstance(arguments, dict):
         raise ValueError("operation arguments must be a dict")
 
-    system_ref = arguments.get("system")
+    system_ref = _normalize_object_ref_dict(arguments.get("system"))
     system_ref_path = _assert_ref_path_dict(system_ref, "system")
     assert_write_scope(system_ref_path)
     if isinstance(write_path, str) and write_path.strip():
         assert_write_scope(write_path)
-        if write_path != system_ref_path:
+        if _package_path_from_ref_path(system_ref_path) != write_path.rstrip("/"):
             raise ValueError(
                 "set_niagara_system_data write_path must match system.refPath"
             )
@@ -368,6 +384,24 @@ def _compile_niagara_set_system_data(arguments: Any, *, write_path: Any) -> Back
         system_data = arguments.get("system_data")
     if not isinstance(system_data, dict):
         raise ValueError("set_niagara_system_data arguments.systemData must be a dict")
+    property_values = system_data.get("propertyValues")
+    if not isinstance(property_values, str) or not property_values.strip():
+        raise ValueError(
+            "set_niagara_system_data arguments.systemData.propertyValues "
+            "must be a non-empty JSON object string"
+        )
+    try:
+        parsed_property_values = json.loads(property_values)
+    except json.JSONDecodeError as exc:
+        raise ValueError(
+            "set_niagara_system_data arguments.systemData.propertyValues "
+            "must be a JSON object string"
+        ) from exc
+    if not isinstance(parsed_property_values, dict):
+        raise ValueError(
+            "set_niagara_system_data arguments.systemData.propertyValues "
+            "must be a JSON object string"
+        )
 
     return BackendCall(
         tool=NIAGARA_SET_SYSTEM_DATA_TOOL,
@@ -393,6 +427,36 @@ def _assert_ref_path_dict(value: Any, field_name: str) -> str:
     if not isinstance(ref_path, str) or not ref_path.strip():
         raise ValueError(f"{field_name} must include a refPath string")
     return ref_path
+
+
+def _normalize_object_ref_dict(value: Any) -> Any:
+    if not isinstance(value, dict):
+        return value
+    ref_path = value.get("refPath")
+    if not isinstance(ref_path, str) or not ref_path.strip():
+        return value
+    normalized = dict(value)
+    normalized["refPath"] = _object_ref_path(ref_path)
+    return normalized
+
+
+def _object_ref_path(ref_path: str) -> str:
+    path = ref_path.rstrip("/")
+    if "/" not in path:
+        return path
+    folder, asset_name = path.rsplit("/", 1)
+    if "." in asset_name:
+        return path
+    return f"{folder}/{asset_name}.{asset_name}"
+
+
+def _package_path_from_ref_path(ref_path: str) -> str:
+    path = ref_path.rstrip("/")
+    if "/" not in path:
+        return path
+    folder, asset_name = path.rsplit("/", 1)
+    package_name = asset_name.split(".", 1)[0]
+    return f"{folder}/{package_name}"
 
 
 def _compile_sequencer_create_sequence(
@@ -440,37 +504,42 @@ def _compile_sequencer_sequence_operation(
     if not isinstance(arguments, dict):
         raise ValueError("operation arguments must be a dict")
 
-    sequence_ref = arguments.get("sequence")
+    sequence_ref = _normalize_object_ref_dict(arguments.get("sequence"))
     sequence_ref_path = _assert_ref_path_dict(sequence_ref, "sequence")
     assert_write_scope(sequence_ref_path)
     if isinstance(write_path, str) and write_path.strip():
         assert_write_scope(write_path)
-        if write_path != sequence_ref_path:
+        if _package_path_from_ref_path(sequence_ref_path) != write_path.rstrip("/"):
             raise ValueError(
                 "sequencer push-in write_path must match sequence.refPath"
             )
 
     compiled_args: dict[str, Any] = {"sequence": sequence_ref}
     if tool == SEQUENCER_SET_DISPLAY_RATE_TOOL:
-        compiled_args.update(
-            {
-                "numerator": _required_int(arguments, "numerator"),
-                "denominator": _required_int(arguments, "denominator"),
-            }
-        )
+        numerator = _required_int(arguments, "numerator")
+        denominator = _required_int(arguments, "denominator")
+        if numerator <= 0:
+            raise ValueError("numerator must be positive")
+        if denominator <= 0:
+            raise ValueError("denominator must be positive")
+        compiled_args.update({"numerator": numerator, "denominator": denominator})
     elif tool == SEQUENCER_SET_PLAYBACK_RANGE_TOOL:
-        compiled_args.update(
-            {
-                "start_frame": _required_int(arguments, "start_frame"),
-                "end_frame": _required_int(arguments, "end_frame"),
-            }
-        )
+        start_frame = _required_int(arguments, "start_frame")
+        end_frame = _required_int(arguments, "end_frame")
+        if start_frame < 0:
+            raise ValueError("start_frame must be non-negative")
+        if end_frame <= start_frame:
+            raise ValueError("end_frame must be greater than start_frame")
+        compiled_args.update({"start_frame": start_frame, "end_frame": end_frame})
     elif tool == SEQUENCER_SET_WORK_RANGE_TOOL:
+        start_seconds = _required_number(arguments, "start_seconds")
+        end_seconds = _required_number(arguments, "end_seconds")
+        if start_seconds < 0:
+            raise ValueError("start_seconds must be non-negative")
+        if end_seconds <= start_seconds:
+            raise ValueError("end_seconds must be greater than start_seconds")
         compiled_args.update(
-            {
-                "start_seconds": _required_number(arguments, "start_seconds"),
-                "end_seconds": _required_number(arguments, "end_seconds"),
-            }
+            {"start_seconds": start_seconds, "end_seconds": end_seconds}
         )
 
     return BackendCall(tool=tool, arguments=compiled_args)
@@ -746,7 +815,7 @@ def _operation_mapping_from_tools(tools: list[dict[str, Any]]) -> list[dict[str,
     candidates = {
         "find_assets": "toolset_registry.toolsets.core.asset.AssetTools.find_assets",
         "find_actors": "toolset_registry.toolsets.core.scene.SceneTools.find_actors",
-        "capture_editor_screenshot": "ToolsetRegistry.EditorAppToolset.CaptureEditorImage",
+        "capture_editor_screenshot": "EditorToolset.EditorAppToolset.CaptureViewport",
     }
     for canonical_operation, backend_call in candidates.items():
         if backend_call in names:

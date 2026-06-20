@@ -37,7 +37,7 @@ def build_operations(
     asset_path, asset_name = _split_asset_path(target_path)
     duration = _duration(duration_seconds)
     normalized_camera = _camera(camera or {})
-    sequence_ref = {"refPath": target_path}
+    sequence_ref = {"refPath": _object_ref_path(asset_path, asset_name)}
 
     return [
         {
@@ -125,3 +125,7 @@ def _split_asset_path(target_path: str) -> tuple[str, str]:
     if not asset_path or not asset_name:
         raise ValueError(f"Invalid target path: {target_path}")
     return asset_path, asset_name
+
+
+def _object_ref_path(asset_path: str, asset_name: str) -> str:
+    return f"{asset_path.rstrip('/')}/{asset_name}.{asset_name}"

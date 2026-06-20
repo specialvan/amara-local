@@ -41,6 +41,7 @@ UE58_MCP_ADAPTATION_TOOLSETS = [
     "toolset_registry.toolsets.core.object.ObjectTools",
     "toolset_registry.toolsets.core.asset.AssetTools",
     "ToolsetRegistry.EditorAppToolset",
+    "animation_toolset.toolsets.sequencer.SequencerTools",
     "ProgrammaticToolset.ProgrammaticToolset",
     "NiagaraToolsets.NiagaraToolset_System",
     "NiagaraToolsets.NiagaraToolset_Component",
@@ -51,6 +52,29 @@ UE58_MCP_ADAPTATION_TOOLSETS = [
 OBJECT_TOOLS_PREFIX = "toolset_registry.toolsets.core.object.ObjectTools"
 PCG_TOOLSET_PREFIX = "PCGToolset.PCGToolset"
 PROGRAMMATIC_TOOLSET_PREFIX = "ProgrammaticToolset.ProgrammaticToolset"
+CANONICAL_PROGRAMMATIC_TOOLSET_PREFIX = (
+    "editor_toolset.toolsets.programmatic.ProgrammaticToolset"
+)
+TOOLSET_NAME_ALIASES = {
+    "toolset_registry.toolsets.core.asset.AssetTools": (
+        "editor_toolset.toolsets.asset.AssetTools"
+    ),
+    "toolset_registry.toolsets.core.scene.SceneTools": (
+        "editor_toolset.toolsets.scene.SceneTools"
+    ),
+    "toolset_registry.toolsets.core.actor.ActorTools": (
+        "editor_toolset.toolsets.actor.ActorTools"
+    ),
+    "toolset_registry.toolsets.core.object.ObjectTools": (
+        "editor_toolset.toolsets.object.ObjectTools"
+    ),
+    "ToolsetRegistry.EditorAppToolset": "EditorToolset.EditorAppToolset",
+    "ProgrammaticToolset.ProgrammaticToolset": CANONICAL_PROGRAMMATIC_TOOLSET_PREFIX,
+    "StateTreeToolset.StateTreeToolset": (
+        "state_tree_toolset.toolsets.state_tree.StateTreeTools"
+    ),
+}
+TOP_LEVEL_TOOL_NAMES = frozenset({"list_toolsets", "describe_toolset", "call_tool"})
 GAME_PATH_PATTERN = re.compile(r"/Game/[A-Za-z0-9_./:\-]+")
 SCENE_ITERATION_PROGRAMMATIC_ALLOWED_OPS = frozenset(
     {
@@ -135,6 +159,7 @@ class MCPClient:
         self._session_id: str | None = None
         self._initialized = False
         self._next_request_id = 1
+        self._tool_search_mode = False
 
     def initialize(self) -> dict[str, Any]:
         request_id = self._next_json_rpc_id()
@@ -179,6 +204,16 @@ class MCPClient:
         name: str,
         arguments: dict[str, Any] | None = None,
     ) -> dict[str, Any]:
+        call_arguments = arguments or {}
+        if self._tool_search_mode and _should_call_tool_via_registry(name):
+            meta_payload = self._call_meta_tool_payload(
+                name,
+                call_arguments,
+            )
+            if meta_payload is not None:
+                _raise_json_rpc_error(meta_payload)
+                return meta_payload.get("result", meta_payload)
+
         request_id = self._next_json_rpc_id()
         response_payload, _ = self._post_json(
             {
@@ -187,12 +222,20 @@ class MCPClient:
                 "method": "tools/call",
                 "params": {
                     "name": name,
-                    "arguments": arguments or {},
+                    "arguments": call_arguments,
                 },
             },
             extra_headers=self._session_headers(),
             expected_id=request_id,
         )
+        if _is_unknown_tool_response(response_payload):
+            meta_payload = self._call_meta_tool_payload(
+                name,
+                call_arguments,
+            )
+            if meta_payload is not None:
+                self._tool_search_mode = True
+                response_payload = meta_payload
         _raise_json_rpc_error(response_payload)
         return response_payload.get("result", response_payload)
 
@@ -211,7 +254,10 @@ class MCPClient:
         _raise_json_rpc_error(response_payload)
         result = response_payload.get("result", response_payload)
         tools = result.get("tools") if isinstance(result, dict) else None
-        return tools if isinstance(tools, list) else []
+        normalized_tools = tools if isinstance(tools, list) else []
+        if _is_ue58_tool_search_tool_listing(normalized_tools):
+            self._tool_search_mode = True
+        return normalized_tools
 
     def list_toolsets(self) -> list[dict[str, Any]]:
         """Return the live UE5.8 ToolsetRegistry inventory when exposed."""
@@ -226,7 +272,7 @@ class MCPClient:
         return _return_value(
             self._call_tool_value(
                 "describe_toolset",
-                {"toolset_name": toolset_name},
+                {"toolset_name": canonical_toolset_name(toolset_name)},
             )
         )
 
@@ -327,10 +373,19 @@ class MCPClient:
         )
 
     def load_toolset(self, toolset_name: str) -> dict[str, Any]:
-        return self.call_tool(
-            "load_toolset",
-            {"toolset_name": toolset_name},
-        )
+        canonical_name = canonical_toolset_name(toolset_name)
+        if self._tool_search_mode:
+            return _tool_search_mode_load_toolset_result(canonical_name)
+        try:
+            return self.call_tool(
+                "load_toolset",
+                {"toolset_name": toolset_name},
+            )
+        except MCPConnectionError as exc:
+            if not _is_unknown_tool_message(str(exc)):
+                raise
+            self._tool_search_mode = True
+            return _tool_search_mode_load_toolset_result(canonical_name)
 
     def load_recommended_toolsets(
         self,
@@ -454,7 +509,7 @@ class MCPClient:
         headers = {
             "Content-Type": "application/json",
             "Accept": "application/json, text/event-stream",
-            "Connection": "keep-alive",
+            "Connection": "close",
         }
         if extra_headers:
             headers.update(extra_headers)
@@ -484,6 +539,30 @@ class MCPClient:
     ) -> Any:
         return _parse_tool_text_value(self.call_tool(name, arguments))
 
+    def _call_meta_tool_payload(
+        self,
+        name: str,
+        arguments: dict[str, Any],
+    ) -> dict[str, Any] | None:
+        meta_arguments = _meta_tool_arguments(name, arguments)
+        if meta_arguments is None:
+            return None
+        request_id = self._next_json_rpc_id()
+        response_payload, _ = self._post_json(
+            {
+                "jsonrpc": "2.0",
+                "id": request_id,
+                "method": "tools/call",
+                "params": {
+                    "name": "call_tool",
+                    "arguments": meta_arguments,
+                },
+            },
+            extra_headers=self._session_headers(),
+            expected_id=request_id,
+        )
+        return response_payload
+
     def _session_headers(self) -> dict[str, str]:
         session_id = self.session_id
         if session_id is None:
@@ -511,7 +590,10 @@ def _post_http(
         raise OSError(f"Unsupported MCP URL scheme: {parsed_url.scheme}")
 
     connection_headers = dict(headers)
-    connection_headers["Connection"] = "keep-alive"
+    if expected_id is not None:
+        connection_headers["Connection"] = "keep-alive"
+    else:
+        connection_headers["Connection"] = "close"
     path = parsed_url.path or "/"
     if parsed_url.query:
         path = f"{path}?{parsed_url.query}"
@@ -651,6 +733,55 @@ def _raise_json_rpc_error(payload: dict[str, Any]) -> None:
     raise MCPConnectionError(f"MCP JSON-RPC error: {message}")
 
 
+def _is_unknown_tool_response(payload: dict[str, Any]) -> bool:
+    error = payload.get("error")
+    if error is None:
+        return False
+    if isinstance(error, dict):
+        return _is_unknown_tool_message(error.get("message"))
+    return _is_unknown_tool_message(error)
+
+
+def _is_unknown_tool_message(message: Any) -> bool:
+    normalized = str(message).lower()
+    return (
+        "unknown tool" in normalized
+        or "tool '" in normalized
+        and "not found" in normalized
+    )
+
+
+def _is_ue58_tool_search_tool_listing(tools: list[dict[str, Any]]) -> bool:
+    tool_names = {
+        item.get("name")
+        for item in tools
+        if isinstance(item, dict) and isinstance(item.get("name"), str)
+    }
+    return (
+        bool(tool_names)
+        and TOP_LEVEL_TOOL_NAMES.issubset(tool_names)
+        and tool_names.issubset(TOP_LEVEL_TOOL_NAMES)
+    )
+
+
+def _tool_search_mode_load_toolset_result(toolset_name: str) -> dict[str, Any]:
+    return {
+        "content": [
+            {
+                "type": "text",
+                "text": json.dumps(
+                    {
+                        "returnValue": True,
+                        "tool_search_mode": True,
+                        "toolset": toolset_name,
+                    },
+                    ensure_ascii=False,
+                ),
+            }
+        ]
+    }
+
+
 def _looks_like_stale_session_error(message: Any) -> bool:
     normalized = str(message).lower()
     return "session" in normalized and any(
@@ -659,6 +790,9 @@ def _looks_like_stale_session_error(message: Any) -> bool:
 
 
 def _normalize_toolset_records(value: Any) -> list[dict[str, Any]]:
+    if isinstance(value, str):
+        return _parse_toolset_catalog_text(value)
+
     if not isinstance(value, list):
         return []
 
@@ -676,6 +810,99 @@ def _normalize_toolset_records(value: Any) -> list[dict[str, Any]]:
             record["name"] = name
             records.append(record)
     return records
+
+
+def _parse_toolset_catalog_text(value: str) -> list[dict[str, Any]]:
+    records: list[dict[str, Any]] = []
+    for raw_line in value.splitlines():
+        line = raw_line.strip()
+        if not line.startswith("- "):
+            continue
+        line = line[2:].strip()
+        if not line:
+            continue
+        name, separator, description = line.partition(":")
+        name = name.strip()
+        if not name:
+            continue
+        record = {"name": name}
+        if separator and description.strip():
+            record["description"] = description.strip()
+        records.append(record)
+    return records
+
+
+def canonical_toolset_name(toolset_name: str) -> str:
+    return TOOLSET_NAME_ALIASES.get(toolset_name, toolset_name)
+
+
+def canonical_tool_name(tool_name: str) -> str:
+    if tool_name in TOP_LEVEL_TOOL_NAMES:
+        return tool_name
+    parts = tool_name.split(".")
+    for index in range(len(parts) - 1, 0, -1):
+        toolset_name = ".".join(parts[:index])
+        if toolset_name in TOOLSET_NAME_ALIASES:
+            return ".".join(
+                [canonical_toolset_name(toolset_name), *parts[index:]]
+            )
+    return tool_name
+
+
+def canonical_tool_arguments(
+    tool_name: str,
+    arguments: dict[str, Any],
+) -> dict[str, Any]:
+    canonical_name = canonical_tool_name(tool_name)
+    if canonical_name == "editor_toolset.toolsets.scene.SceneTools.find_actors":
+        canonical_arguments = dict(arguments)
+        if "glob" in canonical_arguments and "name" not in canonical_arguments:
+            canonical_arguments["name"] = canonical_arguments.pop("glob")
+        canonical_arguments.setdefault("name", "*")
+        canonical_arguments.setdefault("tag", "")
+        canonical_arguments.setdefault("collision_channels", [])
+        return canonical_arguments
+    return arguments
+
+
+def _meta_tool_arguments(
+    tool_name: str,
+    arguments: dict[str, Any],
+) -> dict[str, Any] | None:
+    canonical_name = canonical_tool_name(tool_name)
+    canonical_arguments = canonical_tool_arguments(tool_name, arguments)
+    if canonical_name in TOP_LEVEL_TOOL_NAMES:
+        return {"tool_name": canonical_name, "arguments": canonical_arguments}
+
+    parts = canonical_name.split(".")
+    for index in range(len(parts) - 1, 0, -1):
+        toolset_name = ".".join(parts[:index])
+        tool_tool_name = ".".join(parts[index:])
+        if _looks_like_toolset_name(toolset_name):
+            return {
+                "toolset_name": toolset_name,
+                "tool_name": tool_tool_name,
+                "arguments": canonical_arguments,
+            }
+    return None
+
+
+def _should_call_tool_via_registry(tool_name: str) -> bool:
+    canonical_name = canonical_tool_name(tool_name)
+    if canonical_name in TOP_LEVEL_TOOL_NAMES:
+        return False
+    return _meta_tool_arguments(tool_name, {}) is not None
+
+
+def _looks_like_toolset_name(value: str) -> bool:
+    return (
+        value.endswith("Toolset")
+        or value.endswith("Tools")
+        or ".toolsets." in value
+        or "Toolset." in value
+        or "Toolsets." in value
+        or "Toolset_" in value
+    )
 
 
 def _normalize_property_records(value: Any) -> list[dict[str, Any]]:
@@ -1095,7 +1322,8 @@ def _actor_name_from_ref_path(ref_path: str) -> str:
 
 
 def _is_programmatic_toolset_tool(tool_name: str) -> bool:
-    return tool_name.startswith(f"{PROGRAMMATIC_TOOLSET_PREFIX}.")
+    canonical_name = canonical_tool_name(tool_name)
+    return canonical_name.startswith(f"{CANONICAL_PROGRAMMATIC_TOOLSET_PREFIX}.")
 
 
 def _has_programmatic_batch_payload(arguments: dict[str, Any]) -> bool:

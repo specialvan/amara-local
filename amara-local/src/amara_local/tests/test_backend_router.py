@@ -35,6 +35,10 @@ class FakeClient:
             }
         ]
 
+    def describe_toolset(self, toolset_name):
+        self.calls.append({"name": "describe_toolset", "toolset_name": toolset_name})
+        return {"tools": [{"name": f"{toolset_name}.Example"}]}
+
     def call_tool(self, tool, arguments):
         self.calls.append({"tool": tool, "arguments": arguments})
         return {"returnValue": True}
@@ -66,15 +70,50 @@ def test_official_backend_initializes_and_compiles_operation():
     calls = backend.compile(
         {
             "kind": "capture_editor_screenshot",
-            "tool": "ToolsetRegistry.EditorAppToolset.CaptureEditorImage",
-            "arguments": {},
+            "tool": "ToolsetRegistry.EditorAppToolset.CaptureViewport",
+            "arguments": {
+                "captureTransform": {
+                    "location": {"x": -400.0, "y": -400.0, "z": 300.0},
+                    "rotation": {"pitch": -30.0, "yaw": 45.0, "roll": 0.0},
+                    "scale": {"x": 1.0, "y": 1.0, "z": 1.0},
+                }
+            },
         }
     )
 
     assert client.calls == ["initialize", "send_initialized"]
-    assert calls[0].tool == "ToolsetRegistry.EditorAppToolset.CaptureEditorImage"
-    assert calls[0].arguments == {}
+    assert calls[0].tool == "ToolsetRegistry.EditorAppToolset.CaptureViewport"
+    assert calls[0].arguments == {
+        "captureTransform": {
+            "location": {"x": -400.0, "y": -400.0, "z": 300.0},
+            "rotation": {"pitch": -30.0, "yaw": 45.0, "roll": 0.0},
+            "scale": {"x": 1.0, "y": 1.0, "z": 1.0},
+        }
+    }
     assert calls[0].safety_class == ToolSafetyClass.READ_ONLY
+
+
+def test_official_backend_describes_toolsets_through_underlying_client():
+    client = FakeClient()
+    backend = OfficialUE58Backend(
+        mcp_url="http://127.0.0.1:8586/mcp",
+        client_factory=lambda url: client,
+    )
+
+    backend.initialize()
+    result = backend.describe_toolset("EditorToolset.EditorAppToolset")
+
+    assert result == {
+        "tools": [{"name": "EditorToolset.EditorAppToolset.Example"}]
+    }
+    assert client.calls == [
+        "initialize",
+        "send_initialized",
+        {
+            "name": "describe_toolset",
+            "toolset_name": "EditorToolset.EditorAppToolset",
+        },
+    ]
 
 
 def test_official_backend_compiles_pcg_spawn_operation_with_graph_ref_guard():
@@ -676,7 +715,7 @@ def test_official_backend_compiles_niagara_create_from_canonical_target_path():
                 "template_system": {
                     "refPath": (
                         "/Niagara/DefaultAssets/Templates/Systems/"
-                        "FountainLightweight"
+                        "FountainLightweight.FountainLightweight"
                     )
                 },
             },
@@ -690,7 +729,10 @@ def test_official_backend_compiles_niagara_create_from_canonical_target_path():
         "assetName": "NS_TestImpact",
         "assetPath": "/Game/AI_Drafts/Niagara",
         "templateSystem": {
-            "refPath": "/Niagara/DefaultAssets/Templates/Systems/FountainLightweight"
+            "refPath": (
+                "/Niagara/DefaultAssets/Templates/Systems/"
+                "FountainLightweight.FountainLightweight"
+            )
         },
     }
     assert calls[0].safety_class == ToolSafetyClass.ASSET_WRITE
@@ -719,12 +761,35 @@ def test_official_backend_rejects_niagara_create_outside_ai_drafts():
         )
 
 
+def test_official_backend_rejects_niagara_create_game_template_outside_ai_drafts():
+    backend = OfficialUE58Backend(
+        mcp_url="http://127.0.0.1:8586/mcp",
+        client_factory=lambda url: FakeClient(),
+    )
+
+    with pytest.raises(ValueError, match="templateSystem.refPath"):
+        backend.compile(
+            {
+                "kind": "create_niagara_system",
+                "arguments": {
+                    "target_path": "/Game/AI_Drafts/Niagara/NS_TestImpact",
+                    "template_system": {
+                        "refPath": "/Game/Production/Niagara/NS_MasterTemplate"
+                    },
+                },
+            }
+        )
+
+
 def test_official_backend_compiles_niagara_system_data_with_draft_ref_guard():
     backend = OfficialUE58Backend(
         mcp_url="http://127.0.0.1:8586/mcp",
         client_factory=lambda url: FakeClient(),
     )
     system_ref = {"refPath": "/Game/AI_Drafts/Niagara/NS_TestImpact"}
+    normalized_system_ref = {
+        "refPath": "/Game/AI_Drafts/Niagara/NS_TestImpact.NS_TestImpact"
+    }
     system_data = {"propertyValues": '{"template":"niagara.ink_impact"}'}
 
     calls = backend.compile(
@@ -740,7 +805,7 @@ def test_official_backend_compiles_niagara_system_data_with_draft_ref_guard():
 
     assert calls[0].tool == "NiagaraToolsets.NiagaraToolset_System.SetSystemData"
     assert calls[0].arguments == {
-        "system": system_ref,
+        "system": normalized_system_ref,
         "systemData": system_data,
     }
     assert calls[0].safety_class == ToolSafetyClass.ASSET_WRITE
@@ -759,6 +824,36 @@ def test_official_backend_rejects_niagara_system_data_without_structured_payload
                 "arguments": {
                     "system": {"refPath": "/Game/AI_Drafts/Niagara/NS_TestImpact"},
                     "systemData": "not-structured",
+                },
+                "write_path": "/Game/AI_Drafts/Niagara/NS_TestImpact",
+            }
+        )
+
+
+@pytest.mark.parametrize(
+    ("property_values", "expected_error"),
+    [
+        ("not-json", "JSON object string"),
+        ("[]", "JSON object string"),
+        ("", "non-empty JSON object string"),
+    ],
+)
+def test_official_backend_rejects_niagara_property_values_drift(
+    property_values,
+    expected_error,
+):
+    backend = OfficialUE58Backend(
+        mcp_url="http://127.0.0.1:8586/mcp",
+        client_factory=lambda url: FakeClient(),
+    )
+
+    with pytest.raises(ValueError, match=expected_error):
+        backend.compile(
+            {
+                "kind": "set_ink_impact_params",
+                "arguments": {
+                    "system": {"refPath": "/Game/AI_Drafts/Niagara/NS_TestImpact"},
+                    "systemData": {"propertyValues": property_values},
                 },
                 "write_path": "/Game/AI_Drafts/Niagara/NS_TestImpact",
             }
@@ -814,6 +909,9 @@ def test_official_backend_compiles_push_in_playback_range_with_sequence_guard():
         client_factory=lambda url: FakeClient(),
     )
     sequence_ref = {"refPath": "/Game/AI_Drafts/Sequences/LS_TestImpact"}
+    normalized_sequence_ref = {
+        "refPath": "/Game/AI_Drafts/Sequences/LS_TestImpact.LS_TestImpact"
+    }
 
     calls = backend.compile(
         {
@@ -832,7 +930,7 @@ def test_official_backend_compiles_push_in_playback_range_with_sequence_guard():
         "SequencerTools.set_playback_range"
     )
     assert calls[0].arguments == {
-        "sequence": sequence_ref,
+        "sequence": normalized_sequence_ref,
         "start_frame": 0,
         "end_frame": 120,
     }
@@ -857,6 +955,107 @@ def test_official_backend_rejects_push_in_playback_range_write_mismatch():
                     "end_frame": 120,
                 },
                 "write_path": "/Game/AI_Drafts/Sequences/LS_Other",
+            }
+        )
+
+
+@pytest.mark.parametrize(
+    ("arguments", "expected_error"),
+    [
+        (
+            {
+                "sequence": {"refPath": "/Game/AI_Drafts/Sequences/LS_TestImpact"},
+                "numerator": 0,
+                "denominator": 1,
+            },
+            "numerator must be positive",
+        ),
+        (
+            {
+                "sequence": {"refPath": "/Game/AI_Drafts/Sequences/LS_TestImpact"},
+                "numerator": 24,
+                "denominator": 0,
+            },
+            "denominator must be positive",
+        ),
+    ],
+)
+def test_official_backend_rejects_push_in_display_rate_drift(
+    arguments,
+    expected_error,
+):
+    backend = OfficialUE58Backend(
+        mcp_url="http://127.0.0.1:8586/mcp",
+        client_factory=lambda url: FakeClient(),
+    )
+
+    with pytest.raises(ValueError, match=expected_error):
+        backend.compile(
+            {
+                "kind": "set_push_in_display_rate",
+                "arguments": arguments,
+                "write_path": "/Game/AI_Drafts/Sequences/LS_TestImpact",
+            }
+        )
+
+
+@pytest.mark.parametrize(
+    ("kind", "arguments", "expected_error"),
+    [
+        (
+            "set_push_in_playback_range",
+            {
+                "sequence": {"refPath": "/Game/AI_Drafts/Sequences/LS_TestImpact"},
+                "start_frame": -1,
+                "end_frame": 120,
+            },
+            "start_frame must be non-negative",
+        ),
+        (
+            "set_push_in_playback_range",
+            {
+                "sequence": {"refPath": "/Game/AI_Drafts/Sequences/LS_TestImpact"},
+                "start_frame": 120,
+                "end_frame": 24,
+            },
+            "end_frame must be greater than start_frame",
+        ),
+        (
+            "set_push_in_work_range",
+            {
+                "sequence": {"refPath": "/Game/AI_Drafts/Sequences/LS_TestImpact"},
+                "start_seconds": -0.5,
+                "end_seconds": 5.0,
+            },
+            "start_seconds must be non-negative",
+        ),
+        (
+            "set_push_in_work_range",
+            {
+                "sequence": {"refPath": "/Game/AI_Drafts/Sequences/LS_TestImpact"},
+                "start_seconds": 5.0,
+                "end_seconds": 5.0,
+            },
+            "end_seconds must be greater than start_seconds",
+        ),
+    ],
+)
+def test_official_backend_rejects_push_in_range_drift(
+    kind,
+    arguments,
+    expected_error,
+):
+    backend = OfficialUE58Backend(
+        mcp_url="http://127.0.0.1:8586/mcp",
+        client_factory=lambda url: FakeClient(),
+    )
+
+    with pytest.raises(ValueError, match=expected_error):
+        backend.compile(
+            {
+                "kind": kind,
+                "arguments": arguments,
+                "write_path": "/Game/AI_Drafts/Sequences/LS_TestImpact",
             }
         )
 
@@ -953,4 +1152,10 @@ def test_official_backend_loads_ue58_adaptation_toolsets_for_execute_preflight()
         "toolsets": UE58_MCP_ADAPTATION_TOOLSETS,
     }
     assert "PCGToolset.PCGToolset" in client.calls[-1]["toolsets"]
+    assert (
+        "animation_toolset.toolsets.sequencer.SequencerTools"
+        in client.calls[-1]["toolsets"]
+    )
+    assert "NiagaraToolsets.NiagaraToolset_System" in client.calls[-1]["toolsets"]
+    assert "ToolsetRegistry.EditorAppToolset" in client.calls[-1]["toolsets"]
     assert "ProgrammaticToolset.ProgrammaticToolset" in client.calls[-1]["toolsets"]
