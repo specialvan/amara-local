@@ -146,10 +146,20 @@ def test_build_operation_plan_returns_safe_dry_run_plan():
         "add_ink_shard_d_to_scene",
         "add_push_in_camera_to_scene",
         "add_key_light_to_scene",
+        "resolve_key_light_component",
+        "configure_key_light_component_core",
+        "configure_key_light_component_color",
         "add_fill_light_to_scene",
+        "resolve_fill_light_component",
+        "configure_fill_light_component_core",
+        "configure_fill_light_component_color",
         "add_rim_light_to_scene",
+        "resolve_rim_light_component",
+        "configure_rim_light_component_core",
+        "configure_rim_light_component_color",
         "clear_editor_selection",
-        "capture_editor_screenshot",
+        "capture_composition_clean_screenshot",
+        "capture_composition_label_screenshot",
     ]
     assert plan["operations"][4]["arguments"] == {
         "assetName": "NS_SHOT_AI_INK_IMPACT_001",
@@ -181,7 +191,37 @@ def test_build_operation_plan_returns_safe_dry_run_plan():
         "write_path": "/Game/AI_Drafts/",
         "captures_actor_ref": True,
         "actor_label": "AI_Draft_SHOT_AI_INK_IMPACT_001_StageFloor",
+        "asset_registry_entry_id": "blockout.stage.cube",
+        "asset_source": "blockout",
+        "asset_category": "set",
+        "is_blockout": True,
     }
+    assert {
+        operation["kind"]: operation["asset_registry_entry_id"]
+        for operation in plan["operations"]
+        if operation["kind"].startswith(("add_stage_", "add_hero_"))
+    } == {
+        "add_stage_floor_to_scene": "blockout.stage.cube",
+        "add_stage_riser_to_scene": "blockout.stage.cube",
+        "add_stage_backdrop_to_scene": "blockout.stage.cube",
+        "add_stage_header_to_scene": "blockout.stage.cube",
+        "add_stage_left_wing_to_scene": "blockout.stage.cube",
+        "add_stage_right_wing_to_scene": "blockout.stage.cube",
+        "add_stage_left_column_to_scene": "blockout.stage.cylinder",
+        "add_stage_right_column_to_scene": "blockout.stage.cylinder",
+        "add_hero_plinth_to_scene": "blockout.hero.cylinder",
+        "add_hero_body_to_scene": "blockout.hero.cylinder",
+        "add_hero_head_to_scene": "blockout.hero.sphere",
+        "add_hero_left_arm_to_scene": "blockout.hero.cube",
+        "add_hero_right_arm_to_scene": "blockout.hero.cube",
+        "add_hero_focus_prop_to_scene": "blockout.hero.cube",
+    }
+    assert all(
+        operation["asset_source"] == "blockout"
+        and operation["is_blockout"] is True
+        for operation in plan["operations"]
+        if operation["kind"].startswith(("add_stage_", "add_hero_"))
+    )
     hero_head_operation = next(
         operation
         for operation in plan["operations"]
@@ -196,6 +236,8 @@ def test_build_operation_plan_returns_safe_dry_run_plan():
         "y": -20.0,
         "z": 236.0,
     }
+    assert hero_head_operation["asset_registry_entry_id"] == "blockout.hero.sphere"
+    assert hero_head_operation["asset_category"] == "hero"
     hero_body_operation = next(
         operation
         for operation in plan["operations"]
@@ -204,6 +246,7 @@ def test_build_operation_plan_returns_safe_dry_run_plan():
     assert hero_body_operation["arguments"]["asset_path"] == (
         "/Engine/BasicShapes/Cylinder"
     )
+    assert hero_body_operation["asset_registry_entry_id"] == "blockout.hero.cylinder"
     assert {
         operation["kind"]: operation["arguments"]["asset_path"]
         for operation in plan["operations"]
@@ -219,19 +262,49 @@ def test_build_operation_plan_returns_safe_dry_run_plan():
         for operation in plan["operations"]
         if operation["kind"].startswith("add_ink_impact")
     ) == 3
-    assert plan["operations"][-1]["kind"] == "capture_editor_screenshot"
-    assert plan["operations"][-1]["tool"] == "ToolsetRegistry.EditorAppToolset.CaptureViewport"
-    assert plan["operations"][-2] == {
+    key_light_config_operation = next(
+        operation
+        for operation in plan["operations"]
+        if operation["kind"] == "configure_key_light_component_core"
+    )
+    assert key_light_config_operation == {
+        "kind": "configure_key_light_component_core",
+        "tool": "toolset_registry.toolsets.core.object.ObjectTools.set_properties",
+        "arguments": {
+            "instance": {
+                "componentFromActorLabel": (
+                    "AI_Draft_SHOT_AI_INK_IMPACT_001_KeyLight"
+                ),
+                "componentProperty": "pointLightComponent",
+            },
+            "values": (
+                '{"attenuationRadius":850.0,"intensity":18000.0,'
+                '"sourceRadius":80.0}'
+            ),
+        },
+        "write_path": "/Game/AI_Drafts/",
+    }
+    key_light_color_operation = next(
+        operation
+        for operation in plan["operations"]
+        if operation["kind"] == "configure_key_light_component_color"
+    )
+    assert key_light_color_operation["arguments"]["values"] == (
+        '{"lightColor":{"a":1.0,"b":0.68,"g":0.86,"r":1.0}}'
+    )
+    assert plan["operations"][-2]["kind"] == "capture_composition_clean_screenshot"
+    assert plan["operations"][-2]["tool"] == "ToolsetRegistry.EditorAppToolset.CaptureViewport"
+    assert plan["operations"][-3] == {
         "kind": "clear_editor_selection",
         "tool": "ToolsetRegistry.EditorAppToolset.SelectActors",
         "arguments": {"actors": []},
     }
-    assert plan["operations"][-1]["arguments"]["captureTransform"] == {
+    assert plan["operations"][-2]["arguments"]["captureTransform"] == {
         "location": {"x": -380.0, "y": -430.0, "z": 235.0},
         "rotation": {"pitch": -20.0, "yaw": 43.0, "roll": 0.0},
         "scale": {"x": 1.0, "y": 1.0, "z": 1.0},
     }
-    assert plan["operations"][-1]["arguments"]["annotations"] == {
+    assert plan["operations"][-2]["arguments"]["annotations"] == {
         "gridSpacing": 0,
         "gridExtent": 0,
         "gridHeight": 0,
@@ -239,8 +312,25 @@ def test_build_operation_plan_returns_safe_dry_run_plan():
         "classFilter": {"refPath": "/Script/Engine.Actor"},
         "maxLabels": 0,
     }
+    assert plan["operations"][-2]["arguments"]["bShowUI"] is False
+    assert plan["operations"][-2]["screenshot"] is True
+    assert plan["operations"][-2]["screenshot_name"] == "composition-clean"
+    assert plan["operations"][-1]["kind"] == "capture_composition_label_screenshot"
+    assert plan["operations"][-1]["tool"] == "ToolsetRegistry.EditorAppToolset.CaptureViewport"
+    assert plan["operations"][-1]["arguments"]["captureTransform"] == (
+        plan["operations"][-2]["arguments"]["captureTransform"]
+    )
+    assert plan["operations"][-1]["arguments"]["annotations"] == {
+        "gridSpacing": 0,
+        "gridExtent": 0,
+        "gridHeight": 0,
+        "maxLabelDistance": 2600,
+        "classFilter": {"refPath": "/Script/Engine.Actor"},
+        "maxLabels": 8,
+    }
     assert plan["operations"][-1]["arguments"]["bShowUI"] is False
     assert plan["operations"][-1]["screenshot"] is True
+    assert plan["operations"][-1]["screenshot_name"] == "composition-labels"
     assert plan["rollback"] == {
         "new_actors": [],
         "assets": [
@@ -341,8 +431,8 @@ def test_build_operation_plan_compiles_full_vp_chain_for_official_ue58_backend()
         "toolset_registry.toolsets.core.scene.SceneTools.add_to_scene_from_asset"
     )
     assert hero_body_call["safety_class"] == "scene_write"
-    assert preview_calls[-1] == {
-        "kind": "capture_editor_screenshot",
+    assert preview_calls[-2] == {
+        "kind": "capture_composition_clean_screenshot",
         "tool": "ToolsetRegistry.EditorAppToolset.CaptureViewport",
         "arguments": {
             "captureTransform": {
@@ -362,7 +452,11 @@ def test_build_operation_plan_compiles_full_vp_chain_for_official_ue58_backend()
         },
         "safety_class": "read_only",
     }
-    assert preview_calls[-2] == {
+    assert preview_calls[-1]["kind"] == "capture_composition_label_screenshot"
+    assert preview_calls[-1]["tool"] == "ToolsetRegistry.EditorAppToolset.CaptureViewport"
+    assert preview_calls[-1]["arguments"]["annotations"]["maxLabelDistance"] == 2600
+    assert preview_calls[-1]["arguments"]["annotations"]["maxLabels"] == 8
+    assert preview_calls[-3] == {
         "kind": "clear_editor_selection",
         "tool": "ToolsetRegistry.EditorAppToolset.SelectActors",
         "arguments": {"actors": []},
@@ -1060,3 +1154,54 @@ def test_build_operation_plan_rejects_unsafe_write_scope():
 
     with pytest.raises(ValueError, match="/Game/AI_Drafts/"):
         build_operation_plan(shot_spec, placement_positions=[(0.0, 0.0, 0.0)])
+
+
+def test_build_operation_plan_real_asset_mode_uses_fab_import_entries():
+    """real asset mode swaps blockout stage/hero proxies for curated Fab entries."""
+    shot_spec = make_shot_spec(asset_mode="real")
+    plan = build_operation_plan(shot_spec, placement_positions=[(0.0, 0.0, 0.0)])
+
+    scene_ops = [
+        op
+        for op in plan["operations"]
+        if op["kind"].startswith("add_white_castle_to_scene")
+        or op["kind"].startswith("add_garret_celshade_to_scene")
+    ]
+    assert len(scene_ops) == 2
+    scene_op_by_kind = {op["kind"]: op for op in scene_ops}
+
+    castle_op = scene_op_by_kind["add_white_castle_to_scene"]
+    assert castle_op["arguments"]["asset_path"] == (
+        "/Game/FabImport/WhiteCastle/Meshes/SM_Scene"
+    )
+    assert castle_op["asset_source"] == "real"
+    assert castle_op["is_blockout"] is False
+    assert castle_op["asset_registry_entry_id"] == "real.scene.white_castle"
+
+    hero_op = scene_op_by_kind["add_garret_celshade_to_scene"]
+    assert hero_op["arguments"]["asset_path"] == (
+        "/Game/FabImport/Polyart/ModularStylizedChars/"
+        "Blueprints/Actors/Characters/BP_GarretCelShaded"
+    )
+    assert hero_op["asset_source"] == "real"
+
+    blockout_kinds = {
+        op["kind"]
+        for op in plan["operations"]
+        if op["kind"].startswith("add_stage_")
+        or op["kind"].startswith("add_hero_")
+    }
+    assert not blockout_kinds, (
+        f"real asset mode must not contain blockout stage/hero ops: {blockout_kinds}"
+    )
+
+
+def test_build_operation_plan_blockout_mode_unchanged_when_asset_mode_unset():
+    """default (blockout) mode keeps the existing V1 trace contract intact."""
+    shot_spec = make_shot_spec()
+    plan = build_operation_plan(shot_spec, placement_positions=[(0.0, 0.0, 0.0)])
+    kinds = [op["kind"] for op in plan["operations"]]
+    assert "add_white_castle_to_scene" not in kinds
+    assert "add_garret_celshade_to_scene" not in kinds
+    assert "add_stage_floor_to_scene" in kinds
+    assert "add_hero_body_to_scene" in kinds

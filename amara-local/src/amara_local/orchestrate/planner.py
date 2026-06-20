@@ -2,10 +2,14 @@
 
 from __future__ import annotations
 
+import json
 import re
 from typing import Any
 
+from amara_local.assets.registry import resolve as resolve_asset_entry
+from amara_local.assets.registry import operation_asset_metadata
 from amara_local.config import ACTOR_PREFIX, WRITE_SCOPE
+from amara_local.mcp_client import OBJECT_TOOLS_PREFIX
 from amara_local.mcp_client import PCG_TOOLSET_PREFIX, PROGRAMMATIC_TOOLSET_PREFIX
 from amara_local.mcp_client import assert_pcg_json_params_is_policy_safe
 from amara_local.mcp_client import assert_pcg_graph_ref_uses_package_asset_name
@@ -31,10 +35,8 @@ PROGRAMMATIC_EXECUTE_TOOL = f"{PROGRAMMATIC_TOOLSET_PREFIX}.Execute"
 PROGRAMMATIC_SCENE_ITERATION_REVIEW = "programmatic_scene_iteration_review"
 PCG_SPAWN_GRAPH_TOOL = f"{PCG_TOOLSET_PREFIX}.SpawnGraphInstance"
 PCG_EXECUTE_GRAPH_TOOL = f"{PCG_TOOLSET_PREFIX}.ExecuteGraphInstance"
-BOX_PROXY_ASSET = "/Engine/BasicShapes/Cube"
-SPHERE_PROXY_ASSET = "/Engine/BasicShapes/Sphere"
-CYLINDER_PROXY_ASSET = "/Engine/BasicShapes/Cylinder"
-CONE_PROXY_ASSET = "/Engine/BasicShapes/Cone"
+OBJECT_GET_PROPERTIES_TOOL = f"{OBJECT_TOOLS_PREFIX}.get_properties"
+OBJECT_SET_PROPERTIES_TOOL = f"{OBJECT_TOOLS_PREFIX}.set_properties"
 CAMERA_ACTOR_CLASS = "/Script/Engine.CameraActor"
 KEY_LIGHT_ACTOR_CLASS = "/Script/Engine.PointLight"
 
@@ -128,6 +130,10 @@ def build_operation_plan(
                         placement_positions,
                     ),
                     anchor=_anchor_location(shot_spec),
+                    use_real_assets=str(
+                        shot_spec.get("asset_mode") or "blockout"
+                    ).strip().lower()
+                    == "real",
                 )
                 if include_standard_chain
                 else []
@@ -137,7 +143,11 @@ def build_operation_plan(
                 if include_standard_chain
                 else []
             ),
-            _capture_editor_screenshot_operation(anchor=_anchor_location(shot_spec)),
+            *(
+                _simple_vp_screenshot_operations(anchor=_anchor_location(shot_spec))
+                if include_standard_chain
+                else [_capture_editor_screenshot_operation(anchor=_anchor_location(shot_spec))]
+            ),
         ],
         "rollback": {
             "new_actors": rollback_new_actors,
@@ -266,7 +276,11 @@ def _ensure_folder_operation(path: str) -> dict[str, Any]:
     }
 
 
-def _simple_vp_scene_actor_operations(
+REAL_CASTLE_ENTRY = "real.scene.white_castle"
+REAL_HERO_ENTRY = "real.hero.garret_celshade"
+
+
+def _simple_vp_real_assets_operations(
     *,
     shot_id: str,
     write_scope: str,
@@ -274,6 +288,91 @@ def _simple_vp_scene_actor_operations(
     planned_placements: list[dict[str, Any]],
     anchor: dict[str, float],
 ) -> list[dict[str, Any]]:
+    """Real-asset mode: keep the full V1 chain but replace blockout proxies.
+
+    Strategy: run the canonical blockout scene-actor operations unchanged
+    (so camera, three-point lighting, sequencer, screenshots are preserved)
+    then strip the 13 blockout stage_*/hero_* add operations and prepend two
+    real Fab assets. Anything that does not depend on the blockout proxies
+    (camera, lights, sequencer, screenshots, ink impact) is preserved.
+    """
+    blockout_ops = _simple_vp_scene_actor_operations(
+        shot_id=shot_id,
+        write_scope=write_scope,
+        niagara_path=niagara_path,
+        planned_placements=planned_placements,
+        anchor=anchor,
+        use_real_assets=False,
+    )
+    slug = _slug(shot_id)
+    scene_label = f"{ACTOR_PREFIX}{slug}_WhiteCastle"
+    hero_label = f"{ACTOR_PREFIX}{slug}_GarretCelShade"
+    hero_offset = _offset_location(anchor, y=80.0, z=10.0)
+    real_ops = [
+        _add_asset_actor_operation(
+            kind="add_white_castle_to_scene",
+            name=scene_label,
+            xform={
+                "location": _offset_location(anchor),
+                "rotation": _rotator(),
+                "scale": {"x": 1.0, "y": 1.0, "z": 1.0},
+            },
+            write_scope=write_scope,
+            registry_entry_id=REAL_CASTLE_ENTRY,
+        ),
+        _add_asset_actor_operation(
+            kind="add_garret_celshade_to_scene",
+            name=hero_label,
+            xform={
+                "location": hero_offset,
+                "rotation": _rotator(yaw=180.0),
+                "scale": {"x": 1.0, "y": 1.0, "z": 1.0},
+            },
+            write_scope=write_scope,
+            registry_entry_id=REAL_HERO_ENTRY,
+        ),
+    ]
+    strip_prefixes = (
+        "add_stage_floor",
+        "add_stage_riser",
+        "add_stage_backdrop",
+        "add_stage_header",
+        "add_stage_left_wing",
+        "add_stage_right_wing",
+        "add_stage_left_column",
+        "add_stage_right_column",
+        "add_hero_plinth",
+        "add_hero_body",
+        "add_hero_head",
+        "add_hero_left_arm",
+        "add_hero_right_arm",
+        "add_hero_focus_prop",
+    )
+    kept = [
+        op
+        for op in blockout_ops
+        if not any(op["kind"].startswith(p) for p in strip_prefixes)
+    ]
+    return [*real_ops, *kept]
+
+
+def _simple_vp_scene_actor_operations(
+    *,
+    shot_id: str,
+    write_scope: str,
+    niagara_path: str,
+    planned_placements: list[dict[str, Any]],
+    anchor: dict[str, float],
+    use_real_assets: bool = False,
+) -> list[dict[str, Any]]:
+    if use_real_assets:
+        return _simple_vp_real_assets_operations(
+            shot_id=shot_id,
+            write_scope=write_scope,
+            niagara_path=niagara_path,
+            planned_placements=planned_placements,
+            anchor=anchor,
+        )
     slug = _slug(shot_id)
     stage_floor_name = f"{ACTOR_PREFIX}{slug}_StageFloor"
     stage_riser_name = f"{ACTOR_PREFIX}{slug}_StageRiser"
@@ -305,7 +404,7 @@ def _simple_vp_scene_actor_operations(
     return [
         _add_asset_actor_operation(
             kind="add_stage_floor_to_scene",
-            asset_path=BOX_PROXY_ASSET,
+            registry_entry_id="blockout.stage.cube",
             name=stage_floor_name,
             xform={
                 "location": _offset_location(anchor, z=-8.0),
@@ -316,7 +415,7 @@ def _simple_vp_scene_actor_operations(
         ),
         _add_asset_actor_operation(
             kind="add_stage_riser_to_scene",
-            asset_path=BOX_PROXY_ASSET,
+            registry_entry_id="blockout.stage.cube",
             name=stage_riser_name,
             xform={
                 "location": _offset_location(anchor, y=35.0, z=22.0),
@@ -327,7 +426,7 @@ def _simple_vp_scene_actor_operations(
         ),
         _add_asset_actor_operation(
             kind="add_stage_backdrop_to_scene",
-            asset_path=BOX_PROXY_ASSET,
+            registry_entry_id="blockout.stage.cube",
             name=stage_backdrop_name,
             xform={
                 "location": _offset_location(anchor, y=300.0, z=160.0),
@@ -338,7 +437,7 @@ def _simple_vp_scene_actor_operations(
         ),
         _add_asset_actor_operation(
             kind="add_stage_header_to_scene",
-            asset_path=BOX_PROXY_ASSET,
+            registry_entry_id="blockout.stage.cube",
             name=stage_header_name,
             xform={
                 "location": _offset_location(anchor, y=278.0, z=302.0),
@@ -349,7 +448,7 @@ def _simple_vp_scene_actor_operations(
         ),
         _add_asset_actor_operation(
             kind="add_stage_left_wing_to_scene",
-            asset_path=BOX_PROXY_ASSET,
+            registry_entry_id="blockout.stage.cube",
             name=stage_left_wing_name,
             xform={
                 "location": _offset_location(anchor, x=-310.0, y=190.0, z=120.0),
@@ -360,7 +459,7 @@ def _simple_vp_scene_actor_operations(
         ),
         _add_asset_actor_operation(
             kind="add_stage_right_wing_to_scene",
-            asset_path=BOX_PROXY_ASSET,
+            registry_entry_id="blockout.stage.cube",
             name=stage_right_wing_name,
             xform={
                 "location": _offset_location(anchor, x=310.0, y=190.0, z=120.0),
@@ -371,7 +470,7 @@ def _simple_vp_scene_actor_operations(
         ),
         _add_asset_actor_operation(
             kind="add_stage_left_column_to_scene",
-            asset_path=CYLINDER_PROXY_ASSET,
+            registry_entry_id="blockout.stage.cylinder",
             name=stage_left_column_name,
             xform={
                 "location": _offset_location(anchor, x=-245.0, y=225.0, z=132.0),
@@ -382,7 +481,7 @@ def _simple_vp_scene_actor_operations(
         ),
         _add_asset_actor_operation(
             kind="add_stage_right_column_to_scene",
-            asset_path=CYLINDER_PROXY_ASSET,
+            registry_entry_id="blockout.stage.cylinder",
             name=stage_right_column_name,
             xform={
                 "location": _offset_location(anchor, x=245.0, y=225.0, z=132.0),
@@ -393,7 +492,7 @@ def _simple_vp_scene_actor_operations(
         ),
         _add_asset_actor_operation(
             kind="add_hero_plinth_to_scene",
-            asset_path=CYLINDER_PROXY_ASSET,
+            registry_entry_id="blockout.hero.cylinder",
             name=hero_plinth_name,
             xform={
                 "location": _offset_location(anchor, y=-28.0, z=8.0),
@@ -404,7 +503,7 @@ def _simple_vp_scene_actor_operations(
         ),
         _add_asset_actor_operation(
             kind="add_hero_body_to_scene",
-            asset_path=CYLINDER_PROXY_ASSET,
+            registry_entry_id="blockout.hero.cylinder",
             name=hero_body_name,
             xform={
                 "location": _offset_location(anchor, y=-18.0, z=108.0),
@@ -415,7 +514,7 @@ def _simple_vp_scene_actor_operations(
         ),
         _add_asset_actor_operation(
             kind="add_hero_head_to_scene",
-            asset_path=SPHERE_PROXY_ASSET,
+            registry_entry_id="blockout.hero.sphere",
             name=hero_head_name,
             xform={
                 "location": _offset_location(anchor, y=-20.0, z=236.0),
@@ -426,7 +525,7 @@ def _simple_vp_scene_actor_operations(
         ),
         _add_asset_actor_operation(
             kind="add_hero_left_arm_to_scene",
-            asset_path=BOX_PROXY_ASSET,
+            registry_entry_id="blockout.hero.cube",
             name=hero_left_arm_name,
             xform={
                 "location": _offset_location(anchor, x=-70.0, y=-24.0, z=150.0),
@@ -437,7 +536,7 @@ def _simple_vp_scene_actor_operations(
         ),
         _add_asset_actor_operation(
             kind="add_hero_right_arm_to_scene",
-            asset_path=BOX_PROXY_ASSET,
+            registry_entry_id="blockout.hero.cube",
             name=hero_right_arm_name,
             xform={
                 "location": _offset_location(anchor, x=70.0, y=-24.0, z=150.0),
@@ -448,7 +547,7 @@ def _simple_vp_scene_actor_operations(
         ),
         _add_asset_actor_operation(
             kind="add_hero_focus_prop_to_scene",
-            asset_path=BOX_PROXY_ASSET,
+            registry_entry_id="blockout.hero.cube",
             name=hero_prop_name,
             xform={
                 "location": _offset_location(anchor, y=-96.0, z=90.0),
@@ -492,7 +591,7 @@ def _simple_vp_scene_actor_operations(
         ),
         _add_asset_actor_operation(
             kind="add_ink_shard_a_to_scene",
-            asset_path=CONE_PROXY_ASSET,
+            registry_entry_id="blockout.fx.cone",
             name=fx_shard_a_name,
             xform={
                 "location": _offset_location(anchor, x=-70.0, y=-96.0, z=125.0),
@@ -503,7 +602,7 @@ def _simple_vp_scene_actor_operations(
         ),
         _add_asset_actor_operation(
             kind="add_ink_shard_b_to_scene",
-            asset_path=CONE_PROXY_ASSET,
+            registry_entry_id="blockout.fx.cone",
             name=fx_shard_b_name,
             xform={
                 "location": _offset_location(anchor, x=78.0, y=-106.0, z=155.0),
@@ -514,7 +613,7 @@ def _simple_vp_scene_actor_operations(
         ),
         _add_asset_actor_operation(
             kind="add_ink_shard_c_to_scene",
-            asset_path=CONE_PROXY_ASSET,
+            registry_entry_id="blockout.fx.cone",
             name=fx_shard_c_name,
             xform={
                 "location": _offset_location(anchor, y=-155.0, z=82.0),
@@ -525,7 +624,7 @@ def _simple_vp_scene_actor_operations(
         ),
         _add_asset_actor_operation(
             kind="add_ink_shard_d_to_scene",
-            asset_path=CONE_PROXY_ASSET,
+            registry_entry_id="blockout.fx.cone",
             name=fx_shard_d_name,
             xform={
                 "location": _offset_location(anchor, x=130.0, y=-55.0, z=110.0),
@@ -556,6 +655,17 @@ def _simple_vp_scene_actor_operations(
             },
             write_scope=write_scope,
         ),
+        *_point_light_component_operations(
+            actor_label=light_name,
+            kind_prefix="key_light",
+            write_scope=write_scope,
+            numeric_values={
+                "intensity": 18000.0,
+                "attenuationRadius": 850.0,
+                "sourceRadius": 80.0,
+            },
+            color={"r": 1.0, "g": 0.86, "b": 0.68, "a": 1.0},
+        ),
         _add_class_actor_operation(
             kind="add_fill_light_to_scene",
             actor_type=KEY_LIGHT_ACTOR_CLASS,
@@ -566,6 +676,17 @@ def _simple_vp_scene_actor_operations(
                 "scale": {"x": 1.0, "y": 1.0, "z": 1.0},
             },
             write_scope=write_scope,
+        ),
+        *_point_light_component_operations(
+            actor_label=fill_light_name,
+            kind_prefix="fill_light",
+            write_scope=write_scope,
+            numeric_values={
+                "intensity": 4500.0,
+                "attenuationRadius": 900.0,
+                "sourceRadius": 120.0,
+            },
+            color={"r": 0.62, "g": 0.72, "b": 1.0, "a": 1.0},
         ),
         _add_class_actor_operation(
             kind="add_rim_light_to_scene",
@@ -578,22 +699,113 @@ def _simple_vp_scene_actor_operations(
             },
             write_scope=write_scope,
         ),
+        *_point_light_component_operations(
+            actor_label=rim_light_name,
+            kind_prefix="rim_light",
+            write_scope=write_scope,
+            numeric_values={
+                "intensity": 12000.0,
+                "attenuationRadius": 700.0,
+                "sourceRadius": 60.0,
+            },
+            color={"r": 0.72, "g": 0.95, "b": 1.0, "a": 1.0},
+        ),
     ]
+
+
+def _point_light_component_operations(
+    *,
+    actor_label: str,
+    kind_prefix: str,
+    write_scope: str,
+    numeric_values: dict[str, float],
+    color: dict[str, float],
+) -> list[dict[str, Any]]:
+    return [
+        _resolve_light_component_operation(
+            kind=f"resolve_{kind_prefix}_component",
+            actor_label=actor_label,
+        ),
+        _configure_light_component_operation(
+            kind=f"configure_{kind_prefix}_component_core",
+            actor_label=actor_label,
+            values=numeric_values,
+            write_scope=write_scope,
+        ),
+        _configure_light_component_operation(
+            kind=f"configure_{kind_prefix}_component_color",
+            actor_label=actor_label,
+            values={"lightColor": color},
+            write_scope=write_scope,
+        ),
+    ]
+
+
+def _resolve_light_component_operation(
+    *,
+    kind: str,
+    actor_label: str,
+) -> dict[str, Any]:
+    return {
+        "kind": kind,
+        "tool": OBJECT_GET_PROPERTIES_TOOL,
+        "arguments": {
+            "instance": {"actorLabel": actor_label},
+            "properties": ["pointLightComponent"],
+        },
+    }
+
+
+def _configure_light_component_operation(
+    *,
+    kind: str,
+    actor_label: str,
+    values: dict[str, Any],
+    write_scope: str,
+) -> dict[str, Any]:
+    return {
+        "kind": kind,
+        "tool": OBJECT_SET_PROPERTIES_TOOL,
+        "arguments": {
+            "instance": {
+                "componentFromActorLabel": actor_label,
+                "componentProperty": "pointLightComponent",
+            },
+            "values": json.dumps(
+                values,
+                ensure_ascii=False,
+                sort_keys=True,
+                separators=(",", ":"),
+            ),
+        },
+        "write_path": write_scope,
+    }
 
 
 def _add_asset_actor_operation(
     *,
     kind: str,
-    asset_path: str,
     name: str,
     xform: dict[str, Any],
     write_scope: str,
+    asset_path: str | None = None,
+    registry_entry_id: str | None = None,
 ) -> dict[str, Any]:
-    return {
+    metadata: dict[str, Any] = {}
+    if registry_entry_id is not None:
+        entry = resolve_asset_entry(registry_entry_id)
+        resolved_asset_path = entry.asset_path
+        metadata = operation_asset_metadata(entry)
+    elif asset_path is not None:
+        resolved_asset_path = asset_path
+    else:
+        raise ValueError("asset_path or registry_entry_id is required")
+
+    operation = {
         "kind": kind,
         "tool": SCENE_ADD_FROM_ASSET_TOOL,
         "arguments": {
-            "asset_path": asset_path,
+            "asset_path": resolved_asset_path,
             "name": name,
             "xform": xform,
             "snap_to_ground": False,
@@ -602,6 +814,8 @@ def _add_asset_actor_operation(
         "captures_actor_ref": True,
         "actor_label": name,
     }
+    operation.update(metadata)
+    return operation
 
 
 def _add_class_actor_operation(
@@ -928,10 +1142,14 @@ def _assert_game_paths_under_write_scope(value: Any) -> None:
 def _capture_editor_screenshot_operation(
     *,
     anchor: dict[str, float] | None = None,
+    kind: str = "capture_editor_screenshot",
+    screenshot_name: str | None = None,
+    max_label_distance: int = 0,
+    max_labels: int = 0,
 ) -> dict[str, Any]:
     capture_anchor = anchor or {"x": 0.0, "y": 0.0, "z": 0.0}
-    return {
-        "kind": "capture_editor_screenshot",
+    operation = {
+        "kind": kind,
         "tool": CAPTURE_VIEWPORT_TOOL,
         "arguments": {
             "captureTransform": {
@@ -948,14 +1166,37 @@ def _capture_editor_screenshot_operation(
                 "gridSpacing": 0,
                 "gridExtent": 0,
                 "gridHeight": 0,
-                "maxLabelDistance": 0,
+                "maxLabelDistance": max_label_distance,
                 "classFilter": {"refPath": "/Script/Engine.Actor"},
-                "maxLabels": 0,
+                "maxLabels": max_labels,
             },
             "bShowUI": False,
         },
         "screenshot": True,
     }
+    if screenshot_name is not None:
+        operation["screenshot_name"] = screenshot_name
+    return operation
+
+
+def _simple_vp_screenshot_operations(
+    *,
+    anchor: dict[str, float] | None = None,
+) -> list[dict[str, Any]]:
+    return [
+        _capture_editor_screenshot_operation(
+            anchor=anchor,
+            kind="capture_composition_clean_screenshot",
+            screenshot_name="composition-clean",
+        ),
+        _capture_editor_screenshot_operation(
+            anchor=anchor,
+            kind="capture_composition_label_screenshot",
+            screenshot_name="composition-labels",
+            max_label_distance=2600,
+            max_labels=8,
+        ),
+    ]
 
 
 def _clear_editor_selection_operation() -> dict[str, Any]:

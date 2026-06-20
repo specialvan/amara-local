@@ -1,0 +1,66 @@
+[
+  {
+    "entry_id": "blockout.stage.cube",
+    "asset_path": "/Engine/BasicShapes/Cube",
+    "category": "set",
+    "kind": "blockout",
+    "source": "engine_basic_shapes",
+    "license_note": "UE engine primitive for blockout only"
+  },
+  {
+    "entry_id": "blockout.stage.cylinder",
+    "asset_path": "/Engine/BasicShapes/Cylinder",
+    "category": "set",
+    "kind": "blockout",
+    "source": "engine_basic_shapes",
+    "license_note": "UE engine primitive for blockout only"
+  },
+  {
+    "entry_id": "blockout.hero.cube",
+    "asset_path": "/Engine/BasicShapes/Cube",
+    "category": "hero",
+    "kind": "blockout",
+    "source": "engine_basic_shapes",
+    "license_note": "UE engine primitive for blockout only"
+  },
+  {
+    "entry_id": "blockout.hero.sphere",
+    "asset_path": "/Engine/BasicShapes/Sphere",
+    "category": "hero",
+    "kind": "blockout",
+    "source": "engine_basic_shapes",
+    "license_note": "UE engine primitive for blockout only"
+  },
+  {
+    "entry_id": "blockout.hero.cylinder",
+    "asset_path": "/Engine/BasicShapes/Cylinder",
+    "category": "hero",
+    "kind": "blockout",
+    "source": "engine_basic_shapes",
+    "license_note": "UE engine primitive for blockout only"
+  },
+  {
+    "entry_id": "blockout.fx.cone",
+    "asset_path": "/Engine/BasicShapes/Cone",
+    "category": "fx",
+    "kind": "blockout",
+    "source": "engine_basic_shapes",
+    "license_note": "UE engine primitive for blockout only"
+  },
+  {
+    "entry_id": "real.scene.white_castle",
+    "asset_path": "/Game/FabImport/WhiteCastle/Meshes/SM_Scene",
+    "category": "set",
+    "kind": "real",
+    "source": "fab_white_castle_dmitriydryzhak_ue58",
+    "license_note": "Fab Standard License; private use only; do not redistribute"
+  },
+  {
+    "entry_id": "real.hero.garret_celshade",
+    "asset_path": "/Game/FabImport/Polyart/ModularStylizedChars/Blueprints/Actors/Characters/BP_GarretCelShaded",
+    "category": "hero",
+    "kind": "real",
+    "source": "fab_modular_stylized_character_polyart_ue56_ported_to_58",
+    "license_note": "Fab Standard License; private use only; do not redistribute"
+  }
+]
