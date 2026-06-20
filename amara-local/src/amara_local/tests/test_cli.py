@@ -3256,7 +3256,32 @@ class FakeMCPClient:
 
     def call_tool(self, name, arguments):
         self.calls.append({"name": name, "arguments": arguments})
-        if name == "ToolsetRegistry.EditorAppToolset.CaptureEditorImage":
+        if name in {
+            "toolset_registry.toolsets.core.scene.SceneTools.add_to_scene_from_asset",
+            "toolset_registry.toolsets.core.scene.SceneTools.add_to_scene_from_class",
+        }:
+            actor_name = arguments["name"]
+            return {
+                "content": [
+                    {
+                        "type": "text",
+                        "text": json.dumps(
+                            {
+                                "returnValue": {
+                                    "refPath": (
+                                        "/Temp/Untitled_1.Untitled_1:"
+                                        f"PersistentLevel.{actor_name}_UAID_FAKE"
+                                    )
+                                }
+                            }
+                        ),
+                    }
+                ]
+            }
+        if name in {
+            "ToolsetRegistry.EditorAppToolset.CaptureEditorImage",
+            "ToolsetRegistry.EditorAppToolset.CaptureViewport",
+        }:
             return {
                 "mimeType": "image/png",
                 "data": (
@@ -3276,10 +3301,12 @@ class FakeMCPClient:
             "toolset_registry.toolsets.core.asset.AssetTools.find_assets",
             "toolset_registry.toolsets.core.asset.AssetTools.create_folder",
             "toolset_registry.toolsets.core.asset.AssetTools.delete",
-            "toolset_registry.toolsets.core.scene.SceneTools.delete_actor",
+            "toolset_registry.toolsets.core.scene.SceneTools.remove_from_scene",
+            "toolset_registry.toolsets.core.scene.SceneTools.add_to_scene_from_asset",
+            "toolset_registry.toolsets.core.scene.SceneTools.add_to_scene_from_class",
             "NiagaraToolsets.NiagaraToolset_System.GetSystemSchema",
             "NiagaraToolsets.NiagaraToolset_System.CreateNiagaraSystem",
-            "NiagaraToolsets.NiagaraToolset_System.GetSystemTopology",
+            "NiagaraToolsets.NiagaraToolset_System.GetSystemData",
             "NiagaraToolsets.NiagaraToolset_System.SetSystemData",
             "NiagaraToolsets.NiagaraToolset_System.GetSystemCompileState",
             (
@@ -3290,7 +3317,8 @@ class FakeMCPClient:
             "animation_toolset.toolsets.sequencer.SequencerTools.set_display_rate",
             "animation_toolset.toolsets.sequencer.SequencerTools.set_playback_range",
             "animation_toolset.toolsets.sequencer.SequencerTools.set_work_range",
-            "ToolsetRegistry.EditorAppToolset.CaptureEditorImage",
+            "ToolsetRegistry.EditorAppToolset.SelectActors",
+            "ToolsetRegistry.EditorAppToolset.CaptureViewport",
         ]
         if "PCGToolset.PCGToolset" in self.loaded_toolset_names:
             tool_names.extend(
@@ -3324,6 +3352,165 @@ class FakeMCPClient:
 
 
 def _fake_input_schema(tool_name):
+    if tool_name == "ToolsetRegistry.EditorAppToolset.CaptureViewport":
+        vector_schema = {
+            "type": "object",
+            "required": ["x", "y", "z"],
+            "properties": {
+                "x": {"type": "number"},
+                "y": {"type": "number"},
+                "z": {"type": "number"},
+            },
+        }
+        rotator_schema = {
+            "type": "object",
+            "required": ["pitch", "yaw", "roll"],
+            "properties": {
+                "pitch": {"type": "number"},
+                "yaw": {"type": "number"},
+                "roll": {"type": "number"},
+            },
+        }
+        return {
+            "type": "object",
+            "required": ["captureTransform"],
+            "properties": {
+                "captureTransform": {
+                    "type": "object",
+                    "required": ["location", "rotation", "scale"],
+                    "properties": {
+                        "location": vector_schema,
+                        "rotation": rotator_schema,
+                        "scale": vector_schema,
+                    },
+                },
+                "annotations": {
+                    "type": "object",
+                    "required": [
+                        "gridSpacing",
+                        "gridExtent",
+                        "gridHeight",
+                        "maxLabelDistance",
+                        "classFilter",
+                        "maxLabels",
+                    ],
+                    "properties": {
+                        "gridSpacing": {"type": "number"},
+                        "gridExtent": {"type": "number"},
+                        "gridHeight": {"type": "number"},
+                        "maxLabelDistance": {"type": "number"},
+                        "classFilter": _fake_ref_schema(),
+                        "maxLabels": {"type": "integer"},
+                    },
+                },
+            },
+        }
+    if tool_name == "ToolsetRegistry.EditorAppToolset.SelectActors":
+        return {
+            "type": "object",
+            "required": ["actors"],
+            "properties": {
+                "actors": {
+                    "type": "array",
+                    "items": _fake_ref_schema(),
+                },
+            },
+        }
+    if tool_name == "toolset_registry.toolsets.core.scene.SceneTools.add_to_scene_from_asset":
+        return {
+            "type": "object",
+            "required": ["asset_path", "name", "xform"],
+            "properties": {
+                "asset_path": {"type": "string"},
+                "name": {"type": "string"},
+                "xform": _fake_transform_schema(),
+                "snap_to_ground": {"type": "boolean"},
+            },
+        }
+    if tool_name == "toolset_registry.toolsets.core.scene.SceneTools.add_to_scene_from_class":
+        return {
+            "type": "object",
+            "required": ["actor_type", "name", "xform"],
+            "properties": {
+                "actor_type": _fake_ref_schema(),
+                "name": {"type": "string"},
+                "xform": _fake_transform_schema(),
+                "snap_to_ground": {"type": "boolean"},
+            },
+        }
+    if tool_name == "NiagaraToolsets.NiagaraToolset_System.CreateNiagaraSystem":
+        return {
+            "type": "object",
+            "required": ["assetName", "assetPath", "templateSystem"],
+            "additionalProperties": False,
+            "properties": {
+                "assetName": {"type": "string"},
+                "assetPath": {"type": "string"},
+                "templateSystem": _fake_ref_schema(),
+            },
+        }
+    if tool_name == "NiagaraToolsets.NiagaraToolset_System.SetSystemData":
+        return {
+            "type": "object",
+            "required": ["system", "systemData"],
+            "additionalProperties": False,
+            "properties": {
+                "system": _fake_ref_schema(),
+                "systemData": {
+                    "type": "object",
+                    "required": ["propertyValues"],
+                    "additionalProperties": False,
+                    "properties": {
+                        "propertyValues": {"type": "string"},
+                    },
+                },
+            },
+        }
+    if (
+        tool_name
+        == "animation_toolset.toolsets.sequencer.SequencerTools.create_level_sequence"
+    ):
+        return {
+            "type": "object",
+            "required": ["package_path", "asset_name"],
+            "additionalProperties": False,
+            "properties": {
+                "package_path": {"type": "string"},
+                "asset_name": {"type": "string"},
+            },
+        }
+    if tool_name == "animation_toolset.toolsets.sequencer.SequencerTools.open_sequence":
+        return _fake_sequence_schema(["sequence"], {})
+    if (
+        tool_name
+        == "animation_toolset.toolsets.sequencer.SequencerTools.set_display_rate"
+    ):
+        return _fake_sequence_schema(
+            ["sequence", "numerator"],
+            {
+                "numerator": {"type": "integer"},
+                "denominator": {"type": "integer", "default": 1},
+            },
+        )
+    if (
+        tool_name
+        == "animation_toolset.toolsets.sequencer.SequencerTools.set_playback_range"
+    ):
+        return _fake_sequence_schema(
+            ["sequence", "start_frame", "end_frame"],
+            {
+                "start_frame": {"type": "integer"},
+                "end_frame": {"type": "integer"},
+            },
+        )
+    if tool_name == "animation_toolset.toolsets.sequencer.SequencerTools.set_work_range":
+        return _fake_sequence_schema(
+            ["sequence", "start_seconds", "end_seconds"],
+            {
+                "start_seconds": {"type": "number"},
+                "end_seconds": {"type": "number"},
+            },
+        )
     if tool_name == "PCGToolset.PCGToolset.SpawnGraphInstance":
         number_array_schema = {
             "type": "array",
@@ -3358,6 +3545,47 @@ def _fake_input_schema(tool_name):
             },
         }
     return {"type": "object"}
+
+
+def _fake_transform_schema():
+    vector_schema = {
+        "type": "object",
+        "required": ["x", "y", "z"],
+        "properties": {
+            "x": {"type": "number"},
+            "y": {"type": "number"},
+            "z": {"type": "number"},
+        },
+    }
+    rotator_schema = {
+        "type": "object",
+        "required": ["pitch", "yaw", "roll"],
+        "properties": {
+            "pitch": {"type": "number"},
+            "yaw": {"type": "number"},
+            "roll": {"type": "number"},
+        },
+    }
+    return {
+        "type": "object",
+        "properties": {
+            "location": vector_schema,
+            "rotation": rotator_schema,
+            "scale": vector_schema,
+        },
+    }
+
+
+def _fake_sequence_schema(required, extra_properties):
+    return {
+        "type": "object",
+        "required": required,
+        "additionalProperties": False,
+        "properties": {
+            "sequence": _fake_ref_schema(),
+            **extra_properties,
+        },
+    }
 
 
 def _fake_ref_schema():
@@ -3412,7 +3640,7 @@ def test_backend_inventory_command_writes_official_read_only_probe(
         "inventory_path": str(output_path),
         "probe_path": str(probe_path),
         "probe_status": "read_only_passed",
-        "mcp_tools": 15,
+        "mcp_tools": 18,
         "evidence_grade": "E3_READ_ONLY_PROBE",
     }
     assert inventory["backend_id"] == "official_ue58_mcp"
@@ -4075,7 +4303,7 @@ def test_shot_apply_dry_run_compiles_full_vp_plan_official_backend_preview(
     assert report["status"] == "dry_run"
     assert report["backend_preview"]["backend_id"] == "official_ue58_mcp"
     assert report["backend_preview"]["mode"] == "dry_run_compile"
-    assert len(calls) == len(report["operations"]) == 14
+    assert len(calls) == len(report["operations"]) == 40
     assert {call["safety_class"] for call in calls}.issubset(
         {"read_only", "asset_write", "scene_write"}
     )
@@ -4088,7 +4316,7 @@ def test_shot_apply_dry_run_compiles_full_vp_plan_official_backend_preview(
             "templateSystem": {
                 "refPath": (
                     "/Niagara/DefaultAssets/Templates/Systems/"
-                    "FountainLightweight"
+                    "FountainLightweight.FountainLightweight"
                 )
             },
         },
@@ -4114,10 +4342,11 @@ def test_shot_apply_dry_run_compiles_full_vp_plan_official_backend_preview(
     )
     assert calls[-1] == {
         "kind": "capture_editor_screenshot",
-        "tool": "ToolsetRegistry.EditorAppToolset.CaptureEditorImage",
-        "arguments": {},
+        "tool": "ToolsetRegistry.EditorAppToolset.CaptureViewport",
+        "arguments": calls[-1]["arguments"],
         "safety_class": "read_only",
     }
+    assert "captureTransform" in calls[-1]["arguments"]
 
 
 def test_shot_apply_dry_run_compiles_scene_iteration_official_backend_preview(
@@ -4373,7 +4602,7 @@ def test_shot_apply_execute_full_vp_plan_uses_official_backend_router(
     assert report["status"] == "executed"
     assert report["mcp_tool_preflight"]["status"] == "passed"
     assert report["mcp_tool_preflight"]["checked"] is True
-    assert report["mcp_tool_preflight"]["available_tool_count"] == 17
+    assert report["mcp_tool_preflight"]["available_tool_count"] == 20
     assert "PCGToolset.PCGToolset.SpawnGraphInstance" in (
         report["mcp_tool_preflight"]["available_tools"]
     )
@@ -4397,19 +4626,25 @@ def test_shot_apply_execute_full_vp_plan_uses_official_backend_router(
             "animation_toolset.toolsets.sequencer."
             "SequencerTools.create_level_sequence"
         ),
-        "ToolsetRegistry.EditorAppToolset.CaptureEditorImage",
+        "ToolsetRegistry.EditorAppToolset.CaptureViewport",
     ):
         assert required_tool in report["mcp_tool_preflight"]["required_tools"]
         assert required_tool in {
             item["tool"]
             for item in report["mcp_tool_preflight"]["schema_fingerprints"]
         }
-    assert len(report["tool_calls"]) == len(UE58_MCP_ADAPTATION_TOOLSETS) + 14
+    assert len(report["tool_calls"]) == len(UE58_MCP_ADAPTATION_TOOLSETS) + 40
     assert [
         tool_call["args"]["toolset_name"]
         for tool_call in report["tool_calls"][: len(UE58_MCP_ADAPTATION_TOOLSETS)]
     ] == UE58_MCP_ADAPTATION_TOOLSETS
-    assert len(client.calls) == 16
+    assert "NiagaraToolsets.NiagaraToolset_System" in UE58_MCP_ADAPTATION_TOOLSETS
+    assert (
+        "animation_toolset.toolsets.sequencer.SequencerTools"
+        in UE58_MCP_ADAPTATION_TOOLSETS
+    )
+    assert "ToolsetRegistry.EditorAppToolset" in UE58_MCP_ADAPTATION_TOOLSETS
+    assert len(client.calls) == 42
     assert client.calls[1] == {"name": "list_tools", "arguments": {}}
     assert client.calls[6] == {
         "name": "NiagaraToolsets.NiagaraToolset_System.CreateNiagaraSystem",
@@ -4419,7 +4654,7 @@ def test_shot_apply_execute_full_vp_plan_uses_official_backend_router(
             "templateSystem": {
                 "refPath": (
                     "/Niagara/DefaultAssets/Templates/Systems/"
-                    "FountainLightweight"
+                    "FountainLightweight.FountainLightweight"
                 )
             },
         },
@@ -4446,17 +4681,52 @@ def test_shot_apply_execute_full_vp_plan_uses_official_backend_router(
             "sequence": {
                 "refPath": (
                     "/Game/AI_Drafts/Sequences/"
-                    "LS_SHOT_AI_INK_IMPACT_001"
+                    "LS_SHOT_AI_INK_IMPACT_001.LS_SHOT_AI_INK_IMPACT_001"
                 )
             },
             "start_frame": 0,
             "end_frame": 120,
         },
     }
+    assert client.calls[15]["name"] == (
+        "toolset_registry.toolsets.core.scene.SceneTools.add_to_scene_from_asset"
+    )
+    assert client.calls[15]["arguments"]["name"] == (
+        "AI_Draft_SHOT_AI_INK_IMPACT_001_StageFloor"
+    )
+    hero_body_call = next(
+        call
+        for call in client.calls
+        if call["name"]
+        == "toolset_registry.toolsets.core.scene.SceneTools.add_to_scene_from_asset"
+        and call["arguments"].get("name")
+        == "AI_Draft_SHOT_AI_INK_IMPACT_001_HeroBody"
+    )
+    assert hero_body_call["name"] == (
+        "toolset_registry.toolsets.core.scene.SceneTools.add_to_scene_from_asset"
+    )
+    assert hero_body_call["arguments"]["name"] == (
+        "AI_Draft_SHOT_AI_INK_IMPACT_001_HeroBody"
+    )
+    key_light_call = next(
+        call
+        for call in client.calls
+        if call["name"]
+        == "toolset_registry.toolsets.core.scene.SceneTools.add_to_scene_from_class"
+        and call["arguments"].get("name")
+        == "AI_Draft_SHOT_AI_INK_IMPACT_001_KeyLight"
+    )
+    assert key_light_call["name"] == (
+        "toolset_registry.toolsets.core.scene.SceneTools.add_to_scene_from_class"
+    )
+    assert key_light_call["arguments"]["name"] == (
+        "AI_Draft_SHOT_AI_INK_IMPACT_001_KeyLight"
+    )
     assert client.calls[-1] == {
-        "name": "ToolsetRegistry.EditorAppToolset.CaptureEditorImage",
-        "arguments": {},
+        "name": "ToolsetRegistry.EditorAppToolset.CaptureViewport",
+        "arguments": client.calls[-1]["arguments"],
     }
+    assert "captureTransform" in client.calls[-1]["arguments"]
     assert report["screenshots"]
 
     trace_root = tmp_path / "outputs" / "trace-cli-vp-backend-execute"
@@ -4477,10 +4747,406 @@ def test_shot_apply_execute_full_vp_plan_uses_official_backend_router(
         "/Game/AI_Drafts/Niagara/NS_SHOT_AI_INK_IMPACT_001",
         "/Game/AI_Drafts/Reports/SHOT_AI_INK_IMPACT_001",
     ]
+    assert [actor["label"] for actor in manifest["rollback"]["new_actors"]] == [
+        "AI_Draft_SHOT_AI_INK_IMPACT_001_StageFloor",
+        "AI_Draft_SHOT_AI_INK_IMPACT_001_StageRiser",
+        "AI_Draft_SHOT_AI_INK_IMPACT_001_Backdrop",
+        "AI_Draft_SHOT_AI_INK_IMPACT_001_StageHeader",
+        "AI_Draft_SHOT_AI_INK_IMPACT_001_LeftWing",
+        "AI_Draft_SHOT_AI_INK_IMPACT_001_RightWing",
+        "AI_Draft_SHOT_AI_INK_IMPACT_001_LeftColumn",
+        "AI_Draft_SHOT_AI_INK_IMPACT_001_RightColumn",
+        "AI_Draft_SHOT_AI_INK_IMPACT_001_HeroPlinth",
+        "AI_Draft_SHOT_AI_INK_IMPACT_001_HeroBody",
+        "AI_Draft_SHOT_AI_INK_IMPACT_001_HeroHead",
+        "AI_Draft_SHOT_AI_INK_IMPACT_001_HeroLeftArm",
+        "AI_Draft_SHOT_AI_INK_IMPACT_001_HeroRightArm",
+        "AI_Draft_SHOT_AI_INK_IMPACT_001_HeroFocusProp",
+        "AI_Draft_SHOT_AI_INK_IMPACT_001_InkImpact",
+        "AI_Draft_SHOT_AI_INK_IMPACT_001_InkImpactLeft",
+        "AI_Draft_SHOT_AI_INK_IMPACT_001_InkImpactRight",
+        "AI_Draft_SHOT_AI_INK_IMPACT_001_InkShardA",
+        "AI_Draft_SHOT_AI_INK_IMPACT_001_InkShardB",
+        "AI_Draft_SHOT_AI_INK_IMPACT_001_InkShardC",
+        "AI_Draft_SHOT_AI_INK_IMPACT_001_InkShardD",
+        "AI_Draft_SHOT_AI_INK_IMPACT_001_Camera",
+        "AI_Draft_SHOT_AI_INK_IMPACT_001_KeyLight",
+        "AI_Draft_SHOT_AI_INK_IMPACT_001_FillLight",
+        "AI_Draft_SHOT_AI_INK_IMPACT_001_RimLight",
+    ]
 
     screenshot_path = Path(report["screenshots"][0])
     assert screenshot_path.exists()
     assert screenshot_path.read_bytes().startswith(b"\x89PNG")
+
+
+def test_vp_simple_dry_run_generates_full_official_vp_preview(
+    tmp_path,
+    monkeypatch,
+    capsys,
+):
+    def fail_if_connected(url):
+        raise AssertionError(f"unexpected MCP connection to {url}")
+
+    monkeypatch.setattr(cli_module, "MCPClient", fail_if_connected)
+
+    exit_code = cli_module.main(
+        [
+            "vp",
+            "simple",
+            "--output-root",
+            str(tmp_path / "outputs"),
+            "--trace-id",
+            "trace-vp-simple-dry",
+            "--shot-id",
+            "SHOT_AI_SIMPLE_VP_009",
+            "--host-level",
+            "/Game/Levels/VPStage",
+            "--source-asset",
+            "/Game/Props/SM_InkShard",
+            "--anchor",
+            "100,200,0",
+        ]
+    )
+
+    summary = json.loads(capsys.readouterr().out)
+    report = json.loads(Path(summary["report_path"]).read_text(encoding="utf-8"))
+    shot_spec = json.loads(Path(summary["shot_spec_path"]).read_text(encoding="utf-8"))
+    plan = json.loads(Path(summary["plan_path"]).read_text(encoding="utf-8"))
+    seed_comparison = json.loads(
+        Path(summary["seed_comparison_path"]).read_text(encoding="utf-8")
+    )
+    calls = report["backend_preview"]["calls"]
+
+    assert exit_code == 0
+    assert summary["workflow"] == "amara_local.simple_virtual_production"
+    assert summary["status"] == "dry_run"
+    assert summary["execute"] is False
+    assert summary["backend_id"] == "official_ue58_mcp"
+    assert summary["blockers"] == []
+    assert summary["dry_run_report_path"] == summary["report_path"]
+    assert Path(summary["manifest_path"]).exists()
+    assert seed_comparison["evidence_type"] == "amara_local.v1_seed_comparison"
+    assert seed_comparison["status"] == "passed"
+    assert report["workflow"] == "amara_local.simple_virtual_production"
+    assert report["shot_spec_path"] == summary["shot_spec_path"]
+    assert report["seed_comparison_path"] == summary["seed_comparison_path"]
+    assert shot_spec["host_level"] == "/Game/Levels/VPStage"
+    assert shot_spec["source_assets"] == ["/Game/Props/SM_InkShard"]
+    assert shot_spec["skill_packs"][0]["card_id"] == (
+        "vp.ink-impact.camera-push-in.v1"
+    )
+    assert shot_spec["skill_packs"][0]["technique_ref"] == (
+        "fx.ink_burst@amara_simple_vp#00:00:00"
+    )
+    assert shot_spec["skill_packs"][0]["provenance"] == {
+        "kind": "study.technique_card",
+        "card_id": "vp.ink-impact.camera-push-in.v1",
+        "source": {
+            "path": (
+                "docs/opus-research/"
+                "2026-06-19-handoff-ue58-simple-vp-preflight.md"
+            ),
+            "kind": "implementation_handoff",
+            "time_range": "00:00:00-00:00:10",
+        },
+        "technique_ref": "fx.ink_burst@amara_simple_vp#00:00:00",
+        "review_status": "implementation_verified",
+    }
+    assert shot_spec["camera"] == {
+        "type": "push_in",
+        "focal_mm": 50.0,
+        "look_at": "hero",
+    }
+    assert shot_spec["fx"]["template"] == "niagara.ink_impact"
+    assert plan["technique_refs"] == [
+        "fx.ink_burst@amara_simple_vp#00:00:00",
+        "camera.push_in@amara_simple_vp#00:00:10",
+    ]
+    assert plan["skill_packs"] == shot_spec["skill_packs"]
+    assert plan["writes"] == [
+        {
+            "path": "/Game/AI_Drafts/Sequences/LS_SHOT_AI_SIMPLE_VP_009",
+            "asserted_scope": True,
+        },
+        {
+            "path": "/Game/AI_Drafts/Niagara/NS_SHOT_AI_SIMPLE_VP_009",
+            "asserted_scope": True,
+        },
+        {
+            "path": "/Game/AI_Drafts/Reports/SHOT_AI_SIMPLE_VP_009",
+            "asserted_scope": True,
+        },
+    ]
+    assert summary["operation_kinds"] == [
+        operation["kind"] for operation in report["operations"]
+    ]
+    assert len(calls) == len(report["operations"]) == 40
+    assert [call["kind"] for call in calls[6:]] == [
+        "set_ink_impact_params",
+        "inspect_niagara_compile_state",
+        "create_push_in_sequence",
+        "open_push_in_sequence",
+        "set_push_in_display_rate",
+        "set_push_in_playback_range",
+        "set_push_in_work_range",
+        "add_stage_floor_to_scene",
+        "add_stage_riser_to_scene",
+        "add_stage_backdrop_to_scene",
+        "add_stage_header_to_scene",
+        "add_stage_left_wing_to_scene",
+        "add_stage_right_wing_to_scene",
+        "add_stage_left_column_to_scene",
+        "add_stage_right_column_to_scene",
+        "add_hero_plinth_to_scene",
+        "add_hero_body_to_scene",
+        "add_hero_head_to_scene",
+        "add_hero_left_arm_to_scene",
+        "add_hero_right_arm_to_scene",
+        "add_hero_focus_prop_to_scene",
+        "add_ink_impact_to_scene",
+        "add_ink_impact_left_to_scene",
+        "add_ink_impact_right_to_scene",
+        "add_ink_shard_a_to_scene",
+        "add_ink_shard_b_to_scene",
+        "add_ink_shard_c_to_scene",
+        "add_ink_shard_d_to_scene",
+        "add_push_in_camera_to_scene",
+        "add_key_light_to_scene",
+        "add_fill_light_to_scene",
+        "add_rim_light_to_scene",
+        "clear_editor_selection",
+        "capture_editor_screenshot",
+    ]
+
+
+def test_vp_simple_dry_run_can_write_acceptance_pack(
+    tmp_path,
+    monkeypatch,
+    capsys,
+):
+    def fail_if_connected(url):
+        raise AssertionError(f"unexpected MCP connection to {url}")
+
+    monkeypatch.setattr(cli_module, "MCPClient", fail_if_connected)
+    output_root = tmp_path / "outputs"
+    pack_path = tmp_path / "acceptance" / "simple-vp-pack.md"
+    summary_path = tmp_path / "acceptance" / "simple-vp-summary.json"
+
+    exit_code = cli_module.main(
+        [
+            "vp",
+            "simple",
+            "--output-root",
+            str(output_root),
+            "--trace-id",
+            "trace-vp-simple-acceptance",
+            "--acceptance-pack-output",
+            str(pack_path),
+            "--acceptance-summary-output",
+            str(summary_path),
+        ]
+    )
+
+    summary = json.loads(capsys.readouterr().out)
+    acceptance = summary["acceptance"]
+    written_summary = json.loads(summary_path.read_text(encoding="utf-8"))
+    markdown = pack_path.read_text(encoding="utf-8")
+
+    assert exit_code == 0
+    assert summary["status"] == "dry_run"
+    assert acceptance == written_summary
+    assert acceptance["output_path"] == str(pack_path)
+    assert acceptance["overall_status"] == "not_ready"
+    assert acceptance["gate_statuses"]["G2 Evidence"] == "missing"
+    assert acceptance["gate_statuses"]["G5 End-to-end"] == "not_passed"
+    assert acceptance["gate_statuses"]["G7 Reproducibility"] == "pass"
+    assert "manifest, dry-run report, and screenshot evidence are required" in (
+        acceptance["gate_gaps"]["G2 Evidence"]
+    )
+    assert str(Path(summary["report_path"])) in markdown
+    assert str(Path(summary["seed_comparison_path"])) in markdown
+
+
+def test_vp_simple_execute_uses_official_ue58_preflight_and_screenshot(
+    tmp_path,
+    monkeypatch,
+    capsys,
+):
+    FakeMCPClient.instances = []
+    monkeypatch.setattr(cli_module, "MCPClient", FakeMCPClient)
+
+    exit_code = cli_module.main(
+        [
+            "vp",
+            "simple",
+            "--output-root",
+            str(tmp_path / "outputs"),
+            "--trace-id",
+            "trace-vp-simple-execute",
+            "--execute",
+            "--no-auto-start-ue",
+            "--backend",
+            "official_ue58_mcp",
+            "--mcp-url",
+            "http://127.0.0.1:8586/mcp",
+        ]
+    )
+
+    summary = json.loads(capsys.readouterr().out)
+    report = json.loads(Path(summary["report_path"]).read_text(encoding="utf-8"))
+    client = FakeMCPClient.instances[0]
+
+    assert exit_code == 0
+    assert summary["status"] == "executed"
+    assert summary["execute"] is True
+    assert summary["blockers"] == []
+    assert summary["dry_run_report_path"] == ""
+    assert report["status"] == "executed"
+    assert report["mcp_tool_preflight"]["status"] == "passed"
+    assert report["mcp_tool_preflight"]["checked"] is True
+    assert len(report["tool_calls"]) == len(UE58_MCP_ADAPTATION_TOOLSETS) + 40
+    assert client.calls[0]["toolsets"] == UE58_MCP_ADAPTATION_TOOLSETS
+    assert client.calls[1] == {"name": "list_tools", "arguments": {}}
+    assert client.calls[6] == {
+        "name": "NiagaraToolsets.NiagaraToolset_System.CreateNiagaraSystem",
+        "arguments": {
+            "assetName": "NS_SHOT_AI_SIMPLE_VP_001",
+            "assetPath": "/Game/AI_Drafts/Niagara",
+            "templateSystem": {
+                "refPath": (
+                    "/Niagara/DefaultAssets/Templates/Systems/"
+                    "FountainLightweight.FountainLightweight"
+                )
+            },
+        },
+    }
+    assert client.calls[10]["name"] == (
+        "animation_toolset.toolsets.sequencer."
+        "SequencerTools.create_level_sequence"
+    )
+    assert client.calls[-1] == {
+        "name": "ToolsetRegistry.EditorAppToolset.CaptureViewport",
+        "arguments": client.calls[-1]["arguments"],
+    }
+    assert "captureTransform" in client.calls[-1]["arguments"]
+    assert summary["screenshots"] == report["screenshots"]
+    screenshot_path = Path(summary["screenshots"][0])
+    assert screenshot_path.exists()
+    assert screenshot_path.read_bytes().startswith(b"\x89PNG")
+
+
+def test_vp_simple_execute_can_write_acceptance_pack_with_dry_run_preflight(
+    tmp_path,
+    monkeypatch,
+    capsys,
+):
+    FakeMCPClient.instances = []
+    monkeypatch.setattr(cli_module, "MCPClient", FakeMCPClient)
+    output_root = tmp_path / "outputs"
+    pack_path = tmp_path / "acceptance" / "simple-vp-live-pack.md"
+    summary_path = tmp_path / "acceptance" / "simple-vp-live-summary.json"
+
+    exit_code = cli_module.main(
+        [
+            "vp",
+            "simple",
+            "--output-root",
+            str(output_root),
+            "--trace-id",
+            "trace-vp-simple-live-acceptance",
+            "--execute",
+            "--no-auto-start-ue",
+            "--acceptance-pack-output",
+            str(pack_path),
+            "--acceptance-summary-output",
+            str(summary_path),
+        ]
+    )
+
+    summary = json.loads(capsys.readouterr().out)
+    acceptance = summary["acceptance"]
+    dry_run_report = json.loads(
+        Path(summary["dry_run_report_path"]).read_text(encoding="utf-8")
+    )
+    markdown = pack_path.read_text(encoding="utf-8")
+
+    assert exit_code == 0
+    assert summary["status"] == "executed"
+    assert summary["dry_run_report_path"] != summary["report_path"]
+    assert dry_run_report["status"] == "dry_run"
+    assert dry_run_report["execute"] is False
+    assert dry_run_report["workflow"] == "amara_local.simple_virtual_production"
+    assert json.loads(summary_path.read_text(encoding="utf-8")) == acceptance
+    assert acceptance["gate_statuses"]["G2 Evidence"] == "pass"
+    assert acceptance["gate_statuses"]["G5 End-to-end"] == "pass"
+    assert acceptance["gate_statuses"]["G7 Reproducibility"] == "pass"
+    assert str(Path(summary["manifest_path"])) in markdown
+    assert str(Path(summary["screenshots"][0])) in markdown
+    assert str(Path(summary["dry_run_report_path"])) in markdown
+
+
+def test_vp_simple_execute_auto_starts_ue_before_mcp_client(
+    tmp_path,
+    monkeypatch,
+    capsys,
+):
+    FakeMCPClient.instances = []
+    launch_calls = []
+
+    def fake_ensure_ue_mcp_running(**kwargs):
+        launch_calls.append(kwargs)
+        assert FakeMCPClient.instances == []
+        return {
+            "enabled": True,
+            "status": "started",
+            "started": True,
+            "ready": True,
+            "pid": 1234,
+            "mcp_url": kwargs["mcp_url"],
+            "mcp_port": 8586,
+            "ue_root": kwargs["ue_root"],
+            "uproject": kwargs["uproject"],
+            "wait_seconds": 0.25,
+        }
+
+    monkeypatch.setattr(cli_module, "MCPClient", FakeMCPClient)
+    monkeypatch.setattr(
+        cli_module,
+        "ensure_ue_mcp_running",
+        fake_ensure_ue_mcp_running,
+    )
+
+    exit_code = cli_module.main(
+        [
+            "vp",
+            "simple",
+            "--output-root",
+            str(tmp_path / "outputs"),
+            "--trace-id",
+            "trace-vp-simple-auto-ue",
+            "--execute",
+            "--mcp-url",
+            "http://127.0.0.1:8586/mcp",
+            "--ue-root",
+            r"G:\SteamLibrary\UE_5.8",
+            "--uproject",
+            r"D:\workspace\ue5-niagara\amara-research\UE58McpProbe\UE58McpProbe.uproject",
+            "--ue-start-timeout-seconds",
+            "12",
+        ]
+    )
+
+    summary = json.loads(capsys.readouterr().out)
+    report = json.loads(Path(summary["report_path"]).read_text(encoding="utf-8"))
+
+    assert exit_code == 0
+    assert len(launch_calls) == 1
+    assert launch_calls[0]["mcp_url"] == "http://127.0.0.1:8586/mcp"
+    assert launch_calls[0]["timeout_seconds"] == 12
+    assert summary["ue_launch"]["status"] == "started"
+    assert report["ue_launch"] == summary["ue_launch"]
+    assert FakeMCPClient.instances[0].url == "http://127.0.0.1:8586/mcp"
 
 
 def test_shot_apply_execute_pcg_only_scene_iteration_uses_official_backend_router(
@@ -4605,9 +5271,10 @@ def test_shot_apply_execute_pcg_only_scene_iteration_uses_official_backend_route
         },
     ]
     assert client.calls[4] == {
-        "name": "ToolsetRegistry.EditorAppToolset.CaptureEditorImage",
-        "arguments": {},
+        "name": "ToolsetRegistry.EditorAppToolset.CaptureViewport",
+        "arguments": client.calls[4]["arguments"],
     }
+    assert "captureTransform" in client.calls[4]["arguments"]
     assert len(client.calls) == 5
     assert len(report["tool_calls"]) == len(UE58_MCP_ADAPTATION_TOOLSETS) + 3
     assert not any(

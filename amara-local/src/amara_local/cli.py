@@ -37,7 +37,7 @@ from amara_local.backends.risk_registry import (
 from amara_local.backends.router import get_backend
 from amara_local.backends.vibeue import DEFAULT_ENDPOINT as VIBEUE_ENDPOINT
 from amara_local.backends.vibeue import build_vibeue_preflight_inventory
-from amara_local.config import ACTIVE_UE_VERSION_LABEL, MCP_URL
+from amara_local.config import ACTIVE_UE_VERSION_LABEL, MCP_URL, WRITE_SCOPE
 from amara_local.config import is_active_ue_version, is_frozen_backup_ue_version
 from amara_local.context.gdep import (
     blocked_gdep_context_evidence,
@@ -59,6 +59,12 @@ from amara_local.mcp_client import MCPClient, READ_ONLY_INVENTORY_TOOLSETS
 from amara_local.orchestrate.planner import build_operation_plan
 from amara_local.orchestrate.solver import compute_placement
 from amara_local.retrieval.hybrid_rank import hybrid_rank_assets
+from amara_local.ue_launcher import DEFAULT_UE58_ROOT, DEFAULT_UE_START_TIMEOUT_SECONDS
+from amara_local.ue_launcher import ensure_ue_mcp_running
+
+SIMPLE_VP_INK_TECHNIQUE_REF = "fx.ink_burst@amara_simple_vp#00:00:00"
+SIMPLE_VP_CAMERA_TECHNIQUE_REF = "camera.push_in@amara_simple_vp#00:00:10"
+SIMPLE_VP_SKILL_PACK_CARD_ID = "vp.ink-impact.camera-push-in.v1"
 
 
 def main(argv: list[str] | None = None) -> int:
@@ -150,6 +156,11 @@ def main(argv: list[str] | None = None) -> int:
     if args.command == "shot" and args.shot_command == "rollback":
         report = _shot_rollback(args)
         print(json.dumps(report, ensure_ascii=False, indent=2))
+        return 0
+
+    if args.command == "vp" and args.vp_command == "simple":
+        summary = _vp_simple(args)
+        print(json.dumps(summary, ensure_ascii=False, indent=2))
         return 0
 
     parser.print_help()
@@ -410,6 +421,75 @@ def _build_parser() -> argparse.ArgumentParser:
         "--backend",
         choices=["official_ue58_mcp"],
         default="",
+    )
+
+    vp_parser = subparsers.add_parser("vp")
+    vp_subparsers = vp_parser.add_subparsers(dest="vp_command")
+
+    simple_vp_parser = vp_subparsers.add_parser("simple")
+    simple_vp_parser.add_argument("--output-root", required=True)
+    simple_vp_parser.add_argument("--trace-id", required=True)
+    simple_vp_parser.add_argument("--shot-id", default="SHOT_AI_SIMPLE_VP_001")
+    simple_vp_parser.add_argument("--host-level", default="/Game/Levels/MetaHumanSample")
+    simple_vp_parser.add_argument(
+        "--source-asset",
+        action="append",
+        dest="source_assets",
+        default=[],
+    )
+    simple_vp_parser.add_argument("--write-scope", default=WRITE_SCOPE)
+    simple_vp_parser.add_argument("--duration-seconds", type=float, default=5.0)
+    simple_vp_parser.add_argument("--anchor", type=_parse_vec3, default=(0.0, 0.0, 0.0))
+    simple_vp_parser.add_argument("--seed", type=int, default=42117)
+    simple_vp_parser.add_argument("--placement-query", default="ink shard")
+    simple_vp_parser.add_argument("--placement-relation", default="line")
+    simple_vp_parser.add_argument("--placement-target", default="hero")
+    simple_vp_parser.add_argument("--placement-spacing-cm", type=float, default=120.0)
+    simple_vp_parser.add_argument("--focal-mm", type=float, default=50.0)
+    simple_vp_parser.add_argument("--look-at", default="hero")
+    simple_vp_parser.add_argument("--intensity", type=float, default=0.8)
+    simple_vp_parser.add_argument("--burst", type=int, default=180)
+    simple_vp_parser.add_argument("--lifetime", type=float, default=1.2)
+    simple_vp_parser.add_argument("--curl", type=float, default=0.5)
+    simple_vp_parser.add_argument("--acceptance-pack-output", default="")
+    simple_vp_parser.add_argument("--acceptance-summary-output", default="")
+    simple_vp_parser.add_argument("--pytest-result", default="")
+    simple_vp_parser.add_argument("--coverage-result", default="")
+    simple_vp_parser.add_argument("--retrieval-demo", default="")
+    simple_vp_parser.add_argument("--kb-query", default="")
+    simple_vp_parser.add_argument("--safety-checklist", default="")
+    simple_vp_parser.add_argument(
+        "--blocker-report",
+        action="append",
+        dest="blocker_reports",
+        default=[],
+    )
+    simple_vp_parser.add_argument("--execute", action="store_true")
+    simple_vp_parser.add_argument("--mcp-url", default=MCP_URL)
+    simple_vp_parser.add_argument(
+        "--auto-start-ue",
+        dest="auto_start_ue",
+        action="store_true",
+        default=True,
+        help="Start UE5.8 automatically before execute when MCP is not reachable.",
+    )
+    simple_vp_parser.add_argument(
+        "--no-auto-start-ue",
+        dest="auto_start_ue",
+        action="store_false",
+        help="Do not start UE5.8 automatically before execute.",
+    )
+    simple_vp_parser.add_argument("--ue-root", default=DEFAULT_UE58_ROOT)
+    simple_vp_parser.add_argument("--uproject", default="")
+    simple_vp_parser.add_argument(
+        "--ue-start-timeout-seconds",
+        type=float,
+        default=DEFAULT_UE_START_TIMEOUT_SECONDS,
+    )
+    simple_vp_parser.add_argument(
+        "--backend",
+        choices=["official_ue58_mcp"],
+        default="official_ue58_mcp",
     )
     return parser
 
@@ -983,6 +1063,279 @@ def _shot_rollback(args: argparse.Namespace) -> dict[str, Any]:
         execute=args.execute,
         mcp_client=mcp_client,
     )
+
+
+def _vp_simple(args: argparse.Namespace) -> dict[str, Any]:
+    shot_spec = _simple_vp_shot_spec(args)
+    placement_positions = compute_placement(
+        args.anchor,
+        {"placements": shot_spec["placements"], "seed": args.seed},
+        seed=args.seed,
+    )
+    plan = build_operation_plan(shot_spec, placement_positions)
+
+    trace_dir = Path(args.output_root) / args.trace_id
+    shot_spec_path = trace_dir / "shot_spec.json"
+    seed_comparison_path = trace_dir / "seed_compare.json"
+    _write_json(shot_spec_path, shot_spec)
+    write_seed_comparison(
+        build_seed_comparison(
+            shot_spec,
+            anchor=args.anchor,
+            seed=args.seed,
+        ),
+        seed_comparison_path,
+    )
+
+    backend_preview = _backend_preview(args, plan)
+    dry_run_report_path = _vp_simple_dry_run_preflight_report(
+        args=args,
+        plan=plan,
+        backend_preview=backend_preview,
+        shot_spec_path=shot_spec_path,
+        seed_comparison_path=seed_comparison_path,
+    )
+
+    ue_launch = _ensure_ue_for_simple_vp_execute(args)
+    mcp_client = _execute_client(args)
+    report = run_operation_plan(
+        plan,
+        output_root=args.output_root,
+        trace_id=args.trace_id,
+        execute=args.execute,
+        mcp_client=mcp_client,
+        backend_preview=backend_preview,
+    )
+    report_path = trace_dir / "report.json"
+    report["workflow"] = "amara_local.simple_virtual_production"
+    report["shot_spec_path"] = str(shot_spec_path)
+    report["seed_comparison_path"] = str(seed_comparison_path)
+    if ue_launch is not None:
+        report["ue_launch"] = ue_launch
+    _write_json(report_path, report)
+    acceptance_summary = _vp_simple_acceptance_summary(
+        args=args,
+        report=report,
+        plan_path=Path(report["plan_path"]),
+        report_path=report_path,
+        dry_run_report_path=dry_run_report_path,
+        seed_comparison_path=seed_comparison_path,
+    )
+    operation_kinds = [
+        str(operation.get("kind") or "")
+        for operation in report.get("operations") or []
+        if isinstance(operation, dict)
+    ]
+    summary_dry_run_report_path = (
+        dry_run_report_path
+        if dry_run_report_path is not None
+        else (report_path if not args.execute else None)
+    )
+    summary = {
+        "workflow": "amara_local.simple_virtual_production",
+        "status": report["status"],
+        "execute": report["execute"],
+        "backend_id": (
+            report.get("backend_preview", {}).get("backend_id")
+            if isinstance(report.get("backend_preview"), dict)
+            else ""
+        ),
+        "shot_id": shot_spec["shot_id"],
+        "shot_spec_path": str(shot_spec_path),
+        "plan_path": str(report["plan_path"]),
+        "report_path": str(report_path),
+        "dry_run_report_path": (
+            str(summary_dry_run_report_path)
+            if summary_dry_run_report_path is not None
+            else ""
+        ),
+        "manifest_path": str(report["manifest_path"]),
+        "seed_comparison_path": str(seed_comparison_path),
+        "screenshots": list(report["screenshots"]),
+        "blockers": list(report["blockers"]),
+        "operation_kinds": operation_kinds,
+    }
+    if ue_launch is not None:
+        summary["ue_launch"] = ue_launch
+    if acceptance_summary is not None:
+        summary["acceptance"] = acceptance_summary
+    return summary
+
+
+def _ensure_ue_for_simple_vp_execute(args: argparse.Namespace) -> dict[str, Any] | None:
+    if not args.execute:
+        return None
+    if not getattr(args, "auto_start_ue", False):
+        return {
+            "enabled": False,
+            "status": "disabled",
+            "started": False,
+            "ready": False,
+            "mcp_url": args.mcp_url,
+        }
+    return ensure_ue_mcp_running(
+        mcp_url=args.mcp_url,
+        ue_root=args.ue_root,
+        uproject=args.uproject,
+        timeout_seconds=args.ue_start_timeout_seconds,
+    )
+
+
+def _vp_simple_dry_run_preflight_report(
+    *,
+    args: argparse.Namespace,
+    plan: dict[str, Any],
+    backend_preview: dict[str, Any] | None,
+    shot_spec_path: Path,
+    seed_comparison_path: Path,
+) -> Path | None:
+    if not args.execute or not args.acceptance_pack_output:
+        return None
+
+    dry_run_trace_id = f"{args.trace_id}-dry-run"
+    dry_run_report = run_operation_plan(
+        plan,
+        output_root=args.output_root,
+        trace_id=dry_run_trace_id,
+        execute=False,
+        backend_preview=backend_preview,
+    )
+    dry_run_report_path = Path(args.output_root) / dry_run_trace_id / "report.json"
+    dry_run_report["workflow"] = "amara_local.simple_virtual_production"
+    dry_run_report["shot_spec_path"] = str(shot_spec_path)
+    dry_run_report["seed_comparison_path"] = str(seed_comparison_path)
+    _write_json(dry_run_report_path, dry_run_report)
+    return dry_run_report_path
+
+
+def _vp_simple_acceptance_summary(
+    *,
+    args: argparse.Namespace,
+    report: dict[str, Any],
+    plan_path: Path,
+    report_path: Path,
+    dry_run_report_path: Path | None,
+    seed_comparison_path: Path,
+) -> dict[str, Any] | None:
+    if not args.acceptance_pack_output:
+        return None
+
+    manifest_path = Path(report["manifest_path"]) if args.execute else None
+    pack = build_acceptance_pack(
+        pytest_result=args.pytest_result,
+        coverage_result=args.coverage_result,
+        manifest_path=manifest_path,
+        screenshot_paths=[Path(path) for path in report.get("screenshots") or []],
+        blocker_report_paths=[Path(path) for path in args.blocker_reports],
+        retrieval_demo_path=args.retrieval_demo or None,
+        kb_query_path=args.kb_query or None,
+        plan_path=plan_path,
+        dry_run_report_path=dry_run_report_path or report_path,
+        seed_comparison_path=seed_comparison_path,
+        safety_checklist_path=args.safety_checklist or None,
+        live_execution=args.execute,
+    )
+    output_path = write_acceptance_pack(
+        pack,
+        Path(args.acceptance_pack_output),
+    )
+    summary = {
+        "output_path": str(output_path),
+        "overall_status": pack["summary"]["overall_status"],
+        "gate_statuses": {
+            gate["gate"]: gate["status"]
+            for gate in pack["gates"]
+        },
+        "gate_gaps": {
+            gate["gate"]: gate["gap"]
+            for gate in pack["gates"]
+        },
+    }
+    if args.acceptance_summary_output:
+        summary["summary_output_path"] = str(Path(args.acceptance_summary_output))
+        _write_json(Path(args.acceptance_summary_output), summary)
+    return summary
+
+
+def _simple_vp_shot_spec(args: argparse.Namespace) -> dict[str, Any]:
+    return {
+        "shot_id": args.shot_id,
+        "duration_seconds": args.duration_seconds,
+        "host_level": args.host_level,
+        "write_scope": _write_scope_value(args.write_scope),
+        "anchor": [float(args.anchor[0]), float(args.anchor[1]), float(args.anchor[2])],
+        "source_assets": list(args.source_assets),
+        "technique_refs": [
+            SIMPLE_VP_INK_TECHNIQUE_REF,
+            SIMPLE_VP_CAMERA_TECHNIQUE_REF,
+        ],
+        "skill_packs": [
+            {
+                "pack_id": "study.vp.ink-impact.camera-push-in.v1",
+                "load_mode": "bundled_simple_vp",
+                "loader": "amara_local.vp.simple",
+                "card_id": SIMPLE_VP_SKILL_PACK_CARD_ID,
+                "title": "Simple VP ink impact with push-in camera",
+                "technique_ref": SIMPLE_VP_INK_TECHNIQUE_REF,
+                "technique_tags": [
+                    "fx.ink_burst",
+                    "camera.push_in",
+                    "ue.niagara",
+                ],
+                "template_candidates": [
+                    "niagara.ink_impact",
+                    "camera.push_in",
+                ],
+                "backend_capabilities": ["niagara", "sequencer"],
+                "backend_candidates": ["official_ue58_mcp"],
+                "tools": ["UE5.8", "Niagara", "Sequencer"],
+                "executable_confidence": "high",
+                "provenance": {
+                    "kind": "study.technique_card",
+                    "card_id": SIMPLE_VP_SKILL_PACK_CARD_ID,
+                    "source": {
+                        "path": (
+                            "docs/opus-research/"
+                            "2026-06-19-handoff-ue58-simple-vp-preflight.md"
+                        ),
+                        "kind": "implementation_handoff",
+                        "time_range": "00:00:00-00:00:10",
+                    },
+                    "technique_ref": SIMPLE_VP_INK_TECHNIQUE_REF,
+                    "review_status": "implementation_verified",
+                },
+            }
+        ],
+        "placements": [
+            {
+                "asset_query": args.placement_query,
+                "relation": args.placement_relation,
+                "target": args.placement_target,
+                "spacing_cm": args.placement_spacing_cm,
+                "snap": "floor",
+                "seed": args.seed,
+            }
+        ],
+        "camera": {
+            "type": "push_in",
+            "focal_mm": args.focal_mm,
+            "look_at": args.look_at,
+        },
+        "fx": {
+            "template": "niagara.ink_impact",
+            "params": {
+                "intensity": args.intensity,
+                "burst": args.burst,
+                "lifetime": args.lifetime,
+                "curl": args.curl,
+            },
+        },
+        "requires_human_review": ["composition", "fx_readability"],
+    }
+
+
+def _write_scope_value(value: str) -> str:
+    return value if value.endswith("/") else f"{value}/"
 
 
 def _execute_client(args: argparse.Namespace) -> MCPClient | None:
