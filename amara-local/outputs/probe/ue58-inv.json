@@ -1,0 +1,21 @@
+{
+  "schema_version": "1.1",
+  "backend_id": "official_ue58_mcp",
+  "probe": {
+    "status": "blocked",
+    "error": "Unable to connect to MCP endpoint http://127.0.0.1:8000/mcp"
+  },
+  "verdict": {
+    "status": "blocked",
+    "reasons": [
+      "probe failed: Unable to connect to MCP endpoint http://127.0.0.1:8000/mcp"
+    ],
+    "missing_toolsets": [
+      "EditorToolset.EditorAppToolset",
+      "SlateInspectorToolset.SlateInspectorToolset",
+      "editor_toolset.toolsets.asset.AssetTools",
+      "editor_toolset.toolsets.scene.SceneTools"
+    ],
+    "observed_toolsets": []
+  }
+}

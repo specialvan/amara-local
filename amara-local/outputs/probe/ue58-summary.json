@@ -1,0 +1,21 @@
+{
+  "verdict": "blocked",
+  "verdict_reasons": [
+    "probe failed: Unable to connect to MCP endpoint http://127.0.0.1:8000/mcp"
+  ],
+  "missing_toolsets": [
+    "EditorToolset.EditorAppToolset",
+    "SlateInspectorToolset.SlateInspectorToolset",
+    "editor_toolset.toolsets.asset.AssetTools",
+    "editor_toolset.toolsets.scene.SceneTools"
+  ],
+  "observed_toolsets": [],
+  "mcp_tools": 0,
+  "actor_count": 0,
+  "asset_count": 0,
+  "session_id": null,
+  "endpoint": "http://127.0.0.1:8000/mcp",
+  "uproject": "E:/ueproject5.6/UE5_8_TSET/UE5_8_TSET.uproject",
+  "inventory_path": "outputs\\probe\\ue58-inv.json",
+  "probe_path": "outputs\\probe\\ue58-probe.json"
+}

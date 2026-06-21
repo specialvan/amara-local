@@ -816,9 +816,9 @@ def test_catalog_build_writes_mcp_asset_records(tmp_path, monkeypatch, capsys):
         {
             "name": "load_recommended_toolsets",
             "toolsets": [
-                "toolset_registry.toolsets.core.asset.AssetTools",
-                "toolset_registry.toolsets.core.scene.SceneTools",
-                "ToolsetRegistry.EditorAppToolset",
+                "editor_toolset.toolsets.asset.AssetTools",
+                "editor_toolset.toolsets.scene.SceneTools",
+                "EditorToolset.EditorAppToolset",
                 "SlateInspectorToolset.SlateInspectorToolset",
             ],
         },
@@ -4685,7 +4685,7 @@ def test_shot_apply_execute_full_vp_plan_uses_official_backend_router(
         "animation_toolset.toolsets.sequencer.SequencerTools"
         in UE58_MCP_ADAPTATION_TOOLSETS
     )
-    assert "ToolsetRegistry.EditorAppToolset" in UE58_MCP_ADAPTATION_TOOLSETS
+    assert "EditorToolset.EditorAppToolset" in UE58_MCP_ADAPTATION_TOOLSETS
     assert len(client.calls) == 52
     assert client.calls[1] == {"name": "list_tools", "arguments": {}}
     assert client.calls[6] == {

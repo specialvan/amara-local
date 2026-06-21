@@ -3,6 +3,7 @@
 > 目标：让单人 + codex + Claude 协作链 **在不依赖任何社区 backend** 的前提下，从"UE5.8 编辑器一打开 + MCP 插件一启动"走到"`vp simple --asset-mode real --execute` 真把 Dark Knight 落到场景里"。
 > 上一阶段文档：`claude-review/docs/v3/2026-06-21-opus-review-T1-completion-gate.md`、`claude-review/docs/v3/2026-06-21-codex-task-T1-completion-gate-and-asset-registry.md`。
 > 触发问题：`E:\ueproject5.6\UE5_8_TSET` 是新建的 UE5.8 真实项目，codex 仍无法触发 MCP，本轮**人开 MCP / Claude 写驱动**，并把"判定 UE5.8 MCP 是否真的连上"做成 `vp probe-ue58-mcp` 一条命令。
+> 重要事实更新：第二轮真实探针（`E:\ueproject5.6\UE5_8_TSET\UE5_8_TSET.uproject` + `http://127.0.0.1:8000/mcp`）已确认 amara-local 之前 hardcode 的工具集前缀（`toolset_registry.toolsets.core.*` / `ToolsetRegistry.EditorAppToolset`）是**UE 5.8 早期 commit 残留**，你装的 UE5.8 实际暴露的是 `editor_toolset.toolsets.*` / `EditorToolset.EditorAppToolset` 命名空间。`READ_ONLY_INVENTORY_TOOLSETS` 与 `UE58_MCP_ADAPTATION_TOOLSETS` 已同步修正（commit 见下），`canonical_toolset_name` 在 driver 路径上的 alias 兜底一直存在所以行为未变。
 
 ---
 
@@ -116,12 +117,31 @@ amara-local vp simple --asset-mode real --execute --mcp-url http://127.0.0.1:800
 
 全量 `pytest src/amara_local/tests/`：**877 passed**。
 
-### 3.2 真实使用流程（计划）
+### 3.2 真实使用流程（已实测到第一次）
 
-1. **人**：编辑器内 5 步启 MCP。
+第一轮实测（`E:\ueproject5.6\UE5_8_TSET` + UE 5.8 官方 MCP `http://127.0.0.1:8000/mcp`）：
+
+- MCP 握手成功，`session_id = 5dda662d4c9a3201c7e7daa39236b59e`
+- `tools/list` 返回 67 个工具集（中文描述部分是 UE 资源文档化时遗留，不影响调用）
+- 真实命中的核心工具集（partial）：
+  - `EditorToolset.EditorAppToolset` ← 旧的 `ToolsetRegistry.EditorAppToolset` 已重命名
+  - `editor_toolset.toolsets.asset.AssetTools` ← 旧 `toolset_registry.toolsets.core.asset.AssetTools`
+  - `editor_toolset.toolsets.scene.SceneTools` ← 旧 `toolset_registry.toolsets.core.scene.SceneTools`
+  - `editor_toolset.toolsets.object.ObjectTools` / `editor_toolset.toolsets.actor.ActorTools` / `editor_toolset.toolsets.programmatic.ProgrammaticToolset` / `editor_toolset.toolsets.static_mesh.StaticMeshTools` / `editor_toolset.toolsets.skeletal_mesh.SkeletalMeshTools` 等
+  - `NiagaraToolsets.NiagaraToolset_System` / `_Component` / `_Blueprint` / `_Assets` / `_Info` 同名（未变）
+  - `animation_toolset.toolsets.sequencer.SequencerTools` / `PCGToolset.PCGToolset` / `SlateInspectorToolset.SlateInspectorToolset` 同名（未变）
+  - 新出现的：`GASToolsets.*` 4 个、`DataflowAgent.DataflowAgentToolset`、`AutomationTestToolset.AutomationTestToolset`、`UMGToolSet.UMGToolSet`、`WorldConditionsToolset.WorldConditionTools`、`PluginToolset.PluginToolset` 等
+- Main.umap 当前 0 actor / 1 asset（asset 是 Map 自身）
+- verdict 第一轮 = blocked（expected toolsets 写的是旧名 → 全部"缺失"），修复后第二轮 probe 期待 verdict=ready
+
+第二轮实测后该流程预期：
+
+1. **人**：编辑器内 5 步启 MCP（如已断线重连）。
 2. **Claude（我）**：跑 `vp probe-ue58-mcp`，把 stdout 摘要贴回对话。
 3. **判定**：`verdict=ready` 才继续；否则 blocker 报告 + 等人修编辑器。
-4. **下一轮**：把 `vp simple --asset-mode real --execute` 跑通，捕获 Dark Knight 落场景的 `ToolsetRegistry.SceneTools.add_to_scene_from_asset` 截图作为 T2 完成门证据。
+4. **下一轮**：把 `vp simple --asset-mode real --execute` 跑通，捕获 Dark Knight 落场景的 `editor_toolset.toolsets.scene.SceneTools.add_to_scene_from_asset` 截图作为 T2 完成门证据。
+
+真实证据快照：`outputs/probe/ue58-summary.json` / `outputs/probe/ue58-inv.json` / `outputs/probe/ue58-probe.json`（commit 已固化）。
 
 ---
 
@@ -138,5 +158,7 @@ amara-local vp simple --asset-mode real --execute --mcp-url http://127.0.0.1:800
 - `src/amara_local/cli.py`：新增 `vp probe-ue58-mcp` 子命令、`_vp_probe_ue58_mcp` handler、`_ue58_probe_verdict` 判定函数。
 - `src/amara_local/tests/test_cli.py`：新增 4 个 unit test + `_FakeUE58MCPClient`。
 - 本文档：`claude-review/docs/v3/2026-06-21-ue58-mcp-onboarding.md`。
+- 第二轮：`src/amara_local/mcp_client.py` 中 `READ_ONLY_INVENTORY_TOOLSETS` / `UE58_MCP_ADAPTATION_TOOLSETS` 同步为 UE5.8 当前命名空间（`editor_toolset.toolsets.*` / `EditorToolset.EditorAppToolset`），并修 2 处测试断言。
+- 第二轮证据：`outputs/probe/ue58-summary.json` 等（`git add -f`，因 outputs/ 被 .gitignore）。
 
 文件级评审沿用 T1 标准（PASS / MAJOR / MINOR）——本轮无新增 MAJOR。

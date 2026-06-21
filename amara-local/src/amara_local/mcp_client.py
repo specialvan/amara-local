@@ -29,18 +29,18 @@ RECOMMENDED_TOOLSETS = [
 ]
 
 READ_ONLY_INVENTORY_TOOLSETS = [
-    "toolset_registry.toolsets.core.asset.AssetTools",
-    "toolset_registry.toolsets.core.scene.SceneTools",
-    "ToolsetRegistry.EditorAppToolset",
+    "editor_toolset.toolsets.asset.AssetTools",
+    "editor_toolset.toolsets.scene.SceneTools",
+    "EditorToolset.EditorAppToolset",
     "SlateInspectorToolset.SlateInspectorToolset",
 ]
 
 UE58_MCP_ADAPTATION_TOOLSETS = [
     "PCGToolset.PCGToolset",
-    "toolset_registry.toolsets.core.scene.SceneTools",
-    "toolset_registry.toolsets.core.object.ObjectTools",
-    "toolset_registry.toolsets.core.asset.AssetTools",
-    "ToolsetRegistry.EditorAppToolset",
+    "editor_toolset.toolsets.scene.SceneTools",
+    "editor_toolset.toolsets.object.ObjectTools",
+    "editor_toolset.toolsets.asset.AssetTools",
+    "EditorToolset.EditorAppToolset",
     "animation_toolset.toolsets.sequencer.SequencerTools",
     "ProgrammaticToolset.ProgrammaticToolset",
     "NiagaraToolsets.NiagaraToolset_System",

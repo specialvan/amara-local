@@ -1157,5 +1157,5 @@ def test_official_backend_loads_ue58_adaptation_toolsets_for_execute_preflight()
         in client.calls[-1]["toolsets"]
     )
     assert "NiagaraToolsets.NiagaraToolset_System" in client.calls[-1]["toolsets"]
-    assert "ToolsetRegistry.EditorAppToolset" in client.calls[-1]["toolsets"]
+    assert "EditorToolset.EditorAppToolset" in client.calls[-1]["toolsets"]
     assert "ProgrammaticToolset.ProgrammaticToolset" in client.calls[-1]["toolsets"]
