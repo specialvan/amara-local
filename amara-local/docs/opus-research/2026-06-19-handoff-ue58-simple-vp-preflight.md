@@ -73,6 +73,81 @@ python -m compileall -q amara-local/src/amara_local
 # passed
 ```
 
+Lighting-config continuation snapshot:
+
+```text
+Time: 2026-06-20 19:53 +08:00
+MCP port owner: UnrealEditor.exe PID 2576 listening on 127.0.0.1:8586
+Latest trace: outputs/simple-vp/trace-simple-vp-live-light-config-3
+Current acceptance status: ready
+Blocking reason: none for simple VP V1 acceptance; G1-G8 pass
+Latest tests: 858 passed
+Latest coverage: TOTAL 93%
+Live operation count: 49
+Live tool calls: 60
+Dynamic lighting calls: ObjectTools.get_properties=3, ObjectTools.set_properties=6
+Screenshot: outputs/simple-vp/trace-simple-vp-live-light-config-3/screenshots/shot-001.png, 1286x548, 710631 bytes
+```
+
+Label-evidence continuation snapshot:
+
+```text
+Time: 2026-06-20 21:03 +08:00
+MCP port owner: UnrealEditor.exe PID 2576 listening on 127.0.0.1:8586
+Latest trace: outputs/simple-vp/trace-simple-vp-live-labels-1
+Current acceptance status: ready
+Blocking reason: none for simple VP V1 acceptance; G1-G8 pass
+Latest tests: 858 passed
+Latest coverage: TOTAL 93%
+Live operation count: 49
+Live tool calls: 60
+Live blockers: 0
+CaptureViewport annotations: maxLabelDistance=2600, maxLabels=8
+CaptureViewport returned labeledActors=8
+Screenshot: outputs/simple-vp/trace-simple-vp-live-labels-1/screenshots/shot-001.png, 1286x548, 687609 bytes
+Visual check: stage/hero/FX proxy scene and actor labels are visible.
+```
+
+Dual-capture continuation snapshot:
+
+```text
+Time: 2026-06-20 21:30 +08:00
+MCP port owner: UnrealEditor.exe PID 2576 listening on 127.0.0.1:8586
+Latest trace: outputs/simple-vp/trace-simple-vp-live-dual-captures-1
+Current acceptance status: ready
+Blocking reason: none for simple VP V1 acceptance; G1-G8 pass
+Latest tests: 859 passed
+Latest coverage: TOTAL 93%
+Live operation count: 50
+Live tool calls: 61
+Live blockers: 0
+CaptureViewport outputs:
+  - screenshots/composition-clean.png, labels disabled, 1286x548, 718758 bytes
+  - screenshots/composition-labels.png, maxLabelDistance=2600, maxLabels=8, 1286x548, 691072 bytes
+Visual check: clean screenshot shows the stage/hero/FX/lights without overlay; label screenshot shows draft actor labels as evidence.
+```
+
+T1 completion-gate snapshot:
+
+```text
+Time: 2026-06-21
+Latest trace: outputs/simple-vp/trace-simple-vp-live-dual-captures-1
+Current acceptance status: ready
+G1-G8=pass
+vp_complete=false
+vp_completion:
+  set=placeholder
+  assets=placeholder
+  camera=real
+  lighting=placeholder
+  fx=placeholder
+  sequence=real
+  render=placeholder
+Latest tests: 871 passed
+Ruff: python -m ruff check src/amara_local -> All checks passed
+Live note: no new UE execution was started for T1; acceptance pack/summary was regenerated for the existing dual-capture trace.
+```
+
 Do not ask the user to manually start UE. The CLI owns start/reuse through
 `--execute` unless `--no-auto-start-ue` is explicitly passed.
 
@@ -111,25 +186,34 @@ ToolsetRegistry.EditorAppToolset -> EditorToolset.EditorAppToolset
 - Screenshot extraction now supports UE5.8 `returnValue.image` payloads.
 - Official UE5.8 backend now exposes `describe_toolset` and normalizes UObject refs for compile output.
 - Simple VP now places visible draft scene actors before screenshot capture:
-  - `AI_Draft_<shot>_HeroProxy` from `/Engine/BasicShapes/Cube`
-  - `AI_Draft_<shot>_InkImpact` from the generated Niagara system
+  - `AI_Draft_<shot>_Stage*` stage dressing from basic shapes
+  - `AI_Draft_<shot>_Hero*` silhouette parts from basic shapes
+  - `AI_Draft_<shot>_InkImpact*` actors from the generated Niagara system
+  - `AI_Draft_<shot>_InkShard*` guide geometry from basic shapes
   - `AI_Draft_<shot>_Camera`
-  - `AI_Draft_<shot>_KeyLight`
+  - `AI_Draft_<shot>_KeyLight`, `FillLight`, and `RimLight`
+- Simple VP now resolves captured PointLight actor labels to
+  `pointLightComponent` refs via `ObjectTools.get_properties`, then configures
+  key/fill/rim light intensity, attenuation radius, source radius, and color via
+  schema-backed JSON-string `ObjectTools.set_properties` calls guarded by a
+  strict whitelist.
 - Driver now extracts live actor `refPath` values returned by `add_to_scene_from_asset` and `add_to_scene_from_class`, records them in `manifest.rollback.new_actors`, and preserves the `AI_Draft_` label because UE5.8 may generate internal actor names such as `StaticMeshActor_UAID_*`.
 - Rollback actor deletion now targets UE5.8 `toolset_registry.toolsets.core.scene.SceneTools.remove_from_scene` instead of the old `delete_actor` name.
-- Screenshot capture now enables actor labels (`maxLabels=8`) so the visual evidence shows the draft actor labels, not only a blank/default grid.
+- Screenshot capture now emits two named images: a clean composition screenshot
+  without labels and a bounded label-evidence screenshot
+  (`maxLabelDistance=2600`, `maxLabels=8`).
 - Simple VP default ShotSpec now includes a bundled Study-style skill pack with
   `card_id=vp.ink-impact.camera-push-in.v1` and
   `provenance.kind=study.technique_card`, so V1 G4 knowledge provenance can pass
   without a separate KB-injection step.
 - Regression tests that execute `vp simple --execute` now pass `--no-auto-start-ue` unless the test explicitly mocks UE auto-start. This prevents unit tests from probing or launching a real editor.
 
-## Latest Deep Acceptance-Ready Live UE Run
+## Latest Dual-Capture Acceptance-Ready Live UE Run
 
 Command:
 
 ```powershell
-python -m amara_local.cli vp simple --output-root outputs/simple-vp --trace-id trace-simple-vp-live-acceptance-deep-3 --execute --backend official_ue58_mcp --mcp-url http://127.0.0.1:8586/mcp --ue-root "G:\SteamLibrary\UE_5.8" --uproject "D:\workspace\ue5-niagara\amara-research\UE58McpProbe\UE58McpProbe.uproject" --pytest-result "855 passed" --coverage-result "TOTAL 94%" --retrieval-demo outputs/simple-vp/evidence-v1/retrieval-demo.json --kb-query outputs/simple-vp/evidence-v1/kb-query.json --safety-checklist outputs/simple-vp/evidence-v1/safety-checklist.json --blocker-report outputs/simple-vp/evidence-v1/blockers/trace-failure.md --acceptance-pack-output outputs/simple-vp/trace-simple-vp-live-acceptance-deep-3/V1-acceptance-pack.md --acceptance-summary-output outputs/simple-vp/trace-simple-vp-live-acceptance-deep-3/V1-acceptance-summary.json
+python -m amara_local.cli vp simple --output-root outputs/simple-vp --trace-id trace-simple-vp-live-dual-captures-1 --execute --backend official_ue58_mcp --mcp-url http://127.0.0.1:8586/mcp --ue-root "G:\SteamLibrary\UE_5.8" --uproject "D:\workspace\ue5-niagara\amara-research\UE58McpProbe\UE58McpProbe.uproject" --pytest-result "859 passed" --coverage-result "TOTAL 93%" --retrieval-demo outputs/simple-vp/evidence-v1/retrieval-demo.json --kb-query outputs/simple-vp/evidence-v1/kb-query.json --safety-checklist outputs/simple-vp/evidence-v1/safety-checklist.json --blocker-report outputs/simple-vp/evidence-v1/blockers/trace-failure.md --acceptance-pack-output outputs/simple-vp/trace-simple-vp-live-dual-captures-1/V1-acceptance-pack.md --acceptance-summary-output outputs/simple-vp/trace-simple-vp-live-dual-captures-1/V1-acceptance-summary.json
 ```
 
 Result:
@@ -137,27 +221,31 @@ Result:
 ```text
 status=executed
 blockers=[]
-mcp_tool_preflight.status=passed
-operations=40
-tool_calls=51
+operations=50
+tool_calls=61
 rollback.new_actors=25
-ue_launch.status=started
-ue_launch.pid=2576
-ue_launch.wait_seconds=17.032
+ue_launch.status=already_running
+ue_launch.started=false
+ue_launch.port_owner.pid=2576
 acceptance.overall_status=ready
 G1-G8=pass
+vp_complete=false
+vp_completion=set/assets/lighting/fx/render placeholder; camera/sequence real
+Clean screenshot=outputs/simple-vp/trace-simple-vp-live-dual-captures-1/screenshots/composition-clean.png, labels disabled, 1286x548, 718758 bytes
+Label screenshot=outputs/simple-vp/trace-simple-vp-live-dual-captures-1/screenshots/composition-labels.png, maxLabelDistance=2600, maxLabels=8, 1286x548, 691072 bytes
 ```
 
 Evidence:
 
 ```text
-outputs/simple-vp/trace-simple-vp-live-acceptance-deep-3/report.json
-outputs/simple-vp/trace-simple-vp-live-acceptance-deep-3/manifest.json
-outputs/simple-vp/trace-simple-vp-live-acceptance-deep-3/plan.json
-outputs/simple-vp/trace-simple-vp-live-acceptance-deep-3/V1-acceptance-pack.md
-outputs/simple-vp/trace-simple-vp-live-acceptance-deep-3/V1-acceptance-summary.json
-outputs/simple-vp/trace-simple-vp-live-acceptance-deep-3/screenshots/shot-001.png
-outputs/simple-vp/trace-simple-vp-live-acceptance-deep-3-dry-run/report.json
+outputs/simple-vp/trace-simple-vp-live-dual-captures-1/report.json
+outputs/simple-vp/trace-simple-vp-live-dual-captures-1/manifest.json
+outputs/simple-vp/trace-simple-vp-live-dual-captures-1/plan.json
+outputs/simple-vp/trace-simple-vp-live-dual-captures-1/V1-acceptance-pack.md
+outputs/simple-vp/trace-simple-vp-live-dual-captures-1/V1-acceptance-summary.json
+outputs/simple-vp/trace-simple-vp-live-dual-captures-1/screenshots/composition-clean.png
+outputs/simple-vp/trace-simple-vp-live-dual-captures-1/screenshots/composition-labels.png
+outputs/simple-vp/trace-simple-vp-live-dual-captures-1-dry-run/report.json
 outputs/simple-vp/evidence-v1/retrieval-demo.json
 outputs/simple-vp/evidence-v1/kb-query.json
 outputs/simple-vp/evidence-v1/safety-checklist.json
@@ -168,8 +256,9 @@ Verification:
 
 ```text
 JSON parse passed for report, manifest, plan, acceptance summary, and dry-run report.
-Screenshot PNG: 1286x548, 838537 bytes.
-Visual check: stage, hero proxy, ink particles, camera marker, and draft scene composition are visible.
+Clean screenshot PNG: 1286x548, 718758 bytes.
+Label screenshot PNG: 1286x548, 691072 bytes.
+Visual check: stage, hero proxy, ink particles, and lighting are visible in the clean screenshot; draft actor labels are visible in the label evidence screenshot.
 Plan G4 provenance: card_id=vp.ink-impact.camera-push-in.v1, provenance.kind=study.technique_card, technique_ref=fx.ink_burst@amara_simple_vp#00:00:00.
 ```
 
@@ -360,17 +449,34 @@ Full suite:
 
 ```powershell
 python -m pytest src/amara_local/tests -q
-# 855 passed
+# 858 passed in 5.23s
 ```
 
 Coverage run:
 
 ```powershell
 python -m coverage run -m pytest src/amara_local/tests -q
-# 855 passed in 29.38s
+# 858 passed in 18.79s
 
 python -m coverage report
-# TOTAL 14755 925 94%
+# TOTAL 15185 1004 93%
+```
+
+Latest full suite after dual-capture screenshot persistence:
+
+```powershell
+python -m pytest src/amara_local/tests -q
+# 859 passed in 6.15s
+```
+
+Latest coverage run after dual-capture screenshot persistence:
+
+```powershell
+python -m coverage run -m pytest src/amara_local/tests -q
+# 859 passed in 31.20s
+
+python -m coverage report
+# TOTAL 15229 1004 93%
 ```
 
 Latest focused regression set after deep UE5.8 tool-search hardening:
@@ -399,7 +505,7 @@ python -m pytest src/amara_local/tests/test_planner.py src/amara_local/tests/tes
 The latest real UE trace is acceptance-ready:
 
 ```text
-outputs/simple-vp/trace-simple-vp-live-acceptance-deep-3
+outputs/simple-vp/trace-simple-vp-live-dual-captures-1
 ```
 
 Reusable evidence files are already present:
@@ -415,22 +521,22 @@ G6 evidence from current worktree:
 
 ```text
 python -m coverage run -m pytest src/amara_local/tests -q
-# 855 passed in 29.38s
+# 859 passed in 31.20s
 
 python -m coverage report
-# TOTAL 14755 925 94%
+# TOTAL 15229 1004 93%
 ```
 
 If code changes require a new acceptance trace, rerun:
 
 ```powershell
-python -m amara_local.cli vp simple --output-root outputs/simple-vp --trace-id trace-simple-vp-live-acceptance-deep-3 --execute --backend official_ue58_mcp --mcp-url http://127.0.0.1:8586/mcp --ue-root "G:\SteamLibrary\UE_5.8" --uproject "D:\workspace\ue5-niagara\amara-research\UE58McpProbe\UE58McpProbe.uproject" --pytest-result "855 passed" --coverage-result "TOTAL 94%" --retrieval-demo outputs/simple-vp/evidence-v1/retrieval-demo.json --kb-query outputs/simple-vp/evidence-v1/kb-query.json --safety-checklist outputs/simple-vp/evidence-v1/safety-checklist.json --blocker-report outputs/simple-vp/evidence-v1/blockers/trace-failure.md --acceptance-pack-output outputs/simple-vp/trace-simple-vp-live-acceptance-deep-3/V1-acceptance-pack.md --acceptance-summary-output outputs/simple-vp/trace-simple-vp-live-acceptance-deep-3/V1-acceptance-summary.json
+python -m amara_local.cli vp simple --output-root outputs/simple-vp --trace-id trace-simple-vp-live-dual-captures-1 --execute --backend official_ue58_mcp --mcp-url http://127.0.0.1:8586/mcp --ue-root "G:\SteamLibrary\UE_5.8" --uproject "D:\workspace\ue5-niagara\amara-research\UE58McpProbe\UE58McpProbe.uproject" --pytest-result "859 passed" --coverage-result "TOTAL 93%" --retrieval-demo outputs/simple-vp/evidence-v1/retrieval-demo.json --kb-query outputs/simple-vp/evidence-v1/kb-query.json --safety-checklist outputs/simple-vp/evidence-v1/safety-checklist.json --blocker-report outputs/simple-vp/evidence-v1/blockers/trace-failure.md --acceptance-pack-output outputs/simple-vp/trace-simple-vp-live-dual-captures-1/V1-acceptance-pack.md --acceptance-summary-output outputs/simple-vp/trace-simple-vp-live-dual-captures-1/V1-acceptance-summary.json
 ```
 
 Verify all gates:
 
 ```powershell
-Get-Content -Raw outputs/simple-vp/trace-simple-vp-live-acceptance-deep-3/V1-acceptance-summary.json
+Get-Content -Raw outputs/simple-vp/trace-simple-vp-live-dual-captures-1/V1-acceptance-summary.json
 ```
 
 Expected target:
@@ -442,22 +548,23 @@ G1-G8=pass
 
 ## Scene Quality Feedback / Next Agent Task
 
-The current committed baseline proves UE5.8 execution and V1 acceptance, but
-the visible set is still a proxy-quality scene. The latest user feedback is
-that the scene construction and lighting are too coarse for downstream virtual
-production. Treat this as the next product-facing priority.
+The earlier committed baseline proved UE5.8 execution and V1 acceptance, but
+the visible set was still a proxy-quality scene. The first scene-quality slice
+is now implemented and live-verified: stage dressing, hero silhouette geometry,
+ink shard guide geometry, three PointLight actors, and controlled PointLight
+component configuration are in the simple VP chain. The latest trace also
+restores bounded CaptureViewport labels in a separate label-evidence screenshot.
 
 Do not reintroduce unvalidated ProgrammaticToolset or Blueprint generation just
-to improve visuals. The stable next path is:
+to improve visuals. The stable next path remains:
 
 1. Keep the existing Niagara + Sequencer + CaptureViewport chain.
-2. Expand `_simple_vp_scene_actor_operations` with more stage dressing,
-   foreground/background depth, hero silhouette parts, FX guide geometry, and
-   light-rig marker geometry.
-3. Add a controlled driver operation for lighting only after tests cover it:
-   create PointLight actors, capture their actor `refPath`, call
-   `ObjectTools.get_properties` for `pointLightComponent`, then call
-   `ObjectTools.set_properties` on that component with a strict whitelist.
+2. Iterate visual composition with ordinary scene actors and measured live
+   screenshots.
+3. Keep lighting edits on the tested captured-actor-label path:
+   `ObjectTools.get_properties` for `pointLightComponent`, then
+   JSON-string `ObjectTools.set_properties` on that component with the strict
+   whitelist.
 4. The following live UE5.8 probe already succeeded manually on an existing
    draft PointLight component:
 
@@ -470,9 +577,7 @@ ObjectTools.set_properties(instance=<LightComponent0>, values={"lightColor": {"r
   returned true
 ```
 
-The WIP attempt for this was intentionally backed out before committing because
-it was not fully tested. If you resume it, make it an isolated commit with
-driver tests for:
+This is now covered by driver/planner/CLI tests for:
 
 ```text
 configure captured light actor by AI_Draft_ label
@@ -482,15 +587,38 @@ preflight requires ObjectTools.get_properties and ObjectTools.set_properties
 live report records both dynamic tool calls
 ```
 
+## Opus Review Checklist
+
+For the next Opus pass, review the current dirty scope against these questions:
+
+1. Does `driver.py` resolve PointLight component refs only from captured
+   `AI_Draft_` actor labels, and does it block before tool execution when the
+   light-component operation shape drifts?
+2. Do `planner.py` and `official_ue58.py` agree on the exact
+   `ObjectTools.get_properties` / `ObjectTools.set_properties` contract for
+   `pointLightComponent`, including JSON-string `values` and the strict value
+   whitelist?
+3. Does the V1 acceptance gate now require lighting configuration evidence
+   without making unrelated VP traces pass accidentally?
+4. Does G10 backend parity accept the new clean/label screenshot operation
+   kinds while preserving the old `capture_editor_screenshot` route for
+   nonstandard scene-iteration plans?
+5. Does screenshot persistence keep the legacy `shot-001.png` default while
+   safely allowing explicit names such as `composition-clean` and
+   `composition-labels`?
+6. Do the docs avoid claiming the new dual-capture trace returned top-level
+   `labeledActors=8`? For this trace, label evidence is visual screenshot
+   evidence only.
+
 ## Commit Plan
 
-The work should be committed in content-based slices:
+The current dirty scope can be reviewed as one focused simple-VP slice, or split
+into these content-based commits:
 
-1. UE5.8 launcher and simple VP CLI auto-start.
-2. MCP/tool-search/backend compatibility and safe live execution evidence.
-3. Simple VP visible scene actors, rollback capture, and screenshot evidence.
-4. V1 acceptance-pack gate hardening and simple VP evidence requirements.
-5. Documentation/handoff updates.
+1. PointLight component resolution/configuration plus driver/backend safety
+   gates and acceptance/G10 parity updates.
+2. Dual screenshot capture naming and planner/driver/CLI tests.
+3. README and handoff updates for Opus review.
 
 Generated live UE project content under `amara-research/UE58McpProbe/Content/`
 is evidence/runtime output and should not be committed unless a later reviewer
@@ -499,32 +627,27 @@ explicitly decides to version a fixture map.
 Expected modified files before committing:
 
 ```text
+OPUS_REVIEW_HANDOFF.md
 README.md
+docs/opus-research/2026-06-19-handoff-ue58-simple-vp-preflight.md
 src/amara_local/acceptance.py
 src/amara_local/backends/official_ue58.py
-src/amara_local/backends/types.py
-src/amara_local/cli.py
 src/amara_local/driver.py
-src/amara_local/mcp_client.py
 src/amara_local/orchestrate/planner.py
-src/amara_local/templates/ink_impact.py
-src/amara_local/templates/push_in.py
 src/amara_local/tests/test_amara_acceptance_pack.py
-src/amara_local/tests/test_backend_router.py
-src/amara_local/tests/test_backend_types.py
 src/amara_local/tests/test_cli.py
 src/amara_local/tests/test_driver.py
-src/amara_local/tests/test_mcp_client.py
 src/amara_local/tests/test_planner.py
-src/amara_local/tests/test_templates.py
 ```
 
-Expected untracked source/docs files before committing:
+Expected untracked runtime evidence outside `amara-local`:
 
 ```text
-docs/opus-research/2026-06-19-handoff-ue58-simple-vp-preflight.md
-src/amara_local/ue_launcher.py
-src/amara_local/tests/test_ue_launcher.py
+../amara-research/UE58McpProbe/Content/AI_Drafts/
+../amara-research/UE58McpProbe/Content/UE5_8_test.umap
+../amara-research/UE58McpProbe/Content/UE5_8_test_HLOD0_Instancing.uasset
+../amara-research/UE58McpProbe/Content/__ExternalActors__/
+../amara-research/UE58McpProbe/Content/__ExternalObjects__/
 ```
 
 ## Resume Checklist

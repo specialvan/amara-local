@@ -57,6 +57,24 @@ draft assets: a cube hero proxy from `/Engine/BasicShapes/Cube`, the generated
 Niagara system actor, a camera actor, and a key-light actor. Their live UE
 `refPath` values are captured into `manifest.rollback.new_actors` with
 `AI_Draft_` labels so rollback can remove UE-generated `*_UAID_*` actor refs.
+The current scene pass expands that proxy set into stage dressing, hero
+silhouette parts, ink shard guide geometry, and a three-point PointLight rig.
+PointLight components are resolved from captured `AI_Draft_` actor labels through
+`ObjectTools.get_properties(pointLightComponent)` and configured with
+schema-backed JSON-string `ObjectTools.set_properties` calls guarded by a strict
+light-property whitelist.
+`CaptureViewport` now writes two review images: a clean composition screenshot
+without labels and a bounded label-evidence screenshot
+(`maxLabelDistance=2600`, `maxLabels=8`). Latest live evidence for this path is
+`outputs/simple-vp/trace-simple-vp-live-dual-captures-1`: `status=executed`, 50
+operations, 61 MCP tool calls, 0 blockers, V1 G1-G8 pass, and screenshots at
+1286x548:
+`screenshots/composition-clean.png` (718758 bytes) and
+`screenshots/composition-labels.png` (691072 bytes).
+The acceptance summary also includes `vp_completion` for the 7 V3 stages and
+`vp_complete`; the current dual-capture trace is intentionally
+`vp_complete=false` because set/assets/lighting/fx/render remain blockout or
+placeholder evidence.
 
 When `--execute` is combined with `--acceptance-pack-output`, the command first writes a separate dry-run preflight report and then runs the live UE execution so the generated acceptance pack can reference both dry-run and live evidence.
 

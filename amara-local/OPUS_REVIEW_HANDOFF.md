@@ -18,20 +18,306 @@
 
 ## Read Order
 
-1. `docs/opus-research/HANDOFF.md`
-2. `docs/opus-research/v1/PROJECT-BOUNDARIES.md`
-3. `docs/opus-research/v1/PRD-v1.md`
-4. `docs/opus-research/v1/TASK-BACKLOG-v1.md`
-5. `opus-review/2026-06-06-opus-review-index.md`
-6. `opus-review/2026-06-06-v1-live-acceptance.md`
-7. `opus-review/2026-06-06-v2-r1-backend-abstraction.md`
-8. `opus-review/2026-06-06-v2-r2-community-preflight.md`
-9. `opus-review/2026-06-06-v2-r3-context-layer.md`
-10. `opus-review/2026-06-06-v2-r3-readiness-pack.md`
-11. `opus-review/2026-06-06-v2-risk-register.md`
+1. `OPUS_REVIEW_HANDOFF.md` for the current review package and review boundary.
+2. `docs/opus-research/2026-06-19-handoff-ue58-simple-vp-preflight.md` for the UE5.8 simple VP live-run chronology, commands, trace evidence, and resume checklist.
+3. `README.md` -> Simple Virtual Production for the user-facing execution path.
+4. `outputs/simple-vp/trace-simple-vp-live-dual-captures-1/V1-acceptance-summary.json`, then the same trace's `report.json`, `manifest.json`, `plan.json`, and screenshots.
+5. `docs/opus-research/v1/PROJECT-BOUNDARIES.md`
+6. `docs/opus-research/v1/PRD-v1.md`
+7. `docs/opus-research/v1/TASK-BACKLOG-v1.md`
+8. Historical Opus evidence under `opus-review/2026-06-06-*` and `opus-review/2026-06-10-*` only after the current package is understood.
+9. `docs/opus-research/HANDOFF.md` is historical V1 context; it is not the current entry point.
+
+## 2026-06-21 Commit Readiness / Review Boundary
+
+This handoff is ready for the next Opus review pass on the `amara-local` scope.
+
+Latest local verification before commit:
+
+```text
+python -m pytest src\amara_local\tests -q
+# 888 passed in 7.24s
+
+python -m ruff check src\amara_local
+# All checks passed!
+
+git diff --check -- amara-local
+# no whitespace errors; only the existing CRLF normalization warning for test_cli.py
+```
+
+Current code also includes follow-up hardening from the T1 review findings:
+
+- Registry entries now carry `state=ready|reserved`; reserved registry slots are treated as placeholder and cannot satisfy VP real-completion detection.
+- `kind=real` registry paths must stay under `/Game/`; `kind=blockout` paths must stay under `/Engine/BasicShapes/`.
+- Final-stage BasicShapes blocking now covers stage, hero, ink shard, and ink impact add operations unless explicit blockout metadata is present.
+
+Commit boundary:
+
+- Include `amara-local` code, tests, README, handoff, and `claude-review/docs/v3/2026-06-21-opus-review-T1-completion-gate.md`.
+- Do not include sibling `amara-research` runtime/Fab/UE project outputs in this review package.
+
+## 2026-06-21 UE5.8 Real Asset Motion Handoff
+
+User requested the downloaded UE5.8 assets be adapted and made to move:
+
+```text
+E:\ueproject5.6\UE5_8_TSET\Content\MWLandscapeAutoMaterial
+E:\ueproject5.6\UE5_8_TSET\Content\Dark_Knight
+```
+
+Current result is **live UE5.8 execution succeeded for the real environment/hero/motion path**. No external Opus subagent was launched from this interface; this section is the review handoff for an Opus/human reviewer.
+
+Verified live trace:
+
+```text
+Trace: outputs/simple-vp/trace-ue58-real-assets-motion-live-4
+Shot: SHOT_AI_REAL_MOTION_004
+status=executed
+blockers=0
+Clean screenshot: outputs/simple-vp/trace-ue58-real-assets-motion-live-4/screenshots/composition-clean.png
+Label screenshot: outputs/simple-vp/trace-ue58-real-assets-motion-live-4/screenshots/composition-labels.png
+Sequence: /Game/AI_Drafts/Sequences/LS_SHOT_AI_REAL_MOTION_004
+```
+
+Real source assets used:
+
+```text
+/Game/MWLandscapeAutoMaterial/Meshes/Background/SM_MWAM_MountainA
+/Game/MWLandscapeAutoMaterial/Meshes/Background/SM_MWAM_MountainB
+/Game/MWLandscapeAutoMaterial/Meshes/Cover/SM_MWAM_StoneA
+/Game/MWLandscapeAutoMaterial/Meshes/Plants/SM_MWAM_GrassA
+/Game/Dark_Knight/Dark_Knight_Male/Meshes/SKM_DKM_Full_With_Sword
+/Game/Dark_Knight/Dark_Knight_Male/Animations/Anim_DKM_Attack_01
+```
+
+Motion evidence:
+
+- The Dark Knight actor is bound to `/Game/AI_Drafts/Sequences/LS_SHOT_AI_REAL_MOTION_004`.
+- The sequence contains a `/Script/MovieSceneTracks.MovieSceneSkeletalAnimationTrack`.
+- A skeletal animation section is created and assigned `/Game/Dark_Knight/Dark_Knight_Male/Animations/Anim_DKM_Attack_01`.
+- The driver now preserves dynamic refs across actor binding -> animation track -> section -> animation clip.
+
+Acceptance status after recheck:
+
+```text
+G2 Evidence=pass
+G5 End-to-end=pass
+G7 Reproducibility=pass
+vp_completion:
+  set=real
+  assets=real
+  camera=real
+  lighting=real
+  fx=placeholder
+  sequence=real
+  animation=real
+  render=placeholder
+vp_complete=false
+```
+
+`vp_complete=false` is still expected because FX evidence is still placeholder-level and render evidence is still editor `CaptureViewport`, not MRQ/MovieGraph with output hash. The real asset/motion request itself is satisfied by the live trace above.
+
+Implementation deltas for this round:
+
+- Asset registry now includes the UE5.8 MWLandscapeAutoMaterial environment meshes, Dark Knight skeletal mesh, and `Anim_DKM_Attack_01`.
+- Planner real-asset mode emits MW terrain actors, Dark Knight actor, sequence binding, skeletal animation track/section/range, and animation clip assignment.
+- Driver execute policy allows source reads from `/Game/MWLandscapeAutoMaterial/` and `/Game/Dark_Knight/` while writes remain under `/Game/AI_Drafts/`.
+- UE5.8 lighting environment calls use the correct component properties: SkyLight `lightComponent`, ExponentialHeightFog `component`, and PostProcessVolume `settings`.
+- Simple VP content acceptance now uses `vp_completion` stage detection, so real MW/Dark_Knight operation kinds are counted for G2/G5 instead of only the older `add_stage_` / `add_hero_` blockout prefixes.
+- CLI fake MCP tests now model requested component refs generically, including `pointLightComponent`, `lightComponent`, and `component`.
+
+Verification:
+
+```text
+python -m pytest src\amara_local\tests\test_asset_registry.py src\amara_local\tests\test_planner.py src\amara_local\tests\test_driver.py src\amara_local\tests\test_cli.py src\amara_local\tests\test_amara_acceptance_pack.py src\amara_local\tests\test_vp_completion.py -q
+# 301 passed in 1.51s
+```
+
+Review risks to keep visible:
+
+- Old partial AI_Draft actors from earlier live attempts may still exist in the UE level; live-4 was anchored away from them instead of destructively cleaning them.
+- FX is visually present in the screenshot, but automated FX completion remains placeholder until non-black/hash evidence is formalized.
+- Render completion remains placeholder until MRQ/MovieGraph output evidence is produced.
+- V1 umbrella acceptance remains `not_ready` only because non-scene gates such as retrieval, KB, quality pack, and resilience evidence were not supplied for this narrow live run.
+
+## 2026-06-21 V3/T1 Completion Gate Handoff
+
+User resumed after the pause and requested continued deep progress.
+
+Current state is **T1 complete and verified**. This does not mean the simple VP scene is visually complete: `vp_complete=false` is the expected result until later stages replace blockout assets, lighting environment, visible FX proof, and MRQ/MovieGraph render evidence.
+
+Verified T1 result on the existing live trace:
+
+```text
+Trace: outputs/simple-vp/trace-simple-vp-live-dual-captures-1
+acceptance.overall_status=ready
+G1-G8=pass
+vp_complete=false
+vp_completion:
+  set=placeholder
+  assets=placeholder
+  camera=real
+  lighting=placeholder
+  fx=placeholder
+  sequence=real
+  render=placeholder
+```
+
+No new UE live execution was started for T1. The existing trace's acceptance pack/summary was regenerated with the new completion fields.
+
+### Why Opus Returned The Work
+
+Opus V3 review reframed the issue: the official UE5.8 MCP route is still the correct default, but the simple VP output is only an L0 orchestration skeleton. The current scene is still mostly `/Engine/BasicShapes/*`, PointLight-only lighting, template-derived Niagara, and editor `CaptureViewport` evidence. V3 completion now means the 7 VP stages in `claude-review/docs/v3/2026-06-21-vp-completion-definition.md` all become machine-detectable `real`.
+
+Authoritative V3 read order for this round:
+
+1. `claude-review/docs/v3/2026-06-21-vp-completion-definition.md`
+2. `claude-review/docs/v3/2026-06-21-prd-vp-visual-quality.md`
+3. `claude-review/docs/v3/2026-06-21-northstar-acceptance-ladder.md`
+4. `claude-review/docs/v3/2026-06-21-codex-task-T1-completion-gate-and-asset-registry.md`
+
+### Intended T1 Scope
+
+T1 should land the engineering ground layer only:
+
+- Add VP completion evidence to V1 acceptance summary: `vp_completion` per 7 stages plus `vp_complete`.
+- Add an asset registry and route simple VP stage/hero blockout assets through it.
+- Add execute preflight blockers for unmarked BasicShapes in final-stage `add_stage_*` / `add_hero_*` operations.
+- Extract light component policy constants into a single source used by both `driver.py` and `backends/official_ue58.py`.
+- Keep existing simple VP live path executable by marking current BasicShapes entries as `blockout`; completion should still report stages 1/2 as `placeholder`.
+
+### Completed T1 Delta
+
+Files added for T1:
+
+```text
+src/amara_local/assets/registry.json
+src/amara_local/assets/registry.py
+src/amara_local/light_components.py
+src/amara_local/tests/test_asset_registry.py
+src/amara_local/tests/test_vp_completion.py
+src/amara_local/vp_completion.py
+```
+
+Completed implementation:
+
+- `light_components.py` now defines `LIGHT_COMPONENT_PROPERTY` and `LIGHT_COMPONENT_VALUE_KEYS`.
+- `driver.py` and `backends/official_ue58.py` now import those light constants instead of defining local duplicate constants.
+- `assets/registry.json` seeds current BasicShapes usage as `kind=blockout` and includes reserved `stage_environment` / `hero_main` real slots.
+- `assets/registry.py` defines `AssetEntry`, registry validation, `resolve()`, and `operation_asset_metadata()`.
+- `planner.py` now imports the registry helpers, removes local BasicShapes constants, routes simple VP stage/hero/shard BasicShapes through `registry_entry_id`, and `_add_asset_actor_operation()` can resolve registry metadata while still allowing direct `asset_path` for generated Niagara assets.
+- `vp_completion.py` implements conservative 7-stage completion detection.
+- `acceptance.py` now loads plan/report/manifest evidence conservatively and adds `vp_completion` / `vp_complete` to V1 summary.
+- `cli.py` surfaces `vp_completion` / `vp_complete` in acceptance summary JSON outputs.
+- `driver.py` implements `_blockout_in_final_stage_blockers()` before any toolset/list-tools work. Unmarked BasicShapes in `add_stage_*` / `add_hero_*` block execute; explicit blockout metadata is allowed.
+- Tests now cover VP completion baseline/real asset/MRQ, asset registry validation, planner registry metadata, BasicShapes execute gate, CLI summary fields, and light whitelist single-source identity.
+
+### T1 Verification
+
+```text
+python -m pytest src/amara_local/tests/test_vp_completion.py src/amara_local/tests/test_asset_registry.py src/amara_local/tests/test_amara_acceptance_pack.py src/amara_local/tests/test_planner.py src/amara_local/tests/test_driver.py src/amara_local/tests/test_cli.py -q
+# 284 passed in 1.98s
+
+python -m pytest src/amara_local/tests -q
+# 871 passed in 7.37s
+
+python -m ruff check src/amara_local
+# All checks passed!
+
+git diff --check
+# clean for amara-local; only sibling amara-research CRLF warnings were reported
+
+python -m amara_local.cli acceptance pack --output outputs\simple-vp\trace-simple-vp-live-dual-captures-1\V1-acceptance-pack.md --pytest-result "871 passed" --coverage-result "TOTAL 93%" --manifest outputs\simple-vp\trace-simple-vp-live-dual-captures-1\manifest.json --screenshot outputs\simple-vp\trace-simple-vp-live-dual-captures-1\screenshots\composition-clean.png --screenshot outputs\simple-vp\trace-simple-vp-live-dual-captures-1\screenshots\composition-labels.png --blocker-report outputs\simple-vp\evidence-v1\blockers\trace-failure.md --retrieval-demo outputs\simple-vp\evidence-v1\retrieval-demo.json --kb-query outputs\simple-vp\evidence-v1\kb-query.json --plan outputs\simple-vp\trace-simple-vp-live-dual-captures-1\plan.json --dry-run-report outputs\simple-vp\trace-simple-vp-live-dual-captures-1-dry-run\report.json --seed-comparison outputs\simple-vp\trace-simple-vp-live-dual-captures-1\seed_compare.json --safety-checklist outputs\simple-vp\evidence-v1\safety-checklist.json --live-execution --summary-output outputs\simple-vp\trace-simple-vp-live-dual-captures-1\V1-acceptance-summary.json
+# overall_status=ready; vp_complete=false; set/assets/lighting/fx/render=placeholder; camera/sequence=real
+```
+
+### Next Recommended Work
+
+T2 should target lighting environment completion: SkyLight, ExponentialHeightFog, PostProcessVolume exposure/color/bloom, and related plan/report evidence so stage 4 can move from `placeholder` to `real`.
+
+### Current Dirty Scope Notes
+
+Expected dirty `amara-local` scope now includes the earlier simple VP dual-capture/light changes plus completed T1 completion-gate/asset-registry files above. Dirty and untracked `../amara-research` runtime/project files remain outside the `amara-local` review commit unless explicitly requested.
+
+## 2026-06-20 Current Opus Review Package
+
+Review target: UE5.8 simple virtual-production V1 acceptance and visible-scene quality hardening on the `official_ue58_mcp` backend.
+
+Current acceptance evidence:
+
+```text
+Trace: outputs/simple-vp/trace-simple-vp-live-dual-captures-1
+status=executed
+operations=50
+tool_calls=61
+blockers=0
+rollback.new_actors=25
+acceptance.overall_status=ready
+G1-G8=pass
+Clean screenshot: screenshots/composition-clean.png, labels disabled, 1286x548, 718758 bytes
+Label screenshot: screenshots/composition-labels.png, maxLabelDistance=2600, maxLabels=8, 1286x548, 691072 bytes
+UE launch: already_running, UnrealEditor.exe PID 2576, MCP 127.0.0.1:8586
+```
+
+Current implementation delta for review:
+
+- Simple VP now creates stage dressing, hero silhouette parts, ink shard guide geometry, a camera, generated Niagara impact actors, and a key/fill/rim PointLight rig.
+- PointLight actors are added as normal draft actors, then their captured `AI_Draft_` actor labels are resolved to `pointLightComponent` refs with `ObjectTools.get_properties`; component intensity/radius/color writes go through JSON-string `ObjectTools.set_properties`.
+- Driver and official backend preflight now strictly gate those dynamic light-component operations: draft actor labels only, `pointLightComponent` only, and the value whitelist `{intensity, attenuationRadius, sourceRadius, lightColor}` only.
+- Standard simple VP screenshot capture now emits two stable files: `composition-clean.png` for visual review and `composition-labels.png` for actor-label evidence. Do not claim the new trace returned a top-level `labeledActors=8`; the evidence is visible labels in the second screenshot.
+- V1 simple VP content evidence now requires lighting configuration operations, and G10 backend parity accepts both new screenshot operation kinds.
+
+Current verification:
+
+```text
+python -m pytest src/amara_local/tests/test_planner.py src/amara_local/tests/test_driver.py src/amara_local/tests/test_cli.py src/amara_local/tests/test_amara_acceptance_pack.py -q
+# 272 passed in 1.38s
+
+python -m pytest src/amara_local/tests -q
+# 859 passed in 6.15s
+
+python -m coverage run -m pytest src/amara_local/tests -q
+# 859 passed in 31.20s
+python -m coverage report
+# TOTAL 15229 1004 93%
+
+git diff --check
+# clean
+```
+
+The focused 272-test regression and `git diff --check` were rerun after the latest handoff edits. The 859-test suite and coverage numbers are from the dual-capture implementation verification; only docs changed afterward.
+
+Expected dirty `amara-local` review scope:
+
+```text
+OPUS_REVIEW_HANDOFF.md
+README.md
+docs/opus-research/2026-06-19-handoff-ue58-simple-vp-preflight.md
+src/amara_local/acceptance.py
+src/amara_local/backends/official_ue58.py
+src/amara_local/driver.py
+src/amara_local/orchestrate/planner.py
+src/amara_local/tests/test_amara_acceptance_pack.py
+src/amara_local/tests/test_cli.py
+src/amara_local/tests/test_driver.py
+src/amara_local/tests/test_planner.py
+```
+
+Expected untracked runtime evidence outside this package:
+
+```text
+../amara-research/UE58McpProbe/Content/AI_Drafts/
+../amara-research/UE58McpProbe/Content/UE5_8_test.umap
+../amara-research/UE58McpProbe/Content/UE5_8_test_HLOD0_Instancing.uasset
+../amara-research/UE58McpProbe/Content/__ExternalActors__/
+../amara-research/UE58McpProbe/Content/__ExternalObjects__/
+```
+
+Those UE project files are live runtime output and should not be included in the `amara-local` review commit unless Opus explicitly decides to version a fixture map.
 
 ## Current Review Focus
 
+- 2026-06-20 simple VP live acceptance: verify the dual-capture trace, the dynamic PointLight component resolution/configuration path, screenshot persistence, V1 G1-G8 acceptance evidence, and G10 backend parity for the new screenshot kinds.
 - V1 live acceptance hardening: G1-G8 pack evidence discovery, plan/write-scope boundary checks, dry-run report to dry-run manifest link checks, dry-run/live manifest checks, blocker-free execute manifest checks, screenshot evidence bound to the selected manifest, G3 visual retrieval evidence, G4 KB-to-plan Study provenance linkage, G6 safety checklist evidence, structured G7 seed comparison, concrete G8 blocker details, and CI fail-on-not-ready behavior.
 - V2 R1 backend abstraction: official UE5.8 backend adapter, backend router, safety classification, G10 dry-run parity blocker/write-scope checks, G10 bidirectional backend-preview operation/tool/argument linkage checks, G10 backend-preview operation/call scalar and argument object-shape checks, G10 duplicate operation and backend-preview call rejection, G10 backend-preview write-argument scope checks, G10 declared-vs-classified tool safety reconciliation, and execute preflight blocking for unknown/escape-hatch/destructive tools plus MCP `tools/list` absence and `inputSchema` drift, including duplicate required tool records, missing top-level object schemas, malformed schema-shape/type declarations, and `additionalProperties` schema drift.
 - V2 R2 community preflight: VibeUE/Monolith inventory scaffolding remains read-only and blocked until loopback, disposable-copy, read-only manifest, and known safety-class evidence exist.
