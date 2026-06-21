@@ -1,5 +1,459 @@
 {
   "backend_id": "official_ue58_mcp",
+  "captured_at": "2026-06-21T05:11:06+00:00",
   "endpoint": "http://127.0.0.1:8000/mcp",
-  "error": "Unable to connect to MCP endpoint http://127.0.0.1:8000/mcp"
+  "session_id": "61bebe7f4665181f4344eda9f9d3b716",
+  "initialize_result": {
+    "protocolVersion": "2025-11-25",
+    "capabilities": {
+      "resources": {},
+      "tools": {
+        "listChanged": true
+      }
+    },
+    "serverInfo": {
+      "name": "",
+      "title": "",
+      "version": ""
+    }
+  },
+  "loaded_toolsets": [
+    {
+      "toolset": "editor_toolset.toolsets.asset.AssetTools",
+      "result": {
+        "content": [
+          {
+            "type": "text",
+            "text": "{\"returnValue\": true, \"tool_search_mode\": true, \"toolset\": \"editor_toolset.toolsets.asset.AssetTools\"}"
+          }
+        ]
+      }
+    },
+    {
+      "toolset": "editor_toolset.toolsets.scene.SceneTools",
+      "result": {
+        "content": [
+          {
+            "type": "text",
+            "text": "{\"returnValue\": true, \"tool_search_mode\": true, \"toolset\": \"editor_toolset.toolsets.scene.SceneTools\"}"
+          }
+        ]
+      }
+    },
+    {
+      "toolset": "EditorToolset.EditorAppToolset",
+      "result": {
+        "content": [
+          {
+            "type": "text",
+            "text": "{\"returnValue\": true, \"tool_search_mode\": true, \"toolset\": \"EditorToolset.EditorAppToolset\"}"
+          }
+        ]
+      }
+    },
+    {
+      "toolset": "SlateInspectorToolset.SlateInspectorToolset",
+      "result": {
+        "content": [
+          {
+            "type": "text",
+            "text": "{\"returnValue\": true, \"tool_search_mode\": true, \"toolset\": \"SlateInspectorToolset.SlateInspectorToolset\"}"
+          }
+        ]
+      }
+    }
+  ],
+  "toolset_count": 73,
+  "toolsets": [
+    {
+      "name": "ToolsetRegistry.AgentSkillToolset",
+      "description": "提供用于列出、读取和创建/更新技能的工具。"
+    },
+    {
+      "name": "AIAssistant.AIAssistantToolset",
+      "description": "这些函数有助于AI助手检查其自身状态，即该状态与更大范围的虚幻编辑器之间的关联。"
+    },
+    {
+      "name": "AutomationTestToolset.AutomationTestToolset",
+      "description": "自动化测试发现和执行工具集。"
+    },
+    {
+      "name": "ChaosClothAssetToolset.ChaosClothAssetToolset",
+      "description": "提供用于创建ChaosClothAsset布料数据并将其分配给骨骼网格体的工具。"
+    },
+    {
+      "name": "GameFeaturesToolset.GameFeaturesToolset",
+      "description": "提供用于列出、激活和停用游戏功能插件的工具。"
+    },
+    {
+      "name": "DataRegistryToolset.DataRegistryTools",
+      "description": "提供用于查询和检查数据注册表的工具。"
+    },
+    {
+      "name": "EditorToolset.EditorAppToolset",
+      "description": "用于查询和修改虚幻编辑器状态的工具：控制台变量、资产成像、"
+    },
+    {
+      "name": "EditorToolset.LogsToolset",
+      "description": "提供用于读取虚幻引擎输出日志和控制"
+    },
+    {
+      "name": "GameplayTagsToolset.GameplayTagsToolset",
+      "description": "在项目的GameplayTagsManager中提供用于读取和管理gameplay标签的工具。"
+    },
+    {
+      "name": "DataflowAgent.DataflowAgentToolset",
+      "description": "数据流代理工具集——将数据流图编辑操作公开为AI代理工具。"
+    },
+    {
+      "name": "GASToolsets.GameplayCueToolset",
+      "description": "提供检查、执行和管理Gameplay提示及其通知资产的工具。"
+    },
+    {
+      "name": "GASToolsets.AttributeSetToolset",
+      "description": "提供用于发现AttributeSet类及其Gameplay属性的工具。"
+    },
+    {
+      "name": "GASToolsets.AbilitySystemInspectorToolset",
+      "description": "提供用于检查AbilitySystemComponent的运行时状态的工具。"
+    },
+    {
+      "name": "ConfigSettingsToolset.ConfigSettingsToolset",
+      "description": "用于列出、检查和编辑配置设置分段的工具"
+    },
+    {
+      "name": "LiveCodingToolset.LiveCodingToolset",
+      "description": "实时编码编译工具集。"
+    },
+    {
+      "name": "NiagaraToolsets.NiagaraToolset_Info",
+      "description": "Niagara工具集，用于获取常规Niagara信息和指导。"
+    },
+    {
+      "name": "枚举值查找"
+    },
+    {
+      "name": "一般用法信息"
+    },
+    {
+      "name": "NiagaraToolsets.NiagaraToolset_Component",
+      "description": "用于Niagara组件操作的Niagara工具集。"
+    },
+    {
+      "name": "Actor上的Niagara组件"
+    },
+    {
+      "name": "运行时Niagara系统操作"
+    },
+    {
+      "name": "组件实例上的用户变量重载"
+    },
+    {
+      "name": "关卡或蓝图中的FX相关操作"
+    },
+    {
+      "name": "NiagaraToolsets.NiagaraToolset_Blueprint",
+      "description": "用于Niagara和蓝图集成的Niagara工具集。"
+    },
+    {
+      "name": "NiagaraToolsets.NiagaraToolset_System",
+      "description": "用于Niagara系统操作的Niagara工具集。"
+    },
+    {
+      "name": "系统、发射器和模块的创建和修改"
+    },
+    {
+      "name": "模式发现，用于理解结构"
+    },
+    {
+      "name": "拓扑和摘要检查，用于查看当前配置"
+    },
+    {
+      "name": "数据访问，用于读取和写入属性"
+    },
+    {
+      "name": "通过GetSystemDependencies进行依赖项汇总"
+    },
+    {
+      "name": "通过GetDynamicInputChain进行动态输入链遍历"
+    },
+    {
+      "name": "NiagaraToolsets.NiagaraToolset_Assets",
+      "description": "Niagara工具集，用于发现Niagara脚本资产。"
+    },
+    {
+      "name": "GetAssetDiscoveryInfo：项目配置的资产发现组"
+    },
+    {
+      "name": "FindNiagaraScripts：按使用情况、可见性、名称和模块使用位掩码过滤的资产注册表搜索"
+    },
+    {
+      "name": "GetNiagaraScriptDigest：单个脚本的已解码资产注册表标签"
+    },
+    {
+      "name": "PhysicsToolsets.PhysicsAssetToolset",
+      "description": "提供用于创建和管理物理资产的工具。"
+    },
+    {
+      "name": "PluginToolset.PluginToolset",
+      "description": "用于创建、编辑、启用和查询Unreal插件的工具"
+    },
+    {
+      "name": "SemanticSearchToolset.SemanticSearchToolset",
+      "description": "Toolset exposing the SemanticSearch plugin's hybrid vector + BM25 asset search"
+    },
+    {
+      "name": "PCGToolset.PCGToolset",
+      "description": "用于构建和修改PCG图表的工具集"
+    },
+    {
+      "name": "PCGToolset.PCGSpatialToolset",
+      "description": "PCGSpatial Toolset"
+    },
+    {
+      "name": "SlateInspectorToolset.SlateInspectorToolset",
+      "description": "Playwright风格的Slate UI自动化工具集。"
+    },
+    {
+      "name": "WorldConditionsToolset.WorldConditionTools",
+      "description": "检查WorldCondition（FWorldConditionQueryDefinition、FWorldConditionBase）结构体。"
+    },
+    {
+      "name": "MVVMToolset.MVVMToolset",
+      "description": "MVVMToolset"
+    },
+    {
+      "name": "UMGToolSet.UMGToolSet",
+      "description": "UMG控件工具集，用于AI驱动的控件创建和树操作。"
+    },
+    {
+      "name": "sequencer_animmixer_toolset.toolsets.mixer.SequencerAnimMixerTools",
+      "description": "Tools for working with the Animation Mixer in Sequencer."
+    },
+    {
+      "name": "state_tree_toolset.toolsets.state_tree.StateTreeTools",
+      "description": "Inspect StateTree (ST) assets."
+    },
+    {
+      "name": "metahuman_toolset.metahuman.MetaHumanToolset",
+      "description": "Tools for creating and editing MetaHuman characters"
+    },
+    {
+      "name": "conversation_toolset.toolsets.conversation.ConversationTools",
+      "description": "Inspect Conversation Graph (UConversationDatabase) dialogue assets."
+    },
+    {
+      "name": "editor_toolset.toolsets.actor.ActorTools",
+      "description": "Provides tools for inspecting and modifying actors, including"
+    },
+    {
+      "name": "editor_toolset.toolsets.asset.AssetTools",
+      "description": "Provides tools for interacting with assets in the Unreal project and files on disk."
+    },
+    {
+      "name": "editor_toolset.toolsets.blueprint.BlueprintTools",
+      "description": "Provides tools for working with Blueprints."
+    },
+    {
+      "name": "editor_toolset.toolsets.curve_table.CurveTableTools",
+      "description": "Provides tools for creating and editing CurveTable assets."
+    },
+    {
+      "name": "editor_toolset.toolsets.data_asset.DataAssetTools",
+      "description": "Provides tools for working with Data Assets."
+    },
+    {
+      "name": "editor_toolset.toolsets.data_table.DataTableTools",
+      "description": "Provides tools for creating and editing DataTable assets."
+    },
+    {
+      "name": "editor_toolset.toolsets.material.MaterialTools",
+      "description": "Provides tools for creating and editing Material and MaterialFunction assets."
+    },
+    {
+      "name": "editor_toolset.toolsets.material_instance.MaterialInstanceTools",
+      "description": "Provides tools for creating and modifying MaterialInstanceConstant assets."
+    },
+    {
+      "name": "editor_toolset.toolsets.object.ObjectTools",
+      "description": "Provides tools for inspecting and modifying the properties of"
+    },
+    {
+      "name": "editor_toolset.toolsets.primitive.PrimitiveTools",
+      "description": "Provides tools for adding primitive geometry components to actors."
+    },
+    {
+      "name": "editor_toolset.toolsets.scene.SceneTools",
+      "description": "Provides tools for working with the currently loaded level, including"
+    },
+    {
+      "name": "editor_toolset.toolsets.skeletal_mesh.SkeletalMeshTools",
+      "description": "Provides tools for inspecting and modifying skeletal mesh assets, including"
+    },
+    {
+      "name": "editor_toolset.toolsets.static_mesh.StaticMeshTools",
+      "description": "Provides tools for inspecting and modifying static mesh assets."
+    },
+    {
+      "name": "editor_toolset.toolsets.string_table.StringTableTools",
+      "description": "Provides tools for creating and editing StringTable assets."
+    },
+    {
+      "name": "editor_toolset.toolsets.programmatic.ProgrammaticToolset",
+      "description": "Batches calls to other registered tools through a small sandboxed Python"
+    },
+    {
+      "name": "editor_toolset.toolsets.texture.TextureTools",
+      "description": "Provides tools for working with Texture assets."
+    },
+    {
+      "name": "animation_toolset.toolsets.controlrig.ControlRigTools",
+      "description": "Tools for creating and editing Control Rig assets, including hierarchy"
+    },
+    {
+      "name": "animation_toolset.toolsets.sequencer.SequencerTools",
+      "description": "Core tools for creating and editing Level Sequences in Sequencer. Use"
+    },
+    {
+      "name": "animation_toolset.toolsets.keyframing.SequencerKeyframingTools",
+      "description": "Tools for keyframing and animating properties on the Sequencer"
+    },
+    {
+      "name": "animation_toolset.toolsets.controlrig_sequencer.SequencerControlRigTools",
+      "description": "Tools for animating with Control Rig inside Sequencer. Use when adding"
+    },
+    {
+      "name": "animation_toolset.toolsets.outliner.SequencerOutlinerTools",
+      "description": "Tools for inspecting and managing the Sequencer outliner tree. Use when"
+    },
+    {
+      "name": "animation_toolset.toolsets.conditions.SequencerConditionTools",
+      "description": "Tools for managing runtime conditions on Sequencer tracks, sections, and"
+    },
+    {
+      "name": "animation_toolset.toolsets.custom_bindings.SequencerCustomBindingTools",
+      "description": "Tools for converting and managing custom binding types in Sequencer. Use"
+    },
+    {
+      "name": "animation_toolset.toolsets.import_export.SequencerImportExportTools",
+      "description": "Tools for importing and exporting animation data to and from Sequencer."
+    },
+    {
+      "name": "aimodule_toolset.toolsets.behavior_tree.BehaviorTreeTools",
+      "description": "Inspect BehaviorTree (BT) assets."
+    }
+  ],
+  "ue58_mcp_adaptation": {
+    "do_not_compile_ue": true,
+    "mcp_plugin": "Enable ModelContextProtocol in the .uproject and start the MCP server from the editor/runtime context.",
+    "startup_commands": [
+      "ModelContextProtocol.StartServer",
+      "ModelContextProtocol.GenerateClientConfig ClaudeCode"
+    ],
+    "endpoint_rule": "Use configured endpoint discovery; UE5.8 examples may expose http://127.0.0.1:8000/mcp while amara_local defaults to http://127.0.0.1:8586/mcp.",
+    "handshake_rule": "initialize returns Mcp-Session-Id, then send notifications/initialized before tools/list or tools/call.",
+    "session_rule": "Mcp-Session-Id is invalid after editor restart and may expire after inactivity; reinitialize before retrying.",
+    "toolset_count_is_live_discovery": true,
+    "important_toolsets": [
+      "PCGToolset.PCGToolset",
+      "editor_toolset.toolsets.scene.SceneTools",
+      "editor_toolset.toolsets.object.ObjectTools",
+      "editor_toolset.toolsets.asset.AssetTools",
+      "EditorToolset.EditorAppToolset",
+      "animation_toolset.toolsets.sequencer.SequencerTools",
+      "ProgrammaticToolset.ProgrammaticToolset",
+      "NiagaraToolsets.NiagaraToolset_System",
+      "NiagaraToolsets.NiagaraToolset_Component",
+      "GASToolsets.GASToolset",
+      "StateTreeToolset.StateTreeToolset"
+    ],
+    "observed_important_toolsets": [
+      "EditorToolset.EditorAppToolset",
+      "NiagaraToolsets.NiagaraToolset_Component",
+      "NiagaraToolsets.NiagaraToolset_System",
+      "PCGToolset.PCGToolset",
+      "animation_toolset.toolsets.sequencer.SequencerTools",
+      "editor_toolset.toolsets.asset.AssetTools",
+      "editor_toolset.toolsets.object.ObjectTools",
+      "editor_toolset.toolsets.scene.SceneTools"
+    ],
+    "missing_important_toolsets": [
+      "GASToolsets.GASToolset",
+      "ProgrammaticToolset.ProgrammaticToolset",
+      "StateTreeToolset.StateTreeToolset"
+    ],
+    "pcg_graph_path_rule": "PCG graph refs must use Package.AssetName, for example /PCG/.../SimpleForest.SimpleForest.",
+    "object_property_name_rule": "ObjectTools JSON property names follow UE reflection mappings; call list_properties before set_properties and copy exact names.",
+    "render_state_rule": "set_properties can update UPROPERTY data without refreshing render state; prefer creation-time initialization for visual material overrides until a render-dirty path is proven.",
+    "programmatic_toolset_rule": "ProgrammaticToolset strict dict payloads may reject dict.get(key, default); generated scripts should use explicit key access after validation.",
+    "batching_rule": "Use ProgrammaticToolset or explicit batch operations for repeated editor edits instead of hundreds of individual call_tool requests.",
+    "screenshot_rule": "Screenshots can be stale when the workstation is locked; corroborate visual checks with logs or data when capture freshness is uncertain."
+  },
+  "tool_count": 3,
+  "tools": [
+    {
+      "name": "list_toolsets",
+      "description": "List all available toolsets with names and descriptions.",
+      "inputSchema": {
+        "type": "object",
+        "properties": {}
+      }
+    },
+    {
+      "name": "describe_toolset",
+      "description": "Get detailed information about a toolset including all tool names, descriptions, and input schemas.",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "toolset_name": {
+            "type": "string",
+            "description": "Name of the toolset to describe. Use list_toolsets to see available names."
+          }
+        },
+        "required": [
+          "toolset_name"
+        ]
+      }
+    },
+    {
+      "name": "call_tool",
+      "description": "Call a tool by name. Provide toolset_name to call a toolset tool, or omit it to call a top-level MCP tool. Use list_toolsets and describe_toolset to discover available tools and their input schemas.",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "toolset_name": {
+            "type": "string",
+            "description": "Optional. Name of the toolset containing the tool. Omit to call a top-level MCP tool. Use list_toolsets to discover toolset names."
+          },
+          "tool_name": {
+            "type": "string",
+            "description": "Name of the tool to call, without toolset prefix. Use describe_toolset to discover tool names and input schemas."
+          },
+          "arguments": {
+            "type": "object",
+            "description": "Arguments to pass to the tool. Must match the tool's input schema. Defaults to an empty object."
+          }
+        },
+        "required": [
+          "tool_name"
+        ]
+      }
+    }
+  ],
+  "read_only_inventory": {
+    "loaded_toolsets": [],
+    "current_level": "/Game/Main",
+    "actors": {
+      "count": 0,
+      "sample": []
+    },
+    "assets": {
+      "count": 1,
+      "sample": [
+        "/Game/Main"
+      ]
+    },
+    "selected_actors": [],
+    "editor_image": null
+  }
 }

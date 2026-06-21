@@ -1,21 +1,200 @@
 {
   "schema_version": "1.1",
   "backend_id": "official_ue58_mcp",
+  "captured_at": "2026-06-21T05:11:06+00:00",
+  "evidence_grade": "E3_READ_ONLY_PROBE",
+  "capture_method": "read_only_probe",
+  "claim_ids": [
+    "CLM-0001",
+    "CLM-0008"
+  ],
+  "source": {
+    "name": "UE5.8 official MCP / ToolsetRegistry",
+    "url": "local:UE_5.8/Engine/Plugins/Experimental/ModelContextProtocol",
+    "version_basis": "local UE5.8 official MCP read-only probe"
+  },
+  "environment": {
+    "host_os": "Windows",
+    "ue_version": "5.8",
+    "uproject": "E:/ueproject5.6/UE5_8_TSET/UE5_8_TSET.uproject",
+    "project_is_copy": true
+  },
+  "transport": {
+    "type": "streamable_http",
+    "endpoint": "http://127.0.0.1:8000/mcp",
+    "port": 8000,
+    "auth": "none",
+    "bind_scope": "loopback"
+  },
+  "counts": {
+    "mcp_tools": 3,
+    "actions": 0,
+    "categories": [
+      "call_tool",
+      "describe_toolset",
+      "list_toolsets"
+    ],
+    "raw_inventory_path": "outputs\\probe\\ue58-probe.json"
+  },
+  "safety": {
+    "classifies_read_write": false,
+    "supports_dry_run": false,
+    "supports_rollback": false,
+    "supports_write_scope_guard": false,
+    "supports_source_control_status": false,
+    "escape_hatches": []
+  },
+  "claimed_features": {
+    "assets": true,
+    "actors": false,
+    "sequencer": false,
+    "niagara": false,
+    "blueprints": false,
+    "materials": false,
+    "control_rig": false,
+    "slate_or_ui": false,
+    "screenshots": false,
+    "logs": false,
+    "pie": false,
+    "source_or_api_index": false,
+    "project_impact_analysis": false
+  },
+  "observed_features": {
+    "assets": true,
+    "actors": false,
+    "sequencer": false,
+    "niagara": false,
+    "blueprints": false,
+    "materials": false,
+    "control_rig": false,
+    "slate_or_ui": false,
+    "screenshots": false,
+    "logs": false,
+    "pie": false,
+    "source_or_api_index": false,
+    "project_impact_analysis": false
+  },
+  "operation_mapping": [],
+  "write_scope_guard_proof": {
+    "proved": false,
+    "notes": "Read-only probe only; write-scope guard remains implemented by amara_local safety/driver."
+  },
+  "network_observations": {
+    "bind_address": "127.0.0.1",
+    "auth_required": false,
+    "external_calls_observed": false,
+    "notes": "Client endpoint observation only; server bind address still requires OS-level verification."
+  },
+  "install_footprint": {
+    "requires_project_plugin": false,
+    "modifies_uproject": false,
+    "requires_engine_build": false,
+    "requires_project_copy": false,
+    "uninstall_notes": "Official UE5.8 engine plugin; this probe does not install or modify a project."
+  },
   "probe": {
-    "status": "blocked",
-    "error": "Unable to connect to MCP endpoint http://127.0.0.1:8000/mcp"
+    "status": "read_only_passed",
+    "read_only_probe_path": "outputs\\probe\\ue58-probe.json",
+    "blockers": []
+  },
+  "license": {
+    "declared": "Unreal Engine EULA / Epic Games",
+    "commercial_allowed": "unknown",
+    "notes": "License review is outside this read-only inventory."
+  },
+  "decision": {
+    "recommendation": "default_backend",
+    "rationale": "Current amara_local implementation already targets official UE5.8 MCP; this probe records read-only evidence without enabling writes.",
+    "next_action": "Add safety classification and schema hash before treating tool inventory as execute evidence."
+  },
+  "tool_safety_counts": {
+    "read_only": 2,
+    "scene_write": 0,
+    "asset_write": 0,
+    "destructive": 0,
+    "escape_hatch": 0,
+    "unknown": 1
   },
   "verdict": {
-    "status": "blocked",
+    "status": "ready",
     "reasons": [
-      "probe failed: Unable to connect to MCP endpoint http://127.0.0.1:8000/mcp"
+      "initialize succeeded, session id present, all expected toolsets discoverable, tools/list returned callable tools"
     ],
-    "missing_toolsets": [
+    "missing_toolsets": [],
+    "observed_toolsets": [
+      "AIAssistant.AIAssistantToolset",
+      "Actor上的Niagara组件",
+      "AutomationTestToolset.AutomationTestToolset",
+      "ChaosClothAssetToolset.ChaosClothAssetToolset",
+      "ConfigSettingsToolset.ConfigSettingsToolset",
+      "DataRegistryToolset.DataRegistryTools",
+      "DataflowAgent.DataflowAgentToolset",
       "EditorToolset.EditorAppToolset",
+      "EditorToolset.LogsToolset",
+      "FindNiagaraScripts：按使用情况、可见性、名称和模块使用位掩码过滤的资产注册表搜索",
+      "GASToolsets.AbilitySystemInspectorToolset",
+      "GASToolsets.AttributeSetToolset",
+      "GASToolsets.GameplayCueToolset",
+      "GameFeaturesToolset.GameFeaturesToolset",
+      "GameplayTagsToolset.GameplayTagsToolset",
+      "GetAssetDiscoveryInfo：项目配置的资产发现组",
+      "GetNiagaraScriptDigest：单个脚本的已解码资产注册表标签",
+      "LiveCodingToolset.LiveCodingToolset",
+      "MVVMToolset.MVVMToolset",
+      "NiagaraToolsets.NiagaraToolset_Assets",
+      "NiagaraToolsets.NiagaraToolset_Blueprint",
+      "NiagaraToolsets.NiagaraToolset_Component",
+      "NiagaraToolsets.NiagaraToolset_Info",
+      "NiagaraToolsets.NiagaraToolset_System",
+      "PCGToolset.PCGSpatialToolset",
+      "PCGToolset.PCGToolset",
+      "PhysicsToolsets.PhysicsAssetToolset",
+      "PluginToolset.PluginToolset",
+      "SemanticSearchToolset.SemanticSearchToolset",
       "SlateInspectorToolset.SlateInspectorToolset",
+      "ToolsetRegistry.AgentSkillToolset",
+      "UMGToolSet.UMGToolSet",
+      "WorldConditionsToolset.WorldConditionTools",
+      "aimodule_toolset.toolsets.behavior_tree.BehaviorTreeTools",
+      "animation_toolset.toolsets.conditions.SequencerConditionTools",
+      "animation_toolset.toolsets.controlrig.ControlRigTools",
+      "animation_toolset.toolsets.controlrig_sequencer.SequencerControlRigTools",
+      "animation_toolset.toolsets.custom_bindings.SequencerCustomBindingTools",
+      "animation_toolset.toolsets.import_export.SequencerImportExportTools",
+      "animation_toolset.toolsets.keyframing.SequencerKeyframingTools",
+      "animation_toolset.toolsets.outliner.SequencerOutlinerTools",
+      "animation_toolset.toolsets.sequencer.SequencerTools",
+      "conversation_toolset.toolsets.conversation.ConversationTools",
+      "editor_toolset.toolsets.actor.ActorTools",
       "editor_toolset.toolsets.asset.AssetTools",
-      "editor_toolset.toolsets.scene.SceneTools"
-    ],
-    "observed_toolsets": []
+      "editor_toolset.toolsets.blueprint.BlueprintTools",
+      "editor_toolset.toolsets.curve_table.CurveTableTools",
+      "editor_toolset.toolsets.data_asset.DataAssetTools",
+      "editor_toolset.toolsets.data_table.DataTableTools",
+      "editor_toolset.toolsets.material.MaterialTools",
+      "editor_toolset.toolsets.material_instance.MaterialInstanceTools",
+      "editor_toolset.toolsets.object.ObjectTools",
+      "editor_toolset.toolsets.primitive.PrimitiveTools",
+      "editor_toolset.toolsets.programmatic.ProgrammaticToolset",
+      "editor_toolset.toolsets.scene.SceneTools",
+      "editor_toolset.toolsets.skeletal_mesh.SkeletalMeshTools",
+      "editor_toolset.toolsets.static_mesh.StaticMeshTools",
+      "editor_toolset.toolsets.string_table.StringTableTools",
+      "editor_toolset.toolsets.texture.TextureTools",
+      "metahuman_toolset.metahuman.MetaHumanToolset",
+      "sequencer_animmixer_toolset.toolsets.mixer.SequencerAnimMixerTools",
+      "state_tree_toolset.toolsets.state_tree.StateTreeTools",
+      "一般用法信息",
+      "关卡或蓝图中的FX相关操作",
+      "拓扑和摘要检查，用于查看当前配置",
+      "数据访问，用于读取和写入属性",
+      "枚举值查找",
+      "模式发现，用于理解结构",
+      "系统、发射器和模块的创建和修改",
+      "组件实例上的用户变量重载",
+      "运行时Niagara系统操作",
+      "通过GetDynamicInputChain进行动态输入链遍历",
+      "通过GetSystemDependencies进行依赖项汇总"
+    ]
   }
 }
