@@ -3278,6 +3278,17 @@ class FakeMCPClient:
                     }
                 ]
             }
+        if name == "toolset_registry.toolsets.core.object.ObjectTools.get_properties":
+            actor_ref = arguments["instance"]["refPath"]
+            return {
+                "returnValue": {
+                    "pointLightComponent": {
+                        "refPath": f"{actor_ref}.LightComponent0"
+                    }
+                }
+            }
+        if name == "toolset_registry.toolsets.core.object.ObjectTools.set_properties":
+            return {"returnValue": True}
         if name in {
             "ToolsetRegistry.EditorAppToolset.CaptureEditorImage",
             "ToolsetRegistry.EditorAppToolset.CaptureViewport",
@@ -3304,6 +3315,8 @@ class FakeMCPClient:
             "toolset_registry.toolsets.core.scene.SceneTools.remove_from_scene",
             "toolset_registry.toolsets.core.scene.SceneTools.add_to_scene_from_asset",
             "toolset_registry.toolsets.core.scene.SceneTools.add_to_scene_from_class",
+            "toolset_registry.toolsets.core.object.ObjectTools.get_properties",
+            "toolset_registry.toolsets.core.object.ObjectTools.set_properties",
             "NiagaraToolsets.NiagaraToolset_System.GetSystemSchema",
             "NiagaraToolsets.NiagaraToolset_System.CreateNiagaraSystem",
             "NiagaraToolsets.NiagaraToolset_System.GetSystemData",
@@ -3436,6 +3449,29 @@ def _fake_input_schema(tool_name):
                 "name": {"type": "string"},
                 "xform": _fake_transform_schema(),
                 "snap_to_ground": {"type": "boolean"},
+            },
+        }
+    if tool_name == "toolset_registry.toolsets.core.object.ObjectTools.get_properties":
+        return {
+            "type": "object",
+            "required": ["instance", "properties"],
+            "additionalProperties": False,
+            "properties": {
+                "instance": _fake_ref_schema(),
+                "properties": {
+                    "type": "array",
+                    "items": {"type": "string"},
+                },
+            },
+        }
+    if tool_name == "toolset_registry.toolsets.core.object.ObjectTools.set_properties":
+        return {
+            "type": "object",
+            "required": ["instance", "values"],
+            "additionalProperties": False,
+            "properties": {
+                "instance": _fake_ref_schema(),
+                "values": {"type": "string"},
             },
         }
     if tool_name == "NiagaraToolsets.NiagaraToolset_System.CreateNiagaraSystem":
@@ -3640,7 +3676,7 @@ def test_backend_inventory_command_writes_official_read_only_probe(
         "inventory_path": str(output_path),
         "probe_path": str(probe_path),
         "probe_status": "read_only_passed",
-        "mcp_tools": 18,
+        "mcp_tools": 20,
         "evidence_grade": "E3_READ_ONLY_PROBE",
     }
     assert inventory["backend_id"] == "official_ue58_mcp"
@@ -4303,7 +4339,7 @@ def test_shot_apply_dry_run_compiles_full_vp_plan_official_backend_preview(
     assert report["status"] == "dry_run"
     assert report["backend_preview"]["backend_id"] == "official_ue58_mcp"
     assert report["backend_preview"]["mode"] == "dry_run_compile"
-    assert len(calls) == len(report["operations"]) == 40
+    assert len(calls) == len(report["operations"]) == 50
     assert {call["safety_class"] for call in calls}.issubset(
         {"read_only", "asset_write", "scene_write"}
     )
@@ -4340,12 +4376,16 @@ def test_shot_apply_dry_run_compiles_full_vp_plan_official_backend_preview(
         "animation_toolset.toolsets.sequencer."
         "SequencerTools.set_playback_range"
     )
+    assert calls[-2]["kind"] == "capture_composition_clean_screenshot"
+    assert calls[-2]["tool"] == "ToolsetRegistry.EditorAppToolset.CaptureViewport"
+    assert calls[-2]["arguments"]["annotations"]["maxLabels"] == 0
     assert calls[-1] == {
-        "kind": "capture_editor_screenshot",
+        "kind": "capture_composition_label_screenshot",
         "tool": "ToolsetRegistry.EditorAppToolset.CaptureViewport",
         "arguments": calls[-1]["arguments"],
         "safety_class": "read_only",
     }
+    assert calls[-1]["arguments"]["annotations"]["maxLabels"] == 8
     assert "captureTransform" in calls[-1]["arguments"]
 
 
@@ -4602,7 +4642,7 @@ def test_shot_apply_execute_full_vp_plan_uses_official_backend_router(
     assert report["status"] == "executed"
     assert report["mcp_tool_preflight"]["status"] == "passed"
     assert report["mcp_tool_preflight"]["checked"] is True
-    assert report["mcp_tool_preflight"]["available_tool_count"] == 20
+    assert report["mcp_tool_preflight"]["available_tool_count"] == 22
     assert "PCGToolset.PCGToolset.SpawnGraphInstance" in (
         report["mcp_tool_preflight"]["available_tools"]
     )
@@ -4626,6 +4666,8 @@ def test_shot_apply_execute_full_vp_plan_uses_official_backend_router(
             "animation_toolset.toolsets.sequencer."
             "SequencerTools.create_level_sequence"
         ),
+        "toolset_registry.toolsets.core.object.ObjectTools.get_properties",
+        "toolset_registry.toolsets.core.object.ObjectTools.set_properties",
         "ToolsetRegistry.EditorAppToolset.CaptureViewport",
     ):
         assert required_tool in report["mcp_tool_preflight"]["required_tools"]
@@ -4633,7 +4675,7 @@ def test_shot_apply_execute_full_vp_plan_uses_official_backend_router(
             item["tool"]
             for item in report["mcp_tool_preflight"]["schema_fingerprints"]
         }
-    assert len(report["tool_calls"]) == len(UE58_MCP_ADAPTATION_TOOLSETS) + 40
+    assert len(report["tool_calls"]) == len(UE58_MCP_ADAPTATION_TOOLSETS) + 50
     assert [
         tool_call["args"]["toolset_name"]
         for tool_call in report["tool_calls"][: len(UE58_MCP_ADAPTATION_TOOLSETS)]
@@ -4644,7 +4686,7 @@ def test_shot_apply_execute_full_vp_plan_uses_official_backend_router(
         in UE58_MCP_ADAPTATION_TOOLSETS
     )
     assert "ToolsetRegistry.EditorAppToolset" in UE58_MCP_ADAPTATION_TOOLSETS
-    assert len(client.calls) == 42
+    assert len(client.calls) == 52
     assert client.calls[1] == {"name": "list_tools", "arguments": {}}
     assert client.calls[6] == {
         "name": "NiagaraToolsets.NiagaraToolset_System.CreateNiagaraSystem",
@@ -4881,7 +4923,7 @@ def test_vp_simple_dry_run_generates_full_official_vp_preview(
     assert summary["operation_kinds"] == [
         operation["kind"] for operation in report["operations"]
     ]
-    assert len(calls) == len(report["operations"]) == 40
+    assert len(calls) == len(report["operations"]) == 50
     assert [call["kind"] for call in calls[6:]] == [
         "set_ink_impact_params",
         "inspect_niagara_compile_state",
@@ -4913,10 +4955,20 @@ def test_vp_simple_dry_run_generates_full_official_vp_preview(
         "add_ink_shard_d_to_scene",
         "add_push_in_camera_to_scene",
         "add_key_light_to_scene",
+        "resolve_key_light_component",
+        "configure_key_light_component_core",
+        "configure_key_light_component_color",
         "add_fill_light_to_scene",
+        "resolve_fill_light_component",
+        "configure_fill_light_component_core",
+        "configure_fill_light_component_color",
         "add_rim_light_to_scene",
+        "resolve_rim_light_component",
+        "configure_rim_light_component_core",
+        "configure_rim_light_component_color",
         "clear_editor_selection",
-        "capture_editor_screenshot",
+        "capture_composition_clean_screenshot",
+        "capture_composition_label_screenshot",
     ]
 
 
@@ -4961,6 +5013,19 @@ def test_vp_simple_dry_run_can_write_acceptance_pack(
     assert acceptance["gate_statuses"]["G2 Evidence"] == "missing"
     assert acceptance["gate_statuses"]["G5 End-to-end"] == "not_passed"
     assert acceptance["gate_statuses"]["G7 Reproducibility"] == "pass"
+    assert acceptance["vp_complete"] is False
+    assert {
+        stage["stage"]: stage["status"]
+        for stage in acceptance["vp_completion"]["stages"]
+    } == {
+        "set": "placeholder",
+        "assets": "placeholder",
+        "camera": "real",
+        "lighting": "placeholder",
+        "fx": "placeholder",
+        "sequence": "real",
+        "render": "placeholder",
+    }
     assert "manifest, dry-run report, and screenshot evidence are required" in (
         acceptance["gate_gaps"]["G2 Evidence"]
     )
@@ -5005,7 +5070,7 @@ def test_vp_simple_execute_uses_official_ue58_preflight_and_screenshot(
     assert report["status"] == "executed"
     assert report["mcp_tool_preflight"]["status"] == "passed"
     assert report["mcp_tool_preflight"]["checked"] is True
-    assert len(report["tool_calls"]) == len(UE58_MCP_ADAPTATION_TOOLSETS) + 40
+    assert len(report["tool_calls"]) == len(UE58_MCP_ADAPTATION_TOOLSETS) + 50
     assert client.calls[0]["toolsets"] == UE58_MCP_ADAPTATION_TOOLSETS
     assert client.calls[1] == {"name": "list_tools", "arguments": {}}
     assert client.calls[6] == {
@@ -5513,3 +5578,227 @@ def test_pyproject_registers_amara_local_cli():
     pyproject = tomllib.loads((repo_root / "pyproject.toml").read_text(encoding="utf-8"))
 
     assert pyproject["project"]["scripts"]["amara-local"] == "amara_local.cli:main"
+
+
+class _FakeUE58MCPClient:
+    def __init__(self, url, *, toolsets, tools, raise_on=None):
+        self.url = url
+        self.session_id = "sess-1234"
+        self._toolsets = list(toolsets)
+        self._tools = list(tools)
+        self._raise_on = raise_on or {}
+
+    def initialize(self):
+        if "initialize" in self._raise_on:
+            raise self._raise_on["initialize"]
+        return {"protocolVersion": "2024-11-05", "serverInfo": {"name": "fake"}}
+
+    def send_initialized(self):
+        if "send_initialized" in self._raise_on:
+            raise self._raise_on["send_initialized"]
+
+    def load_recommended_toolsets(self, names):
+        if "load_recommended_toolsets" in self._raise_on:
+            raise self._raise_on["load_recommended_toolsets"]
+        return [
+            {"toolset": name, "result": {"loaded": True}}
+            for name in names
+            if name in {toolset.get("name") for toolset in self._toolsets}
+        ]
+
+    def list_toolsets(self):
+        return [dict(toolset) for toolset in self._toolsets]
+
+    def list_tools(self):
+        return [dict(tool) for tool in self._tools]
+
+    def collect_read_only_inventory(
+        self,
+        *,
+        load_toolsets,
+        actor_limit,
+        asset_limit,
+        include_editor_image,
+    ):
+        return {
+            "actors": {"count": 3, "items": []},
+            "assets": {"count": 7, "items": []},
+            "editor_image": None,
+        }
+
+
+def _install_fake_mcp_client(monkeypatch, fake_client):
+    def _factory(url):
+        assert url == fake_client.url
+        return fake_client
+
+    monkeypatch.setattr(cli_module, "MCPClient", _factory)
+
+
+def test_vp_probe_ue58_mcp_command_returns_ready_verdict(tmp_path, monkeypatch, capsys):
+    from amara_local.mcp_client import READ_ONLY_INVENTORY_TOOLSETS
+
+    toolset_names = list(READ_ONLY_INVENTORY_TOOLSETS)
+    fake_client = _FakeUE58MCPClient(
+        url="http://127.0.0.1:8000/mcp",
+        toolsets=[{"name": name} for name in toolset_names],
+        tools=[
+            {"name": "list_tools", "safety": "read_only"},
+            {"name": "toolset_registry.toolsets.core.scene.SceneTools.find_actors", "safety": "read_only"},
+        ],
+    )
+    _install_fake_mcp_client(monkeypatch, fake_client)
+
+    output_path = tmp_path / "ue58-mcp-inventory.json"
+    probe_path = tmp_path / "ue58-mcp-probe.json"
+    summary_path = tmp_path / "ue58-mcp-summary.json"
+
+    exit_code = cli_module.main(
+        [
+            "vp",
+            "probe-ue58-mcp",
+            "--mcp-url",
+            "http://127.0.0.1:8000/mcp",
+            "--uproject",
+            "E:/ueproject5.6/UE5_8_TSET/UE5_8_TSET.uproject",
+            "--output",
+            str(output_path),
+            "--probe-output",
+            str(probe_path),
+            "--summary-output",
+            str(summary_path),
+        ]
+    )
+
+    summary = json.loads(capsys.readouterr().out)
+    assert exit_code == 0
+    assert summary["verdict"] == "ready"
+    assert summary["mcp_tools"] == 2
+    assert summary["actor_count"] == 3
+    assert summary["asset_count"] == 7
+    assert summary["endpoint"] == "http://127.0.0.1:8000/mcp"
+    assert summary["session_id"] == "sess-1234"
+    assert summary["missing_toolsets"] == []
+    assert summary["expected_toolsets"] == sorted(READ_ONLY_INVENTORY_TOOLSETS)
+    inventory = json.loads(output_path.read_text(encoding="utf-8"))
+    assert inventory["verdict"]["status"] == "ready", (
+        f"verdict reasons: {inventory['verdict'].get('reasons')}, "
+        f"probe status: {inventory.get('probe', {}).get('status')}, "
+        f"counts: {inventory.get('counts')}"
+    )
+    assert "summary_output_path" not in inventory  # verdict block is on the inventory, not summary
+
+    persisted_summary = json.loads(summary_path.read_text(encoding="utf-8"))
+    assert persisted_summary["verdict"] == "ready"
+    assert persisted_summary["session_id"] == "sess-1234"
+
+
+def test_vp_probe_ue58_mcp_command_marks_blocked_when_toolsets_missing(
+    tmp_path, monkeypatch, capsys
+):
+    fake_client = _FakeUE58MCPClient(
+        url="http://127.0.0.1:8000/mcp",
+        toolsets=[{"name": "ToolsetRegistry.Toolsets.Core.Asset"}],
+        tools=[{"name": "list_tools", "safety": "read_only"}],
+    )
+    _install_fake_mcp_client(monkeypatch, fake_client)
+
+    output_path = tmp_path / "ue58-mcp-inventory.json"
+    probe_path = tmp_path / "ue58-mcp-probe.json"
+
+    exit_code = cli_module.main(
+        [
+            "vp",
+            "probe-ue58-mcp",
+            "--mcp-url",
+            "http://127.0.0.1:8000/mcp",
+            "--output",
+            str(output_path),
+            "--probe-output",
+            str(probe_path),
+            "--expected-toolsets",
+            "ToolsetRegistry.EditorAppToolset",
+            "--expected-toolsets",
+            "toolset_registry.toolsets.core.scene.SceneTools",
+            "--expected-toolsets",
+            "toolset_registry.toolsets.core.asset.AssetTools",
+            "--expected-toolsets",
+            "SlateInspectorToolset.SlateInspectorToolset",
+        ]
+    )
+
+    summary = json.loads(capsys.readouterr().out)
+    assert exit_code == 0
+    assert summary["verdict"] == "blocked"
+    assert summary["missing_toolsets"]
+    assert any("missing expected toolsets" in reason for reason in summary["verdict_reasons"])
+    inventory = json.loads(output_path.read_text(encoding="utf-8"))
+    assert inventory["verdict"]["status"] == "blocked"
+
+
+def test_vp_probe_ue58_mcp_command_fails_on_blocked_when_flag_set(
+    tmp_path, monkeypatch
+):
+    fake_client = _FakeUE58MCPClient(
+        url="http://127.0.0.1:8000/mcp",
+        toolsets=[],
+        tools=[],
+    )
+    _install_fake_mcp_client(monkeypatch, fake_client)
+
+    output_path = tmp_path / "ue58-mcp-inventory.json"
+    probe_path = tmp_path / "ue58-mcp-probe.json"
+
+    with pytest.raises(SystemExit) as exc:
+        cli_module.main(
+            [
+                "vp",
+                "probe-ue58-mcp",
+                "--mcp-url",
+                "http://127.0.0.1:8000/mcp",
+                "--output",
+                str(output_path),
+                "--probe-output",
+                str(probe_path),
+                "--fail-on-blocked",
+            ]
+        )
+    assert exc.value.code == 2
+    inventory = json.loads(output_path.read_text(encoding="utf-8"))
+    assert inventory["verdict"]["status"] == "blocked"
+
+
+def test_vp_probe_ue58_mcp_command_handles_connection_error(
+    tmp_path, monkeypatch, capsys
+):
+    fake_client = _FakeUE58MCPClient(
+        url="http://127.0.0.1:8000/mcp",
+        toolsets=[],
+        tools=[],
+        raise_on={"initialize": ConnectionError("connection refused")},
+    )
+    _install_fake_mcp_client(monkeypatch, fake_client)
+
+    output_path = tmp_path / "ue58-mcp-inventory.json"
+    probe_path = tmp_path / "ue58-mcp-probe.json"
+
+    exit_code = cli_module.main(
+        [
+            "vp",
+            "probe-ue58-mcp",
+            "--mcp-url",
+            "http://127.0.0.1:8000/mcp",
+            "--output",
+            str(output_path),
+            "--probe-output",
+            str(probe_path),
+        ]
+    )
+
+    assert exit_code == 0
+    summary = json.loads(capsys.readouterr().out)
+    assert summary["verdict"] == "blocked"
+    assert any("connection refused" in reason for reason in summary["verdict_reasons"])
+    inventory = json.loads(output_path.read_text(encoding="utf-8"))
+    assert inventory["probe"]["status"] == "blocked"
+    assert "connection refused" in inventory["probe"]["error"]

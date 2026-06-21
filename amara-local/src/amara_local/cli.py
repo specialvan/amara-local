@@ -163,6 +163,11 @@ def main(argv: list[str] | None = None) -> int:
         print(json.dumps(summary, ensure_ascii=False, indent=2))
         return 0
 
+    if args.command == "vp" and args.vp_command == "probe-ue58-mcp":
+        summary = _vp_probe_ue58_mcp(args)
+        print(json.dumps(summary, ensure_ascii=False, indent=2))
+        return 0
+
     parser.print_help()
     return 2
 
@@ -502,6 +507,100 @@ def _build_parser() -> argparse.ArgumentParser:
             "Requires Fab assets imported to /Game/FabImport/."
         ),
     )
+
+    probe_ue58_mcp_parser = vp_subparsers.add_parser(
+        "probe-ue58-mcp",
+        help=(
+            "One-shot read-only probe of a live UE5.8 ModelContextProtocol "
+            "endpoint. Boots initialize + tools/list + a tools/load_toolset "
+            "for every toolsets the official UE5.8 MCP adaptation guide "
+            "considers important, then emits a JSON verdict under "
+            "claude-review/docs/v3/. Use this BEFORE running `vp simple "
+            "--asset-mode real --execute` so the failure mode is provable."
+        ),
+    )
+    probe_ue58_mcp_parser.add_argument(
+        "--output",
+        default="outputs/probe/ue58-mcp-inventory.json",
+        help="Where to write the full backend inventory JSON.",
+    )
+    probe_ue58_mcp_parser.add_argument(
+        "--probe-output",
+        default="outputs/probe/ue58-mcp-probe.json",
+        help="Where to write the raw probe JSON (initialize + tools/list).",
+    )
+    probe_ue58_mcp_parser.add_argument(
+        "--summary-output",
+        default="",
+        help=(
+            "Optional compact summary JSON path. When set, the verdict block "
+            "is duplicated to this path so it can be embedded in handoff docs "
+            "without the full inventory payload."
+        ),
+    )
+    probe_ue58_mcp_parser.add_argument(
+        "--mcp-url",
+        default=MCP_URL,
+        help="UE5.8 ModelContextProtocol endpoint, e.g. http://127.0.0.1:8000/mcp.",
+    )
+    probe_ue58_mcp_parser.add_argument(
+        "--uproject",
+        default="",
+        help="Absolute .uproject path the UE5.8 editor was launched against.",
+    )
+    probe_ue58_mcp_parser.add_argument(
+        "--ue-version",
+        default="5.8",
+        help="UE version label; only 5.8 is allowed by the official backend.",
+    )
+    probe_ue58_mcp_parser.add_argument(
+        "--project-is-copy",
+        action="store_true",
+        help=(
+            "Mark the project as an engine-independent copy (default for "
+            "freshly-created projects like UE5_8_TSET)."
+        ),
+    )
+    probe_ue58_mcp_parser.add_argument(
+        "--actor-limit",
+        type=int,
+        default=50,
+        help="Maximum actors to enumerate during the read-only inventory.",
+    )
+    probe_ue58_mcp_parser.add_argument(
+        "--asset-limit",
+        type=int,
+        default=50,
+        help="Maximum assets to enumerate during the read-only inventory.",
+    )
+    probe_ue58_mcp_parser.add_argument(
+        "--include-editor-image",
+        action="store_true",
+        help=(
+            "Capture one editor viewport screenshot during the probe "
+            "(requires the editor viewport to be reachable)."
+        ),
+    )
+    probe_ue58_mcp_parser.add_argument(
+        "--expected-toolsets",
+        action="append",
+        dest="expected_toolsets",
+        default=[],
+        help=(
+            "Repeatable. Names the probe MUST observe in tools/list; "
+            "missing any of these flips the verdict to blocked. Defaults to "
+            "UE58_MCP_ADAPTATION_TOOLSETS when the list is empty."
+        ),
+    )
+    probe_ue58_mcp_parser.add_argument(
+        "--fail-on-blocked",
+        action="store_true",
+        help=(
+            "Exit non-zero when the probe verdict is blocked. Default: "
+            "always exit 0 so the JSON can be embedded even on failure."
+        ),
+    )
+
     return parser
 
 
@@ -824,6 +923,165 @@ def _assert_active_ue58_inventory_target(ue_version: str) -> None:
     error = _active_ue58_inventory_target_error(ue_version)
     if error:
         raise ValueError(error)
+
+
+def _vp_probe_ue58_mcp(args: argparse.Namespace) -> dict[str, Any]:
+    """Run a one-shot read-only probe against a live UE5.8 MCP endpoint.
+
+    Wraps :func:`build_official_backend_inventory` with a vp-friendly verdict so
+    the user can answer "is the UE5.8 editor actually exposing MCP right now?"
+    in one command. Output JSON contains the full backend inventory plus a
+    compact ``verdict`` block that downstream docs (handoff, V3 review, ops
+    dashboard) can embed without dragging the whole payload around.
+    """
+
+    expected_toolsets = (
+        list(args.expected_toolsets)
+        if args.expected_toolsets
+        else list(READ_ONLY_INVENTORY_TOOLSETS)
+    )
+    expected_toolsets_set = set(expected_toolsets)
+
+    inventory: dict[str, Any]
+    probe: dict[str, Any]
+    error: str | None = None
+    try:
+        mcp_client = MCPClient(args.mcp_url)
+        inventory, probe = build_official_backend_inventory(
+            mcp_client=mcp_client,
+            mcp_url=args.mcp_url,
+            uproject=args.uproject,
+            ue_version=args.ue_version,
+            project_is_copy=args.project_is_copy,
+            captured_at=None,
+            host_os=None,
+            read_only_probe_path=str(Path(args.probe_output)),
+            actor_limit=args.actor_limit,
+            asset_limit=args.asset_limit,
+            include_editor_image=args.include_editor_image,
+        )
+    except Exception as exc:  # noqa: BLE001 - surfaced as blocker evidence.
+        error = str(exc)
+        inventory = {
+            "schema_version": "1.1",
+            "backend_id": "official_ue58_mcp",
+            "probe": {
+                "status": "blocked",
+                "error": error,
+            },
+        }
+        probe = {
+            "backend_id": "official_ue58_mcp",
+            "endpoint": args.mcp_url,
+            "error": error,
+        }
+
+    verdict = _ue58_probe_verdict(
+        inventory=inventory,
+        probe=probe,
+        expected_toolsets=expected_toolsets_set,
+        probe_error=error,
+    )
+    inventory["verdict"] = verdict
+
+    _write_json(Path(args.output), inventory)
+    _write_json(Path(args.probe_output), probe)
+
+    read_only_inventory = (
+        probe.get("read_only_inventory", {})
+        if isinstance(probe, dict)
+        else {}
+    )
+    actors = (
+        read_only_inventory.get("actors", {})
+        if isinstance(read_only_inventory, dict)
+        else {}
+    )
+    assets = (
+        read_only_inventory.get("assets", {})
+        if isinstance(read_only_inventory, dict)
+        else {}
+    )
+
+    summary = {
+        "verdict": verdict["status"],
+        "verdict_reasons": list(verdict["reasons"]),
+        "missing_toolsets": list(verdict["missing_toolsets"]),
+        "observed_toolsets": list(verdict["observed_toolsets"]),
+        "mcp_tools": inventory.get("counts", {}).get("mcp_tools", 0),
+        "actor_count": actors.get("count", 0) if isinstance(actors, dict) else 0,
+        "asset_count": assets.get("count", 0) if isinstance(assets, dict) else 0,
+        "session_id": probe.get("session_id"),
+        "endpoint": args.mcp_url,
+        "uproject": args.uproject,
+        "inventory_path": str(Path(args.output)),
+        "probe_path": str(Path(args.probe_output)),
+    }
+    if args.summary_output:
+        _write_json(Path(args.summary_output), summary)
+        summary["summary_output_path"] = str(Path(args.summary_output))
+    summary["expected_toolsets"] = sorted(expected_toolsets_set)
+    summary["fail_on_blocked"] = bool(args.fail_on_blocked)
+    if args.fail_on_blocked and verdict["status"] != "ready":
+        raise SystemExit(2)
+    return summary
+
+
+def _ue58_probe_verdict(
+    *,
+    inventory: dict[str, Any],
+    probe: dict[str, Any],
+    expected_toolsets: set[str],
+    probe_error: str | None,
+) -> dict[str, Any]:
+    """Reduce a backend inventory into a single vp-friendly status."""
+
+    if probe_error:
+        return {
+            "status": "blocked",
+            "reasons": [f"probe failed: {probe_error}"],
+            "missing_toolsets": sorted(expected_toolsets),
+            "observed_toolsets": [],
+        }
+
+    probe_status = (
+        inventory.get("probe", {}).get("status") if isinstance(inventory, dict) else None
+    )
+    observed_toolsets = {
+        toolset.get("name")
+        for toolset in probe.get("toolsets", [])
+        if isinstance(toolset, dict) and isinstance(toolset.get("name"), str)
+    }
+    missing_toolsets = sorted(expected_toolsets - observed_toolsets)
+    reasons: list[str] = []
+    status = "ready"
+    if probe_status and probe_status != "read_only_passed":
+        status = "blocked"
+        reasons.append(f"probe status is {probe_status!r}, not read_only_passed")
+    if not probe.get("session_id"):
+        status = "blocked"
+        reasons.append("missing MCP session id from initialize")
+    if missing_toolsets:
+        status = "blocked"
+        reasons.append(
+            "missing expected toolsets: " + ", ".join(missing_toolsets)
+        )
+    mcp_tool_count = inventory.get("counts", {}).get("mcp_tools", 0)
+    if not isinstance(mcp_tool_count, int) or mcp_tool_count <= 0:
+        status = "blocked"
+        reasons.append("tools/list returned zero callable MCP tools")
+
+    if not reasons:
+        reasons.append(
+            "initialize succeeded, session id present, all expected toolsets "
+            "discoverable, tools/list returned callable tools"
+        )
+    return {
+        "status": status,
+        "reasons": reasons,
+        "missing_toolsets": missing_toolsets,
+        "observed_toolsets": sorted(observed_toolsets),
+    }
 
 
 def _active_ue58_inventory_target_error(ue_version: str) -> str | None:
