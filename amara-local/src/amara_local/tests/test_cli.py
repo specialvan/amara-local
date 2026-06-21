@@ -3280,11 +3280,13 @@ class FakeMCPClient:
             }
         if name == "toolset_registry.toolsets.core.object.ObjectTools.get_properties":
             actor_ref = arguments["instance"]["refPath"]
+            requested_properties = arguments.get("properties") or []
             return {
                 "returnValue": {
-                    "pointLightComponent": {
-                        "refPath": f"{actor_ref}.LightComponent0"
+                    property_name: {
+                        "refPath": f"{actor_ref}.{property_name}_FAKE"
                     }
+                    for property_name in requested_properties
                 }
             }
         if name == "toolset_registry.toolsets.core.object.ObjectTools.set_properties":
@@ -4339,7 +4341,7 @@ def test_shot_apply_dry_run_compiles_full_vp_plan_official_backend_preview(
     assert report["status"] == "dry_run"
     assert report["backend_preview"]["backend_id"] == "official_ue58_mcp"
     assert report["backend_preview"]["mode"] == "dry_run_compile"
-    assert len(calls) == len(report["operations"]) == 50
+    assert len(calls) == len(report["operations"]) == 56
     assert {call["safety_class"] for call in calls}.issubset(
         {"read_only", "asset_write", "scene_write"}
     )
@@ -4675,7 +4677,7 @@ def test_shot_apply_execute_full_vp_plan_uses_official_backend_router(
             item["tool"]
             for item in report["mcp_tool_preflight"]["schema_fingerprints"]
         }
-    assert len(report["tool_calls"]) == len(UE58_MCP_ADAPTATION_TOOLSETS) + 50
+    assert len(report["tool_calls"]) == len(UE58_MCP_ADAPTATION_TOOLSETS) + 58
     assert [
         tool_call["args"]["toolset_name"]
         for tool_call in report["tool_calls"][: len(UE58_MCP_ADAPTATION_TOOLSETS)]
@@ -4686,7 +4688,7 @@ def test_shot_apply_execute_full_vp_plan_uses_official_backend_router(
         in UE58_MCP_ADAPTATION_TOOLSETS
     )
     assert "EditorToolset.EditorAppToolset" in UE58_MCP_ADAPTATION_TOOLSETS
-    assert len(client.calls) == 52
+    assert len(client.calls) == 60
     assert client.calls[1] == {"name": "list_tools", "arguments": {}}
     assert client.calls[6] == {
         "name": "NiagaraToolsets.NiagaraToolset_System.CreateNiagaraSystem",
@@ -4815,6 +4817,9 @@ def test_shot_apply_execute_full_vp_plan_uses_official_backend_router(
         "AI_Draft_SHOT_AI_INK_IMPACT_001_KeyLight",
         "AI_Draft_SHOT_AI_INK_IMPACT_001_FillLight",
         "AI_Draft_SHOT_AI_INK_IMPACT_001_RimLight",
+        "AI_Draft_SHOT_AI_INK_IMPACT_001_SkyLight",
+        "AI_Draft_SHOT_AI_INK_IMPACT_001_ExpHeightFog",
+        "AI_Draft_SHOT_AI_INK_IMPACT_001_PPV",
     ]
 
     screenshot_path = Path(report["screenshots"][0])
@@ -4923,7 +4928,7 @@ def test_vp_simple_dry_run_generates_full_official_vp_preview(
     assert summary["operation_kinds"] == [
         operation["kind"] for operation in report["operations"]
     ]
-    assert len(calls) == len(report["operations"]) == 50
+    assert len(calls) == len(report["operations"]) == 56
     assert [call["kind"] for call in calls[6:]] == [
         "set_ink_impact_params",
         "inspect_niagara_compile_state",
@@ -4966,6 +4971,12 @@ def test_vp_simple_dry_run_generates_full_official_vp_preview(
         "resolve_rim_light_component",
         "configure_rim_light_component_core",
         "configure_rim_light_component_color",
+        "add_skylight_to_scene",
+        "add_exp_height_fog_to_scene",
+        "add_post_process_volume_to_scene",
+        "configure_post_process_volume_settings",
+        "configure_skylight_intensity",
+        "configure_exp_height_fog_density",
         "clear_editor_selection",
         "capture_composition_clean_screenshot",
         "capture_composition_label_screenshot",
@@ -5021,9 +5032,10 @@ def test_vp_simple_dry_run_can_write_acceptance_pack(
         "set": "placeholder",
         "assets": "placeholder",
         "camera": "real",
-        "lighting": "placeholder",
+        "lighting": "real",
         "fx": "placeholder",
         "sequence": "real",
+        "animation": "absent",
         "render": "placeholder",
     }
     assert "manifest, dry-run report, and screenshot evidence are required" in (
@@ -5070,7 +5082,7 @@ def test_vp_simple_execute_uses_official_ue58_preflight_and_screenshot(
     assert report["status"] == "executed"
     assert report["mcp_tool_preflight"]["status"] == "passed"
     assert report["mcp_tool_preflight"]["checked"] is True
-    assert len(report["tool_calls"]) == len(UE58_MCP_ADAPTATION_TOOLSETS) + 50
+    assert len(report["tool_calls"]) == len(UE58_MCP_ADAPTATION_TOOLSETS) + 58
     assert client.calls[0]["toolsets"] == UE58_MCP_ADAPTATION_TOOLSETS
     assert client.calls[1] == {"name": "list_tools", "arguments": {}}
     assert client.calls[6] == {

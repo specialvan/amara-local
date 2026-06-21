@@ -14,6 +14,7 @@ from amara_local.config import is_active_ue_version, is_frozen_backup_ue_version
 from amara_local.mcp_client import READ_ONLY_INVENTORY_TOOLSETS
 from amara_local.mcp_client import UE58_MCP_ADAPTATION_TOOLSETS
 from amara_local.mcp_client import MCPClient
+from amara_local.mcp_client import OBJECT_TOOLS_PREFIX
 from amara_local.mcp_client import PCG_TOOLSET_PREFIX
 from amara_local.mcp_client import assert_pcg_graph_ref_uses_package_asset_name
 from amara_local.mcp_client import assert_pcg_json_params_is_policy_safe
@@ -21,6 +22,10 @@ from amara_local.mcp_client import (
     assert_programmatic_toolset_payload_is_strict_dict_compatible,
     scene_iteration_programmatic_context_policy_errors,
     scene_iteration_programmatic_operation_policy_errors,
+)
+from amara_local.light_components import (
+    LIGHT_COMPONENT_PROPERTY,
+    LIGHT_COMPONENT_VALUE_KEYS,
 )
 from amara_local.safety import assert_write_scope
 from amara_local.backends.types import BackendCall, ToolSafetyClass, classify_tool
@@ -37,6 +42,8 @@ SEQUENCER_OPEN_SEQUENCE_TOOL = f"{SEQUENCER_PREFIX}.open_sequence"
 SEQUENCER_SET_DISPLAY_RATE_TOOL = f"{SEQUENCER_PREFIX}.set_display_rate"
 SEQUENCER_SET_PLAYBACK_RANGE_TOOL = f"{SEQUENCER_PREFIX}.set_playback_range"
 SEQUENCER_SET_WORK_RANGE_TOOL = f"{SEQUENCER_PREFIX}.set_work_range"
+OBJECT_GET_PROPERTIES_TOOL = f"{OBJECT_TOOLS_PREFIX}.get_properties"
+OBJECT_SET_PROPERTIES_TOOL = f"{OBJECT_TOOLS_PREFIX}.set_properties"
 
 
 class OfficialUE58Backend:
@@ -81,6 +88,22 @@ class OfficialUE58Backend:
             return [_compile_pcg_spawn_graph_instance(arguments)]
         if kind == "execute_pcg_graph_instance":
             return [_compile_pcg_execute_graph_instance(arguments)]
+        if _is_light_component_resolve_operation(operation):
+            return [
+                _compile_light_component_resolve(
+                    operation.get("tool"),
+                    arguments,
+                    kind=kind,
+                )
+            ]
+        if _is_light_component_configure_operation(operation):
+            return [
+                _compile_light_component_configure(
+                    operation.get("tool"),
+                    arguments,
+                    kind=kind,
+                )
+            ]
         if kind == "create_niagara_system":
             return [
                 _compile_niagara_create_system(
@@ -201,6 +224,127 @@ class OfficialUE58Backend:
         if self._client is None:
             raise RuntimeError("backend has not been initialized")
         return self._client
+
+
+def _is_light_component_resolve_operation(operation: dict[str, Any]) -> bool:
+    kind = operation.get("kind")
+    return (
+        isinstance(kind, str)
+        and kind.startswith("resolve_")
+        and "_light_" in kind
+        and kind.endswith("_component")
+    )
+
+
+def _is_light_component_configure_operation(operation: dict[str, Any]) -> bool:
+    kind = operation.get("kind")
+    return (
+        isinstance(kind, str)
+        and kind.startswith("configure_")
+        and "_light_" in kind
+        and "_component_" in kind
+    )
+
+
+def _compile_light_component_resolve(
+    tool: Any,
+    arguments: Any,
+    *,
+    kind: Any,
+) -> BackendCall:
+    if tool != OBJECT_GET_PROPERTIES_TOOL:
+        raise ValueError(f"{kind} must use {OBJECT_GET_PROPERTIES_TOOL}")
+    if not isinstance(arguments, dict):
+        raise ValueError("operation arguments must be a dict")
+    instance = arguments.get("instance")
+    actor_label = instance.get("actorLabel") if isinstance(instance, dict) else None
+    if not isinstance(actor_label, str) or not actor_label.startswith(ACTOR_PREFIX):
+        raise ValueError(f"{kind} requires an {ACTOR_PREFIX} actor label")
+    if arguments.get("properties") != [LIGHT_COMPONENT_PROPERTY]:
+        raise ValueError(f"{kind} may only resolve {LIGHT_COMPONENT_PROPERTY}")
+    return BackendCall(tool=OBJECT_GET_PROPERTIES_TOOL, arguments=arguments)
+
+
+def _compile_light_component_configure(
+    tool: Any,
+    arguments: Any,
+    *,
+    kind: Any,
+) -> BackendCall:
+    if tool != OBJECT_SET_PROPERTIES_TOOL:
+        raise ValueError(f"{kind} must use {OBJECT_SET_PROPERTIES_TOOL}")
+    if not isinstance(arguments, dict):
+        raise ValueError("operation arguments must be a dict")
+    instance = arguments.get("instance")
+    actor_label = (
+        instance.get("componentFromActorLabel")
+        if isinstance(instance, dict)
+        else None
+    )
+    if not isinstance(actor_label, str) or not actor_label.startswith(ACTOR_PREFIX):
+        raise ValueError(f"{kind} requires an {ACTOR_PREFIX} actor label")
+    if not isinstance(instance, dict) or instance.get("componentProperty") != (
+        LIGHT_COMPONENT_PROPERTY
+    ):
+        raise ValueError(f"{kind} may only configure {LIGHT_COMPONENT_PROPERTY}")
+    values = arguments.get("values")
+    value_errors = _light_component_value_errors(values, operation_kind=str(kind))
+    if value_errors:
+        raise ValueError(value_errors[0])
+    return BackendCall(tool=OBJECT_SET_PROPERTIES_TOOL, arguments=arguments)
+
+
+def _light_component_value_errors(
+    values: Any,
+    *,
+    operation_kind: str,
+) -> list[str]:
+    if isinstance(values, str):
+        try:
+            values = json.loads(values)
+        except json.JSONDecodeError:
+            return [f"{operation_kind} values must be a JSON object string"]
+    if not isinstance(values, dict) or not values:
+        if isinstance(values, str):
+            return [f"{operation_kind} values must be a JSON object string"]
+        return [f"{operation_kind} values must be a non-empty dict"]
+    errors: list[str] = []
+    for key, value in values.items():
+        if key not in LIGHT_COMPONENT_VALUE_KEYS:
+            errors.append(
+                f"{operation_kind} has unsupported light component property: {key}"
+            )
+            continue
+        if key == "lightColor":
+            errors.extend(_light_color_value_errors(value, operation_kind))
+        elif not _is_number(value):
+            errors.append(f"{operation_kind} {key} must be numeric")
+        elif float(value) < 0.0:
+            errors.append(f"{operation_kind} {key} must be non-negative")
+    return errors
+
+
+def _light_color_value_errors(value: Any, operation_kind: str) -> list[str]:
+    if not isinstance(value, dict):
+        return [f"{operation_kind} lightColor must be a dict"]
+    errors: list[str] = []
+    for channel in ("r", "g", "b", "a"):
+        channel_value = value.get(channel)
+        if not _is_number(channel_value):
+            errors.append(f"{operation_kind} lightColor.{channel} must be numeric")
+        elif not 0.0 <= float(channel_value) <= 1.0:
+            errors.append(
+                f"{operation_kind} lightColor.{channel} must be between 0 and 1"
+            )
+    for channel in sorted(set(value) - {"r", "g", "b", "a"}):
+        errors.append(
+            f"{operation_kind} lightColor has unsupported channel: {channel}"
+        )
+    return errors
+
+
+def _is_number(value: Any) -> bool:
+    return isinstance(value, (int, float)) and not isinstance(value, bool)
 
 
 def _compile_pcg_spawn_graph_instance(arguments: Any) -> BackendCall:

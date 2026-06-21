@@ -503,8 +503,8 @@ def _build_parser() -> argparse.ArgumentParser:
         help=(
             "Stage/hero asset source mode. 'blockout' uses BasicShapes proxies "
             "(default, locked to V1 dual-captures trace). 'real' uses curated "
-            "Fab entries: White Castle scene + Polyart GarretCelShaded hero. "
-            "Requires Fab assets imported to /Game/FabImport/."
+            "UE5.8 entries: MWLandscapeAutoMaterial environment meshes plus "
+            "Dark_Knight skeletal mesh and Anim_DKM_Attack_01."
         ),
     )
 

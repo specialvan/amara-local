@@ -4,6 +4,9 @@ import hashlib
 
 import pytest
 
+import amara_local.backends.official_ue58 as official_ue58_module
+import amara_local.driver as driver_module
+import amara_local.light_components as light_components
 from amara_local.driver import build_rollback_plan, run_operation_plan
 from amara_local.manifest import RunManifest
 from amara_local.orchestrate.planner import build_operation_plan
@@ -220,6 +223,47 @@ def sequencer_sequence_input_schema(required, extra_properties):
     }
 
 
+def scene_add_from_class_input_schema():
+    return {
+        "type": "object",
+        "required": ["actor_type", "name", "xform"],
+        "additionalProperties": False,
+        "properties": {
+            "actor_type": ref_path_schema(),
+            "name": {"type": "string"},
+            "xform": {"type": "object"},
+            "snap_to_ground": {"type": "boolean"},
+        },
+    }
+
+
+def object_get_properties_input_schema():
+    return {
+        "type": "object",
+        "required": ["instance", "properties"],
+        "additionalProperties": False,
+        "properties": {
+            "instance": ref_path_schema(),
+            "properties": {
+                "type": "array",
+                "items": {"type": "string"},
+            },
+        },
+    }
+
+
+def object_set_properties_input_schema():
+    return {
+        "type": "object",
+        "required": ["instance", "values"],
+        "additionalProperties": False,
+        "properties": {
+            "instance": ref_path_schema(),
+            "values": {"type": "string"},
+        },
+    }
+
+
 def read_json(path):
     return json.loads(path.read_text(encoding="utf-8"))
 
@@ -356,6 +400,186 @@ def test_run_operation_plan_execute_calls_bound_mcp_tools_after_tools_list_prefl
     assert manifest.mode == "execute"
     assert manifest.tool_calls == report["tool_calls"]
     assert manifest.blockers == []
+
+
+def test_execute_blocks_basicshape_hero_without_blockout_flag(tmp_path):
+    client = FakeMCPClient()
+    tool_name = "toolset_registry.toolsets.core.scene.SceneTools.add_to_scene_from_asset"
+    plan = make_plan(
+        mode="execute",
+        operations=[
+            {
+                "kind": "add_hero_body_to_scene",
+                "tool": tool_name,
+                "arguments": {
+                    "asset_path": "/Engine/BasicShapes/Cylinder",
+                    "name": "AI_Draft_SHOT_AI_INK_IMPACT_001_HeroBody",
+                    "xform": {},
+                    "snap_to_ground": False,
+                },
+                "write_path": "/Game/AI_Drafts/",
+            }
+        ],
+    )
+
+    report = run_operation_plan(
+        plan,
+        output_root=tmp_path,
+        trace_id="trace-unmarked-basicshape",
+        execute=True,
+        mcp_client=client,
+    )
+
+    assert report["status"] == "blocked"
+    assert client.loaded_toolsets == []
+    assert client.calls == []
+    assert report["mcp_tool_preflight"]["status"] == "skipped"
+    assert report["blockers"] == [
+        "Operation 'add_hero_body_to_scene' uses final-stage BasicShapes asset "
+        "'/Engine/BasicShapes/Cylinder' without explicit blockout metadata"
+    ]
+
+
+def test_execute_blocks_basicshape_ink_shard_without_blockout_flag(tmp_path):
+    # T1 review MAJOR M2: final-stage gate must cover ink shard / impact
+    # operations, not only stage_* / hero_*.
+    client = FakeMCPClient()
+    tool_name = "toolset_registry.toolsets.core.scene.SceneTools.add_to_scene_from_asset"
+    plan = make_plan(
+        mode="execute",
+        operations=[
+            {
+                "kind": "add_ink_shard_a_to_scene",
+                "tool": tool_name,
+                "arguments": {
+                    "asset_path": "/Engine/BasicShapes/Cone",
+                    "name": "AI_Draft_SHOT_INK_SHARD_A",
+                    "xform": {},
+                    "snap_to_ground": False,
+                },
+                "write_path": "/Game/AI_Drafts/",
+            }
+        ],
+    )
+
+    report = run_operation_plan(
+        plan,
+        output_root=tmp_path,
+        trace_id="trace-unmarked-basicshape-ink",
+        execute=True,
+        mcp_client=client,
+    )
+
+    assert report["status"] == "blocked"
+    assert client.loaded_toolsets == []
+    assert client.calls == []
+    assert report["mcp_tool_preflight"]["status"] == "skipped"
+    assert report["blockers"] == [
+        "Operation 'add_ink_shard_a_to_scene' uses final-stage BasicShapes asset "
+        "'/Engine/BasicShapes/Cone' without explicit blockout metadata"
+    ]
+
+
+def test_execute_allows_reserved_registry_entry_in_final_stage(tmp_path):
+    # T1 review MAJOR M1: a reserved registry entry claims kind=real but is
+    # not yet wired to a real Fab asset. The driver must NOT short-circuit
+    # the final-stage BasicShapes gate on reserved entries; once an entry
+    # is `state=reserved` it stays a placeholder, and an unmarked
+    # BasicShapes under a reserved entry would still be blocked.
+    tool_name = "toolset_registry.toolsets.core.scene.SceneTools.add_to_scene_from_asset"
+    client = ToolInventoryMCPClient(tools=[tool_name])
+    plan = make_plan(
+        mode="execute",
+        operations=[
+            {
+                "kind": "add_stage_floor_to_scene",
+                "tool": tool_name,
+                "arguments": {
+                    "asset_path": "/Engine/BasicShapes/Cube",
+                    "name": "AI_Draft_RESERVED_StageFloor",
+                    "xform": {},
+                    "snap_to_ground": False,
+                },
+                "write_path": "/Game/AI_Drafts/",
+                "asset_source": "real",
+                "asset_state": "reserved",
+            }
+        ],
+    )
+
+    report = run_operation_plan(
+        plan,
+        output_root=tmp_path,
+        trace_id="trace-reserved-basicshape",
+        execute=True,
+        mcp_client=client,
+    )
+
+    assert report["status"] == "blocked"
+    assert report["blockers"] == [
+        "Operation 'add_stage_floor_to_scene' uses final-stage BasicShapes asset "
+        "'/Engine/BasicShapes/Cube' without explicit blockout metadata"
+    ]
+
+
+def test_execute_allows_blockout_flagged_basicshape(tmp_path):
+    tool_name = "toolset_registry.toolsets.core.scene.SceneTools.add_to_scene_from_asset"
+    client = ToolInventoryMCPClient(tools=[tool_name])
+    plan = make_plan(
+        mode="execute",
+        operations=[
+            {
+                "kind": "add_hero_body_to_scene",
+                "tool": tool_name,
+                "arguments": {
+                    "asset_path": "/Engine/BasicShapes/Cylinder",
+                    "name": "AI_Draft_SHOT_AI_INK_IMPACT_001_HeroBody",
+                    "xform": {},
+                    "snap_to_ground": False,
+                },
+                "write_path": "/Game/AI_Drafts/",
+                "asset_source": "blockout",
+                "is_blockout": True,
+            }
+        ],
+    )
+
+    report = run_operation_plan(
+        plan,
+        output_root=tmp_path,
+        trace_id="trace-marked-basicshape",
+        execute=True,
+        mcp_client=client,
+    )
+
+    assert report["status"] == "executed"
+    assert report["blockers"] == []
+    assert client.loaded_toolsets == ["recommended"]
+    assert client.calls == [
+        {"name": "list_tools", "arguments": {}},
+        {
+            "name": tool_name,
+            "arguments": {
+                "asset_path": "/Engine/BasicShapes/Cylinder",
+                "name": "AI_Draft_SHOT_AI_INK_IMPACT_001_HeroBody",
+                "xform": {},
+                "snap_to_ground": False,
+            },
+        },
+    ]
+
+
+def test_light_component_whitelist_single_source():
+    assert driver_module.LIGHT_COMPONENT_VALUE_KEYS is (
+        light_components.LIGHT_COMPONENT_VALUE_KEYS
+    )
+    assert official_ue58_module.LIGHT_COMPONENT_VALUE_KEYS is (
+        light_components.LIGHT_COMPONENT_VALUE_KEYS
+    )
+    assert driver_module.LIGHT_COMPONENT_PROPERTY is light_components.LIGHT_COMPONENT_PROPERTY
+    assert official_ue58_module.LIGHT_COMPONENT_PROPERTY is (
+        light_components.LIGHT_COMPONENT_PROPERTY
+    )
 
 
 def test_run_operation_plan_execute_blocks_unbound_operations_before_writes(
@@ -3932,6 +4156,59 @@ def test_run_operation_plan_execute_persists_capture_viewport_image(tmp_path):
     assert manifest.screenshots == [str(screenshot_path)]
 
 
+def test_run_operation_plan_execute_uses_named_screenshot_stem(tmp_path):
+    image_bytes = b"\x89PNG\r\n\x1a\namara"
+    tool_name = "ToolsetRegistry.EditorAppToolset.CaptureViewport"
+    plan = make_plan(
+        operations=[
+            {
+                "kind": "capture_composition_clean_screenshot",
+                "tool": tool_name,
+                "arguments": {
+                    "captureTransform": {
+                        "location": {"x": -400.0, "y": -400.0, "z": 300.0},
+                        "rotation": {"pitch": -30.0, "yaw": 45.0, "roll": 0.0},
+                        "scale": {"x": 1.0, "y": 1.0, "z": 1.0},
+                    }
+                },
+                "screenshot": True,
+                "screenshot_name": "composition clean",
+            }
+        ]
+    )
+
+    class ImageMCPClient:
+        def load_recommended_toolsets(self):
+            return []
+
+        def list_tools(self):
+            return [{"name": tool_name, "inputSchema": {"type": "object"}}]
+
+        def call_tool(self, name, arguments):
+            return {
+                "returnValue": {
+                    "image": {
+                        "mimeType": "image/png",
+                        "data": base64.b64encode(image_bytes).decode("ascii"),
+                    }
+                }
+            }
+
+    report = run_operation_plan(
+        plan,
+        output_root=tmp_path,
+        trace_id="trace-named-image",
+        execute=True,
+        mcp_client=ImageMCPClient(),
+    )
+
+    screenshot_path = (
+        tmp_path / "trace-named-image" / "screenshots" / "composition-clean.png"
+    )
+    assert screenshot_path.read_bytes() == image_bytes
+    assert report["screenshots"] == [str(screenshot_path)]
+
+
 def test_run_operation_plan_execute_blocks_invalid_screenshot_payload(tmp_path):
     tool_name = "ToolsetRegistry.EditorAppToolset.CaptureEditorImage"
     plan = make_plan(
@@ -4000,6 +4277,240 @@ def test_run_operation_plan_execute_blocks_when_toolset_loading_fails(tmp_path):
         }
     ]
     assert report["blockers"] == ["load_toolset failed: load failed"]
+
+
+def test_run_operation_plan_execute_configures_captured_point_light_component(
+    tmp_path,
+):
+    add_tool = "toolset_registry.toolsets.core.scene.SceneTools.add_to_scene_from_class"
+    get_tool = "toolset_registry.toolsets.core.object.ObjectTools.get_properties"
+    set_tool = "toolset_registry.toolsets.core.object.ObjectTools.set_properties"
+    actor_label = "AI_Draft_SHOT_AI_INK_IMPACT_001_KeyLight"
+    actor_ref = (
+        "/Temp/Untitled_1.Untitled_1:"
+        "PersistentLevel.AI_Draft_SHOT_AI_INK_IMPACT_001_KeyLight_UAID_FAKE"
+    )
+    component_ref = f"{actor_ref}.LightComponent0"
+
+    class LightMCPClient(ToolInventoryMCPClient):
+        def call_tool(self, name, arguments):
+            self.calls.append({"name": name, "arguments": arguments})
+            if name == add_tool:
+                return {"returnValue": {"refPath": actor_ref}}
+            if name == get_tool:
+                return {
+                    "content": [
+                        {
+                            "type": "text",
+                            "text": json.dumps(
+                                {
+                                    "returnValue": json.dumps(
+                                        {
+                                            "pointLightComponent": {
+                                                "refPath": component_ref
+                                            }
+                                        }
+                                    )
+                                }
+                            ),
+                        }
+                    ]
+                }
+            if name == set_tool:
+                return {"returnValue": True}
+            raise AssertionError(f"unexpected tool call: {name}")
+
+    client = LightMCPClient(
+        tools=[
+            {"name": add_tool, "inputSchema": scene_add_from_class_input_schema()},
+            {"name": get_tool, "inputSchema": object_get_properties_input_schema()},
+            {"name": set_tool, "inputSchema": object_set_properties_input_schema()},
+        ]
+    )
+    plan = make_plan(
+        mode="execute",
+        operations=[
+            {
+                "kind": "add_key_light_to_scene",
+                "tool": add_tool,
+                "arguments": {
+                    "actor_type": {"refPath": "/Script/Engine.PointLight"},
+                    "name": actor_label,
+                    "xform": {},
+                    "snap_to_ground": False,
+                },
+                "write_path": "/Game/AI_Drafts/",
+                "captures_actor_ref": True,
+                "actor_label": actor_label,
+            },
+            {
+                "kind": "resolve_key_light_component",
+                "tool": get_tool,
+                "arguments": {
+                    "instance": {"actorLabel": actor_label},
+                    "properties": ["pointLightComponent"],
+                },
+            },
+            {
+                "kind": "configure_key_light_component_core",
+                "tool": set_tool,
+                "arguments": {
+                    "instance": {
+                        "componentFromActorLabel": actor_label,
+                        "componentProperty": "pointLightComponent",
+                    },
+                    "values": {
+                        "intensity": 18000.0,
+                        "attenuationRadius": 850.0,
+                        "sourceRadius": 80.0,
+                    },
+                },
+                "write_path": "/Game/AI_Drafts/",
+            },
+        ],
+        rollback={"new_actors": [], "assets": [], "transform_snapshots": []},
+    )
+
+    report = run_operation_plan(
+        plan,
+        output_root=tmp_path,
+        trace_id="trace-light-config",
+        execute=True,
+        mcp_client=client,
+    )
+
+    assert report["status"] == "executed"
+    assert report["blockers"] == []
+    assert report["mcp_tool_preflight"]["required_tools"] == [
+        add_tool,
+        get_tool,
+        set_tool,
+    ]
+    assert report["mcp_tool_preflight"]["schema_errors"] == []
+    assert client.calls == [
+        {"name": "list_tools", "arguments": {}},
+        {
+            "name": add_tool,
+            "arguments": {
+                "actor_type": {"refPath": "/Script/Engine.PointLight"},
+                "name": actor_label,
+                "xform": {},
+                "snap_to_ground": False,
+            },
+        },
+        {
+            "name": get_tool,
+            "arguments": {
+                "instance": {"refPath": actor_ref},
+                "properties": ["pointLightComponent"],
+            },
+        },
+        {
+            "name": set_tool,
+            "arguments": {
+                "instance": {"refPath": component_ref},
+                "values": (
+                    '{"attenuationRadius":850.0,"intensity":18000.0,'
+                    '"sourceRadius":80.0}'
+                ),
+            },
+        },
+    ]
+    assert [call["tool"] for call in report["tool_calls"][-3:]] == [
+        add_tool,
+        get_tool,
+        set_tool,
+    ]
+    assert report["manifest"]["rollback"]["new_actors"] == [
+        {
+            "refPath": actor_ref,
+            "label": actor_label,
+            "source_operation": "add_key_light_to_scene",
+        }
+    ]
+
+
+def test_run_operation_plan_execute_rejects_unknown_light_component_property(
+    tmp_path,
+):
+    client = FakeMCPClient()
+    plan = make_plan(
+        mode="execute",
+        operations=[
+            {
+                "kind": "configure_key_light_component_core",
+                "tool": "toolset_registry.toolsets.core.object.ObjectTools.set_properties",
+                "arguments": {
+                    "instance": {
+                        "componentFromActorLabel": (
+                            "AI_Draft_SHOT_AI_INK_IMPACT_001_KeyLight"
+                        ),
+                        "componentProperty": "pointLightComponent",
+                    },
+                    "values": {"mobility": "Static"},
+                },
+                "write_path": "/Game/AI_Drafts/",
+            }
+        ],
+    )
+
+    report = run_operation_plan(
+        plan,
+        output_root=tmp_path,
+        trace_id="trace-light-bad-property",
+        execute=True,
+        mcp_client=client,
+    )
+
+    assert report["status"] == "blocked"
+    assert client.loaded_toolsets == []
+    assert client.calls == []
+    assert report["blockers"] == [
+        "configure_key_light_component_core has unsupported light component "
+        "property: mobility"
+    ]
+
+
+def test_run_operation_plan_execute_blocks_missing_light_actor_capture(
+    tmp_path,
+):
+    get_tool = "toolset_registry.toolsets.core.object.ObjectTools.get_properties"
+    client = ToolInventoryMCPClient(
+        tools=[
+            {"name": get_tool, "inputSchema": object_get_properties_input_schema()},
+        ]
+    )
+    actor_label = "AI_Draft_SHOT_AI_INK_IMPACT_001_KeyLight"
+    plan = make_plan(
+        mode="execute",
+        operations=[
+            {
+                "kind": "resolve_key_light_component",
+                "tool": get_tool,
+                "arguments": {
+                    "instance": {"actorLabel": actor_label},
+                    "properties": ["pointLightComponent"],
+                },
+            },
+        ],
+        rollback={"new_actors": [], "assets": [], "transform_snapshots": []},
+    )
+
+    report = run_operation_plan(
+        plan,
+        output_root=tmp_path,
+        trace_id="trace-light-missing-actor",
+        execute=True,
+        mcp_client=client,
+    )
+
+    assert report["status"] == "blocked"
+    assert client.calls == [{"name": "list_tools", "arguments": {}}]
+    assert report["blockers"] == [
+        "resolve_key_light_component requires captured actor ref for label "
+        "AI_Draft_SHOT_AI_INK_IMPACT_001_KeyLight"
+    ]
+    assert all(call["tool"] != get_tool for call in report["tool_calls"])
 
 
 def test_run_operation_plan_rejects_unsafe_plan(tmp_path):

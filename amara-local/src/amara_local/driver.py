@@ -6,6 +6,7 @@ import base64
 import binascii
 import hashlib
 import json
+import re
 from dataclasses import asdict
 from pathlib import Path
 from typing import Any
@@ -13,8 +14,13 @@ from typing import Any
 from amara_local.assets.primitives import asset_primitive_execute_blockers
 from amara_local.backends.types import ToolSafetyClass, classify_tool
 from amara_local.config import ACTOR_PREFIX, WRITE_SCOPE
+from amara_local.light_components import (
+    LIGHT_COMPONENT_PROPERTY,
+    LIGHT_COMPONENT_VALUE_KEYS,
+)
 from amara_local.manifest import RunManifest
 from amara_local.mcp_client import (
+    OBJECT_TOOLS_PREFIX,
     TOP_LEVEL_TOOL_NAMES,
     assert_programmatic_toolset_payload_is_strict_dict_compatible,
     canonical_tool_name,
@@ -22,6 +28,7 @@ from amara_local.mcp_client import (
     scene_iteration_programmatic_operation_policy_errors,
 )
 from amara_local.safety import assert_not_protected, assert_plan_safe, assert_write_scope
+from amara_local.vp_completion import BASICSHAPES_ASSETS
 
 
 DELETE_ASSET_TOOL = "toolset_registry.toolsets.core.asset.AssetTools.delete"
@@ -48,6 +55,21 @@ SEQUENCER_SET_PLAYBACK_RANGE_TOOL = (
 SEQUENCER_SET_WORK_RANGE_TOOL = (
     "animation_toolset.toolsets.sequencer.SequencerTools.set_work_range"
 )
+SEQUENCER_ADD_ACTORS_TOOL = (
+    "animation_toolset.toolsets.sequencer.SequencerTools.add_actors"
+)
+SEQUENCER_ADD_TRACK_TO_BINDING_TOOL = (
+    "animation_toolset.toolsets.sequencer.SequencerTools.add_track_to_binding"
+)
+SEQUENCER_ADD_SECTION_TOOL = (
+    "animation_toolset.toolsets.sequencer.SequencerTools.add_section"
+)
+SEQUENCER_SET_SECTION_RANGE_TOOL = (
+    "animation_toolset.toolsets.sequencer.SequencerTools.set_section_range"
+)
+SEQUENCER_SET_SECTION_ANIMATION_TOOL = (
+    "animation_toolset.toolsets.sequencer.SequencerTools.set_section_animation"
+)
 SCENE_ADD_FROM_ASSET_TOOL = (
     "toolset_registry.toolsets.core.scene.SceneTools.add_to_scene_from_asset"
 )
@@ -55,6 +77,45 @@ SCENE_ADD_FROM_CLASS_TOOL = (
     "toolset_registry.toolsets.core.scene.SceneTools.add_to_scene_from_class"
 )
 CAPTURE_EDITOR_IMAGE_TOOL = "ToolsetRegistry.EditorAppToolset.CaptureEditorImage"
+OBJECT_GET_PROPERTIES_TOOL = f"{OBJECT_TOOLS_PREFIX}.get_properties"
+OBJECT_SET_PROPERTIES_TOOL = f"{OBJECT_TOOLS_PREFIX}.set_properties"
+LIGHTING_ENVIRONMENT_CONFIGURE_COMPONENT_PROPERTIES = {
+    "configure_post_process_volume_settings": "settings",
+    "configure_skylight_intensity": "lightComponent",
+    "configure_exp_height_fog_density": "component",
+}
+LIGHTING_ENVIRONMENT_ACTOR_REF_PROPERTIES = frozenset({"settings"})
+LIGHTING_ENVIRONMENT_VALUE_KEYS = {
+    "configure_post_process_volume_settings": frozenset(
+        {"bUnbound", "blendWeight", "settings"}
+    ),
+    "configure_skylight_intensity": frozenset({"intensity", "sourceType"}),
+    "configure_exp_height_fog_density": frozenset(
+        {"fogDensity", "fogHeightFalloff", "startDistance"}
+    ),
+}
+POST_PROCESS_SETTINGS_VALUE_KEYS = frozenset(
+    {
+        "bOverride_AutoExposureMethod",
+        "AutoExposureMethod",
+        "bOverride_AutoExposureBias",
+        "AutoExposureBias",
+        "bOverride_WhiteTemp",
+        "WhiteTemp",
+        "bOverride_WhiteTint",
+        "WhiteTint",
+        "bOverride_BloomIntensity",
+        "BloomIntensity",
+        "bOverride_BloomThreshold",
+        "BloomThreshold",
+        "bOverride_SceneColorTint",
+        "SceneColorTint",
+    }
+)
+ALLOWED_SCENE_SOURCE_ASSET_PREFIXES = (
+    "/Game/MWLandscapeAutoMaterial/",
+    "/Game/Dark_Knight/",
+)
 JSON_SCHEMA_TYPES = {
     "array",
     "boolean",
@@ -235,7 +296,17 @@ def _preflight_execute_blockers(
     scene_iteration_blockers = _scene_iteration_execute_blockers(plan)
     blockers.extend(scene_iteration_blockers)
     blockers.extend(asset_primitive_execute_blockers(plan.get("asset_primitives") or []))
-    if scene_iteration_blockers:
+    blockout_blockers = _blockout_in_final_stage_blockers(plan)
+    blockers.extend(blockout_blockers)
+    if scene_iteration_blockers or blockout_blockers:
+        return blockers
+    light_component_blockers = _light_component_operation_blockers(plan)
+    blockers.extend(light_component_blockers)
+    if light_component_blockers:
+        return blockers
+    lighting_environment_blockers = _lighting_environment_operation_blockers(plan)
+    blockers.extend(lighting_environment_blockers)
+    if lighting_environment_blockers:
         return blockers
 
     for operation in plan.get("operations") or []:
@@ -266,6 +337,33 @@ def _preflight_execute_blockers(
                 f"Operation '{operation_name}' uses destructive tool '{tool}' "
                 "and cannot execute automatically"
             )
+    return blockers
+
+
+def _blockout_in_final_stage_blockers(plan: dict[str, Any]) -> list[str]:
+    blockers: list[str] = []
+    for operation in plan.get("operations") or []:
+        if not isinstance(operation, dict):
+            continue
+        kind = operation.get("kind")
+        if not isinstance(kind, str) or not kind.startswith(
+            ("add_stage_", "add_hero_", "add_ink_shard_", "add_ink_impact_"),
+        ):
+            continue
+        arguments = operation.get("arguments")
+        asset_path = arguments.get("asset_path") if isinstance(arguments, dict) else None
+        if asset_path not in BASICSHAPES_ASSETS:
+            continue
+        # Explicit blockout metadata is the only way to pass through. A
+        # `reserved` registry entry is neither blockout nor a wired real
+        # asset, so a reserved BasicShapes reference in final-stage is
+        # still a misuse and must be blocked (T1 review MAJOR M1 + M2).
+        if operation.get("asset_source") == "blockout" or operation.get("is_blockout") is True:
+            continue
+        blockers.append(
+            f"Operation '{kind}' uses final-stage BasicShapes asset '{asset_path}' "
+            "without explicit blockout metadata"
+        )
     return blockers
 
 
@@ -564,6 +662,375 @@ def _scene_iteration_programmatic_execute_blockers(
             "plan shot_id"
         )
     return blockers
+
+
+def _light_component_operation_blockers(plan: dict[str, Any]) -> list[str]:
+    blockers: list[str] = []
+    for operation in plan.get("operations") or []:
+        if not isinstance(operation, dict):
+            continue
+        kind = str(operation.get("kind") or "<unknown>")
+        if _is_light_component_resolve_operation(operation):
+            if operation.get("tool") != OBJECT_GET_PROPERTIES_TOOL:
+                blockers.append(
+                    f"{kind} must use {OBJECT_GET_PROPERTIES_TOOL}"
+                )
+            actor_label = _light_component_actor_label(operation)
+            if not _is_draft_actor_label(actor_label):
+                blockers.append(
+                    f"{kind} requires an {ACTOR_PREFIX} actor label"
+                )
+            if _light_component_property_names(operation) != [
+                LIGHT_COMPONENT_PROPERTY
+            ]:
+                blockers.append(
+                    f"{kind} may only resolve {LIGHT_COMPONENT_PROPERTY}"
+                )
+        elif _is_light_component_configure_operation(operation):
+            if operation.get("tool") != OBJECT_SET_PROPERTIES_TOOL:
+                blockers.append(
+                    f"{kind} must use {OBJECT_SET_PROPERTIES_TOOL}"
+                )
+            actor_label = _light_component_actor_label(operation)
+            if not _is_draft_actor_label(actor_label):
+                blockers.append(
+                    f"{kind} requires an {ACTOR_PREFIX} actor label"
+                )
+            if _light_component_property_name(operation) != LIGHT_COMPONENT_PROPERTY:
+                blockers.append(
+                    f"{kind} may only configure {LIGHT_COMPONENT_PROPERTY}"
+                )
+            blockers.extend(
+                _light_component_value_blockers(
+                    _light_component_values(operation),
+                    operation_kind=kind,
+                )
+            )
+    return blockers
+
+
+def _lighting_environment_operation_blockers(plan: dict[str, Any]) -> list[str]:
+    blockers: list[str] = []
+    for operation in plan.get("operations") or []:
+        if not isinstance(operation, dict):
+            continue
+        if not _is_lighting_environment_configure_operation(operation):
+            continue
+        kind = str(operation.get("kind") or "<unknown>")
+        if operation.get("tool") != OBJECT_SET_PROPERTIES_TOOL:
+            blockers.append(f"{kind} must use {OBJECT_SET_PROPERTIES_TOOL}")
+        actor_label = _light_component_actor_label(operation)
+        if not _is_draft_actor_label(actor_label):
+            blockers.append(f"{kind} requires an {ACTOR_PREFIX} actor label")
+        component_property = _light_component_property_name(operation)
+        expected_property = _lighting_environment_component_property(operation)
+        if component_property != expected_property:
+            blockers.append(f"{kind} may only configure {expected_property}")
+        blockers.extend(
+            _lighting_environment_value_blockers(
+                _light_component_values(operation),
+                operation_kind=kind,
+            )
+        )
+    return blockers
+
+
+def _is_light_component_resolve_operation(operation: dict[str, Any]) -> bool:
+    kind = operation.get("kind")
+    return (
+        isinstance(kind, str)
+        and kind.startswith("resolve_")
+        and "_light_" in kind
+        and kind.endswith("_component")
+    )
+
+
+def _is_light_component_configure_operation(operation: dict[str, Any]) -> bool:
+    kind = operation.get("kind")
+    return (
+        isinstance(kind, str)
+        and kind.startswith("configure_")
+        and "_light_" in kind
+        and "_component_" in kind
+    )
+
+
+def _is_lighting_environment_configure_operation(operation: dict[str, Any]) -> bool:
+    kind = operation.get("kind")
+    return (
+        isinstance(kind, str)
+        and kind in LIGHTING_ENVIRONMENT_CONFIGURE_COMPONENT_PROPERTIES
+    )
+
+
+def _is_sequence_actor_binding_operation(operation: dict[str, Any]) -> bool:
+    return operation.get("kind") == "bind_dark_knight_to_sequence"
+
+
+def _is_sequence_animation_track_operation(operation: dict[str, Any]) -> bool:
+    return operation.get("kind") == "add_dark_knight_animation_track"
+
+
+def _is_sequence_animation_section_operation(operation: dict[str, Any]) -> bool:
+    return operation.get("kind") == "add_dark_knight_animation_section"
+
+
+def _is_sequence_animation_section_configure_operation(
+    operation: dict[str, Any],
+) -> bool:
+    return operation.get("kind") in {
+        "set_dark_knight_animation_section_range",
+        "set_dark_knight_animation_clip",
+    }
+
+
+def _lighting_environment_component_property(operation: dict[str, Any]) -> str:
+    kind = operation.get("kind")
+    if not isinstance(kind, str):
+        return ""
+    return LIGHTING_ENVIRONMENT_CONFIGURE_COMPONENT_PROPERTIES.get(kind, "")
+
+
+def _lighting_environment_configure_uses_actor_ref(
+    operation: dict[str, Any],
+) -> bool:
+    return (
+        _lighting_environment_component_property(operation)
+        in LIGHTING_ENVIRONMENT_ACTOR_REF_PROPERTIES
+    )
+
+
+def _light_component_actor_label(operation: dict[str, Any]) -> str:
+    arguments = operation.get("arguments")
+    instance = arguments.get("instance") if isinstance(arguments, dict) else None
+    if not isinstance(instance, dict):
+        return ""
+    for key in ("actorLabel", "componentFromActorLabel"):
+        value = instance.get(key)
+        if isinstance(value, str) and value.strip():
+            return value.strip()
+    return ""
+
+
+def _light_component_property_names(operation: dict[str, Any]) -> list[str]:
+    arguments = operation.get("arguments")
+    properties = arguments.get("properties") if isinstance(arguments, dict) else None
+    if not isinstance(properties, list):
+        return []
+    return [value for value in properties if isinstance(value, str) and value]
+
+
+def _light_component_property_name(operation: dict[str, Any]) -> str:
+    arguments = operation.get("arguments")
+    instance = arguments.get("instance") if isinstance(arguments, dict) else None
+    if not isinstance(instance, dict):
+        return ""
+    value = instance.get("componentProperty")
+    return value.strip() if isinstance(value, str) else ""
+
+
+def _light_component_values(operation: dict[str, Any]) -> Any:
+    arguments = operation.get("arguments")
+    raw_values = arguments.get("values") if isinstance(arguments, dict) else None
+    if isinstance(raw_values, str):
+        try:
+            parsed = json.loads(raw_values)
+        except json.JSONDecodeError:
+            return raw_values
+        return parsed
+    return raw_values
+
+
+def _light_component_values_json(operation: dict[str, Any]) -> Any:
+    arguments = operation.get("arguments")
+    raw_values = arguments.get("values") if isinstance(arguments, dict) else None
+    if isinstance(raw_values, str):
+        return raw_values
+    values = _light_component_values(operation)
+    if isinstance(values, dict):
+        return json.dumps(
+            values,
+            ensure_ascii=False,
+            sort_keys=True,
+            separators=(",", ":"),
+        )
+    return raw_values
+
+
+def _light_component_value_blockers(
+    values: Any,
+    *,
+    operation_kind: str,
+) -> list[str]:
+    if not isinstance(values, dict) or not values:
+        if isinstance(values, str):
+            return [f"{operation_kind} values must be a JSON object string"]
+        return [f"{operation_kind} values must be a non-empty dict"]
+
+    blockers: list[str] = []
+    for key, value in values.items():
+        if key not in LIGHT_COMPONENT_VALUE_KEYS:
+            blockers.append(
+                f"{operation_kind} has unsupported light component property: {key}"
+            )
+            continue
+        if key == "lightColor":
+            blockers.extend(_light_color_value_blockers(value, operation_kind))
+        elif not _is_non_bool_number(value):
+            blockers.append(f"{operation_kind} {key} must be numeric")
+        elif float(value) < 0.0:
+            blockers.append(f"{operation_kind} {key} must be non-negative")
+    return blockers
+
+
+def _light_color_value_blockers(value: Any, operation_kind: str) -> list[str]:
+    if not isinstance(value, dict):
+        return [f"{operation_kind} lightColor must be a dict"]
+    blockers: list[str] = []
+    for channel in ("r", "g", "b", "a"):
+        channel_value = value.get(channel)
+        if not _is_non_bool_number(channel_value):
+            blockers.append(f"{operation_kind} lightColor.{channel} must be numeric")
+        elif not 0.0 <= float(channel_value) <= 1.0:
+            blockers.append(
+                f"{operation_kind} lightColor.{channel} must be between 0 and 1"
+            )
+    extra_channels = sorted(set(value) - {"r", "g", "b", "a"})
+    for channel in extra_channels:
+        blockers.append(
+            f"{operation_kind} lightColor has unsupported channel: {channel}"
+        )
+    return blockers
+
+
+def _lighting_environment_value_blockers(
+    values: Any,
+    *,
+    operation_kind: str,
+) -> list[str]:
+    if not isinstance(values, dict) or not values:
+        if isinstance(values, str):
+            return [f"{operation_kind} values must be a JSON object string"]
+        return [f"{operation_kind} values must be a non-empty dict"]
+
+    if operation_kind == "configure_post_process_volume_settings":
+        return _post_process_volume_value_blockers(
+            values,
+            operation_kind=operation_kind,
+        )
+
+    allowed_keys = LIGHTING_ENVIRONMENT_VALUE_KEYS.get(operation_kind, frozenset())
+    blockers: list[str] = []
+    for key, value in values.items():
+        if key not in allowed_keys:
+            blockers.append(
+                f"{operation_kind} has unsupported lighting environment "
+                f"property: {key}"
+            )
+            continue
+        if key in {"whiteTint", "sceneColorTint"}:
+            blockers.extend(
+                _rgba_value_blockers(
+                    value,
+                    operation_kind=operation_kind,
+                    property_name=key,
+                )
+            )
+        elif key == "sourceType":
+            if not isinstance(value, str) or not value.strip():
+                blockers.append(f"{operation_kind} {key} must be a string")
+        elif not _is_non_bool_number(value):
+            blockers.append(f"{operation_kind} {key} must be numeric")
+    return blockers
+
+
+def _post_process_volume_value_blockers(
+    values: dict[str, Any],
+    *,
+    operation_kind: str,
+) -> list[str]:
+    blockers: list[str] = []
+    for key, value in values.items():
+        if key not in LIGHTING_ENVIRONMENT_VALUE_KEYS[operation_kind]:
+            blockers.append(
+                f"{operation_kind} has unsupported lighting environment "
+                f"property: {key}"
+            )
+            continue
+        if key == "bUnbound":
+            if not isinstance(value, bool):
+                blockers.append(f"{operation_kind} {key} must be boolean")
+        elif key == "blendWeight":
+            if not _is_non_bool_number(value):
+                blockers.append(f"{operation_kind} {key} must be numeric")
+        elif key == "settings":
+            blockers.extend(
+                _post_process_settings_value_blockers(
+                    value,
+                    operation_kind=operation_kind,
+                )
+            )
+    return blockers
+
+
+def _post_process_settings_value_blockers(
+    values: Any,
+    *,
+    operation_kind: str,
+) -> list[str]:
+    if not isinstance(values, dict) or not values:
+        return [f"{operation_kind} settings must be a non-empty dict"]
+    blockers: list[str] = []
+    for key, value in values.items():
+        if key not in POST_PROCESS_SETTINGS_VALUE_KEYS:
+            blockers.append(
+                f"{operation_kind} settings has unsupported property: {key}"
+            )
+            continue
+        if key.startswith("bOverride_"):
+            if not isinstance(value, bool):
+                blockers.append(f"{operation_kind} settings.{key} must be boolean")
+        elif key in {"WhiteTint", "SceneColorTint"}:
+            blockers.extend(
+                _rgba_value_blockers(
+                    value,
+                    operation_kind=operation_kind,
+                    property_name=f"settings.{key}",
+                )
+            )
+        elif not _is_non_bool_number(value):
+            blockers.append(f"{operation_kind} settings.{key} must be numeric")
+    return blockers
+
+
+def _rgba_value_blockers(
+    value: Any,
+    *,
+    operation_kind: str,
+    property_name: str,
+) -> list[str]:
+    if not isinstance(value, dict):
+        return [f"{operation_kind} {property_name} must be a dict"]
+    blockers: list[str] = []
+    for channel in ("r", "g", "b", "a"):
+        channel_value = value.get(channel)
+        if not _is_non_bool_number(channel_value):
+            blockers.append(
+                f"{operation_kind} {property_name}.{channel} must be numeric"
+            )
+        elif not 0.0 <= float(channel_value) <= 1.0:
+            blockers.append(
+                f"{operation_kind} {property_name}.{channel} must be between 0 and 1"
+            )
+    for channel in sorted(set(value) - {"r", "g", "b", "a"}):
+        blockers.append(
+            f"{operation_kind} {property_name} has unsupported channel: {channel}"
+        )
+    return blockers
+
+
+def _is_non_bool_number(value: Any) -> bool:
+    return isinstance(value, (int, float)) and not isinstance(value, bool)
 
 
 def _rollback_includes_actor_ref(
@@ -1344,51 +1811,113 @@ def _operation_argument_schema_preflight(
     for operation in plan.get("operations") or []:
         if not isinstance(operation, dict):
             continue
-        tool = operation.get("tool")
-        arguments = operation.get("arguments")
-        if not isinstance(tool, str):
-            continue
-        schema = tool_records.get(tool, {}).get("inputSchema")
-        if not isinstance(schema, dict):
-            unchecked_tools.add(tool)
-            errors.append(f"{tool} inputSchema must be a JSON object")
-            continue
-        checked_tools.add(tool)
-        if "object" not in _schema_types(schema.get("type")):
-            errors.append(f"{tool} inputSchema top-level type must include object")
-            continue
-        shape_errors = _input_schema_shape_errors(tool=tool, schema=schema)
-        if shape_errors:
-            errors.extend(shape_errors)
-            continue
-        contract_errors = _tool_specific_schema_contract_errors(
-            tool=tool,
-            schema=schema,
-            arguments=arguments,
-        )
-        if contract_errors:
-            errors.extend(contract_errors)
-            continue
-        errors.extend(
-            _schema_value_errors(
+        for tool, schema_arguments in _operation_schema_tool_arguments(operation):
+            schema = tool_records.get(tool, {}).get("inputSchema")
+            if not isinstance(schema, dict):
+                unchecked_tools.add(tool)
+                errors.append(f"{tool} inputSchema must be a JSON object")
+                continue
+            checked_tools.add(tool)
+            if "object" not in _schema_types(schema.get("type")):
+                errors.append(f"{tool} inputSchema top-level type must include object")
+                continue
+            shape_errors = _input_schema_shape_errors(tool=tool, schema=schema)
+            if shape_errors:
+                errors.extend(shape_errors)
+                continue
+            contract_errors = _tool_specific_schema_contract_errors(
                 tool=tool,
-                value=arguments,
                 schema=schema,
-                path="arguments",
+                arguments=schema_arguments,
             )
-        )
-        errors.extend(
-            _tool_specific_argument_contract_errors(
-                tool=tool,
-                arguments=arguments,
+            if contract_errors:
+                errors.extend(contract_errors)
+                continue
+            errors.extend(
+                _schema_value_errors(
+                    tool=tool,
+                    value=schema_arguments,
+                    schema=schema,
+                    path="arguments",
+                )
             )
-        )
+            errors.extend(
+                _tool_specific_argument_contract_errors(
+                    tool=tool,
+                    arguments=schema_arguments,
+                )
+            )
 
     return {
         "schema_checked_tool_count": len(checked_tools),
         "schema_unchecked_tools": sorted(unchecked_tools),
         "schema_errors": errors,
     }
+
+
+def _operation_schema_tool_arguments(
+    operation: dict[str, Any],
+) -> list[tuple[str, Any]]:
+    tool = operation.get("tool")
+    if not isinstance(tool, str):
+        return []
+    calls: list[tuple[str, Any]] = []
+    if (
+        _is_lighting_environment_configure_operation(operation)
+        and not _lighting_environment_configure_uses_actor_ref(operation)
+    ):
+        calls.append(
+            (
+                OBJECT_GET_PROPERTIES_TOOL,
+                {
+                    "instance": {
+                        "refPath": (
+                            "/Temp/AmaraSchemaPreview.AmaraSchemaPreview:"
+                            "PersistentLevel.AI_Draft_PendingLightingEnvironment"
+                        )
+                    },
+                    "properties": [
+                        _lighting_environment_component_property(operation)
+                    ],
+                },
+            )
+        )
+    calls.append((tool, _operation_schema_arguments(operation)))
+    return calls
+
+
+def _operation_schema_arguments(operation: dict[str, Any]) -> Any:
+    if _is_light_component_resolve_operation(operation):
+        return _runtime_light_component_get_properties_arguments(
+            operation,
+            actor_ref={
+                "refPath": (
+                    "/Temp/AmaraSchemaPreview.AmaraSchemaPreview:"
+                    "PersistentLevel.AI_Draft_PendingLight"
+                )
+            },
+        )
+    if _is_light_component_configure_operation(operation):
+        return _runtime_light_component_set_properties_arguments(
+            operation,
+            component_ref={
+                "refPath": (
+                    "/Temp/AmaraSchemaPreview.AmaraSchemaPreview:"
+                    "PersistentLevel.AI_Draft_PendingLight.LightComponent0"
+                )
+            },
+        )
+    if _is_lighting_environment_configure_operation(operation):
+        return _runtime_light_component_set_properties_arguments(
+            operation,
+            component_ref={
+                "refPath": (
+                    "/Temp/AmaraSchemaPreview.AmaraSchemaPreview:"
+                    "PersistentLevel.AI_Draft_PendingLightingEnvironment"
+                )
+            },
+        )
+    return operation.get("arguments")
 
 
 def _input_schema_shape_errors(
@@ -1516,6 +2045,8 @@ def _tool_specific_schema_contract_errors(
             "start_seconds",
             "end_seconds",
         ),
+        OBJECT_GET_PROPERTIES_TOOL: ("instance", "properties"),
+        OBJECT_SET_PROPERTIES_TOOL: ("instance", "values"),
     }
     nested_required_keys_by_tool = {
         PCG_SPAWN_GRAPH_TOOL: {
@@ -1542,6 +2073,12 @@ def _tool_specific_schema_contract_errors(
         },
         SEQUENCER_SET_WORK_RANGE_TOOL: {
             "sequence": ("refPath",),
+        },
+        OBJECT_GET_PROPERTIES_TOOL: {
+            "instance": ("refPath",),
+        },
+        OBJECT_SET_PROPERTIES_TOOL: {
+            "instance": ("refPath",),
         },
     }
     nested_child_types_by_tool = {
@@ -1571,6 +2108,12 @@ def _tool_specific_schema_contract_errors(
         },
         SEQUENCER_SET_WORK_RANGE_TOOL: {
             ("sequence", "refPath"): "string",
+        },
+        OBJECT_GET_PROPERTIES_TOOL: {
+            ("instance", "refPath"): "string",
+        },
+        OBJECT_SET_PROPERTIES_TOOL: {
+            ("instance", "refPath"): "string",
         },
     }
     nested_array_item_types_by_tool = {
@@ -1698,6 +2241,31 @@ def _tool_specific_schema_contract_errors(
                     f"{tool} inputSchema property "
                     "'systemData.propertyValues' type must include string"
                 )
+    if tool == OBJECT_GET_PROPERTIES_TOOL:
+        properties_schema = properties.get("properties")
+        if not isinstance(properties_schema, dict):
+            errors.append(f"{tool} inputSchema must define property 'properties'")
+        elif "array" not in _schema_types(properties_schema.get("type")):
+            errors.append(
+                f"{tool} inputSchema property 'properties' type must include array"
+            )
+        else:
+            item_schema = properties_schema.get("items")
+            if not isinstance(item_schema, dict) or "string" not in _schema_types(
+                item_schema.get("type")
+            ):
+                errors.append(
+                    f"{tool} inputSchema property 'properties' items type must "
+                    "include string"
+                )
+    if tool == OBJECT_SET_PROPERTIES_TOOL:
+        values_schema = properties.get("values")
+        if not isinstance(values_schema, dict):
+            errors.append(f"{tool} inputSchema must define property 'values'")
+        elif "string" not in _schema_types(values_schema.get("type")):
+            errors.append(
+                f"{tool} inputSchema property 'values' type must include string"
+            )
     return errors
 
 
@@ -1754,6 +2322,10 @@ def _tool_specific_argument_contract_errors(
         return _scene_add_from_class_argument_contract_errors(tool, arguments)
     if tool == CAPTURE_EDITOR_IMAGE_TOOL:
         return _capture_editor_image_argument_contract_errors(tool, arguments)
+    if tool == OBJECT_GET_PROPERTIES_TOOL:
+        return _object_get_properties_argument_contract_errors(tool, arguments)
+    if tool == OBJECT_SET_PROPERTIES_TOOL:
+        return _object_set_properties_argument_contract_errors(tool, arguments)
     return []
 
 
@@ -1970,9 +2542,19 @@ def _scene_add_from_asset_argument_contract_errors(
     errors = _scene_actor_name_contract_errors(tool, arguments)
     asset_path = arguments.get("asset_path")
     if isinstance(asset_path, str) and asset_path.startswith("/Game/"):
-        if not asset_path.startswith(WRITE_SCOPE):
-            errors.append(f"{tool} arguments.asset_path must stay under {WRITE_SCOPE}")
+        if not _scene_source_asset_path_allowed(asset_path):
+            errors.append(
+                f"{tool} arguments.asset_path must stay under {WRITE_SCOPE} "
+                "or an allowed source asset prefix"
+            )
     return errors
+
+
+def _scene_source_asset_path_allowed(asset_path: str) -> bool:
+    return asset_path.startswith(WRITE_SCOPE) or any(
+        asset_path.startswith(prefix)
+        for prefix in ALLOWED_SCENE_SOURCE_ASSET_PREFIXES
+    )
 
 
 def _scene_add_from_class_argument_contract_errors(
@@ -2009,6 +2591,49 @@ def _capture_editor_image_argument_contract_errors(
     if not isinstance(arguments, dict) or not arguments:
         return []
     return [f"{tool} arguments must be empty for acceptance screenshot capture"]
+
+
+def _object_get_properties_argument_contract_errors(
+    tool: str,
+    arguments: Any,
+) -> list[str]:
+    if not isinstance(arguments, dict):
+        return []
+    errors = _object_instance_ref_contract_errors(tool, arguments)
+    properties = arguments.get("properties")
+    if isinstance(properties, list):
+        for index, value in enumerate(properties):
+            if not isinstance(value, str) or not value.strip():
+                errors.append(
+                    f"{tool} arguments.properties[{index}] must be a non-empty string"
+                )
+    return errors
+
+
+def _object_set_properties_argument_contract_errors(
+    tool: str,
+    arguments: Any,
+) -> list[str]:
+    if not isinstance(arguments, dict):
+        return []
+    errors = _object_instance_ref_contract_errors(tool, arguments)
+    values = arguments.get("values")
+    if isinstance(values, dict) and not values:
+        errors.append(f"{tool} arguments.values must be non-empty")
+    elif isinstance(values, str) and not values.strip():
+        errors.append(f"{tool} arguments.values must be non-empty")
+    return errors
+
+
+def _object_instance_ref_contract_errors(
+    tool: str,
+    arguments: dict[str, Any],
+) -> list[str]:
+    instance = arguments.get("instance")
+    ref_path = instance.get("refPath") if isinstance(instance, dict) else None
+    if isinstance(ref_path, str) and not ref_path.strip():
+        return [f"{tool} arguments.instance.refPath must be a non-empty string"]
+    return []
 
 
 def _is_number_triplet(value: Any) -> bool:
@@ -2234,6 +2859,11 @@ def _required_operation_tools(plan: dict[str, Any]) -> list[str]:
 def _operation_required_tools(operation: dict[str, Any]) -> list[str]:
     tool = operation.get("tool")
     if isinstance(tool, str) and tool.strip():
+        if (
+            _is_lighting_environment_configure_operation(operation)
+            and not _lighting_environment_configure_uses_actor_ref(operation)
+        ):
+            return [OBJECT_GET_PROPERTIES_TOOL, tool]
         return [tool]
     return []
 
@@ -2247,10 +2877,99 @@ def _execute_operations(
     blockers: list[str] = []
     screenshots: list[str] = []
     new_actors: list[dict[str, str]] = []
+    resolved_light_components: dict[tuple[str, str], dict[str, str]] = {}
+    sequence_bindings: dict[str, dict[str, Any]] = {}
+    sequence_tracks: dict[str, dict[str, str]] = {}
+    sequence_sections: dict[str, dict[str, str]] = {}
 
     for operation in plan.get("operations") or []:
         tool = operation["tool"]
         arguments = operation["arguments"]
+        if _is_sequence_actor_binding_operation(operation):
+            dynamic_calls, dynamic_blockers = _execute_sequence_actor_binding(
+                operation=operation,
+                mcp_client=mcp_client,
+                new_actors=new_actors,
+                sequence_bindings=sequence_bindings,
+            )
+            tool_calls.extend(dynamic_calls)
+            blockers.extend(dynamic_blockers)
+            if blockers:
+                break
+            continue
+        if _is_sequence_animation_track_operation(operation):
+            dynamic_calls, dynamic_blockers = _execute_sequence_animation_track(
+                operation=operation,
+                mcp_client=mcp_client,
+                sequence_bindings=sequence_bindings,
+                sequence_tracks=sequence_tracks,
+            )
+            tool_calls.extend(dynamic_calls)
+            blockers.extend(dynamic_blockers)
+            if blockers:
+                break
+            continue
+        if _is_sequence_animation_section_operation(operation):
+            dynamic_calls, dynamic_blockers = _execute_sequence_animation_section(
+                operation=operation,
+                mcp_client=mcp_client,
+                sequence_tracks=sequence_tracks,
+                sequence_sections=sequence_sections,
+            )
+            tool_calls.extend(dynamic_calls)
+            blockers.extend(dynamic_blockers)
+            if blockers:
+                break
+            continue
+        if _is_sequence_animation_section_configure_operation(operation):
+            dynamic_calls, dynamic_blockers = _execute_sequence_animation_section_configure(
+                operation=operation,
+                mcp_client=mcp_client,
+                sequence_sections=sequence_sections,
+            )
+            tool_calls.extend(dynamic_calls)
+            blockers.extend(dynamic_blockers)
+            if blockers:
+                break
+            continue
+        if _is_light_component_resolve_operation(operation):
+            dynamic_calls, dynamic_blockers = _execute_light_component_resolve(
+                operation=operation,
+                mcp_client=mcp_client,
+                new_actors=new_actors,
+                resolved_light_components=resolved_light_components,
+            )
+            tool_calls.extend(dynamic_calls)
+            blockers.extend(dynamic_blockers)
+            if blockers:
+                break
+            continue
+        if _is_light_component_configure_operation(operation):
+            dynamic_calls, dynamic_blockers = _execute_light_component_configure(
+                operation=operation,
+                mcp_client=mcp_client,
+                resolved_light_components=resolved_light_components,
+            )
+            tool_calls.extend(dynamic_calls)
+            blockers.extend(dynamic_blockers)
+            if blockers:
+                break
+            continue
+        if _is_lighting_environment_configure_operation(operation):
+            dynamic_calls, dynamic_blockers = (
+                _execute_lighting_environment_configure(
+                    operation=operation,
+                    mcp_client=mcp_client,
+                    new_actors=new_actors,
+                    resolved_component_refs=resolved_light_components,
+                )
+            )
+            tool_calls.extend(dynamic_calls)
+            blockers.extend(dynamic_blockers)
+            if blockers:
+                break
+            continue
+
         try:
             result = mcp_client.call_tool(tool, arguments)
         except Exception as exc:  # noqa: BLE001 - surfaced as blocker evidence.
@@ -2286,6 +3005,7 @@ def _execute_operations(
                     result,
                     trace_dir=trace_dir,
                     index=len(screenshots) + 1,
+                    name=operation.get("screenshot_name"),
                 )
             except ValueError as exc:
                 blockers.append(f"{tool} screenshot capture failed: {exc}")
@@ -2311,6 +3031,501 @@ def _execute_operations(
             break
 
     return tool_calls, blockers, screenshots, new_actors
+
+
+def _execute_sequence_actor_binding(
+    *,
+    operation: dict[str, Any],
+    mcp_client: Any,
+    new_actors: list[dict[str, str]],
+    sequence_bindings: dict[str, dict[str, Any]],
+) -> tuple[list[dict[str, Any]], list[str]]:
+    actor_label = _operation_actor_label(operation)
+    actor_ref_path = _captured_actor_ref_for_label(new_actors, actor_label)
+    if not actor_ref_path:
+        return [], [
+            f"{operation.get('kind', '<unknown>')} requires captured actor ref "
+            f"for label {actor_label}"
+        ]
+
+    arguments = {"actors": [{"refPath": actor_ref_path}]}
+    tool_call, blocker, result = _call_mcp_tool_for_dynamic_operation(
+        mcp_client,
+        SEQUENCER_ADD_ACTORS_TOOL,
+        arguments,
+    )
+    if blocker is not None:
+        return [tool_call], [blocker]
+
+    binding = _extract_sequence_binding(result)
+    if not binding:
+        return [tool_call], [
+            f"{SEQUENCER_ADD_ACTORS_TOOL} did not return a Sequencer binding "
+            f"for {actor_label}"
+        ]
+    sequence_bindings[actor_label] = binding
+    return [tool_call], []
+
+
+def _execute_sequence_animation_track(
+    *,
+    operation: dict[str, Any],
+    mcp_client: Any,
+    sequence_bindings: dict[str, dict[str, Any]],
+    sequence_tracks: dict[str, dict[str, str]],
+) -> tuple[list[dict[str, Any]], list[str]]:
+    actor_label = _operation_actor_label(operation)
+    binding = sequence_bindings.get(actor_label)
+    if binding is None:
+        return [], [
+            f"{operation.get('kind', '<unknown>')} requires sequence binding "
+            f"for label {actor_label}"
+        ]
+
+    source_arguments = operation.get("arguments")
+    track_type = (
+        source_arguments.get("track_type")
+        if isinstance(source_arguments, dict)
+        else None
+    )
+    arguments = {"binding": binding, "track_type": track_type}
+    tool_call, blocker, result = _call_mcp_tool_for_dynamic_operation(
+        mcp_client,
+        SEQUENCER_ADD_TRACK_TO_BINDING_TOOL,
+        arguments,
+    )
+    if blocker is not None:
+        return [tool_call], [blocker]
+
+    track_ref_path = _extract_ref_path(result)
+    if not track_ref_path:
+        return [tool_call], [
+            f"{SEQUENCER_ADD_TRACK_TO_BINDING_TOOL} did not return track refPath "
+            f"for {actor_label}"
+        ]
+    sequence_tracks[actor_label] = {"refPath": track_ref_path}
+    return [tool_call], []
+
+
+def _execute_sequence_animation_section(
+    *,
+    operation: dict[str, Any],
+    mcp_client: Any,
+    sequence_tracks: dict[str, dict[str, str]],
+    sequence_sections: dict[str, dict[str, str]],
+) -> tuple[list[dict[str, Any]], list[str]]:
+    actor_label = _operation_actor_label(operation)
+    track_ref = sequence_tracks.get(actor_label)
+    if track_ref is None:
+        return [], [
+            f"{operation.get('kind', '<unknown>')} requires animation track "
+            f"for label {actor_label}"
+        ]
+
+    arguments = {"track": track_ref}
+    tool_call, blocker, result = _call_mcp_tool_for_dynamic_operation(
+        mcp_client,
+        SEQUENCER_ADD_SECTION_TOOL,
+        arguments,
+    )
+    if blocker is not None:
+        return [tool_call], [blocker]
+
+    section_ref_path = _extract_ref_path(result)
+    if not section_ref_path:
+        return [tool_call], [
+            f"{SEQUENCER_ADD_SECTION_TOOL} did not return section refPath "
+            f"for {actor_label}"
+        ]
+    sequence_sections[actor_label] = {"refPath": section_ref_path}
+    return [tool_call], []
+
+
+def _execute_sequence_animation_section_configure(
+    *,
+    operation: dict[str, Any],
+    mcp_client: Any,
+    sequence_sections: dict[str, dict[str, str]],
+) -> tuple[list[dict[str, Any]], list[str]]:
+    actor_label = _operation_actor_label(operation)
+    section_ref = sequence_sections.get(actor_label)
+    if section_ref is None:
+        return [], [
+            f"{operation.get('kind', '<unknown>')} requires animation section "
+            f"for label {actor_label}"
+        ]
+
+    source_arguments = operation.get("arguments")
+    if not isinstance(source_arguments, dict):
+        return [], [
+            f"{operation.get('kind', '<unknown>')} arguments must be a dict"
+        ]
+    arguments = dict(source_arguments)
+    arguments["section"] = section_ref
+    tool = str(operation.get("tool") or "")
+    tool_call, blocker, _ = _call_mcp_tool_for_dynamic_operation(
+        mcp_client,
+        tool,
+        arguments,
+    )
+    if blocker is not None:
+        return [tool_call], [blocker]
+    return [tool_call], []
+
+
+def _execute_light_component_resolve(
+    *,
+    operation: dict[str, Any],
+    mcp_client: Any,
+    new_actors: list[dict[str, str]],
+    resolved_light_components: dict[tuple[str, str], dict[str, str]],
+) -> tuple[list[dict[str, Any]], list[str]]:
+    actor_label = _light_component_actor_label(operation)
+    component_property = _light_component_property_names(operation)[0]
+    actor_ref_path = _captured_actor_ref_for_label(new_actors, actor_label)
+    if not actor_ref_path:
+        return [], [
+            f"{operation.get('kind', '<unknown>')} requires captured actor ref "
+            f"for label {actor_label}"
+        ]
+
+    arguments = _runtime_light_component_get_properties_arguments(
+        operation,
+        actor_ref={"refPath": actor_ref_path},
+    )
+    tool_call, blocker, result = _call_mcp_tool_for_dynamic_operation(
+        mcp_client,
+        OBJECT_GET_PROPERTIES_TOOL,
+        arguments,
+    )
+    tool_calls = [tool_call]
+    if blocker is not None:
+        return tool_calls, [blocker]
+
+    component_ref_path = _extract_named_property_ref_path(result, component_property)
+    if not component_ref_path:
+        return tool_calls, [
+            f"{OBJECT_GET_PROPERTIES_TOOL} did not return "
+            f"{component_property} refPath for {actor_label}"
+        ]
+    resolved_light_components[(actor_label, component_property)] = {
+        "refPath": component_ref_path
+    }
+    return tool_calls, []
+
+
+def _execute_light_component_configure(
+    *,
+    operation: dict[str, Any],
+    mcp_client: Any,
+    resolved_light_components: dict[tuple[str, str], dict[str, str]],
+) -> tuple[list[dict[str, Any]], list[str]]:
+    actor_label = _light_component_actor_label(operation)
+    component_property = _light_component_property_name(operation)
+    component_ref = resolved_light_components.get((actor_label, component_property))
+    if component_ref is None:
+        return [], [
+            f"{operation.get('kind', '<unknown>')} requires resolved "
+            f"{component_property} for label {actor_label}"
+        ]
+
+    arguments = _runtime_light_component_set_properties_arguments(
+        operation,
+        component_ref=component_ref,
+    )
+    tool_call, blocker, _ = _call_mcp_tool_for_dynamic_operation(
+        mcp_client,
+        OBJECT_SET_PROPERTIES_TOOL,
+        arguments,
+    )
+    if blocker is not None:
+        return [tool_call], [blocker]
+    return [tool_call], []
+
+
+def _execute_lighting_environment_configure(
+    *,
+    operation: dict[str, Any],
+    mcp_client: Any,
+    new_actors: list[dict[str, str]],
+    resolved_component_refs: dict[tuple[str, str], dict[str, str]],
+) -> tuple[list[dict[str, Any]], list[str]]:
+    actor_label = _light_component_actor_label(operation)
+    component_property = _light_component_property_name(operation)
+    actor_ref_path = _captured_actor_ref_for_label(new_actors, actor_label)
+    if not actor_ref_path:
+        return [], [
+            f"{operation.get('kind', '<unknown>')} requires captured actor ref "
+            f"for label {actor_label}"
+        ]
+
+    if _lighting_environment_configure_uses_actor_ref(operation):
+        return _execute_lighting_environment_set_properties(
+            operation=operation,
+            mcp_client=mcp_client,
+            instance_ref={"refPath": actor_ref_path},
+        )
+
+    tool_calls: list[dict[str, Any]] = []
+    component_ref = resolved_component_refs.get((actor_label, component_property))
+    if component_ref is None:
+        resolve_arguments = {
+            "instance": {"refPath": actor_ref_path},
+            "properties": [component_property],
+        }
+        tool_call, blocker, result = _call_mcp_tool_for_dynamic_operation(
+            mcp_client,
+            OBJECT_GET_PROPERTIES_TOOL,
+            resolve_arguments,
+        )
+        tool_calls.append(tool_call)
+        if blocker is not None:
+            return tool_calls, [blocker]
+        component_ref_path = _extract_named_property_ref_path(
+            result,
+            component_property,
+        )
+        if not component_ref_path:
+            return tool_calls, [
+                f"{OBJECT_GET_PROPERTIES_TOOL} did not return "
+                f"{component_property} refPath for {actor_label}"
+            ]
+        component_ref = {"refPath": component_ref_path}
+        resolved_component_refs[(actor_label, component_property)] = component_ref
+
+    set_calls, blockers = _execute_lighting_environment_set_properties(
+        operation=operation,
+        mcp_client=mcp_client,
+        instance_ref=component_ref,
+    )
+    return [*tool_calls, *set_calls], blockers
+
+
+def _execute_lighting_environment_set_properties(
+    *,
+    operation: dict[str, Any],
+    mcp_client: Any,
+    instance_ref: dict[str, str],
+) -> tuple[list[dict[str, Any]], list[str]]:
+    arguments = _runtime_light_component_set_properties_arguments(
+        operation,
+        component_ref=instance_ref,
+    )
+    tool_call, blocker, _ = _call_mcp_tool_for_dynamic_operation(
+        mcp_client,
+        OBJECT_SET_PROPERTIES_TOOL,
+        arguments,
+    )
+    if blocker is not None:
+        return [tool_call], [blocker]
+    return [tool_call], []
+
+
+def _runtime_light_component_get_properties_arguments(
+    operation: dict[str, Any],
+    *,
+    actor_ref: dict[str, str],
+) -> dict[str, Any]:
+    return {
+        "instance": actor_ref,
+        "properties": _light_component_property_names(operation),
+    }
+
+
+def _runtime_light_component_set_properties_arguments(
+    operation: dict[str, Any],
+    *,
+    component_ref: dict[str, str],
+) -> dict[str, Any]:
+    return {
+        "instance": component_ref,
+        "values": _light_component_values_json(operation),
+    }
+
+
+def _call_mcp_tool_for_dynamic_operation(
+    mcp_client: Any,
+    tool: str,
+    arguments: dict[str, Any],
+) -> tuple[dict[str, Any], str | None, Any]:
+    try:
+        result = mcp_client.call_tool(tool, arguments)
+    except Exception as exc:  # noqa: BLE001 - surfaced as blocker evidence.
+        error = str(exc)
+        return (
+            {
+                "tool": tool,
+                "args": arguments,
+                "result": None,
+                "error": error,
+            },
+            f"{tool} failed: {error}",
+            None,
+        )
+
+    result_error = _mcp_tool_result_error_message(result)
+    if result_error is not None:
+        return (
+            {
+                "tool": tool,
+                "args": arguments,
+                "result": result,
+                "error": result_error,
+            },
+            f"{tool} returned MCP error: {result_error}",
+            result,
+        )
+    return (
+        {
+            "tool": tool,
+            "args": arguments,
+            "result": result,
+            "error": None,
+        },
+        None,
+        result,
+    )
+
+
+def _captured_actor_ref_for_label(
+    new_actors: list[dict[str, str]],
+    actor_label: str,
+) -> str:
+    for actor in reversed(new_actors):
+        if _actor_label(actor) == actor_label:
+            return _actor_ref_path(actor)
+    return ""
+
+
+def _operation_actor_label(operation: dict[str, Any]) -> str:
+    value = operation.get("actor_label")
+    return value.strip() if isinstance(value, str) else ""
+
+
+def _extract_sequence_binding(value: Any) -> dict[str, Any]:
+    if isinstance(value, str):
+        try:
+            parsed = json.loads(value)
+        except json.JSONDecodeError:
+            return {}
+        return _extract_sequence_binding(parsed)
+    if isinstance(value, list):
+        for item in value:
+            binding = _extract_sequence_binding(item)
+            if binding:
+                return binding
+        return {}
+    if isinstance(value, dict):
+        if _is_sequence_binding(value):
+            return dict(value)
+        return_value = value.get("returnValue")
+        binding = _extract_sequence_binding(return_value)
+        if binding:
+            return binding
+        content = value.get("content")
+        if isinstance(content, list):
+            for item in content:
+                if not isinstance(item, dict):
+                    continue
+                text = item.get("text")
+                if not isinstance(text, str):
+                    continue
+                binding = _extract_sequence_binding(text)
+                if binding:
+                    return binding
+    return {}
+
+
+def _is_sequence_binding(value: dict[str, Any]) -> bool:
+    binding_id = value.get("bindingId")
+    sequence = value.get("sequence")
+    return (
+        isinstance(binding_id, str)
+        and bool(binding_id.strip())
+        and isinstance(sequence, dict)
+        and isinstance(sequence.get("refPath"), str)
+        and bool(sequence["refPath"].strip())
+    )
+
+
+def _extract_ref_path(value: Any) -> str:
+    if isinstance(value, str):
+        try:
+            parsed = json.loads(value)
+        except json.JSONDecodeError:
+            return ""
+        return _extract_ref_path(parsed)
+    if isinstance(value, dict):
+        ref_path = value.get("refPath")
+        if isinstance(ref_path, str) and ref_path.strip():
+            return ref_path
+        return_value = value.get("returnValue")
+        nested = _extract_ref_path(return_value)
+        if nested:
+            return nested
+        content = value.get("content")
+        if isinstance(content, list):
+            for item in content:
+                if not isinstance(item, dict):
+                    continue
+                text = item.get("text")
+                if not isinstance(text, str):
+                    continue
+                nested = _extract_ref_path(text)
+                if nested:
+                    return nested
+    return ""
+
+
+def _extract_named_property_ref_path(value: Any, property_name: str) -> str:
+    property_value = _extract_named_property_value(value, property_name)
+    return _ref_path_from_property_value(property_value)
+
+
+def _extract_named_property_value(value: Any, property_name: str) -> Any:
+    if isinstance(value, str):
+        try:
+            parsed = json.loads(value)
+        except json.JSONDecodeError:
+            return None
+        return _extract_named_property_value(parsed, property_name)
+    if isinstance(value, dict):
+        if property_name in value:
+            return value[property_name]
+        return_value = value.get("returnValue")
+        nested = _extract_named_property_value(return_value, property_name)
+        if nested:
+            return nested
+        content = value.get("content")
+        if isinstance(content, list):
+            for item in content:
+                if not isinstance(item, dict):
+                    continue
+                text = item.get("text")
+                if not isinstance(text, str):
+                    continue
+                try:
+                    parsed = json.loads(text)
+                except json.JSONDecodeError:
+                    continue
+                nested = _extract_named_property_value(parsed, property_name)
+                if nested:
+                    return nested
+    return None
+
+
+def _ref_path_from_property_value(value: Any) -> str:
+    if isinstance(value, dict):
+        ref_path = value.get("refPath")
+        if isinstance(ref_path, str) and ref_path.strip():
+            return ref_path
+        return_value = value.get("returnValue")
+        nested = _ref_path_from_property_value(return_value)
+        if nested:
+            return nested
+    if isinstance(value, str) and value.strip():
+        return value.strip()
+    return ""
 
 
 def _captured_actor_record(
@@ -2389,6 +3604,7 @@ def _persist_screenshot_result(
     *,
     trace_dir: Path,
     index: int,
+    name: Any = None,
 ) -> Path:
     image = _extract_image_payload(result)
     if image is None:
@@ -2401,11 +3617,20 @@ def _persist_screenshot_result(
 
     screenshot_dir = trace_dir / "screenshots"
     screenshot_dir.mkdir(parents=True, exist_ok=True)
+    screenshot_stem = _screenshot_stem(name, index=index)
     screenshot_path = (
-        screenshot_dir / f"shot-{index:03d}.{_mime_extension(image['mimeType'])}"
+        screenshot_dir / f"{screenshot_stem}.{_mime_extension(image['mimeType'])}"
     )
     screenshot_path.write_bytes(image_bytes)
     return screenshot_path
+
+
+def _screenshot_stem(name: Any, *, index: int) -> str:
+    if isinstance(name, str) and name.strip():
+        stem = re.sub(r"[^A-Za-z0-9_.-]+", "-", name.strip()).strip(".-")
+        if stem:
+            return stem[:80]
+    return f"shot-{index:03d}"
 
 
 def _extract_image_payload(result: dict[str, Any]) -> dict[str, str] | None:

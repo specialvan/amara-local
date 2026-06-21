@@ -21,6 +21,7 @@ VP_STAGE_IDS = (
     "lighting",
     "fx",
     "sequence",
+    "animation",
     "render",
 )
 
@@ -82,7 +83,12 @@ def _detect_set(
 ) -> tuple[str, str]:
     return _detect_asset_group(
         plan,
-        prefixes=("add_stage_", "add_white_castle_", "add_backdrop_"),
+        prefixes=(
+            "add_stage_",
+            "add_white_castle_",
+            "add_mw_landscape_",
+            "add_backdrop_",
+        ),
         label="stage",
     )
 
@@ -92,7 +98,12 @@ def _detect_assets(
 ) -> tuple[str, str]:
     return _detect_asset_group(
         plan,
-        prefixes=("add_hero_", "add_garret_celshade_", "add_elaracelshade_"),
+        prefixes=(
+            "add_hero_",
+            "add_garret_celshade_",
+            "add_elaracelshade_",
+            "add_dark_knight_",
+        ),
         label="hero",
     )
 
@@ -123,6 +134,12 @@ def _asset_operation_is_real(operation: dict[str, Any]) -> bool:
     arguments = operation.get("arguments")
     asset_path = arguments.get("asset_path") if isinstance(arguments, dict) else None
     asset_source = operation.get("asset_source")
+    # T1 review MAJOR M1: a `reserved` registry entry still claims a real
+    # kind slot but is not yet wired to a real Fab asset. Treat it as
+    # placeholder so reserved slots cannot sneak a "real" final-stage
+    # actor through the gate.
+    if operation.get("asset_state") == "reserved":
+        return False
     if asset_source == "real":
         return True
     if asset_source == "blockout" or operation.get("is_blockout") is True:
@@ -196,6 +213,27 @@ def _detect_sequence(
     if any("sequence" in kind or "sequencer" in kind for kind in kinds):
         return "placeholder", "sequencer chain is incomplete"
     return "absent", "no sequencer operations"
+
+
+def _detect_animation(
+    plan: dict[str, Any], report: dict[str, Any], manifest: dict[str, Any]
+) -> tuple[str, str]:
+    kinds = _operation_kinds(plan)
+    operations_text = " ".join(_json_text(operation) for operation in _operations(plan))
+    has_anim_clip = (
+        "set_dark_knight_animation_clip" in kinds
+        or "set_section_animation" in operations_text
+    )
+    has_skeletal_track = (
+        "add_dark_knight_animation_track" in kinds
+        or "MovieSceneSkeletalAnimationTrack" in operations_text
+    )
+    has_anim_asset = "Anim_DKM_" in operations_text or "anim_sequence_path" in operations_text
+    if has_anim_clip and has_skeletal_track and has_anim_asset:
+        return "real", "Skeletal animation section uses a Dark Knight AnimSequence"
+    if any("animation" in kind.lower() for kind in kinds):
+        return "placeholder", "animation chain is incomplete"
+    return "absent", "no character animation operation"
 
 
 def _detect_render(
@@ -310,6 +348,6 @@ _DETECTORS: tuple[
     ("lighting", _detect_lighting),
     ("fx", _detect_fx),
     ("sequence", _detect_sequence),
+    ("animation", _detect_animation),
     ("render", _detect_render),
 )
-

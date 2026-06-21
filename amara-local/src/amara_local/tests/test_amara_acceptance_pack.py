@@ -157,6 +157,54 @@ def write_simple_vp_dry_run_report(path, plan_path, *, operations):
     )
 
 
+def simple_vp_baseline_operations():
+    return [
+        {
+            "kind": "add_stage_floor_to_scene",
+            "tool": "toolset_registry.toolsets.core.scene.SceneTools.add_to_scene_from_asset",
+            "arguments": {"asset_path": "/Engine/BasicShapes/Cube"},
+            "asset_source": "blockout",
+            "is_blockout": True,
+        },
+        {
+            "kind": "add_hero_body_to_scene",
+            "tool": "toolset_registry.toolsets.core.scene.SceneTools.add_to_scene_from_asset",
+            "arguments": {"asset_path": "/Engine/BasicShapes/Cylinder"},
+            "asset_source": "blockout",
+            "is_blockout": True,
+        },
+        {
+            "kind": "create_niagara_system",
+            "tool": "NiagaraToolsets.NiagaraToolset_System.CreateNiagaraSystem",
+            "arguments": {},
+        },
+        {
+            "kind": "add_push_in_camera_to_scene",
+            "tool": "toolset_registry.toolsets.core.scene.SceneTools.add_to_scene_from_class",
+            "arguments": {},
+        },
+        {"kind": "create_push_in_sequence", "tool": "sequencer.create"},
+        {"kind": "set_push_in_display_rate", "tool": "sequencer.display_rate"},
+        {"kind": "set_push_in_playback_range", "tool": "sequencer.playback"},
+        {"kind": "set_push_in_work_range", "tool": "sequencer.work"},
+        {
+            "kind": "add_key_light_to_scene",
+            "tool": "toolset_registry.toolsets.core.scene.SceneTools.add_to_scene_from_class",
+            "arguments": {},
+        },
+        {
+            "kind": "configure_key_light_component_core",
+            "tool": "toolset_registry.toolsets.core.object.ObjectTools.set_properties",
+            "arguments": {},
+        },
+        {
+            "kind": "capture_composition_clean_screenshot",
+            "tool": "ToolsetRegistry.EditorAppToolset.CaptureViewport",
+            "arguments": {},
+        },
+    ]
+
+
 def write_unsafe_dry_run_report(path, plan_path):
     path.parent.mkdir(parents=True, exist_ok=True)
     manifest_path = dry_run_manifest_path_for(path)
@@ -438,11 +486,141 @@ def test_build_acceptance_pack_rejects_simple_vp_without_content_operations(tmp_
     g5 = next(gate for gate in pack["gates"] if gate["gate"] == "G5 End-to-end")
     assert g2["status"] == "not_passed"
     assert g2["gap"] == (
-        "simple VP content evidence must include stage, hero, and FX operations"
+        "simple VP content evidence must include stage, hero, FX, and lighting "
+        "configuration operations"
     )
     assert g5["status"] == "not_passed"
     assert g5["gap"] == g2["gap"]
     assert pack["summary"]["overall_status"] == "not_ready"
+
+
+def test_build_acceptance_pack_accepts_real_ue58_simple_vp_asset_operations(tmp_path):
+    manifest_path = tmp_path / "manifest.json"
+    screenshot_path = tmp_path / "screenshots" / "shot-001.png"
+    plan_path = tmp_path / "plan.json"
+    dry_run_report_path = tmp_path / "dry-run-report.json"
+    screenshot_path.parent.mkdir()
+    manifest_path.write_text(
+        json.dumps(
+            {
+                "trace_id": "trace-live",
+                "mode": "execute",
+                "screenshots": [str(screenshot_path)],
+                "blockers": [],
+            }
+        ),
+        encoding="utf-8",
+    )
+    screenshot_path.write_bytes(b"png")
+    write_plan_with_technique_provenance(plan_path)
+    operations = [
+        {
+            "kind": "add_mw_landscape_mountain_a_to_scene",
+            "tool": "toolset_registry.toolsets.core.scene.SceneTools.add_to_scene_from_asset",
+            "arguments": {
+                "asset_path": (
+                    "/Game/MWLandscapeAutoMaterial/Meshes/Background/"
+                    "SM_MWAM_MountainA"
+                )
+            },
+            "asset_source": "real",
+            "asset_state": "ready",
+        },
+        {
+            "kind": "add_dark_knight_to_scene",
+            "tool": "toolset_registry.toolsets.core.scene.SceneTools.add_to_scene_from_asset",
+            "arguments": {
+                "asset_path": (
+                    "/Game/Dark_Knight/Dark_Knight_Male/Meshes/"
+                    "SKM_DKM_Full_With_Sword"
+                )
+            },
+            "asset_source": "real",
+            "asset_state": "ready",
+        },
+        {
+            "kind": "add_ink_impact_to_scene",
+            "tool": "toolset_registry.toolsets.core.scene.SceneTools.add_to_scene_from_asset",
+            "arguments": {"asset_path": "/Game/AI_Drafts/NS_InkImpact"},
+        },
+        {
+            "kind": "add_skylight_to_scene",
+            "tool": "toolset_registry.toolsets.core.scene.SceneTools.add_to_scene_from_class",
+            "arguments": {},
+        },
+        {
+            "kind": "add_post_process_volume_to_scene",
+            "tool": "toolset_registry.toolsets.core.scene.SceneTools.add_to_scene_from_class",
+            "arguments": {},
+        },
+        {
+            "kind": "configure_post_process_volume_settings",
+            "tool": "toolset_registry.toolsets.core.object.ObjectTools.set_properties",
+            "arguments": {
+                "settings": {
+                    "bOverride_AutoExposureBias": True,
+                    "AutoExposureBias": 0.0,
+                }
+            },
+        },
+    ]
+    write_simple_vp_dry_run_report(
+        dry_run_report_path,
+        plan_path,
+        operations=operations,
+    )
+
+    pack = build_acceptance_pack(
+        manifest_path=manifest_path,
+        screenshot_paths=[screenshot_path],
+        plan_path=plan_path,
+        dry_run_report_path=dry_run_report_path,
+        live_execution=True,
+    )
+
+    statuses = {gate["gate"]: gate["status"] for gate in pack["gates"]}
+    assert statuses["G2 Evidence"] == "pass"
+    assert statuses["G5 End-to-end"] == "pass"
+
+
+def test_build_acceptance_pack_adds_vp_completion_summary(tmp_path):
+    plan_path = tmp_path / "plan.json"
+    dry_run_report_path = tmp_path / "report.json"
+    operations = simple_vp_baseline_operations()
+    plan_path.write_text(
+        json.dumps(
+            {
+                "plan_type": "amara_local.operation_plan",
+                "operations": operations,
+            }
+        ),
+        encoding="utf-8",
+    )
+    write_simple_vp_dry_run_report(
+        dry_run_report_path,
+        plan_path,
+        operations=operations,
+    )
+
+    pack = build_acceptance_pack(
+        plan_path=plan_path,
+        dry_run_report_path=dry_run_report_path,
+    )
+
+    assert pack["summary"]["vp_complete"] is False
+    assert {
+        stage["stage"]: stage["status"]
+        for stage in pack["summary"]["vp_completion"]["stages"]
+    } == {
+        "set": "placeholder",
+        "assets": "placeholder",
+        "camera": "real",
+        "lighting": "placeholder",
+        "fx": "placeholder",
+        "sequence": "real",
+        "animation": "absent",
+        "render": "placeholder",
+    }
 
 
 def test_build_acceptance_pack_rejects_plan_outside_write_scope_for_g1(tmp_path):

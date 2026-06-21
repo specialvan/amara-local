@@ -25,6 +25,7 @@ from amara_local.mcp_client import (
 from amara_local.orchestrate.planner import build_operation_plan
 from amara_local.orchestrate.solver import compute_placement
 from amara_local.safety import assert_plan_safe
+from amara_local.vp_completion import build_vp_completion
 
 
 PASS = "pass"
@@ -60,7 +61,8 @@ G10_JSON_SCHEMA_TYPES = {
 }
 SIMPLE_VP_WORKFLOW = "amara_local.simple_virtual_production"
 SIMPLE_VP_CONTENT_GAP = (
-    "simple VP content evidence must include stage, hero, and FX operations"
+    "simple VP content evidence must include stage, hero, FX, and lighting "
+    "configuration operations"
 )
 
 
@@ -104,6 +106,9 @@ def build_acceptance_pack(
         "passed_gates": sum(1 for gate in gates if gate["status"] == PASS),
         "total_gates": len(gates),
     }
+    vp_completion = _vp_completion_summary(evidence)
+    summary["vp_completion"] = vp_completion
+    summary["vp_complete"] = vp_completion["vp_complete"]
     pack = {
         "pack_type": "amara_local.v1_acceptance_pack",
         "summary": summary,
@@ -582,6 +587,50 @@ def _evidence(
         "seed_comparison": _path_evidence(seed_comparison_path),
         "safety_checklist": _path_evidence(safety_checklist_path),
     }
+
+
+def _vp_completion_summary(evidence: dict[str, Any]) -> dict[str, Any]:
+    plan = _json_evidence_payload(evidence.get("plan"))
+    report = _json_evidence_payload(evidence.get("dry_run_report"))
+    manifest = _json_evidence_payload(evidence.get("manifest"))
+
+    report_payload = report if isinstance(report, dict) else {}
+    plan_payload = plan if isinstance(plan, dict) else {}
+    if not plan_payload:
+        plan_payload = _vp_completion_plan_from_report(report_payload)
+
+    manifest_payload = manifest if isinstance(manifest, dict) else {}
+    if not manifest_payload:
+        embedded_manifest = report_payload.get("manifest")
+        manifest_payload = embedded_manifest if isinstance(embedded_manifest, dict) else {}
+
+    return build_vp_completion(
+        plan=plan_payload,
+        report=report_payload,
+        manifest=manifest_payload,
+    )
+
+
+def _json_evidence_payload(evidence: Any) -> Any:
+    if not isinstance(evidence, dict) or not evidence.get("exists"):
+        return None
+    path_text = str(evidence.get("path") or "")
+    if not path_text:
+        return None
+    return _load_json(Path(path_text))
+
+
+def _vp_completion_plan_from_report(report: dict[str, Any]) -> dict[str, Any]:
+    operations = report.get("operations")
+    if isinstance(operations, list):
+        return {"operations": operations}
+    backend_preview = report.get("backend_preview")
+    if isinstance(backend_preview, dict) and isinstance(
+        backend_preview.get("calls"),
+        list,
+    ):
+        return {"operations": backend_preview["calls"]}
+    return {}
 
 
 def _path_evidence(path: str | Path | None) -> dict[str, Any]:
@@ -1094,34 +1143,24 @@ def _simple_vp_content_passed(evidence: dict[str, Any]) -> bool:
     if not isinstance(payload, dict) or payload.get("workflow") != SIMPLE_VP_WORKFLOW:
         return True
 
-    operation_kinds = _simple_vp_operation_kinds(payload)
-    return all(
-        any(kind.startswith(prefix) for kind in operation_kinds)
-        for prefix in (
-            "add_stage_",
-            "add_hero_",
-            "add_ink_impact",
-        )
+    completion = build_vp_completion(
+        plan=_vp_completion_plan_from_report(payload),
+        report=payload,
+        manifest=(
+            payload.get("manifest")
+            if isinstance(payload.get("manifest"), dict)
+            else {}
+        ),
     )
-
-
-def _simple_vp_operation_kinds(payload: dict[str, Any]) -> set[str]:
-    kinds: set[str] = set()
-    for source in (
-        payload.get("operations"),
-        (payload.get("backend_preview") or {}).get("calls")
-        if isinstance(payload.get("backend_preview"), dict)
-        else None,
-    ):
-        if not isinstance(source, list):
-            continue
-        for item in source:
-            if not isinstance(item, dict):
-                continue
-            kind = item.get("kind")
-            if isinstance(kind, str) and kind.strip():
-                kinds.add(kind.strip())
-    return kinds
+    stage_statuses = {
+        stage.get("stage"): stage.get("status")
+        for stage in completion.get("stages", [])
+        if isinstance(stage, dict)
+    }
+    return all(
+        stage_statuses.get(stage_id) in {"placeholder", "real"}
+        for stage_id in ("set", "assets", "fx", "lighting")
+    )
 
 
 def _dry_run_report_payload_passed(
@@ -3965,7 +4004,11 @@ G10_REQUIRED_VP_CALL_KIND_GROUPS = {
     "Sequencer display rate": {"set_push_in_display_rate"},
     "Sequencer playback range": {"set_push_in_playback_range"},
     "Sequencer work range": {"set_push_in_work_range"},
-    "editor screenshot capture": {"capture_editor_screenshot"},
+    "editor screenshot capture": {
+        "capture_editor_screenshot",
+        "capture_composition_clean_screenshot",
+        "capture_composition_label_screenshot",
+    },
 }
 G10_PCG_SCENE_ITERATION_CALL_KINDS = {
     "spawn_pcg_graph_instance",

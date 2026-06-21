@@ -17,10 +17,18 @@ from amara_local.mcp_client import MCPClient
 
 
 DEFAULT_UE58_ROOT = r"G:\SteamLibrary\UE_5.8"
+# Primary VP project for UE 5.8 native Fab assets (Dark Knight + MW Landscape).
+# Set 2026-06-21 when the user opened a fresh UE 5.8 project with native-5.8
+# Fab content; this replaces the older UE58McpProbe project as the default
+# MCP target. The legacy project is retained as a 5.6 fallback per
+# docs/opus-research/2026-06-21-handoff-ue58-fab-pivot.md.
 DEFAULT_UE58_PROJECT_RELATIVE = Path(
-    "amara-research/UE58McpProbe/UE58McpProbe.uproject"
+    "ueproject5.6/UE5_8_TSET/UE5_8_TSET.uproject"
 )
 DEFAULT_UE58_UPROJECT = (
+    r"E:\ueproject5.6\UE5_8_TSET\UE5_8_TSET.uproject"
+)
+DEFAULT_UE58_FALLBACK_UPROJECT = (
     r"D:\workspace\ue5-niagara\amara-research"
     r"\UE58McpProbe\UE58McpProbe.uproject"
 )
@@ -355,9 +363,11 @@ def _default_uproject_candidates() -> list[Path]:
     cwd = Path.cwd()
     candidates.extend(
         [
-            cwd / "UE58McpProbe.uproject",
+            cwd / "UE5_8_TSET.uproject",
             cwd.parent / DEFAULT_UE58_PROJECT_RELATIVE,
             Path(DEFAULT_UE58_UPROJECT),
+            Path(DEFAULT_UE58_FALLBACK_UPROJECT),
+            cwd / "UE58McpProbe.uproject",
         ]
     )
 

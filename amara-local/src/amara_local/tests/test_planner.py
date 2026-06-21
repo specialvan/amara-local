@@ -157,6 +157,12 @@ def test_build_operation_plan_returns_safe_dry_run_plan():
         "resolve_rim_light_component",
         "configure_rim_light_component_core",
         "configure_rim_light_component_color",
+        "add_skylight_to_scene",
+        "add_exp_height_fog_to_scene",
+        "add_post_process_volume_to_scene",
+        "configure_post_process_volume_settings",
+        "configure_skylight_intensity",
+        "configure_exp_height_fog_density",
         "clear_editor_selection",
         "capture_composition_clean_screenshot",
         "capture_composition_label_screenshot",
@@ -194,6 +200,7 @@ def test_build_operation_plan_returns_safe_dry_run_plan():
         "asset_registry_entry_id": "blockout.stage.cube",
         "asset_source": "blockout",
         "asset_category": "set",
+        "asset_state": "ready",
         "is_blockout": True,
     }
     assert {
@@ -1156,34 +1163,56 @@ def test_build_operation_plan_rejects_unsafe_write_scope():
         build_operation_plan(shot_spec, placement_positions=[(0.0, 0.0, 0.0)])
 
 
-def test_build_operation_plan_real_asset_mode_uses_fab_import_entries():
-    """real asset mode swaps blockout stage/hero proxies for curated Fab entries."""
+def test_build_operation_plan_real_asset_mode_uses_ue58_ready_entries():
+    """real asset mode swaps blockout stage/hero proxies for curated UE5.8 assets."""
     shot_spec = make_shot_spec(asset_mode="real")
     plan = build_operation_plan(shot_spec, placement_positions=[(0.0, 0.0, 0.0)])
 
-    scene_ops = [
+    real_scene_ops = [
         op
         for op in plan["operations"]
-        if op["kind"].startswith("add_white_castle_to_scene")
-        or op["kind"].startswith("add_garret_celshade_to_scene")
+        if op["kind"].startswith("add_mw_landscape_")
+        or op["kind"].startswith("add_dark_knight_to_scene")
     ]
-    assert len(scene_ops) == 2
-    scene_op_by_kind = {op["kind"]: op for op in scene_ops}
+    assert len(real_scene_ops) == 5
+    scene_op_by_kind = {op["kind"]: op for op in real_scene_ops}
 
-    castle_op = scene_op_by_kind["add_white_castle_to_scene"]
-    assert castle_op["arguments"]["asset_path"] == (
-        "/Game/FabImport/WhiteCastle/Meshes/SM_Scene"
+    mountain_op = scene_op_by_kind["add_mw_landscape_mountain_a_to_scene"]
+    assert mountain_op["arguments"]["asset_path"] == (
+        "/Game/MWLandscapeAutoMaterial/Meshes/Background/SM_MWAM_MountainA"
     )
-    assert castle_op["asset_source"] == "real"
-    assert castle_op["is_blockout"] is False
-    assert castle_op["asset_registry_entry_id"] == "real.scene.white_castle"
+    assert mountain_op["asset_source"] == "real"
+    assert mountain_op["is_blockout"] is False
+    assert mountain_op["asset_registry_entry_id"] == "real.scene.mw_landscape_master"
 
-    hero_op = scene_op_by_kind["add_garret_celshade_to_scene"]
+    hero_op = scene_op_by_kind["add_dark_knight_to_scene"]
     assert hero_op["arguments"]["asset_path"] == (
-        "/Game/FabImport/Polyart/ModularStylizedChars/"
-        "Blueprints/Actors/Characters/BP_GarretCelShaded"
+        "/Game/Dark_Knight/Dark_Knight_Male/Meshes/SKM_DKM_Full_With_Sword"
     )
     assert hero_op["asset_source"] == "real"
+
+    animation_kinds = [
+        op["kind"]
+        for op in plan["operations"]
+        if "dark_knight" in op["kind"] and "animation" in op["kind"]
+        or op["kind"] == "bind_dark_knight_to_sequence"
+    ]
+    assert animation_kinds == [
+        "bind_dark_knight_to_sequence",
+        "add_dark_knight_animation_track",
+        "add_dark_knight_animation_section",
+        "set_dark_knight_animation_section_range",
+        "set_dark_knight_animation_clip",
+    ]
+    clip_op = next(
+        op for op in plan["operations"] if op["kind"] == "set_dark_knight_animation_clip"
+    )
+    assert clip_op["arguments"]["anim_sequence_path"] == (
+        "/Game/Dark_Knight/Dark_Knight_Male/Animations/Anim_DKM_Attack_01"
+    )
+    assert clip_op["asset_registry_entry_id"] == (
+        "real.animation.dark_knight_attack_01"
+    )
 
     blockout_kinds = {
         op["kind"]
@@ -1201,7 +1230,7 @@ def test_build_operation_plan_blockout_mode_unchanged_when_asset_mode_unset():
     shot_spec = make_shot_spec()
     plan = build_operation_plan(shot_spec, placement_positions=[(0.0, 0.0, 0.0)])
     kinds = [op["kind"] for op in plan["operations"]]
-    assert "add_white_castle_to_scene" not in kinds
-    assert "add_garret_celshade_to_scene" not in kinds
+    assert "add_mw_landscape_to_scene" not in kinds
+    assert "add_dark_knight_to_scene" not in kinds
     assert "add_stage_floor_to_scene" in kinds
     assert "add_hero_body_to_scene" in kinds

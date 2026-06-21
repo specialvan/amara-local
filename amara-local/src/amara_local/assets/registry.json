@@ -62,5 +62,53 @@
     "kind": "real",
     "source": "fab_modular_stylized_character_polyart_ue56_ported_to_58",
     "license_note": "Fab Standard License; private use only; do not redistribute"
+  },
+  {
+    "entry_id": "real.hero.dark_knight_male",
+    "asset_path": "/Game/Dark_Knight/Dark_Knight_Male/Meshes/SKM_DKM_Full_With_Sword",
+    "category": "hero",
+    "kind": "real",
+    "source": "fab_dark_knight_male_ue58_native",
+    "license_note": "Fab Standard License; private use only; do not redistribute"
+  },
+  {
+    "entry_id": "real.scene.mw_landscape_master",
+    "asset_path": "/Game/MWLandscapeAutoMaterial/Meshes/Background/SM_MWAM_MountainA",
+    "category": "set",
+    "kind": "real",
+    "source": "fab_mw_landscape_automaterial_ue58_native",
+    "license_note": "Fab Standard License; private use only; do not redistribute"
+  },
+  {
+    "entry_id": "real.scene.mw_mountain_b",
+    "asset_path": "/Game/MWLandscapeAutoMaterial/Meshes/Background/SM_MWAM_MountainB",
+    "category": "set",
+    "kind": "real",
+    "source": "fab_mw_landscape_automaterial_ue58_native",
+    "license_note": "Fab Standard License; private use only; do not redistribute"
+  },
+  {
+    "entry_id": "real.scene.mw_stone_a",
+    "asset_path": "/Game/MWLandscapeAutoMaterial/Meshes/Cover/SM_MWAM_StoneA",
+    "category": "set",
+    "kind": "real",
+    "source": "fab_mw_landscape_automaterial_ue58_native",
+    "license_note": "Fab Standard License; private use only; do not redistribute"
+  },
+  {
+    "entry_id": "real.scene.mw_grass_a",
+    "asset_path": "/Game/MWLandscapeAutoMaterial/Meshes/Plants/SM_MWAM_GrassA",
+    "category": "set",
+    "kind": "real",
+    "source": "fab_mw_landscape_automaterial_ue58_native",
+    "license_note": "Fab Standard License; private use only; do not redistribute"
+  },
+  {
+    "entry_id": "real.animation.dark_knight_attack_01",
+    "asset_path": "/Game/Dark_Knight/Dark_Knight_Male/Animations/Anim_DKM_Attack_01",
+    "category": "animation",
+    "kind": "real",
+    "source": "fab_dark_knight_male_ue58_native",
+    "license_note": "Fab Standard License; private use only; do not redistribute"
   }
 ]

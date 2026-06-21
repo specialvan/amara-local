@@ -31,6 +31,21 @@ SCENE_ADD_FROM_CLASS_TOOL = (
 )
 CAPTURE_VIEWPORT_TOOL = "ToolsetRegistry.EditorAppToolset.CaptureViewport"
 CLEAR_EDITOR_SELECTION_TOOL = "ToolsetRegistry.EditorAppToolset.SelectActors"
+SEQUENCER_ADD_ACTORS_TOOL = (
+    "animation_toolset.toolsets.sequencer.SequencerTools.add_actors"
+)
+SEQUENCER_ADD_TRACK_TO_BINDING_TOOL = (
+    "animation_toolset.toolsets.sequencer.SequencerTools.add_track_to_binding"
+)
+SEQUENCER_ADD_SECTION_TOOL = (
+    "animation_toolset.toolsets.sequencer.SequencerTools.add_section"
+)
+SEQUENCER_SET_SECTION_RANGE_TOOL = (
+    "animation_toolset.toolsets.sequencer.SequencerTools.set_section_range"
+)
+SEQUENCER_SET_SECTION_ANIMATION_TOOL = (
+    "animation_toolset.toolsets.sequencer.SequencerTools.set_section_animation"
+)
 PROGRAMMATIC_EXECUTE_TOOL = f"{PROGRAMMATIC_TOOLSET_PREFIX}.Execute"
 PROGRAMMATIC_SCENE_ITERATION_REVIEW = "programmatic_scene_iteration_review"
 PCG_SPAWN_GRAPH_TOOL = f"{PCG_TOOLSET_PREFIX}.SpawnGraphInstance"
@@ -39,6 +54,10 @@ OBJECT_GET_PROPERTIES_TOOL = f"{OBJECT_TOOLS_PREFIX}.get_properties"
 OBJECT_SET_PROPERTIES_TOOL = f"{OBJECT_TOOLS_PREFIX}.set_properties"
 CAMERA_ACTOR_CLASS = "/Script/Engine.CameraActor"
 KEY_LIGHT_ACTOR_CLASS = "/Script/Engine.PointLight"
+SKELETAL_ANIMATION_TRACK_CLASS = (
+    "/Script/MovieSceneTracks.MovieSceneSkeletalAnimationTrack"
+)
+SEQUENCE_FRAME_RATE = 24
 
 
 def build_operation_plan(
@@ -124,16 +143,26 @@ def build_operation_plan(
                 _simple_vp_scene_actor_operations(
                     shot_id=shot_id,
                     write_scope=write_scope,
+                    sequence_path=sequence_path,
                     niagara_path=niagara_path,
                     planned_placements=_planned_placements(
                         placements,
                         placement_positions,
                     ),
                     anchor=_anchor_location(shot_spec),
+                    duration_seconds=shot_spec.get("duration_seconds"),
                     use_real_assets=str(
                         shot_spec.get("asset_mode") or "blockout"
                     ).strip().lower()
                     == "real",
+                )
+                if include_standard_chain
+                else []
+            ),
+            *(
+                _simple_vp_lighting_environment_operations(
+                    shot_id=shot_id,
+                    write_scope=write_scope,
                 )
                 if include_standard_chain
                 else []
@@ -276,52 +305,96 @@ def _ensure_folder_operation(path: str) -> dict[str, Any]:
     }
 
 
-REAL_CASTLE_ENTRY = "real.scene.white_castle"
-REAL_HERO_ENTRY = "real.hero.garret_celshade"
+REAL_CASTLE_ENTRY = "real.scene.mw_landscape_master"
+REAL_ENVIRONMENT_ENTRIES = (
+    "real.scene.mw_landscape_master",
+    "real.scene.mw_mountain_b",
+    "real.scene.mw_stone_a",
+    "real.scene.mw_grass_a",
+)
+REAL_HERO_ENTRY = "real.hero.dark_knight_male"
+REAL_HERO_ANIMATION_ENTRY = "real.animation.dark_knight_attack_01"
 
 
 def _simple_vp_real_assets_operations(
     *,
     shot_id: str,
     write_scope: str,
+    sequence_path: str,
     niagara_path: str,
     planned_placements: list[dict[str, Any]],
     anchor: dict[str, float],
+    duration_seconds: Any,
 ) -> list[dict[str, Any]]:
     """Real-asset mode: keep the full V1 chain but replace blockout proxies.
 
     Strategy: run the canonical blockout scene-actor operations unchanged
     (so camera, three-point lighting, sequencer, screenshots are preserved)
-    then strip the 13 blockout stage_*/hero_* add operations and prepend two
-    real Fab assets. Anything that does not depend on the blockout proxies
+    then strip the blockout stage_*/hero_* add operations and prepend the
+    UE5.8-ready MWLandscapeAutoMaterial environment meshes plus a Dark Knight
+    skeletal mesh. Anything that does not depend on the blockout proxies
     (camera, lights, sequencer, screenshots, ink impact) is preserved.
     """
     blockout_ops = _simple_vp_scene_actor_operations(
         shot_id=shot_id,
         write_scope=write_scope,
+        sequence_path=sequence_path,
         niagara_path=niagara_path,
         planned_placements=planned_placements,
         anchor=anchor,
+        duration_seconds=duration_seconds,
         use_real_assets=False,
     )
     slug = _slug(shot_id)
-    scene_label = f"{ACTOR_PREFIX}{slug}_WhiteCastle"
-    hero_label = f"{ACTOR_PREFIX}{slug}_GarretCelShade"
-    hero_offset = _offset_location(anchor, y=80.0, z=10.0)
+    hero_label = f"{ACTOR_PREFIX}{slug}_DarkKnight"
+    hero_offset = _offset_location(anchor, y=55.0, z=14.0)
     real_ops = [
         _add_asset_actor_operation(
-            kind="add_white_castle_to_scene",
-            name=scene_label,
+            kind="add_mw_landscape_mountain_a_to_scene",
+            name=f"{ACTOR_PREFIX}{slug}_MWMountainA",
             xform={
-                "location": _offset_location(anchor),
-                "rotation": _rotator(),
-                "scale": {"x": 1.0, "y": 1.0, "z": 1.0},
+                "location": _offset_location(anchor, x=-520.0, y=760.0, z=-85.0),
+                "rotation": _rotator(yaw=-8.0),
+                "scale": {"x": 2.4, "y": 2.4, "z": 2.4},
             },
             write_scope=write_scope,
             registry_entry_id=REAL_CASTLE_ENTRY,
         ),
         _add_asset_actor_operation(
-            kind="add_garret_celshade_to_scene",
+            kind="add_mw_landscape_mountain_b_to_scene",
+            name=f"{ACTOR_PREFIX}{slug}_MWMountainB",
+            xform={
+                "location": _offset_location(anchor, x=540.0, y=820.0, z=-95.0),
+                "rotation": _rotator(yaw=12.0),
+                "scale": {"x": 2.1, "y": 2.1, "z": 2.1},
+            },
+            write_scope=write_scope,
+            registry_entry_id=REAL_ENVIRONMENT_ENTRIES[1],
+        ),
+        _add_asset_actor_operation(
+            kind="add_mw_landscape_stone_a_to_scene",
+            name=f"{ACTOR_PREFIX}{slug}_MWStoneA",
+            xform={
+                "location": _offset_location(anchor, x=-160.0, y=-42.0, z=0.0),
+                "rotation": _rotator(yaw=-28.0),
+                "scale": {"x": 0.70, "y": 0.70, "z": 0.70},
+            },
+            write_scope=write_scope,
+            registry_entry_id=REAL_ENVIRONMENT_ENTRIES[2],
+        ),
+        _add_asset_actor_operation(
+            kind="add_mw_landscape_grass_a_to_scene",
+            name=f"{ACTOR_PREFIX}{slug}_MWGrassA",
+            xform={
+                "location": _offset_location(anchor, x=118.0, y=-20.0, z=0.0),
+                "rotation": _rotator(yaw=36.0),
+                "scale": {"x": 1.8, "y": 1.8, "z": 1.8},
+            },
+            write_scope=write_scope,
+            registry_entry_id=REAL_ENVIRONMENT_ENTRIES[3],
+        ),
+        _add_asset_actor_operation(
+            kind="add_dark_knight_to_scene",
             name=hero_label,
             xform={
                 "location": hero_offset,
@@ -332,6 +405,12 @@ def _simple_vp_real_assets_operations(
             registry_entry_id=REAL_HERO_ENTRY,
         ),
     ]
+    animation_ops = _dark_knight_sequence_animation_operations(
+        actor_label=hero_label,
+        sequence_path=sequence_path,
+        write_scope=write_scope,
+        duration_seconds=duration_seconds,
+    )
     strip_prefixes = (
         "add_stage_floor",
         "add_stage_riser",
@@ -353,25 +432,132 @@ def _simple_vp_real_assets_operations(
         for op in blockout_ops
         if not any(op["kind"].startswith(p) for p in strip_prefixes)
     ]
-    return [*real_ops, *kept]
+    return [*real_ops, *animation_ops, *kept]
+
+
+def _dark_knight_sequence_animation_operations(
+    *,
+    actor_label: str,
+    sequence_path: str,
+    write_scope: str,
+    duration_seconds: Any,
+) -> list[dict[str, Any]]:
+    animation_entry = resolve_asset_entry(REAL_HERO_ANIMATION_ENTRY)
+    sequence_ref = {"refPath": _object_ref_path_from_target_path(sequence_path)}
+    placeholder_actor_ref = {
+        "refPath": (
+            "/Temp/AmaraSchemaPreview.AmaraSchemaPreview:"
+            "PersistentLevel.AI_Draft_PendingAnimatedHero"
+        )
+    }
+    placeholder_binding = {
+        "bindingId": "00000000-0000-0000-0000-000000000000",
+        "sequence": sequence_ref,
+    }
+    placeholder_track_ref = {
+        "refPath": (
+            "/Temp/AmaraSchemaPreview.AmaraSchemaPreview:"
+            "MovieScene.AI_Draft_PendingSkeletalAnimationTrack"
+        )
+    }
+    placeholder_section_ref = {
+        "refPath": (
+            "/Temp/AmaraSchemaPreview.AmaraSchemaPreview:"
+            "MovieScene.AI_Draft_PendingSkeletalAnimationSection"
+        )
+    }
+    end_frame = max(1, int(round(_duration_value(duration_seconds) * SEQUENCE_FRAME_RATE)))
+    metadata = operation_asset_metadata(animation_entry)
+
+    return [
+        {
+            "kind": "bind_dark_knight_to_sequence",
+            "tool": SEQUENCER_ADD_ACTORS_TOOL,
+            "arguments": {"actors": [placeholder_actor_ref]},
+            "actor_label": actor_label,
+            "sequence": sequence_ref,
+            "write_path": write_scope,
+        },
+        {
+            "kind": "add_dark_knight_animation_track",
+            "tool": SEQUENCER_ADD_TRACK_TO_BINDING_TOOL,
+            "arguments": {
+                "binding": placeholder_binding,
+                "track_type": {"refPath": SKELETAL_ANIMATION_TRACK_CLASS},
+            },
+            "actor_label": actor_label,
+            "sequence": sequence_ref,
+            "write_path": sequence_path,
+        },
+        {
+            "kind": "add_dark_knight_animation_section",
+            "tool": SEQUENCER_ADD_SECTION_TOOL,
+            "arguments": {"track": placeholder_track_ref},
+            "actor_label": actor_label,
+            "write_path": sequence_path,
+        },
+        {
+            "kind": "set_dark_knight_animation_section_range",
+            "tool": SEQUENCER_SET_SECTION_RANGE_TOOL,
+            "arguments": {
+                "section": placeholder_section_ref,
+                "start_frame": 0,
+                "end_frame": end_frame,
+            },
+            "actor_label": actor_label,
+            "write_path": sequence_path,
+        },
+        {
+            "kind": "set_dark_knight_animation_clip",
+            "tool": SEQUENCER_SET_SECTION_ANIMATION_TOOL,
+            "arguments": {
+                "section": placeholder_section_ref,
+                "anim_sequence_path": animation_entry.asset_path,
+            },
+            "actor_label": actor_label,
+            "write_path": sequence_path,
+            **metadata,
+        },
+    ]
+
+
+def _duration_value(value: Any) -> float:
+    duration = float(5.0 if value is None else value)
+    if duration <= 0:
+        raise ValueError("duration_seconds must be positive")
+    return duration
+
+
+def _object_ref_path_from_target_path(target_path: str) -> str:
+    path = target_path.rstrip("/")
+    if "/" not in path:
+        raise ValueError(f"Invalid target path: {target_path}")
+    folder, asset_name = path.rsplit("/", 1)
+    if "." in asset_name:
+        return path
+    return f"{folder}/{asset_name}.{asset_name}"
 
 
 def _simple_vp_scene_actor_operations(
     *,
     shot_id: str,
     write_scope: str,
+    sequence_path: str,
     niagara_path: str,
     planned_placements: list[dict[str, Any]],
     anchor: dict[str, float],
+    duration_seconds: Any,
     use_real_assets: bool = False,
 ) -> list[dict[str, Any]]:
     if use_real_assets:
         return _simple_vp_real_assets_operations(
             shot_id=shot_id,
             write_scope=write_scope,
+            sequence_path=sequence_path,
             niagara_path=niagara_path,
             planned_placements=planned_placements,
             anchor=anchor,
+            duration_seconds=duration_seconds,
         )
     slug = _slug(shot_id)
     stage_floor_name = f"{ACTOR_PREFIX}{slug}_StageFloor"
@@ -711,6 +897,152 @@ def _simple_vp_scene_actor_operations(
             color={"r": 0.72, "g": 0.95, "b": 1.0, "a": 1.0},
         ),
     ]
+
+
+def _simple_vp_lighting_environment_operations(
+    *,
+    shot_id: str,
+    write_scope: str,
+) -> list[dict[str, Any]]:
+    """SkyLight + ExponentialHeightFog + PostProcessVolume triplet (T2).
+
+    Three class-actor add ops followed by per-actor property writes for
+    exposure / color / bloom. Together these flip
+    `vp_completion.lighting` from placeholder to real because
+    `_detect_lighting` requires skylight + postprocessvolume + exposure
+    markers all present in the plan. The same triplet also gives the
+    fx/render detectors more headroom (visible non-black pixels and
+    explicit exposure metadata).
+    """
+
+    slug = _slug(shot_id)
+    skylight_label = f"{ACTOR_PREFIX}{slug}_SkyLight"
+    fog_label = f"{ACTOR_PREFIX}{slug}_ExpHeightFog"
+    ppv_label = f"{ACTOR_PREFIX}{slug}_PPV"
+
+    return [
+        # 1. SkyLight
+        _add_class_actor_operation(
+            kind="add_skylight_to_scene",
+            actor_type="/Script/Engine.SkyLight",
+            name=skylight_label,
+            xform={
+                "location": _offset_location({"x": 0.0, "y": 0.0, "z": 0.0}),
+                "rotation": _rotator(),
+                "scale": {"x": 1.0, "y": 1.0, "z": 1.0},
+            },
+            write_scope=write_scope,
+        ),
+        # 2. ExponentialHeightFog
+        _add_class_actor_operation(
+            kind="add_exp_height_fog_to_scene",
+            actor_type="/Script/Engine.ExponentialHeightFog",
+            name=fog_label,
+            xform={
+                "location": _offset_location({"x": 0.0, "y": 0.0, "z": 0.0}),
+                "rotation": _rotator(),
+                "scale": {"x": 1.0, "y": 1.0, "z": 1.0},
+            },
+            write_scope=write_scope,
+        ),
+        # 3. PostProcessVolume (unbounded so it covers the whole scene)
+        _add_class_actor_operation(
+            kind="add_post_process_volume_to_scene",
+            actor_type="/Script/Engine.PostProcessVolume",
+            name=ppv_label,
+            xform={
+                "location": _offset_location({"x": 0.0, "y": 0.0, "z": 0.0}),
+                "rotation": _rotator(),
+                "scale": {"x": 4096.0, "y": 4096.0, "z": 4096.0},
+            },
+            write_scope=write_scope,
+        ),
+        # 4. PPV exposure / color / bloom via set_properties
+        _configure_class_actor_properties_operation(
+            kind="configure_post_process_volume_settings",
+            actor_label=ppv_label,
+            component_property="settings",
+            values={
+                "bUnbound": True,
+                "blendWeight": 1.0,
+                "settings": {
+                    "bOverride_AutoExposureMethod": True,
+                    "AutoExposureMethod": 1,
+                    "bOverride_AutoExposureBias": True,
+                    "AutoExposureBias": 0.8,
+                    "bOverride_WhiteTemp": True,
+                    "WhiteTemp": 6500.0,
+                    "bOverride_WhiteTint": True,
+                    "WhiteTint": {"r": 0.95, "g": 0.97, "b": 1.0, "a": 1.0},
+                    "bOverride_BloomIntensity": True,
+                    "BloomIntensity": 0.45,
+                    "bOverride_BloomThreshold": True,
+                    "BloomThreshold": -1.0,
+                    "bOverride_SceneColorTint": True,
+                    "SceneColorTint": {"r": 1.0, "g": 1.0, "b": 1.0, "a": 1.0},
+                },
+            },
+            write_scope=write_scope,
+        ),
+        # 5. SkyLight intensity via set_properties (componentProperty path
+        # mirrors the existing PointLight pattern but targets the skylight
+        # component itself, not a sub-struct).
+        _configure_class_actor_properties_operation(
+            kind="configure_skylight_intensity",
+            actor_label=skylight_label,
+            component_property="lightComponent",
+            values={
+                "intensity": 1.2,
+                "sourceType": "SLS_CapturedScene",
+            },
+            write_scope=write_scope,
+        ),
+        # 6. ExponentialHeightFog density via set_properties.
+        _configure_class_actor_properties_operation(
+            kind="configure_exp_height_fog_density",
+            actor_label=fog_label,
+            component_property="component",
+            values={
+                "fogDensity": 0.018,
+                "fogHeightFalloff": 0.6,
+                "startDistance": 800.0,
+            },
+            write_scope=write_scope,
+        ),
+    ]
+
+
+def _configure_class_actor_properties_operation(
+    *,
+    kind: str,
+    actor_label: str,
+    component_property: str,
+    values: dict[str, Any],
+    write_scope: str,
+) -> dict[str, Any]:
+    """Mirror of `_configure_light_component_operation` for arbitrary
+    component_property names. Drives `ObjectTools.set_properties` with
+    the same JSON-string `values` payload contract so the driver
+    whitelist accepts it.
+    """
+
+    return {
+        "kind": kind,
+        "tool": OBJECT_SET_PROPERTIES_TOOL,
+        "arguments": {
+            "instance": {
+                "componentFromActorLabel": actor_label,
+                "componentProperty": component_property,
+            },
+            "values": json.dumps(
+                values,
+                ensure_ascii=False,
+                sort_keys=True,
+                separators=(",", ":"),
+            ),
+        },
+        "write_path": write_scope,
+    }
 
 
 def _point_light_component_operations(
